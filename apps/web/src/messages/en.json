@@ -1,0 +1,13 @@
+{
+  "Metadata": {
+    "description": "Property search and discovery starts here."
+  },
+  "Home": {
+    "title": "Property Portal",
+    "description": "Your property search starts here."
+  },
+  "Language": {
+    "label": "Language",
+    "error": "Could not save your language preference. Please try again."
+  }
+}
