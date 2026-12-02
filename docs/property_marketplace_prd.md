@@ -1,16 +1,18 @@
 # Pathankot Property Marketplace — PRD & Solution Architecture
 
-**Version:** 1.0  
-**Status:** MVP planning  
-**Launch geography:** Pathankot, Punjab, India  
-**Architecture:** Modular monolith / Turborepo  
-**Product:** Property marketplace + local property service directory
+- **Version:** 1.3
+- **Status:** MVP planning (enterprise scale profile defined)
+- **Scale target:** Phased pilot to highly available enterprise production
+- **Launch geography:** Pathankot, Punjab, India
+- **Architecture:** Modular monolith / Turborepo
+- **Product:** Property marketplace + local property service directory
+- **Requirements review:** 2026-12-02
 
 ---
 
 ## 1. Product vision
 
-Create a trusted, hyperlocal marketplace that helps people in Pathankot discover properties for sale, rent, lease and PG accommodation, connect with verified owners/dealers, and find local property-related service professionals.
+Create a trusted, hyperlocal marketplace that helps people in Pathankot discover properties for sale, rent, lease and PG accommodation, connect with sellers whose identity, business credentials and listing authority are clearly labelled, and find local property-related service professionals.
 
 The platform should be designed for Pathankot first, while supporting expansion to other cities and districts without architectural redesign.
 
@@ -18,24 +20,28 @@ The platform should be designed for Pathankot first, while supporting expansion 
 
 1. Build useful local property inventory.
 2. Make discovery fast and mobile-friendly.
-3. Improve trust through seller identity verification, moderation and reporting.
+3. Improve trust through layered seller identity, dealer-business and listing-authority checks, moderation and reporting.
 4. Generate measurable leads for property owners and dealers.
 5. Give service professionals a discoverable local profile.
 6. Establish monetization only after local traction.
 
 ### MVP success metrics
 
-- Published, active listings
-- Listings with complete photos and location
-- Monthly active search users
-- Listing detail views
-- Contact reveals / enquiries
-- Enquiry-to-contact conversion
-- Verified owner/dealer/provider profiles
-- Listing freshness and expired listing rate
-- Report rate and moderation turnaround
-- Returning users
-- Revenue from promotions (once monetization is enabled)
+Before the pilot, define a numerical target, measurement window and owner for each launch metric; review targets with local operators after the pilot baseline. Do not treat raw counts as success without a denominator.
+
+| Metric                   | Definition to instrument                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Active inventory         | Published listings not expired, paused or marked sold/rented, split by purpose/type and seller type                 |
+| Listing completeness     | Share of published listings meeting required photo, price, area-basis, locality and purpose-specific fields         |
+| Listing freshness        | Share of active listings whose seller availability confirmation is within the configured freshness window           |
+| Search-to-detail rate    | Listing-detail sessions divided by search-result sessions                                                           |
+| Contact conversion       | Valid enquiries/contact reveals divided by listing-detail sessions                                                  |
+| Enquiry quality          | Share of enquiries sellers mark as relevant/valid, with spam/duplicate share reported separately                    |
+| Duplicate-review quality | Candidate rate, confirmed-duplicate rate, authorized-co-listing rate and appeals that overturn a duplicate decision |
+| Seller response          | Share of enquiries with a seller response status update within the target response window                           |
+| Trust operations         | Report rate, median moderation time and median time to resolve safety reports                                       |
+| Retention                | Returning search users within the chosen reporting window                                                           |
+| Monetization             | Revenue and refund/dispute rate, measured only after paid products launch                                           |
 
 ---
 
@@ -46,18 +52,24 @@ The platform should be designed for Pathankot first, while supporting expansion 
 - Public property search and browse
 - Property detail pages
 - Buy, rent, lease and PG use cases
-- Categories: plot/land, house, apartment/flat, shop, office, PG and other
+- Categories: plot/land, house, villa, apartment/flat, builder floor, studio, farmhouse, shop/showroom, office, warehouse, industrial, PG and other
 - Owner, dealer and service-provider registration
 - Email verification
-- Optional WhatsApp/mobile verification (phase after initial email flow)
+- Seller mobile verification by OTP is required before a seller can publish listings (use a supported SMS/voice channel; WhatsApp can be added later)
 - Identity document submission (Aadhaar excluded)
 - Admin verification workflow
-- Verified badges
+- Precisely scoped identity, dealer-business and listing-authority labels
+- Seller phone and identity checks before seller listings can be published
+- Listing-authority and dealer-business review, with distinct public verification labels
 - Seller profile pages with unique username slug
 - Listing create/edit/archive/delete (soft delete)
 - Listing review and moderation
+- Duplicate-listing detection with an admin review queue and seller appeal path
 - Contact reveal gated by a short enquiry form
 - Enquiry tracking and seller notifications
+- One account can search as a customer and create an eligible seller/provider profile without a second login
+- Rental and PG-specific pricing, availability and occupancy details
+- Listing availability confirmation and stale-listing controls
 - Listing expiry and seller close-as-sold/rented controls
 - Service-provider profiles and service offerings
 - Reviews/ratings with moderation
@@ -65,12 +77,16 @@ The platform should be designed for Pathankot first, while supporting expansion 
 - SEO-friendly URLs and metadata
 - Basic analytics
 - Responsive mobile-first design
+- Punjabi and English customer-facing experience, with language preference retained
+- Saved listings (P1) and saved-search alerts with user-controlled notification frequency (P1)
+- Viewing requests with seller confirmation (P1)
 
 ### Excluded from initial MVP
 
 - Native mobile apps
 - In-app chat
 - Property title/legal verification
+- Rent collection, tenant background checks, rental agreement execution and property-management workflows
 - Online booking or deposits for properties
 - Automated brokerage/commission collection
 - Advanced CRM
@@ -79,30 +95,52 @@ The platform should be designed for Pathankot first, while supporting expansion 
 - Multi-city operational tooling (architecture supports it, launch UI focuses Pathankot)
 - Automated identity verification vendor integration
 
+### Market benchmark and product implications
+
+Public product pages from established Indian portals show recurring expectations beyond a searchable listing catalogue: richer filters and alerts, map/location-led discovery, listing media and freshness cues, locality/property research, and adjacent rental or home services. These are directional patterns, not a feature-by-feature audit or a requirement to copy paid offerings. Prioritize local trust and inventory quality over parity.
+
+| Observed market pattern                                                                                      | Requirement implication for this product                                                                                                                                        | Priority   |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 99acres describes detailed search filters, saved alerts and locality/property insights.                      | Add saved searches and opt-in alerts; show locality insights only when reliable local data exists.                                                                              | P1 / later |
+| Housing.com promotes map-based property search, new-listing notifications and verified location/photos.      | Keep an approximate map view and explicit freshness/verification labels on the roadmap; do not imply identity checks verify property ownership.                                 | P1         |
+| Magicbricks surfaces residential and commercial inventory, listing screening and property/locality research. | Make property purpose/type, area basis, possession/availability and listing completeness explicit; defer market-rate estimates until local data quality can support them.       | P0 / later |
+| NoBroker combines direct owner/tenant discovery with rental agreements and property-management services.     | Make rental costs and terms transparent; keep transaction, agreement and property-management services out of MVP unless separately validated.                                   | P0 / later |
+| Punjab RERA provides public search for registered projects and agents.                                       | For applicable new projects, capture an optional RERA registration reference and clearly label it as seller-provided unless independently checked against the authority record. | P1         |
+
+Benchmark sources (public pages reviewed 2026-12-02):
+
+- [99acres search guidance](https://www.99acres.com/articles/how-to-use-99acres-to-buy-your-dream-home-bgid.html) and [locality insights](https://www.99acres.com/real-estate-insights-irffid)
+- [Housing.com property search](https://housing.com/in/buy/searches/M6)
+- [Magicbricks](https://www.magicbricks.com/) and [listing help](https://www.magicbricks.com/help/category-detail/search-on-magicbricks)
+- [NoBroker](https://www.nobroker.in/) and [rental property management](https://www.nobroker.in/prophub/property-management/rental-property-management/)
+- [Punjab RERA registered project search](https://rera.punjab.gov.in/reraindex/PublicView/ProjectInfo)
+- [Government of India DPDP Rules 2025 announcement](https://pib.gov.in/PressReleasePage.aspx?PRID=2190014)
+
 ---
 
 ## 3. Personas and roles
 
-Each account has exactly one role. Do not allow a user to share multiple roles.
+Accounts can hold customer capabilities and eligible seller/provider capabilities together. ADMIN remains a separate privileged role and must never be self-assigned.
 
-| Role | Main capabilities |
-|---|---|
-| CUSTOMER | Search, view listings, submit enquiries, save listings, submit reviews if eligible |
-| OWNER | Own profile, submit identity documents, create/manage their own property listings |
-| DEALER | Dealer profile, verification, manage listings, view lead/analytics |
-| SERVICE_PROVIDER | Verification, manage services and service profile |
-| ADMIN | Manage users, verification, listings, reviews, reports, plans, payments, master data and audit |
+| Account capability | Main capabilities                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| CUSTOMER (default) | Search, view listings, submit enquiries, save listings, submit reviews if eligible; remains available with seller/provider capabilities |
+| OWNER              | Own profile, submit identity and listing-authority evidence, create/manage their own property listings                                  |
+| DEALER             | Dealer profile, submit identity/business and listing-authority evidence, manage listings, view lead/analytics                           |
+| SERVICE_PROVIDER   | Verification, manage services and service profile                                                                                       |
+| ADMIN              | Manage users, verification, listings, reviews, reports, plans, payments, product-managed localities/categories and audit                |
 
 ### Role constraints
 
-- `role` is a single enum on the user.
-- Role changes require an admin-controlled migration/workflow; do not expose role editing in ordinary profile settings.
+- A user may search, save and enquire as a customer while also managing an owner, dealer or service-provider profile on the same account; do not require a second login.
+- Seller/provider capabilities are activated through onboarding and are distinct from privileged ADMIN access; an ADMIN account cannot hold seller/provider capabilities.
+- Capability changes must be audited; users cannot grant themselves ADMIN or moderation permissions.
 - Admin access is invitation/seed-only.
+- Admin permissions must be least-privilege and optionally scoped by permitted cities/regions; every admin read of sensitive evidence and every mutation must be auditable.
 - Ownership checks must be enforced server-side on every mutation.
 - A dealer can manage only their own listings.
 - An owner can manage only their own listings.
 - A provider can manage only their own services.
-- CUSTOMER accounts cannot create seller listings unless their role is changed through an explicit admin process.
 
 ---
 
@@ -123,26 +161,33 @@ Each account has exactly one role. Do not allow a user to share multiple roles.
 11. Save enquiry record.
 12. Reveal seller contact details and WhatsApp link.
 13. Optionally save listing or report listing.
+14. Optionally save the search and choose whether to receive alerts for matching new or materially updated listings.
+15. Where offered, request a viewing; the seller must confirm the appointment before it is treated as scheduled.
+
+### 4.1.1 Rental and PG decision details
+
+For rental listings, show monthly rent, deposit, maintenance (included/separate/unknown), brokerage (amount or none/unknown), availability date, furnishing and stated tenant preferences before contact. For PG listings, also show whether the price is per bed/room, sharing/occupancy, meals (included/optional/not provided), gender/guest rules where supplied, and any mandatory charges. Treat sensitive or discriminatory preferences as a policy/legal review item; do not infer them.
+
+Display currency as INR (₹). A missing asking price means **Price on request**, not zero; distinguish a seller-disclosed zero charge from an unknown charge.
 
 ### 4.2 Owner onboarding
 
 1. Register with email and password or passwordless email.
 2. Verify email.
 3. Select username and fill profile.
-4. Upload permitted identity document (not Aadhaar).
-5. Verification status becomes `PENDING`.
-6. Admin reviews the document.
-7. Admin approves or rejects with a reason.
-8. On approval, show identity-verified badge.
-9. Owner creates listing draft.
-10. Upload images, location and property details.
-11. Submit for listing moderation.
-12. Listing becomes published on approval.
-13. Owner edits, renews, marks sold/rented, expires or archives listing.
+4. Verify the seller's mobile number and submit a permitted identity document (not Aadhaar).
+5. Admin reviews identity evidence; approval grants only an **Identity Verified** status.
+6. For each listing, submit a redacted document or other approved evidence that supports authority to advertise that property.
+7. Admin reviews identity and listing-authority evidence separately; rejection includes a reason and resubmission path.
+8. Create a listing draft, upload photos and property details, and submit it for moderation and duplicate checks.
+9. Listing publishes after required seller verification, authority review and content moderation pass.
+10. Owner edits, renews, marks sold/rented, expires or archives listing.
+11. Owner periodically confirms availability and can pause a listing without losing its draft details.
 
 ### 4.3 Dealer onboarding
 
-Same verification flow as Owner, with dealer-specific profile information:
+Same phone and identity verification flow as Owner, plus a review of dealer/business credentials and any applicable real-estate-agent registration. Each listing must also have evidence that the dealer is authorized to advertise it. Dealer-specific profile information:
+
 - Business/dealer display name
 - Optional office address
 - About/bio
@@ -150,6 +195,8 @@ Same verification flow as Owner, with dealer-specific profile information:
 - Logo/profile image
 - Contact preferences
 - Username slug
+
+RERA registration is checked when legally applicable to the dealer's activity; do not imply that every agent or transaction is subject to the same registration requirement.
 
 Dealers can manage multiple property listings, within plan limits (limits can initially be unlimited or generous during launch).
 
@@ -167,14 +214,17 @@ Dealers can manage multiple property listings, within plan limits (limits can in
 ### 4.5 Admin workflows
 
 - Review identity verification submissions.
+- Review dealer/business credentials, applicable agent registration and listing-specific authority evidence.
 - Approve/reject with audit trail and reason.
 - Review listings.
-- Reject misleading, duplicate or spam content.
+- Resolve duplicate candidates, seller disputes and authorized co-listing exceptions; never auto-remove a listing based only on a similarity score.
+- Reject misleading or spam content.
 - Suspend users.
 - Resolve reports.
 - Moderate reviews.
-- Manage locality/category master data.
+- Manage product-managed locality/category data (not country/state/city catalogs).
 - Review enquiries and marketplace analytics.
+- Review abuse, privacy or safety escalations and record resolution.
 - Manage paid promotions and payments after monetization is launched.
 
 ---
@@ -185,7 +235,21 @@ Dealers can manage multiple property listings, within plan limits (limits can in
 
 `NOT_SUBMITTED → PENDING → UNDER_REVIEW → VERIFIED | REJECTED`
 
-Optional `EXPIRED` if the platform later requires document renewal.
+Use `EXPIRED` when evidence or a registration must be renewed; keep the prior decision in the audit history.
+
+### Seller and listing verification levels
+
+Verification must state exactly what was checked; do not use a generic **Verified Owner**, **Verified Dealer** or **Verified Property** badge.
+
+| Check                            | Evidence and review                                                                                                                                                                                                                               | Public label                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Seller identity                  | Admin reviews a permitted government identity document; seller's mobile number is OTP-verified.                                                                                                                                                   | **Identity Verified**                                                                 |
+| Dealer business                  | Admin reviews available business/firm evidence and records the business name/type. When applicable, match the dealer to the Punjab RERA public registry entry and confirm its current status; record registry, reference, result and review date. | **Dealer Business Checked**; show agent registration separately and only when checked |
+| Authority to advertise a listing | For each listing, admin reviews an owner/authorized representative's redacted property evidence or written owner authorization and checks that it plausibly matches the listing.                                                                  | **Listing Authority Reviewed**                                                        |
+
+Identity and dealer-business checks belong to the seller profile. Authority-to-advertise evidence is listing-specific and must be re-reviewed when the advertiser or property materially changes. Match the evidence to the claimant and property location/identifier; for representatives, confirm the owner's authorization or mandate. A utility bill, tax receipt, allotment/sale-deed excerpt or owner authorization may support an authority check, but none alone proves clear title or legal ownership. Keep self-declared seller type separate from these review labels.
+
+Dealer business checks do not automatically authorize all the dealer's listings. Allow a listing to be marked as an authorized co-listing when the advertiser provides evidence of authority; do not silently merge its enquiries or hide it as a duplicate.
 
 ### Verification requirements
 
@@ -197,9 +261,15 @@ Optional `EXPIRED` if the platform later requires document renewal.
 - Keep access and moderation audit logs.
 - Document replacement should preserve history or create a new submission.
 - Rejection must include a clear reason.
-- The badge should say **Identity Verified**, not **Property Verified**.
+- Use only precise labels such as **Identity Verified**, **Dealer Business Checked** and **Listing Authority Reviewed**; never label a listing **Property Verified**.
 - Identity verification does not prove ownership, title or legality of a property.
+- Never display full submitted identity or property documents publicly. Permit the submitter to redact irrelevant identifiers; restrict access to authorized reviewers and log every view/download.
+- Record verification type, evidence type, reviewer, result, reviewed date, expiry/recheck date and rejection reason. Notify sellers before expiry and provide a resubmission/appeal path.
+- Show badge scope and review date on the profile or listing; remove/expire a badge when evidence expires, is revoked or can no longer be validated.
 - Define retention and deletion policy for identity documents and consult Indian privacy/legal requirements before launch.
+- Tell the submitter the purpose, access, retention period and support/grievance contact before document upload; collect only fields needed for the chosen check.
+- Verification documents and customer enquiry/contact data must be deletable or retained only under a documented legal/operational basis and retention schedule.
+- Keep listing-authority and project-registration indicators distinct from identity verification; show who checked it, what was checked and when. A seller-entered RERA number is not a verified badge.
 
 ---
 
@@ -207,7 +277,7 @@ Optional `EXPIRED` if the platform later requires document renewal.
 
 ### Listing statuses
 
-`DRAFT, PENDING_REVIEW, PUBLISHED, REJECTED, SOLD, RENTED, LEASED, EXPIRED, ARCHIVED`
+`DRAFT, PENDING_REVIEW, PUBLISHED, REJECTED, PAUSED, SOLD, RENTED, LEASED, EXPIRED, ARCHIVED`
 
 Suggested transitions:
 
@@ -215,14 +285,17 @@ Suggested transitions:
 - Pending review → Published / Rejected
 - Rejected → Draft (edit and resubmit)
 - Published → Sold / Rented / Leased / Expired / Archived
+- Published → Paused; Paused → Published only after seller reconfirms availability
+- Published → Pending review when a credible duplicate report or new match requires adjudication; Pending review → Rejected only after human confirmation
 - Expired → Draft (renew)
 - Published → Pending review when material changes require moderation
 
 ### Listing moderation
 
-For the MVP, listings should require admin approval before publication. Consider faster/automatic publishing for trusted users later.
+For the MVP, listings should require admin approval before publication. Consider faster/automatic publishing for trusted users later, but keep high-confidence duplicate candidates and listing-authority checks in human review.
 
 Moderation checks:
+
 - Spam/scams
 - Duplicate listings
 - Misleading prices
@@ -232,11 +305,28 @@ Moderation checks:
 - Prohibited content
 - Contact details in descriptions (if contact reveal is intended to be gated)
 
+### Duplicate detection and review
+
+Run duplicate checks when a listing is submitted and after material edits. Use several signals, normalized and weighted together:
+
+- Same or nearby location, locality and normalized address/plot/unit identifiers.
+- Same purpose and property type, with similar area (compare using area basis), bedrooms/floors and other category-specific details.
+- Similar title/description after text normalization, including common English/Punjabi spellings.
+- Reused listing photos detected with an internal perceptual-image hash.
+- Seller/contact overlap as a supporting signal only; a dealer can legitimately advertise multiple properties.
+- Price similarity as a weak signal only; prices change and are not a property identifier.
+
+Use configurable thresholds calibrated against local reviewed listings. Exact repeat submissions by the same seller for the same property/unit should direct the seller to edit or renew the existing listing instead of publishing a second active copy. Cross-seller matches are only candidates: route them to human review, since a property can have an owner and authorized dealers/co-agents advertising it. Never auto-merge listings, expose another seller's private details, or reject/delete a cross-seller listing solely from a score or reused image.
+
+Give admins matched-signal summaries and allow outcomes of **duplicate**, **not duplicate**, or **authorized co-listing**, with reviewer, reason and audit trail. Let sellers appeal a duplicate decision and let customers report suspected duplicates. After human confirmation, move duplicate listings to `REJECTED` with the duplicate reason so they leave active results; preserve their records and enquiries for audit. Permit appeal and admin correction of an incorrect decision.
+
 ### Expiry
 
 - Default listing lifetime: configurable (e.g. 60–90 days).
 - Send reminders before expiry.
 - Expire automatically using a background job.
+- Store `last_confirmed_available_at`; prompt sellers to reconfirm availability on a configurable cadence and stop presenting unconfirmed listings as freshly checked.
+- Show publication/last-confirmed dates to customers; never reset freshness just because a listing was edited without confirming availability.
 - Seller must renew or confirm availability.
 - SOLD/RENTED listings should not appear in active search.
 - Keep historical listing state for analytics and audit.
@@ -251,9 +341,10 @@ Moderation checks:
 
 ### Property categories
 
-`PLOT_LAND, HOUSE, APARTMENT, SHOP, OFFICE, PG, OTHER`
+`PLOT_LAND, HOUSE, VILLA, APARTMENT, BUILDER_FLOOR, STUDIO, FARMHOUSE, SHOP, SHOWROOM, OFFICE, WAREHOUSE, INDUSTRIAL, PG, OTHER`
 
 Use master-data tables for category labels and configurable attributes.
+Only offer categories valid for the selected purpose; keep `OTHER` as a moderated fallback rather than a substitute for common inventory types.
 
 ### Search filters
 
@@ -269,19 +360,25 @@ Use master-data tables for category labels and configurable attributes.
 - Floor
 - Parking
 - Seller type (owner/dealer)
-- Identity-verified seller
+- Identity verified / dealer business checked / listing authority reviewed (distinct filters)
+- Availability date and move-in timing for rentals
+- Furnishing, deposit range, maintenance inclusion and brokerage disclosure for rentals
+- PG occupancy/sharing, price basis (per bed/room) and meals where applicable
 - Newest / price ascending / price descending
-- Map/location bounds (later)
+- Search by locality, landmark and common spelling/transliteration variants
+- Map view with approximate listing locations (P1; do not expose exact private residential coordinates)
+- Saved searches with email/in-app alert frequency controls (P1)
 
 ### Location master
 
-Use `cities` and `localities` tables, not free-text locality fields for canonical search. Keep an optional display address separately.
+Use the `country-state-city` npm package as the source for country, state and city selection. Do not create or seed database master tables for those package-provided values. Persist the selected country/state/city identifiers and display values on profiles and listings; use country and state ISO codes plus the city name as the stable location key, not package array positions or generated database IDs.
 
-Seed and validate Pathankot localities with local knowledge. Support nearby villages/towns and district expansion later.
+Localities and landmarks are not supplied by that package. Keep only the product-managed locality data needed for Pathankot search, aliases and coordinates; relate it to a city using the country/state codes and city name, not a city master-table foreign key. Seed and validate Pathankot localities with local knowledge. Support nearby villages/towns and district expansion later.
+Allow locality/landmark discovery in English and Punjabi spellings. Public pages and maps must not expose a precise private residential address or exact coordinates by default; show the seller-selected locality or an approximate map pin.
 
 ### Units
 
-Support locally relevant area units: square feet, square yards, square metres, marla, kanal and acres. Store normalized area value/unit and consider a normalized square-metre value for comparisons.
+Support locally relevant area units: square feet, square yards, square metres, marla, kanal and acres. Record the original entered value and unit, plus area basis (carpet, built-up, super/built-up, plot or not specified). Normalize only using documented, configurable conversions validated for the locality and property context; do not silently assume one universal marla/kanal conversion.
 
 ---
 
@@ -309,16 +406,23 @@ Contact details should initially be hidden on listing detail pages.
 - Email
 - Message
 - Consent
+- Consent notice/version and purpose shown at submission
 - Source (listing, search, campaign)
 - Contact revealed timestamp
+- Seller response status (new, contacted, viewing arranged, closed, spam)
 - Created timestamp
 
 Anti-abuse:
+
 - Rate limit by IP and phone.
 - CAPTCHA after suspicious activity.
 - Duplicate enquiry suppression window.
 - Optional phone OTP for higher-risk activity.
 - Never expose seller phone numbers through APIs before the contact reveal is authorized.
+- Make contact-reveal consent specific, unbundled from marketing, and withdrawable where applicable. Explain how enquiry data will be used and retained; provide a privacy/grievance contact and support deletion/correction requests subject to applicable law.
+- Let sellers mute, block or report abusive leads without exposing customer data to other sellers.
+
+Viewing requests are not bookings or guarantees. Capture requested time windows and seller confirmation; do not collect deposits or represent a viewing as confirmed until the seller accepts.
 
 ---
 
@@ -350,29 +454,29 @@ Do not charge during the initial inventory-building period. Launch with free lis
 
 ### Hypothesis pricing to validate locally
 
-| Product | Initial test price |
-|---|---:|
-| Basic listing | Free |
-| Featured listing – 7 days | ₹199–₹399 |
-| Featured listing – 30 days | ₹499–₹999 |
-| Dealer Basic | ₹499/month |
-| Dealer Pro | ₹999/month |
-| Dealer Premium | ₹1,999/month |
-| Service provider featured profile | ₹199–₹499/month |
-| Qualified lead credit | Experiment ₹25–₹100 |
+| Product                           |  Initial test price |
+| --------------------------------- | ------------------: |
+| Basic listing                     |                Free |
+| Featured listing – 7 days         |           ₹199–₹399 |
+| Featured listing – 30 days        |           ₹499–₹999 |
+| Dealer Basic                      |          ₹499/month |
+| Dealer Pro                        |          ₹999/month |
+| Dealer Premium                    |        ₹1,999/month |
+| Service provider featured profile |     ₹199–₹499/month |
+| Qualified lead credit             | Experiment ₹25–₹100 |
 
 These are test prices, not market research conclusions. Interview 10–20 local dealers and providers before introducing them.
 
 ### Dealer plan ideas
 
-| Feature | Free | Basic | Pro |
-|---|---|---|---|
-| Listing quota | Limited | Higher | Highest |
-| Profile | Standard | Standard | Premium |
-| Verified badge | Earned through verification | Same | Same |
-| Analytics | Basic | More | Advanced |
-| Featured credits | None | Small allowance | Larger allowance |
-| Lead tracking | Basic | Yes | Yes |
+| Feature             | Free                                      | Basic           | Pro              |
+| ------------------- | ----------------------------------------- | --------------- | ---------------- |
+| Listing quota       | Limited                                   | Higher          | Highest          |
+| Profile             | Standard                                  | Standard        | Premium          |
+| Verification labels | Earned through applicable evidence review | Same            | Same             |
+| Analytics           | Basic                                     | More            | Advanced         |
+| Featured credits    | None                                      | Small allowance | Larger allowance |
+| Lead tracking       | Basic                                     | Yes             | Yes              |
 
 Identity verification should not be pay-to-verify.
 
@@ -383,6 +487,7 @@ Identity verification should not be pay-to-verify.
 Recommended initial integration: **Razorpay**, subject to merchant onboarding and current terms. Evaluate Cashfree and PhonePe PG as alternatives.
 
 MVP payment methods:
+
 - UPI
 - Cards
 - Net banking
@@ -419,7 +524,9 @@ interface PaymentProvider {
 
 ### Pattern
 
-**Modular monolith**: one API deployment and one database, with separate domain modules and background workers. This avoids microservice overhead while retaining boundaries that can be extracted later.
+**Modular monolith**: one API codebase and one authoritative relational database, with separate domain modules and background workers. Keep the web/API stateless so replicas can be added behind a load balancer; store durable state in PostgreSQL/object storage, not process memory or Redis. Use Redis for cache/queue coordination only. Emit domain events through a transactional outbox so database updates and asynchronous work cannot silently diverge.
+
+Scale web/API replicas, worker concurrency, database capacity and search infrastructure independently based on measured load and SLOs. Preserve module boundaries, but do not split into microservices until a measured scaling, reliability or team-ownership need justifies the added operational cost.
 
 ### System diagram
 
@@ -462,6 +569,8 @@ flowchart TD
 - `categories`
 - `listing-images`
 - `enquiries`
+- `saved-searches`
+- `viewing-requests` (P1)
 - `reviews`
 - `services`
 - `search`
@@ -469,10 +578,12 @@ flowchart TD
 - `subscriptions`
 - `promotions`
 - `notifications`
+- `privacy-requests`
 - `reports`
 - `admin`
 - `analytics`
 - `audit`
+- `outbox` / event dispatch
 
 Modules own their business logic and repositories. Avoid direct cross-module database access where possible; expose service methods or internal domain events.
 
@@ -484,10 +595,16 @@ Modules own their business logic and repositories. Avoid direct cross-module dat
 - Consistent error format
 - Pagination (cursor pagination for high-volume feeds; page pagination initially acceptable)
 - Rate limiting
+- Per-account/IP quotas for expensive searches, uploads, OTP and contact reveals
 - API request correlation ID
+- Liveness/readiness endpoints, request timeouts and graceful shutdown for orchestration
 - Authentication guard and role guard
 - Ownership policies
-- Idempotency keys for payment-related operations
+- Idempotency keys for payment operations and retryable side-effecting mutations (enquiries, contact reveals, listing submissions and verification submissions)
+- Backward-compatible API/schema changes and a documented deprecation policy for `/api/v1`
+- Pre-signed, short-lived object-storage uploads for large media/documents; do not proxy large files through API instances
+- Keep read-after-write operations (publish, moderation, enquiry state) on the authoritative database; document bounded eventual consistency for search indexes/caches
+- Apply explicit timeouts and bounded retries with backoff to external services; surface unavailable dependencies rather than returning success-shaped fallbacks
 
 ---
 
@@ -503,14 +620,37 @@ Use PostgreSQL with Prisma. Use UUID primary keys. Add created/updated timestamp
 - `email VARCHAR UNIQUE NULL`
 - `phone VARCHAR UNIQUE NULL`
 - `password_hash VARCHAR NULL`
-- `role ENUM(CUSTOMER, OWNER, DEALER, SERVICE_PROVIDER, ADMIN)`
 - `status ENUM(ACTIVE, SUSPENDED, DELETED, PENDING)`
 - `email_verified_at TIMESTAMPTZ NULL`
 - `phone_verified_at TIMESTAMPTZ NULL`
 - `created_at`
 - `updated_at`
 
-Enforce one role per account. Require at least one verified sign-in method before activation.
+Require at least one verified sign-in method before activation. A customer capability is implicit; seller/provider capabilities are stored separately and may coexist. ADMIN is a server-controlled privileged role, never granted by ordinary onboarding.
+
+#### `user_roles`
+
+- `user_id UUID FK users`
+- `role ENUM(OWNER, DEALER, SERVICE_PROVIDER, ADMIN)`
+- `created_at`
+- Unique `(user_id, role)`
+
+Enforce ADMIN assignment through the invitation/seed workflow only, prohibit combining ADMIN with seller/provider roles, and audit every capability change.
+
+#### `admin_access_scopes`
+
+- `id UUID PK`
+- `user_id UUID FK users`
+- `permission ENUM(USER_SUPPORT, LISTING_MODERATION, SELLER_VERIFICATION, PRIVACY_REVIEW, BILLING, CONFIGURATION, AUDIT_READ)`
+- `scope_type ENUM(GLOBAL, CITY)`
+- `country_code CHAR(2) NULL`
+- `state_code VARCHAR NULL`
+- `city_name VARCHAR NULL`
+- `granted_by UUID FK users`
+- `expires_at TIMESTAMPTZ NULL`
+- `created_at TIMESTAMPTZ`
+
+Enforce city scope in every admin query and mutation, not only in the UI. Grant global scope only where operationally required; expire and review grants periodically.
 
 #### `user_profiles`
 
@@ -520,10 +660,17 @@ Enforce one role per account. Require at least one verified sign-in method befor
 - `profile_image_key VARCHAR NULL`
 - `bio TEXT NULL`
 - `address TEXT NULL`
-- `city_id UUID FK`
+- `country_code CHAR(2)`
+- `country_name VARCHAR`
+- `state_code VARCHAR`
+- `state_name VARCHAR`
+- `city_name VARCHAR`
 - `locality_id UUID FK NULL`
+- `business_name VARCHAR NULL` (dealer profile)
+- `business_registration_reference VARCHAR NULL` (where applicable)
 - `latitude DECIMAL NULL`
 - `longitude DECIMAL NULL`
+- `preferred_language ENUM(EN, PA) DEFAULT EN`
 - `created_at`
 - `updated_at`
 
@@ -531,7 +678,7 @@ Enforce one role per account. Require at least one verified sign-in method befor
 
 - `id UUID PK`
 - `user_id UUID FK`
-- `verification_type ENUM(IDENTITY)`
+- `verification_type ENUM(IDENTITY, DEALER_BUSINESS, RERA_AGENT_REGISTRATION)`
 - `status ENUM(NOT_SUBMITTED, PENDING, UNDER_REVIEW, VERIFIED, REJECTED, EXPIRED)`
 - `submitted_at`
 - `reviewed_at NULL`
@@ -544,8 +691,9 @@ Enforce one role per account. Require at least one verified sign-in method befor
 #### `verification_documents`
 
 - `id UUID PK`
-- `verification_id UUID FK`
-- `document_type ENUM(configured allowed types)`
+- `verification_id UUID FK NULL`
+- `listing_authorization_id UUID FK NULL`
+- `document_type ENUM(configured identity document types, BUSINESS_REGISTRATION, RERA_CERTIFICATE, PROPERTY_TAX_RECORD, UTILITY_BILL, SALE_DEED_EXCERPT, ALLOTMENT_LETTER, OWNER_AUTHORIZATION, OTHER)`
 - `storage_key VARCHAR`
 - `original_filename VARCHAR`
 - `mime_type VARCHAR`
@@ -553,29 +701,37 @@ Enforce one role per account. Require at least one verified sign-in method befor
 - `document_number_encrypted VARCHAR NULL`
 - `uploaded_at`
 
-Documents are private. Use signed, short-lived access URLs and strict admin authorization. Do not accept Aadhaar.
+Exactly one of `verification_id` or `listing_authorization_id` must be set. Documents are private. Use signed, short-lived access URLs and strict admin authorization. Do not accept Aadhaar.
 
-#### `cities`
+#### `listing_authorizations`
 
 - `id UUID PK`
-- `name VARCHAR`
-- `district VARCHAR`
-- `state VARCHAR`
-- `country_code CHAR(2)`
-- `slug VARCHAR UNIQUE`
-- `is_active BOOLEAN`
+- `listing_id UUID FK`
+- `submitter_user_id UUID FK users`
+- `authority_type ENUM(OWNER, AUTHORIZED_REPRESENTATIVE, AUTHORIZED_DEALER)`
+- `status ENUM(PENDING, UNDER_REVIEW, APPROVED, REJECTED, REVOKED, EXPIRED)`
+- `reviewed_by UUID FK users NULL`
+- `reviewed_at TIMESTAMPTZ NULL`
+- `expires_at TIMESTAMPTZ NULL`
+- `owner_confirmation_at TIMESTAMPTZ NULL`
+- `rejection_reason TEXT NULL`
+- `created_at`
+- `updated_at`
 
 #### `localities`
 
 - `id UUID PK`
-- `city_id UUID FK`
+- `country_code CHAR(2)`
+- `state_code VARCHAR`
+- `city_name VARCHAR`
 - `name VARCHAR`
 - `slug VARCHAR`
+- `aliases JSONB` (known English/Punjabi spellings and transliterations)
 - `postal_code VARCHAR NULL`
 - `latitude DECIMAL NULL`
 - `longitude DECIMAL NULL`
 - `is_active BOOLEAN`
-- Unique `(city_id, slug)`
+- Unique `(country_code, state_code, city_name, slug)`
 
 #### `property_types`
 
@@ -590,38 +746,55 @@ Documents are private. Use signed, short-lived access URLs and strict admin auth
 #### `listings`
 
 - `id UUID PK`
-- `owner_user_id UUID FK users`
+- `seller_user_id UUID FK users`
 - `title VARCHAR`
 - `slug VARCHAR`
 - `description TEXT`
 - `purpose ENUM(SALE, RENT, LEASE, PG)`
 - `property_type_id UUID FK`
-- `city_id UUID FK`
+- `country_code CHAR(2)`
+- `country_name VARCHAR`
+- `state_code VARCHAR`
+- `state_name VARCHAR`
+- `city_name VARCHAR`
 - `locality_id UUID FK NULL`
 - `address TEXT NULL`
 - `location GEOGRAPHY(POINT,4326) NULL` (PostGIS)
-- `price BIGINT` (store paise for payments; property price policy may use rupee integer—document units consistently)
-- `price_type ENUM(FIXED, MONTHLY, YEARLY, PER_UNIT, NEGOTIABLE)`
+- `price BIGINT NULL` (asking amount in whole INR rupees; never paise)
+- `price_type ENUM(TOTAL, MONTHLY, YEARLY, PER_UNIT, PER_BED_MONTH, PER_ROOM_MONTH)`
 - `negotiable BOOLEAN`
 - `area_value DECIMAL`
 - `area_unit ENUM(SQFT, SQYD, SQM, MARLA, KANAL, ACRE)`
+- `area_basis ENUM(CARPET, BUILT_UP, SUPER_BUILT_UP, PLOT, UNSPECIFIED)`
 - `area_sqm_normalized DECIMAL NULL`
 - `bedrooms INT NULL`
 - `bathrooms INT NULL`
 - `furnishing ENUM(UNFURNISHED, SEMI_FURNISHED, FURNISHED, NOT_APPLICABLE) NULL`
-- `status ENUM(DRAFT, PENDING_REVIEW, PUBLISHED, REJECTED, SOLD, RENTED, LEASED, EXPIRED, ARCHIVED)`
+- `status ENUM(DRAFT, PENDING_REVIEW, PUBLISHED, REJECTED, PAUSED, SOLD, RENTED, LEASED, EXPIRED, ARCHIVED)`
 - `published_at TIMESTAMPTZ NULL`
 - `expires_at TIMESTAMPTZ NULL`
+- `last_confirmed_available_at TIMESTAMPTZ NULL`
 - `sold_at TIMESTAMPTZ NULL`
 - `created_at`
 - `updated_at`
 - `deleted_at NULL`
 
-Indexes should be driven by real filter combinations. Start with indexes on status, purpose, type, city/locality, price and created time; use composite indexes for common search patterns.
+Indexes should be driven by real filter combinations. Start with indexes on status, purpose, type, country/state/city/locality, price and created time; use composite indexes for common search patterns. Validate location fields against the selected values from `country-state-city` at input time; do not rely on a database foreign key to package data.
 
 #### `property_details`
 
 - `listing_id UUID PK/FK listings`
+- `availability_date DATE NULL`
+- `deposit_amount_inr BIGINT NULL`
+- `maintenance_amount_inr BIGINT NULL`
+- `maintenance_included BOOLEAN NULL`
+- `brokerage_amount_inr BIGINT NULL`
+- `brokerage_disclosure ENUM(NONE, AMOUNT, NEGOTIABLE, UNKNOWN)`
+- `pg_price_basis ENUM(PER_BED, PER_ROOM, WHOLE_PROPERTY) NULL`
+- `pg_sharing_capacity INT NULL`
+- `pg_meals ENUM(INCLUDED, OPTIONAL, NOT_PROVIDED, UNKNOWN) NULL`
+- `tenant_preferences JSONB NULL` (only seller-stated, policy-approved values)
+- `rera_registration_number VARCHAR NULL` (seller-provided unless independently checked)
 - `plot_dimensions VARCHAR NULL`
 - `facing ENUM NULL`
 - `road_width DECIMAL NULL`
@@ -644,9 +817,26 @@ Use dedicated columns for attributes frequently filtered; JSONB for uncommon cat
 - `is_cover BOOLEAN`
 - `width INT NULL`
 - `height INT NULL`
+- `perceptual_hash VARCHAR NULL` (internal duplicate-detection signal; not displayed)
 - `created_at`
 
 Store media in object storage, not PostgreSQL. Generate resized variants and optimize uploads.
+
+#### `listing_duplicate_candidates`
+
+- `id UUID PK`
+- `listing_id UUID FK listings`
+- `candidate_listing_id UUID FK listings`
+- `similarity_score DECIMAL`
+- `matched_signals JSONB` (non-sensitive signal names/summaries only)
+- `review_status ENUM(PENDING, DUPLICATE, NOT_DUPLICATE, AUTHORIZED_CO_LISTING)`
+- `reviewed_by UUID FK users NULL`
+- `review_reason TEXT NULL`
+- `reviewed_at TIMESTAMPTZ NULL`
+- `created_at`
+- Unique unordered listing pair (store IDs in a consistent order)
+
+Do not store raw identity/property-document contents or another seller's private contact information in candidate metadata.
 
 #### `listing_features`
 
@@ -672,7 +862,10 @@ Store media in object storage, not PostgreSQL. Generate resized variants and opt
 - `customer_email VARCHAR NULL`
 - `message TEXT NULL`
 - `consent BOOLEAN`
+- `consent_notice_version VARCHAR`
+- `marketing_opt_in BOOLEAN DEFAULT FALSE`
 - `contact_revealed_at TIMESTAMPTZ NULL`
+- `seller_response_status ENUM(NEW, CONTACTED, VIEWING_ARRANGED, CLOSED, SPAM)`
 - `source VARCHAR`
 - `created_at`
 
@@ -687,6 +880,7 @@ Store media in object storage, not PostgreSQL. Generate resized variants and opt
 - `created_at`
 
 Use privacy-conscious analytics and avoid collecting more identifiers than necessary.
+Treat view events as high-volume analytics data: partition/expire raw events by time according to a documented retention policy, and retain longer-lived aggregates separately. Never let event retention delete enquiries, audit evidence or other transactional records.
 
 #### `saved_listings`
 
@@ -694,6 +888,39 @@ Use privacy-conscious analytics and avoid collecting more identifiers than neces
 - `listing_id UUID FK`
 - `created_at`
 - Unique `(user_id, listing_id)`
+
+#### `saved_searches` (P1)
+
+- `id UUID PK`
+- `user_id UUID FK`
+- `criteria JSONB` (validated search filters)
+- `alert_frequency ENUM(OFF, DAILY, WEEKLY)`
+- `last_notified_at TIMESTAMPTZ NULL`
+- `created_at`
+- `updated_at`
+
+#### `viewing_requests` (P1)
+
+- `id UUID PK`
+- `listing_id UUID FK`
+- `customer_user_id UUID FK NULL`
+- `seller_user_id UUID FK`
+- `requested_time_windows JSONB`
+- `status ENUM(REQUESTED, CONFIRMED, DECLINED, CANCELLED, COMPLETED)`
+- `created_at`
+- `updated_at`
+
+Viewing requests are not reservations and must not accept deposits.
+For charges, distinguish an explicitly disclosed zero/no charge from an unknown value; never render missing values as “free”.
+
+#### `privacy_requests`
+
+- `id UUID PK`
+- `user_id UUID FK NULL`
+- `request_type ENUM(ACCESS, CORRECTION, DELETION, CONSENT_WITHDRAWAL, GRIEVANCE)`
+- `status ENUM(OPEN, IN_REVIEW, COMPLETED, REJECTED)`
+- `created_at`
+- `resolved_at TIMESTAMPTZ NULL`
 
 #### `reviews`
 
@@ -737,7 +964,7 @@ Prevent self-reviews. Define one-review-per-context policy and preferably requir
 - `reporter_user_id UUID FK NULL`
 - `target_type ENUM(USER, LISTING, REVIEW, SERVICE)`
 - `target_id UUID`
-- `reason ENUM(configurable)`
+- `reason ENUM(configurable, including DUPLICATE_LISTING)`
 - `description TEXT NULL`
 - `status ENUM(OPEN, UNDER_REVIEW, RESOLVED, DISMISSED)`
 - `reviewed_by UUID NULL`
@@ -767,28 +994,64 @@ Prevent self-reviews. Define one-review-per-context policy and preferably requir
 - `created_at`
 
 Do not store secrets, passwords, OTP values or complete identity documents in audit metadata.
+Treat audit logs as append-only; restrict access, redact personal data and define retention/export controls.
+
+#### `outbox_events`
+
+- `id UUID PK`
+- `aggregate_type VARCHAR`
+- `aggregate_id UUID`
+- `event_type VARCHAR`
+- `payload JSONB`
+- `created_at TIMESTAMPTZ`
+- `available_at TIMESTAMPTZ`
+- `attempt_count INT`
+- `processed_at TIMESTAMPTZ NULL`
+- `last_error_code VARCHAR NULL`
+
+Write an outbox event in the same database transaction as its business change. Workers publish/process events idempotently and retain failures for alerting and controlled replay.
+
+#### `idempotency_keys`
+
+- `id UUID PK`
+- `actor_user_id UUID NULL`
+- `scope_hash VARCHAR` (actor and operation scope)
+- `key_hash VARCHAR`
+- `operation VARCHAR`
+- `response_reference VARCHAR NULL`
+- `expires_at TIMESTAMPTZ`
+- `created_at TIMESTAMPTZ`
+
+Unique `(scope_hash, key_hash)`. Use for retryable API mutations; store a hash of the client key, not the raw key. Define retention by operation.
 
 #### Monetization tables (phase 2)
 
 `plans`
+
 - `id`, `name`, `price`, `billing_period`, `listing_limit`, `featured_credits`, `features JSONB`, `is_active`
 
 `subscriptions`
+
 - `id`, `user_id`, `plan_id`, `status`, `starts_at`, `ends_at`, `provider_subscription_id`, `created_at`
 
 `promotions`
+
 - `id`, `listing_id`, `user_id`, `promotion_type`, `starts_at`, `ends_at`, `status`, `payment_id`
 
 `payments`
+
 - `id`, `user_id`, `provider`, `provider_order_id`, `provider_payment_id`, `amount_paise`, `currency`, `status`, `purpose`, `metadata JSONB`, `created_at`, `updated_at`
 
 `refunds`
+
 - `id`, `payment_id`, `provider_refund_id`, `amount_paise`, `status`, `reason`, `created_at`
 
 `otp_requests`
+
 - `id`, `user_id NULL`, `phone`, `purpose`, `provider`, `status`, `expires_at`, `attempt_count`, `created_at`
 
 `refresh_tokens`
+
 - `id`, `user_id`, `token_hash`, `device_label`, `expires_at`, `revoked_at`, `created_at`
 
 ---
@@ -894,6 +1157,7 @@ Use server components for SEO-facing pages and data loading where practical. Use
 Prefix: `/api/v1`
 
 ### Auth
+
 - `POST /auth/register`
 - `POST /auth/login`
 - `POST /auth/logout`
@@ -901,23 +1165,33 @@ Prefix: `/api/v1`
 - `POST /auth/verify-email`
 - `POST /auth/forgot-password`
 - `POST /auth/reset-password`
-- `POST /auth/otp/request` (later)
-- `POST /auth/otp/verify` (later)
+- `POST /auth/otp/request` (required for seller mobile verification)
+- `POST /auth/otp/verify` (required for seller mobile verification)
 
 ### Profiles
+
 - `GET /profiles/:username`
 - `PATCH /profiles/me`
 - `GET /profiles/me`
+- `POST /profiles/me/capabilities` (activate an owner, dealer or provider profile)
 
 ### Verification
+
 - `POST /verifications`
 - `POST /verifications/documents`
 - `GET /verifications/me`
 - `GET /admin/verifications`
 - `POST /admin/verifications/:id/approve`
 - `POST /admin/verifications/:id/reject`
+- `POST /listings/:id/authorizations`
+- `GET /listings/:id/authorizations/me`
+- `GET /admin/listing-authorizations`
+- `POST /admin/listing-authorizations/:id/approve`
+- `POST /admin/listing-authorizations/:id/reject`
+- `POST /admin/listing-authorizations/:id/revoke`
 
 ### Listings
+
 - `GET /listings`
 - `GET /listings/:slug`
 - `POST /listings`
@@ -928,20 +1202,46 @@ Prefix: `/api/v1`
 - `POST /listings/:id/mark-sold`
 - `POST /listings/:id/mark-rented`
 - `POST /listings/:id/mark-leased`
+- `POST /listings/:id/pause`
+- `POST /listings/:id/confirm-availability`
+- `POST /listings/:id/duplicate-appeals`
+- `POST /listings/:id/duplicate-reports`
 - `POST /listings/:id/contact-reveal`
 
 ### Enquiries
+
 - `POST /enquiries`
 - `GET /seller/enquiries`
 - `GET /seller/enquiries/:id`
+- `PATCH /seller/enquiries/:id/status`
+
+### Discovery and viewing (P1)
+
+- `GET /saved-listings`
+- `POST /saved-listings`
+- `DELETE /saved-listings/:listingId`
+- `GET /saved-searches`
+- `POST /saved-searches`
+- `PATCH /saved-searches/:id`
+- `DELETE /saved-searches/:id`
+- `POST /listings/:id/viewing-requests`
+- `GET /seller/viewing-requests`
+- `PATCH /seller/viewing-requests/:id`
+
+### Privacy
+
+- `POST /privacy-requests`
+- `GET /privacy-requests/me`
 
 ### Reviews
+
 - `POST /reviews`
 - `GET /profiles/:username/reviews`
 - `GET /admin/reviews`
 - `PATCH /admin/reviews/:id/status`
 
 ### Services
+
 - `GET /services`
 - `GET /services/:slug`
 - `POST /services`
@@ -949,16 +1249,22 @@ Prefix: `/api/v1`
 - `DELETE /services/:id`
 
 ### Admin
+
 - `GET /admin/dashboard`
 - `GET /admin/users`
 - `PATCH /admin/users/:id/status`
 - `GET /admin/listings`
 - `POST /admin/listings/:id/approve`
 - `POST /admin/listings/:id/reject`
+- `GET /admin/listing-duplicate-candidates`
+- `POST /admin/listing-duplicate-candidates/:id/resolve`
 - `GET /admin/reports`
 - `POST /admin/reports/:id/resolve`
+- `GET /admin/privacy-requests`
+- `PATCH /admin/privacy-requests/:id`
 
 ### Payments (phase 2)
+
 - `POST /payments/orders`
 - `POST /payments/verify`
 - `POST /payments/webhooks/razorpay`
@@ -972,20 +1278,22 @@ Prefix: `/api/v1`
 ### Authentication
 
 Initial recommendation:
+
 - Email/password with Argon2id password hashing, or passwordless email login if desired.
 - Email verification.
 - Secure, HTTP-only, SameSite cookies for refresh/session tokens.
 - Short-lived access tokens.
 - Refresh-token rotation and revocation.
-- Optional WhatsApp OTP for mobile verification.
+- Mobile OTP verification is required before a seller can publish; use an approved SMS/voice provider initially, with WhatsApp verification as a later channel option.
 
 Do not store access tokens in localStorage if a secure cookie-based architecture can be used.
+Require MFA for all admin accounts; use phishing-resistant MFA where supported. Prohibit shared admin accounts and provide a separately audited break-glass process.
 
 ### Authorization
 
 - Role guards.
 - Ownership policies.
-- Admin permissions separated from ordinary roles.
+- Fine-grained admin permissions separated from ordinary roles, with city/region scope where appropriate and separation of duties for approvals.
 - Verification-state checks on seller actions.
 - Listing status transition rules.
 
@@ -999,13 +1307,18 @@ Do not store access tokens in localStorage if a secure cookie-based architecture
 - File type and file size validation.
 - Malware scanning for uploaded documents (consider a scanning worker).
 - Private identity-document bucket.
+- Private verification-document storage for identity, business and listing-authority evidence.
 - Signed URL expiry.
+- Encryption in transit and at rest; use managed key services and document key rotation/revocation procedures for sensitive evidence.
+- Redact personal data, tokens, signed URLs and document contents from application logs, traces and analytics.
 - SQL injection protection through ORM and parameterized queries.
 - Secrets in environment/secret manager, never repository.
 - Audit admin actions.
+- Review privileged access periodically; revoke access promptly when roles change or staff leave.
 - Backup and restore drills.
 - Sentry/error alerting.
 - Dependency and container vulnerability scanning.
+- Secret scanning, static analysis and deploy-time image/configuration scanning in CI; run an independent security assessment before enterprise production.
 - Privacy and consent policy, terms, listing policy and review policy.
 
 ---
@@ -1015,11 +1328,17 @@ Do not store access tokens in localStorage if a secure cookie-based architecture
 Use Redis + BullMQ.
 
 Jobs:
+
 - Email verification
+- Seller mobile OTP
 - Password reset emails
+- Duplicate candidate generation when listings are submitted or materially changed
+- Verification expiry reminders and re-review queue notifications
 - Seller enquiry notifications
 - Listing expiry checks
 - Expiry reminder notifications
+- Seller availability reconfirmation reminders
+- Saved-search alert delivery, respecting frequency and unsubscribe preferences
 - Image resizing/optimization
 - Document scanning
 - Review/report notification
@@ -1027,7 +1346,7 @@ Jobs:
 - Analytics aggregation
 - Cleanup of expired OTPs and refresh tokens
 
-Use retries with backoff and dead-letter handling. Jobs must be idempotent.
+Use retries with backoff and dead-letter handling. Jobs must be idempotent. Publish durable domain events through the transactional outbox; monitor queue depth and oldest-job age, alert on dead letters, and support audited replay. Isolate latency-sensitive payment/verification work from bulk image and analytics queues. Do not put credentials, OTPs, identity documents or unnecessary personal data in job payloads.
 
 ---
 
@@ -1035,49 +1354,77 @@ Use retries with backoff and dead-letter handling. Jobs must be idempotent.
 
 ### Recommended initial production environment
 
-A simple Docker-based deployment on a reputable cloud VPS is sufficient for the MVP. Avoid Kubernetes until you have operational need.
+Use Docker-based deployment for the pilot, but treat a single VPS or Compose host as a single point of failure, not an enterprise production topology. Avoid Kubernetes until operational needs justify it; managed container services or a VM group can provide replicas and autoscaling with less operational overhead.
+
+**Pilot**
+
+- Docker Compose or a small managed compute environment
+- Managed PostgreSQL and Redis preferred; if self-hosting is temporarily necessary, document the availability and recovery limitations
+- HTTPS reverse proxy, CDN/WAF and object storage
+
+**Enterprise scale profile**
+
+- Managed compute behind a load balancer, with at least two stateless web/API replicas across availability zones; scale workers separately by queue depth/age
+- Managed PostgreSQL with high availability, point-in-time recovery and connection pooling; add read replicas for suitable read/analytics workloads
+- Managed highly available Redis for cache/queues, never the source of truth for transactional data
+- Private networking for data services, CDN/WAF for public traffic, and object storage for media/documents
+- Encrypted database backups replicated to a separate recovery location; use read replicas only for workloads that tolerate their documented replication lag
+- Central logs, metrics, traces and alerting; infrastructure and environment configuration managed as code
+- Choose region and recovery location based on latency, privacy/data-residency review and recovery requirements
 
 Components:
-- VPS/compute: DigitalOcean, AWS Lightsail, Hetzner (compare India latency, support and compliance)
-- Docker Compose initially
 - Caddy or Nginx reverse proxy with HTTPS
 - Next.js container
 - NestJS API container
 - Worker container
-- Managed PostgreSQL preferred
-- Managed Redis preferred, or Redis container for early MVP with appropriate persistence/backups
+- Managed PostgreSQL
+- Managed Redis
 - Cloudflare DNS/CDN/WAF
 - Cloudflare R2 or equivalent object storage
 - GitHub Actions CI/CD
 
-### Production topology
+### Target production topology
 
 ```mermaid
 flowchart TD
     Internet[Internet]
     CF[Cloudflare DNS / CDN / WAF]
-    Proxy[Reverse Proxy + HTTPS]
-    Web[Next.js Container]
-    API[NestJS Container]
-    Worker[Worker Container]
-    DB[(Managed PostgreSQL)]
-    Redis[(Redis)]
+    LB[Load Balancer]
+    Web[Next.js stateless replicas]
+    API[NestJS stateless replicas]
+    Worker[Independently scaled workers]
+    DB[(Managed PostgreSQL HA primary)]
+    Replica[(Read replica)]
+    Redis[(Managed Redis HA)]
     R2[Object Storage]
+    DR[Encrypted recovery location]
+    Obs[Central logs metrics traces alerts]
 
-    Internet --> CF --> Proxy
-    Proxy --> Web
-    Proxy --> API
-    API --> DB
+    Internet --> CF --> LB
+    LB --> Web
+    LB --> API
+    CF --> R2
+    API -->|writes and consistent reads| DB
+    DB --> Replica
+    API -->|eligible reads| Replica
     API --> Redis
     API --> R2
     Redis --> Worker
     Worker --> DB
     Worker --> R2
+    DB --> DR
+    R2 --> DR
+    Web --> Obs
+    API --> Obs
+    Worker --> Obs
+    DB --> Obs
+    Redis --> Obs
 ```
 
 ### Deployment stages
 
 **Development**
+
 - Docker Compose
 - Local PostgreSQL
 - Local Redis
@@ -1085,19 +1432,45 @@ flowchart TD
 - Mailpit for email testing
 
 **Staging**
+
 - Separate database and storage
 - Same Docker images as production
 - Test migrations and payment webhook sandbox
+- Synthetic or properly anonymized data only; never clone production identity/property documents into staging
 - Restricted access
 
 **Production**
+
 - HTTPS
-- Managed DB backups
+- Multi-zone application and managed database/Redis availability for the enterprise scale profile
+- Database point-in-time recovery and encrypted, access-controlled backups
 - Object storage backups/versioning
-- Monitoring
-- Error tracking
+- Centralized monitoring, error tracking and alerting against service objectives
 - CI/CD with rollback plan
 - Secrets separated from application code
+
+### Enterprise reliability, capacity and recovery objectives
+
+Treat these as production acceptance targets, not a public SLA until measured and operationally supported:
+
+| Objective | Requirement |
+|---|---|
+| Availability | 99.9% monthly availability for public search, listing detail and contact/enquiry APIs in the enterprise profile |
+| Latency | Search API p95 ≤800 ms; other critical API p95 ≤500 ms under the agreed capacity test; public-page LCP ≤2.5 seconds at the 75th percentile on mobile |
+| Capacity | Forecast 12-month traffic and inventory before launch; test with realistic data at 2× forecast peak traffic while meeting latency and error-rate objectives |
+| Recovery | Enterprise database RPO ≤15 minutes and RTO ≤4 hours, proven through scheduled restore/failover exercises |
+| Resilience | A single web/API/worker instance or availability-zone failure must not lose committed data or take down all public read traffic |
+
+Define service-level indicators, error budgets, alert thresholds, runbooks and an incident owner for these objectives. The pilot may use a lower-cost topology, but must state its actual recovery and availability limits and must not claim enterprise SLOs prematurely.
+Measure availability using successful valid requests and independent synthetic checks; exclude expected client errors (4xx) from server-availability calculations.
+
+### Observability and operations
+
+- Emit structured logs, metrics and distributed traces with a request/correlation ID across web, API, database-facing operations and workers.
+- Track API latency/error rate, database saturation/connections, cache hit rate, queue depth/oldest-job age, duplicate/verification backlog, storage failures and business conversion metrics.
+- Redact personal data, credentials and document contents; set retention by data class and restrict production-log access.
+- Alert on SLO burn, stuck/dead-letter jobs, backup failures, database failover and security events; maintain actionable runbooks and an incident/escalation process.
+- Exercise database restore, application rollback and zone-failure procedures at least quarterly for enterprise production.
 
 ### CI/CD workflow
 
@@ -1105,14 +1478,14 @@ flowchart TD
 2. Lint
 3. Typecheck
 4. Unit tests
-5. Build
-6. Integration tests
-7. Container build
+5. Integration and API contract tests
+6. Static/dependency/secret/image scans
+7. Build immutable container artifacts
 8. Deploy staging
-9. Smoke tests
-10. Manual approval for production
-11. Deploy
-12. Health checks
+9. Smoke tests and migration compatibility checks
+10. Load/security tests for release candidates and high-impact changes
+11. Manual approval for production
+12. Rolling/canary deploy with automated health checks and rollback
 
 Use expand/contract database migration strategy to avoid breaking deploys.
 
@@ -1138,14 +1511,17 @@ Property discovery is search-engine dependent.
 ### Performance
 
 - Image optimization and responsive sizes.
-- CDN caching.
+- CDN caching for public, cacheable content; never share-cache contact details, account data or private dashboards.
 - Search result pagination.
 - Avoid N+1 queries.
 - Cache locality/category master data.
-- Cache popular search pages carefully.
+- Cache popular searches with bounded TTLs and explicit invalidation when listing visibility, price or status changes.
+- Keep PostgreSQL as the source of truth; route analytics and eligible read-heavy workloads to replicas only when replication lag is acceptable.
 - PostgreSQL full-text search initially.
 - Add trigram indexes for typo-tolerant locality/title search.
-- Consider dedicated search engine only after search complexity/scale warrants it.
+- Adopt a dedicated search engine only if measured query volume/complexity or failure to meet the search SLO after query/index tuning justifies it. Keep it a rebuildable projection of PostgreSQL; use outbox-driven updates and document reindex/reconciliation procedures.
+- Before launch, set and test capacity against the enterprise objectives above, including search API p95 at or below 800 ms and public-page LCP at or below 2.5 seconds at the 75th percentile on mobile.
+- Make search and listing pages usable on low-bandwidth mobile connections; load non-critical media progressively.
 
 ---
 
@@ -1161,37 +1537,44 @@ Property discovery is search-engine dependent.
 - Shared validation and API client.
 - Environment configuration.
 - Logging and error monitoring.
+- Stateless web/API/worker design, health/readiness probes and environment-specific configuration.
+- Transactional outbox, mutation idempotency and backward-compatible migration conventions.
 
 ### Phase 1 — Authentication and profiles
 
 - Registration/login.
 - Email verification.
 - Refresh-token/session handling.
-- Role enforcement.
+- Capability enforcement and seller/provider onboarding on an existing customer account.
 - Username slug.
 - Profile management.
+- English/Punjabi language preference and localized core customer-facing strings.
 - Admin seed/invitation.
 
 ### Phase 2 — Verification and admin
 
 - Document upload to private storage.
-- Verification workflow.
+- Seller phone and identity verification.
+- Dealer/business credential review and applicable agent-registration check.
 - Admin verification queue.
 - Approval/rejection.
 - Audit log.
-- Verified badge.
+- Precisely scoped identity and business labels.
 
 ### Phase 3 — Property listings
 
 - Property types and master data.
 - Listing draft CRUD.
 - Category-specific details.
+- Rental/PG pricing, cost disclosure and occupancy fields.
 - Image upload/gallery.
 - Locality and map coordinates.
+- Listing-specific authority-to-advertise evidence and review.
 - Listing moderation.
+- Duplicate candidate detection, manual resolution and seller appeal.
 - Publish/reject.
 - Listing status lifecycle.
-- Expiry/renewal jobs.
+- Availability confirmation, pause/resume and expiry/renewal jobs.
 
 ### Phase 4 — Public discovery
 
@@ -1200,10 +1583,13 @@ Property discovery is search-engine dependent.
 - Listing cards.
 - Listing detail SEO pages.
 - Dealer and owner public profile.
-- Verified badge.
+- Scoped seller/listing verification labels and review dates.
 - Contact reveal form.
 - Enquiries.
 - Seller notifications.
+- Search by landmark and common locality spellings; approximate map view (P1).
+- Saved listings/search alerts (P1).
+- Viewing requests with seller confirmation (P1).
 
 ### Phase 5 — Service providers
 
@@ -1226,11 +1612,14 @@ Property discovery is search-engine dependent.
 
 - SEO.
 - Analytics.
-- Performance tests.
+- Capacity forecast and load tests at 2× projected peak for the selected deployment profile.
+- SLO dashboards, alerting, runbooks and incident ownership.
 - Security review.
-- Backup restore test.
+- Backup restore, database failover and application rollback tests; confirm RPO/RTO for the chosen profile.
+- Verify enterprise multi-zone failover before claiming enterprise availability objectives.
 - Admin dashboard.
 - Terms/privacy policies.
+- Privacy request, consent withdrawal and grievance workflows; confirm legal review and applicable DPDP commencement dates.
 - Production deployment.
 - Seed Pathankot locality/category data.
 - Onboard first dealers and property owners.
@@ -1254,14 +1643,23 @@ Property discovery is search-engine dependent.
 - Auth and role system
 - Owner/dealer/provider profiles
 - Identity verification
+- Seller mobile OTP verification before publishing
+- Dealer/business credential and listing-authority review
 - Property listing CRUD
 - Listing moderation
+- Duplicate detection and human review before publication
 - Property search and detail pages
 - Contact reveal + enquiry capture
 - Admin
 - Locality/category master data
 - Email notifications
 - Listing expiry
+- Availability reconfirmation and paused/stale listing behavior
+- Transparent rental and PG pricing, area basis and key cost fields
+- Punjabi/English customer-facing core journeys
+- Consent notice and privacy/grievance contact for enquiry and verification data
+- Metric definitions and pilot-approved numerical launch targets
+- Operational SLOs, capacity/load test and recovery targets for the deployment profile; do not claim enterprise SLOs until validated
 - SEO
 - Responsive UX
 
@@ -1274,6 +1672,11 @@ Property discovery is search-engine dependent.
 - Reports/abuse
 - Seller analytics
 - Listing renewal
+- User duplicate reports and seller duplicate appeals
+- Saved searches and configurable alerts
+- Approximate map-based discovery
+- Seller-confirmed viewing requests
+- Optional seller-provided RERA reference for applicable projects
 
 ### P2 — After traction
 
@@ -1286,43 +1689,49 @@ Property discovery is search-engine dependent.
 - Recommendations
 - Multi-city support
 - CRM features
+- Locality price insights (only with a trustworthy, current local data source)
+- Rental agreements, rent collection, tenant screening and property-management services (validate legal and operational requirements first)
 
 ---
 
 ## 22. Key architectural decisions (ADRs)
 
-| Decision | Choice | Reason |
-|---|---|---|
-| Architecture | Modular monolith | Simple deployment, clear domain boundaries |
-| Monorepo | Turborepo + pnpm | Shared tooling and packages |
-| Frontend | Next.js | SEO and server rendering |
-| Backend | NestJS | Modular structure, DI, guards, testing |
-| Database | PostgreSQL | Relational consistency, reporting |
-| ORM | Prisma | Type safety and migrations |
-| Geo | PostGIS | Radius/geo search when needed |
-| Cache/queue | Redis + BullMQ | Jobs, rate limits, cache |
-| Storage | Object storage | Images/documents outside DB |
-| Search | PostgreSQL initially | Lower cost and operational simplicity |
-| Payments | Razorpay abstraction | Indian payment ecosystem |
-| Deployment | Docker | Portable, reproducible deploys |
-| Initial scale | Single region / modular monolith | Avoid premature distributed systems |
+| Decision      | Choice                           | Reason                                     |
+| ------------- | -------------------------------- | ------------------------------------------ |
+| Architecture  | Modular monolith                 | Simple deployment, clear domain boundaries |
+| Monorepo      | Turborepo + pnpm                 | Shared tooling and packages                |
+| Frontend      | Next.js                          | SEO and server rendering                   |
+| Backend       | NestJS                           | Modular structure, DI, guards, testing     |
+| Database      | PostgreSQL                       | Relational consistency, reporting          |
+| ORM           | Prisma                           | Type safety and migrations                 |
+| Geo           | PostGIS                          | Radius/geo search when needed              |
+| Cache/queue   | Redis + BullMQ                   | Jobs, rate limits, cache                   |
+| Storage       | Object storage                   | Images/documents outside DB                |
+| Search        | PostgreSQL initially             | Lower cost and operational simplicity      |
+| Payments      | Razorpay abstraction             | Indian payment ecosystem                   |
+| Deployment    | Docker                           | Portable, reproducible deploys             |
+| Initial scale | Single active region, multi-zone enterprise profile, modular monolith | Scale replicas independently; add cross-region recovery before active-active complexity |
 
 ---
 
 ## 23. Risks and mitigations
 
-| Risk | Mitigation |
-|---|---|
-| Fake listings | Verification, moderation, reports, duplicate checks |
-| Stale inventory | Expiry, reminders, seller confirmation |
-| Dealer resistance | Free onboarding, lead analytics, local outreach |
-| Low customer traffic | SEO, local community, WhatsApp sharing, partnerships |
-| Spam enquiries | Rate limits, CAPTCHA, OTP escalation |
-| Identity document exposure | Private storage, signed URLs, strict access, retention policy |
-| Poor search relevance | Curated locality master, PostgreSQL indexes, analytics |
-| Payment disputes | Server-side verification, idempotent webhooks, clear terms |
-| Single-person operations | Admin tools, queue dashboard, documented workflows |
-| Premature complexity | No microservices, no Kubernetes, no dedicated search engine initially |
+| Risk                                  | Mitigation                                                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Fake listings or impersonated sellers | Seller phone/identity review, dealer credential checks, listing-specific authority review, moderation and reports |
+| False duplicate matches               | Multi-signal candidate scoring, human review, authorized co-listing outcome, appeals and quality metrics          |
+| Stale inventory                       | Expiry, reminders, seller confirmation                                                                            |
+| Dealer resistance                     | Free onboarding, lead analytics, local outreach                                                                   |
+| Low customer traffic                  | SEO, local community, WhatsApp sharing, partnerships                                                              |
+| Spam enquiries                        | Rate limits, CAPTCHA, OTP escalation                                                                              |
+| Identity document exposure            | Private storage, signed URLs, strict access, retention policy                                                     |
+| Poor search relevance                 | Curated locality master, PostgreSQL indexes, analytics                                                            |
+| Traffic or inventory growth           | Stateless replicas, load testing, database pooling/read replicas and measured search-engine migration gates     |
+| Zone/region outage                    | Multi-zone enterprise topology, point-in-time recovery, replicated backups and scheduled recovery exercises     |
+| Unbounded analytics/event growth      | Time partitioning, retention limits, aggregation and storage/queue monitoring                                    |
+| Payment disputes                      | Server-side verification, idempotent webhooks, clear terms                                                        |
+| Single-person operations              | Admin tools, queue dashboard, documented workflows                                                                |
+| Premature complexity                  | No microservices, no Kubernetes, no dedicated search engine initially                                             |
 
 ---
 
@@ -1331,8 +1740,8 @@ Property discovery is search-engine dependent.
 Build the product in vertical slices rather than creating every module's CRUD in isolation:
 
 1. Authentication → profile → role authorization.
-2. Verification submission → admin review → verified badge.
-3. Listing draft → image upload → moderation → published listing.
+2. Seller identity/business submission → admin review → scoped verification status.
+3. Listing draft → listing-authority evidence → duplicate checks → moderation → published listing.
 4. Public search → listing detail → contact reveal → enquiry.
 5. Seller dashboard → enquiry management → sold/rented/expiry.
 6. Service provider profile → categories → services → public discovery.
@@ -1356,8 +1765,9 @@ Build a **Pathankot-first property and services marketplace** using:
 - Cloudflare R2 (or equivalent object storage)
 - Resend
 - Razorpay when monetization begins
-- Docker + GitHub Actions
-- Cloudflare + reverse proxy + VPS/managed database
+- Docker + GitHub Actions with managed container/VM compute
+- Managed PostgreSQL HA, managed Redis HA, CDN/WAF and monitored object storage for enterprise production
+- A VPS is acceptable only for a cost-limited pilot with its availability and recovery limits documented
 
 The biggest product differentiator should not initially be the number of features. It should be **trustworthy local inventory, verified sellers, accurate localities, fresh listings and high-quality enquiries**.
 
