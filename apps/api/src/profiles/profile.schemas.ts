@@ -1,0 +1,42 @@
+import { z } from "zod";
+
+const usernameSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(80)
+  .regex(/^[a-zA-Z0-9._-]+$/);
+const languageSchema = z.enum(["EN", "HI", "PA"]);
+
+export const createProfileSchema = z.object({
+  username: usernameSchema,
+  fullName: z.string().trim().min(1).max(160),
+  profileImageKey: z.string().trim().min(1).max(512).nullable().optional(),
+  bio: z.string().trim().max(2000).nullable().optional(),
+  countryCode: z.string().trim().length(2).toUpperCase(),
+  countryName: z.string().trim().min(1).max(120),
+  stateCode: z.string().trim().min(1).max(12),
+  stateName: z.string().trim().min(1).max(120),
+  cityName: z.string().trim().min(1).max(120),
+  businessName: z.string().trim().max(200).nullable().optional(),
+  businessType: z.string().trim().max(120).nullable().optional(),
+  preferredLanguage: languageSchema.optional(),
+});
+
+export const updateProfileSchema = createProfileSchema
+  .omit({ username: true })
+  .partial()
+  .extend({
+    username: usernameSchema.optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one profile field must be provided",
+  });
+
+export const activateCapabilitySchema = z.object({
+  capability: z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"]),
+});
+
+export type CreateProfileInput = z.infer<typeof createProfileSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type CapabilityInput = z.infer<typeof activateCapabilitySchema>;

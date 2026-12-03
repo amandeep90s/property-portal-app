@@ -1,0 +1,1271 @@
+-- CreateExtension
+CREATE EXTENSION IF NOT EXISTS "postgis";
+
+-- CreateEnum
+CREATE TYPE "user_status" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED');
+
+-- CreateEnum
+CREATE TYPE "user_role" AS ENUM ('OWNER', 'DEALER', 'SERVICE_PROVIDER', 'ADMIN');
+
+-- CreateEnum
+CREATE TYPE "preferred_language" AS ENUM ('EN', 'HI', 'PA');
+
+-- CreateEnum
+CREATE TYPE "admin_permission" AS ENUM ('USER_SUPPORT', 'LISTING_MODERATION', 'SELLER_VERIFICATION', 'PRIVACY_REVIEW', 'BILLING', 'CONFIGURATION', 'AUDIT_READ');
+
+-- CreateEnum
+CREATE TYPE "admin_scope_type" AS ENUM ('GLOBAL', 'CITY');
+
+-- CreateEnum
+CREATE TYPE "verification_type" AS ENUM ('IDENTITY', 'DEALER_BUSINESS', 'RERA_AGENT_REGISTRATION');
+
+-- CreateEnum
+CREATE TYPE "verification_status" AS ENUM ('NOT_SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'VERIFIED', 'REJECTED', 'EXPIRED');
+
+-- CreateEnum
+CREATE TYPE "verification_document_type" AS ENUM ('PAN', 'VOTER_ID', 'DRIVING_LICENCE', 'PASSPORT', 'BUSINESS_REGISTRATION', 'RERA_CERTIFICATE', 'PROPERTY_TAX_RECORD', 'UTILITY_BILL', 'SALE_DEED_EXCERPT', 'ALLOTMENT_LETTER', 'OWNER_AUTHORIZATION', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "listing_authority_type" AS ENUM ('OWNER', 'AUTHORIZED_REPRESENTATIVE', 'AUTHORIZED_DEALER');
+
+-- CreateEnum
+CREATE TYPE "listing_authorization_status" AS ENUM ('PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'REVOKED', 'EXPIRED');
+
+-- CreateEnum
+CREATE TYPE "property_purpose" AS ENUM ('SALE', 'RENT', 'LEASE', 'PG');
+
+-- CreateEnum
+CREATE TYPE "area_unit" AS ENUM ('SQFT', 'SQYD', 'SQM', 'MARLA', 'KANAL', 'ACRE');
+
+-- CreateEnum
+CREATE TYPE "area_basis" AS ENUM ('CARPET', 'BUILT_UP', 'SUPER_BUILT_UP', 'PLOT', 'UNSPECIFIED');
+
+-- CreateEnum
+CREATE TYPE "price_type" AS ENUM ('TOTAL', 'MONTHLY', 'YEARLY', 'PER_UNIT', 'PER_BED_MONTH', 'PER_ROOM_MONTH');
+
+-- CreateEnum
+CREATE TYPE "furnishing" AS ENUM ('UNFURNISHED', 'SEMI_FURNISHED', 'FURNISHED', 'NOT_APPLICABLE');
+
+-- CreateEnum
+CREATE TYPE "listing_status" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'PAUSED', 'SOLD', 'RENTED', 'LEASED', 'EXPIRED', 'ARCHIVED');
+
+-- CreateEnum
+CREATE TYPE "brokerage_disclosure" AS ENUM ('NONE', 'AMOUNT', 'NEGOTIABLE', 'UNKNOWN');
+
+-- CreateEnum
+CREATE TYPE "pg_price_basis" AS ENUM ('PER_BED', 'PER_ROOM', 'WHOLE_PROPERTY');
+
+-- CreateEnum
+CREATE TYPE "pg_meals" AS ENUM ('INCLUDED', 'OPTIONAL', 'NOT_PROVIDED', 'UNKNOWN');
+
+-- CreateEnum
+CREATE TYPE "facing_direction" AS ENUM ('NORTH', 'NORTH_EAST', 'EAST', 'SOUTH_EAST', 'SOUTH', 'SOUTH_WEST', 'WEST', 'NORTH_WEST', 'OTHER', 'UNKNOWN');
+
+-- CreateEnum
+CREATE TYPE "possession_status" AS ENUM ('READY_TO_MOVE', 'UNDER_CONSTRUCTION', 'NEW_LAUNCH', 'RESALE', 'OTHER', 'UNKNOWN');
+
+-- CreateEnum
+CREATE TYPE "duplicate_review_status" AS ENUM ('PENDING', 'DUPLICATE', 'NOT_DUPLICATE', 'AUTHORIZED_CO_LISTING');
+
+-- CreateEnum
+CREATE TYPE "enquiry_response_status" AS ENUM ('NEW', 'CONTACTED', 'VIEWING_ARRANGED', 'CLOSED', 'SPAM');
+
+-- CreateEnum
+CREATE TYPE "alert_frequency" AS ENUM ('OFF', 'DAILY', 'WEEKLY');
+
+-- CreateEnum
+CREATE TYPE "viewing_request_status" AS ENUM ('REQUESTED', 'CONFIRMED', 'DECLINED', 'CANCELLED', 'COMPLETED');
+
+-- CreateEnum
+CREATE TYPE "privacy_request_type" AS ENUM ('ACCESS', 'CORRECTION', 'DELETION', 'CONSENT_WITHDRAWAL', 'GRIEVANCE');
+
+-- CreateEnum
+CREATE TYPE "privacy_request_status" AS ENUM ('OPEN', 'IN_REVIEW', 'COMPLETED', 'REJECTED');
+
+-- CreateEnum
+CREATE TYPE "review_status" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'HIDDEN');
+
+-- CreateEnum
+CREATE TYPE "review_context_type" AS ENUM ('USER', 'LISTING', 'SERVICE');
+
+-- CreateEnum
+CREATE TYPE "service_price_type" AS ENUM ('FIXED', 'STARTING_AT', 'QUOTE', 'HOURLY', 'DAILY');
+
+-- CreateEnum
+CREATE TYPE "service_status" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'ARCHIVED');
+
+-- CreateEnum
+CREATE TYPE "report_target_type" AS ENUM ('USER', 'LISTING', 'REVIEW', 'SERVICE');
+
+-- CreateEnum
+CREATE TYPE "report_reason" AS ENUM ('SPAM', 'SCAM', 'INACCURATE_INFORMATION', 'DUPLICATE_LISTING', 'HARASSMENT', 'PROHIBITED_CONTENT', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "report_status" AS ENUM ('OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED');
+
+-- CreateEnum
+CREATE TYPE "notification_channel" AS ENUM ('EMAIL', 'WHATSAPP', 'IN_APP');
+
+-- CreateEnum
+CREATE TYPE "notification_status" AS ENUM ('PENDING', 'SENT', 'FAILED');
+
+-- CreateEnum
+CREATE TYPE "payment_provider" AS ENUM ('RAZORPAY', 'CASHFREE', 'PHONEPE', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "payment_status" AS ENUM ('PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'PARTIALLY_REFUNDED', 'REFUNDED');
+
+-- CreateEnum
+CREATE TYPE "payment_purpose" AS ENUM ('LISTING_PROMOTION', 'SUBSCRIPTION', 'SERVICE_PROVIDER_PLAN', 'LEAD_CREDIT', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "billing_period" AS ENUM ('MONTHLY', 'QUARTERLY', 'YEARLY', 'ONE_TIME');
+
+-- CreateEnum
+CREATE TYPE "subscription_status" AS ENUM ('PENDING', 'ACTIVE', 'PAUSED', 'CANCELLED', 'EXPIRED', 'PAST_DUE');
+
+-- CreateEnum
+CREATE TYPE "promotion_type" AS ENUM ('FEATURED', 'BOOSTED', 'SPONSORED');
+
+-- CreateEnum
+CREATE TYPE "promotion_status" AS ENUM ('PENDING', 'SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'FAILED');
+
+-- CreateEnum
+CREATE TYPE "refund_status" AS ENUM ('PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED');
+
+-- CreateEnum
+CREATE TYPE "otp_purpose" AS ENUM ('PHONE_VERIFICATION', 'LOGIN', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "otp_provider" AS ENUM ('SMS', 'VOICE', 'WHATSAPP', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "otp_status" AS ENUM ('PENDING', 'VERIFIED', 'EXPIRED', 'FAILED', 'LOCKED');
+
+-- CreateEnum
+CREATE TYPE "auth_token_purpose" AS ENUM ('EMAIL_VERIFICATION', 'PASSWORD_RESET');
+
+-- CreateTable
+CREATE TABLE "users" (
+    "id" UUID NOT NULL,
+    "email" VARCHAR(320),
+    "phone" VARCHAR(32),
+    "password_hash" VARCHAR(255),
+    "status" "user_status" NOT NULL DEFAULT 'PENDING',
+    "email_verified_at" TIMESTAMPTZ(6),
+    "phone_verified_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "deleted_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "user_roles" (
+    "user_id" UUID NOT NULL,
+    "role" "user_role" NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "user_roles_pkey" PRIMARY KEY ("user_id","role")
+);
+
+-- CreateTable
+CREATE TABLE "admin_access_scopes" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "permission" "admin_permission" NOT NULL,
+    "scope_type" "admin_scope_type" NOT NULL,
+    "country_code" CHAR(2),
+    "state_code" VARCHAR(12),
+    "city_name" VARCHAR(120),
+    "granted_by" UUID NOT NULL,
+    "expires_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "admin_access_scopes_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "admin_invitations" (
+    "id" UUID NOT NULL,
+    "email" VARCHAR(320) NOT NULL,
+    "token_hash" VARCHAR(255) NOT NULL,
+    "invited_by" UUID NOT NULL,
+    "accepted_by" UUID,
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "accepted_at" TIMESTAMPTZ(6),
+    "revoked_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "admin_invitations_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "admin_mfa_credentials" (
+    "user_id" UUID NOT NULL,
+    "secret_ciphertext" TEXT NOT NULL,
+    "enabled_at" TIMESTAMPTZ(6),
+    "last_used_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "admin_mfa_credentials_pkey" PRIMARY KEY ("user_id")
+);
+
+-- CreateTable
+CREATE TABLE "admin_mfa_recovery_codes" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "token_hash" VARCHAR(255) NOT NULL,
+    "used_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "admin_mfa_recovery_codes_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "user_profiles" (
+    "user_id" UUID NOT NULL,
+    "username" VARCHAR(80) NOT NULL,
+    "full_name" VARCHAR(160) NOT NULL,
+    "profile_image_key" VARCHAR(512),
+    "bio" TEXT,
+    "address" TEXT,
+    "country_code" CHAR(2) NOT NULL,
+    "country_name" VARCHAR(120) NOT NULL,
+    "state_code" VARCHAR(12) NOT NULL,
+    "state_name" VARCHAR(120) NOT NULL,
+    "city_name" VARCHAR(120) NOT NULL,
+    "locality_id" UUID,
+    "business_name" VARCHAR(200),
+    "business_type" VARCHAR(120),
+    "business_registration_reference" VARCHAR(160),
+    "latitude" DECIMAL(9,6),
+    "longitude" DECIMAL(9,6),
+    "preferred_language" "preferred_language" NOT NULL DEFAULT 'EN',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "user_profiles_pkey" PRIMARY KEY ("user_id")
+);
+
+-- CreateTable
+CREATE TABLE "user_verifications" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "verification_type" "verification_type" NOT NULL,
+    "status" "verification_status" NOT NULL DEFAULT 'PENDING',
+    "submitted_at" TIMESTAMPTZ(6),
+    "reviewed_at" TIMESTAMPTZ(6),
+    "reviewed_by" UUID,
+    "rejection_reason" TEXT,
+    "expires_at" TIMESTAMPTZ(6),
+    "business_type" VARCHAR(120),
+    "registry_name" VARCHAR(160),
+    "registry_reference" VARCHAR(160),
+    "registry_result" VARCHAR(160),
+    "consent_at" TIMESTAMPTZ(6),
+    "consent_notice_version" VARCHAR(80),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "user_verifications_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "verification_documents" (
+    "id" UUID NOT NULL,
+    "verification_id" UUID,
+    "listing_authorization_id" UUID,
+    "document_type" "verification_document_type" NOT NULL,
+    "storage_key" VARCHAR(512) NOT NULL,
+    "original_filename" VARCHAR(255) NOT NULL,
+    "mime_type" VARCHAR(160) NOT NULL,
+    "file_size" BIGINT NOT NULL,
+    "document_number_encrypted" TEXT,
+    "uploaded_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "verification_documents_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_authorizations" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "submitter_user_id" UUID NOT NULL,
+    "authority_type" "listing_authority_type" NOT NULL,
+    "status" "listing_authorization_status" NOT NULL DEFAULT 'PENDING',
+    "reviewed_by" UUID,
+    "reviewed_at" TIMESTAMPTZ(6),
+    "expires_at" TIMESTAMPTZ(6),
+    "owner_confirmation_at" TIMESTAMPTZ(6),
+    "rejection_reason" TEXT,
+    "consent_at" TIMESTAMPTZ(6),
+    "consent_notice_version" VARCHAR(80),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "listing_authorizations_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "localities" (
+    "id" UUID NOT NULL,
+    "country_code" CHAR(2) NOT NULL,
+    "state_code" VARCHAR(12) NOT NULL,
+    "city_name" VARCHAR(120) NOT NULL,
+    "name" VARCHAR(160) NOT NULL,
+    "slug" VARCHAR(180) NOT NULL,
+    "aliases" JSONB NOT NULL DEFAULT '[]',
+    "postal_code" VARCHAR(20),
+    "latitude" DECIMAL(9,6),
+    "longitude" DECIMAL(9,6),
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "localities_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "property_types" (
+    "id" UUID NOT NULL,
+    "name" VARCHAR(120) NOT NULL,
+    "slug" VARCHAR(120) NOT NULL,
+    "attributes_schema" JSONB NOT NULL DEFAULT '{}',
+    "sort_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "property_types_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "property_type_purposes" (
+    "property_type_id" UUID NOT NULL,
+    "purpose" "property_purpose" NOT NULL,
+
+    CONSTRAINT "property_type_purposes_pkey" PRIMARY KEY ("property_type_id","purpose")
+);
+
+-- CreateTable
+CREATE TABLE "listings" (
+    "id" UUID NOT NULL,
+    "seller_user_id" UUID NOT NULL,
+    "title" VARCHAR(240) NOT NULL,
+    "slug" VARCHAR(240) NOT NULL,
+    "description" TEXT NOT NULL,
+    "purpose" "property_purpose" NOT NULL,
+    "property_type_id" UUID NOT NULL,
+    "country_code" CHAR(2) NOT NULL,
+    "country_name" VARCHAR(120) NOT NULL,
+    "state_code" VARCHAR(12) NOT NULL,
+    "state_name" VARCHAR(120) NOT NULL,
+    "city_name" VARCHAR(120) NOT NULL,
+    "locality_id" UUID,
+    "address" TEXT,
+    "location" geography(Point, 4326),
+    "price" BIGINT,
+    "price_type" "price_type" NOT NULL,
+    "negotiable" BOOLEAN NOT NULL DEFAULT false,
+    "area_value" DECIMAL(14,2),
+    "area_unit" "area_unit",
+    "area_basis" "area_basis" NOT NULL DEFAULT 'UNSPECIFIED',
+    "area_sqm_normalized" DECIMAL(14,4),
+    "bedrooms" INTEGER,
+    "bathrooms" INTEGER,
+    "furnishing" "furnishing",
+    "status" "listing_status" NOT NULL DEFAULT 'DRAFT',
+    "published_at" TIMESTAMPTZ(6),
+    "expires_at" TIMESTAMPTZ(6),
+    "last_confirmed_available_at" TIMESTAMPTZ(6),
+    "sold_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "deleted_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "listings_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "property_details" (
+    "listing_id" UUID NOT NULL,
+    "availability_date" DATE,
+    "deposit_amount_inr" BIGINT,
+    "maintenance_amount_inr" BIGINT,
+    "maintenance_included" BOOLEAN,
+    "brokerage_amount_inr" BIGINT,
+    "brokerage_disclosure" "brokerage_disclosure" NOT NULL DEFAULT 'UNKNOWN',
+    "pg_price_basis" "pg_price_basis",
+    "pg_sharing_capacity" INTEGER,
+    "pg_meals" "pg_meals",
+    "tenant_preferences" JSONB,
+    "rera_registration_number" VARCHAR(100),
+    "plot_dimensions" VARCHAR(120),
+    "facing" "facing_direction",
+    "road_width" DECIMAL(10,2),
+    "floor_number" INTEGER,
+    "total_floors" INTEGER,
+    "construction_year" INTEGER,
+    "possession_status" "possession_status",
+    "parking" BOOLEAN,
+    "gated_community" BOOLEAN,
+    "additional_attributes" JSONB NOT NULL DEFAULT '{}',
+
+    CONSTRAINT "property_details_pkey" PRIMARY KEY ("listing_id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_images" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "storage_key" VARCHAR(512) NOT NULL,
+    "sort_order" INTEGER NOT NULL DEFAULT 0,
+    "is_cover" BOOLEAN NOT NULL DEFAULT false,
+    "width" INTEGER,
+    "height" INTEGER,
+    "perceptual_hash" VARCHAR(128),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "listing_images_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_duplicate_candidates" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "candidate_listing_id" UUID NOT NULL,
+    "similarity_score" DECIMAL(5,4) NOT NULL,
+    "matched_signals" JSONB NOT NULL DEFAULT '{}',
+    "review_status" "duplicate_review_status" NOT NULL DEFAULT 'PENDING',
+    "reviewed_by" UUID,
+    "review_reason" TEXT,
+    "reviewed_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "listing_duplicate_candidates_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_features" (
+    "id" UUID NOT NULL,
+    "name" VARCHAR(120) NOT NULL,
+    "slug" VARCHAR(120) NOT NULL,
+    "category" VARCHAR(100),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "listing_features_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_feature_values" (
+    "listing_id" UUID NOT NULL,
+    "feature_id" UUID NOT NULL,
+
+    CONSTRAINT "listing_feature_values_pkey" PRIMARY KEY ("listing_id","feature_id")
+);
+
+-- CreateTable
+CREATE TABLE "enquiries" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "seller_user_id" UUID NOT NULL,
+    "customer_user_id" UUID,
+    "customer_name" VARCHAR(160) NOT NULL,
+    "customer_phone" VARCHAR(32) NOT NULL,
+    "customer_email" VARCHAR(320),
+    "message" TEXT,
+    "consent" BOOLEAN NOT NULL,
+    "consent_at" TIMESTAMPTZ(6) NOT NULL,
+    "consent_notice_version" VARCHAR(80) NOT NULL,
+    "marketing_opt_in" BOOLEAN NOT NULL DEFAULT false,
+    "marketing_opt_in_at" TIMESTAMPTZ(6),
+    "contact_revealed_at" TIMESTAMPTZ(6),
+    "seller_response_status" "enquiry_response_status" NOT NULL DEFAULT 'NEW',
+    "source" VARCHAR(80) NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "enquiries_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "listing_views" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "user_id" UUID,
+    "anonymous_id" VARCHAR(128),
+    "session_id" VARCHAR(128),
+    "source" VARCHAR(80),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "listing_views_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "saved_listings" (
+    "user_id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "saved_listings_pkey" PRIMARY KEY ("user_id","listing_id")
+);
+
+-- CreateTable
+CREATE TABLE "saved_searches" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "criteria" JSONB NOT NULL,
+    "alert_frequency" "alert_frequency" NOT NULL DEFAULT 'OFF',
+    "last_notified_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "saved_searches_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "viewing_requests" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "customer_user_id" UUID,
+    "seller_user_id" UUID NOT NULL,
+    "requested_time_windows" JSONB NOT NULL,
+    "status" "viewing_request_status" NOT NULL DEFAULT 'REQUESTED',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "viewing_requests_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "privacy_requests" (
+    "id" UUID NOT NULL,
+    "user_id" UUID,
+    "request_type" "privacy_request_type" NOT NULL,
+    "status" "privacy_request_status" NOT NULL DEFAULT 'OPEN',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolved_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "privacy_requests_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "reviews" (
+    "id" UUID NOT NULL,
+    "reviewer_user_id" UUID NOT NULL,
+    "reviewed_user_id" UUID NOT NULL,
+    "context_type" "review_context_type" NOT NULL,
+    "context_id" UUID NOT NULL,
+    "listing_id" UUID,
+    "service_id" UUID,
+    "rating" SMALLINT NOT NULL,
+    "review" TEXT,
+    "status" "review_status" NOT NULL DEFAULT 'PENDING',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "service_categories" (
+    "id" UUID NOT NULL,
+    "name" VARCHAR(120) NOT NULL,
+    "slug" VARCHAR(120) NOT NULL,
+    "icon" VARCHAR(160),
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "service_categories_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "services" (
+    "id" UUID NOT NULL,
+    "provider_user_id" UUID NOT NULL,
+    "category_id" UUID NOT NULL,
+    "title" VARCHAR(200) NOT NULL,
+    "description" TEXT NOT NULL,
+    "price_type" "service_price_type" NOT NULL,
+    "starting_price" BIGINT,
+    "service_area" JSONB NOT NULL,
+    "status" "service_status" NOT NULL DEFAULT 'DRAFT',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "deleted_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "services_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "reports" (
+    "id" UUID NOT NULL,
+    "reporter_user_id" UUID,
+    "target_type" "report_target_type" NOT NULL,
+    "target_id" UUID NOT NULL,
+    "reason" "report_reason" NOT NULL,
+    "description" TEXT,
+    "status" "report_status" NOT NULL DEFAULT 'OPEN',
+    "reviewed_by" UUID,
+    "reviewed_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "reports_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "notifications" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "channel" "notification_channel" NOT NULL,
+    "type" VARCHAR(120) NOT NULL,
+    "payload" JSONB NOT NULL,
+    "status" "notification_status" NOT NULL DEFAULT 'PENDING',
+    "sent_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "audit_logs" (
+    "id" UUID NOT NULL,
+    "actor_user_id" UUID,
+    "action" VARCHAR(120) NOT NULL,
+    "entity_type" VARCHAR(120) NOT NULL,
+    "entity_id" UUID,
+    "metadata" JSONB NOT NULL DEFAULT '{}',
+    "ip_address" INET,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "audit_logs_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "outbox_events" (
+    "id" UUID NOT NULL,
+    "aggregate_type" VARCHAR(120) NOT NULL,
+    "aggregate_id" UUID NOT NULL,
+    "event_type" VARCHAR(160) NOT NULL,
+    "payload" JSONB NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "available_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "attempt_count" INTEGER NOT NULL DEFAULT 0,
+    "processed_at" TIMESTAMPTZ(6),
+    "last_error_code" VARCHAR(120),
+
+    CONSTRAINT "outbox_events_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "idempotency_keys" (
+    "id" UUID NOT NULL,
+    "actor_user_id" UUID,
+    "scope_hash" VARCHAR(128) NOT NULL,
+    "key_hash" VARCHAR(128) NOT NULL,
+    "operation" VARCHAR(160) NOT NULL,
+    "response_reference" VARCHAR(512),
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "idempotency_keys_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "plans" (
+    "id" UUID NOT NULL,
+    "name" VARCHAR(120) NOT NULL,
+    "price_paise" BIGINT NOT NULL,
+    "currency" CHAR(3) NOT NULL DEFAULT 'INR',
+    "billing_period" "billing_period" NOT NULL,
+    "listing_limit" INTEGER,
+    "featured_credits" INTEGER NOT NULL DEFAULT 0,
+    "features" JSONB NOT NULL DEFAULT '{}',
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "plans_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "subscriptions" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "plan_id" UUID NOT NULL,
+    "status" "subscription_status" NOT NULL DEFAULT 'PENDING',
+    "starts_at" TIMESTAMPTZ(6),
+    "ends_at" TIMESTAMPTZ(6),
+    "provider_subscription_id" VARCHAR(200),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "subscriptions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "promotions" (
+    "id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "promotion_type" "promotion_type" NOT NULL,
+    "starts_at" TIMESTAMPTZ(6) NOT NULL,
+    "ends_at" TIMESTAMPTZ(6) NOT NULL,
+    "status" "promotion_status" NOT NULL DEFAULT 'PENDING',
+    "payment_id" UUID,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "promotions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payments" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "subscription_id" UUID,
+    "provider" "payment_provider" NOT NULL,
+    "provider_order_id" VARCHAR(200) NOT NULL,
+    "provider_payment_id" VARCHAR(200),
+    "amount_paise" BIGINT NOT NULL,
+    "fee_paise" BIGINT,
+    "currency" CHAR(3) NOT NULL DEFAULT 'INR',
+    "status" "payment_status" NOT NULL DEFAULT 'PENDING',
+    "purpose" "payment_purpose" NOT NULL,
+    "metadata" JSONB NOT NULL DEFAULT '{}',
+    "paid_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payments_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "refunds" (
+    "id" UUID NOT NULL,
+    "payment_id" UUID NOT NULL,
+    "provider_refund_id" VARCHAR(200),
+    "amount_paise" BIGINT NOT NULL,
+    "status" "refund_status" NOT NULL DEFAULT 'PENDING',
+    "reason" TEXT,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "refunds_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "otp_requests" (
+    "id" UUID NOT NULL,
+    "user_id" UUID,
+    "phone" VARCHAR(32) NOT NULL,
+    "purpose" "otp_purpose" NOT NULL,
+    "provider" "otp_provider" NOT NULL,
+    "status" "otp_status" NOT NULL DEFAULT 'PENDING',
+    "code_hash" VARCHAR(255),
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "attempt_count" INTEGER NOT NULL DEFAULT 0,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "verified_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "otp_requests_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "refresh_tokens" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "token_hash" VARCHAR(255) NOT NULL,
+    "device_label" VARCHAR(160),
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "revoked_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "refresh_tokens_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "auth_tokens" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "purpose" "auth_token_purpose" NOT NULL,
+    "token_hash" VARCHAR(255) NOT NULL,
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "consumed_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "auth_tokens_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_phone_key" ON "users"("phone");
+
+-- CreateIndex
+CREATE INDEX "user_roles_role_idx" ON "user_roles"("role");
+
+-- CreateIndex
+CREATE INDEX "admin_access_scopes_user_id_permission_expires_at_idx" ON "admin_access_scopes"("user_id", "permission", "expires_at");
+
+-- CreateIndex
+CREATE INDEX "admin_access_scopes_scope_type_country_code_state_code_city_idx" ON "admin_access_scopes"("scope_type", "country_code", "state_code", "city_name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "admin_invitations_token_hash_key" ON "admin_invitations"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "admin_invitations_email_expires_at_idx" ON "admin_invitations"("email", "expires_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "admin_mfa_recovery_codes_user_id_token_hash_key" ON "admin_mfa_recovery_codes"("user_id", "token_hash");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "user_profiles_username_key" ON "user_profiles"("username");
+
+-- CreateIndex
+CREATE INDEX "user_profiles_country_code_state_code_city_name_idx" ON "user_profiles"("country_code", "state_code", "city_name");
+
+-- CreateIndex
+CREATE INDEX "user_profiles_locality_id_idx" ON "user_profiles"("locality_id");
+
+-- CreateIndex
+CREATE INDEX "user_verifications_user_id_verification_type_created_at_idx" ON "user_verifications"("user_id", "verification_type", "created_at");
+
+-- CreateIndex
+CREATE INDEX "user_verifications_status_expires_at_idx" ON "user_verifications"("status", "expires_at");
+
+-- CreateIndex
+CREATE INDEX "user_verifications_reviewed_by_reviewed_at_idx" ON "user_verifications"("reviewed_by", "reviewed_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "verification_documents_storage_key_key" ON "verification_documents"("storage_key");
+
+-- CreateIndex
+CREATE INDEX "verification_documents_verification_id_idx" ON "verification_documents"("verification_id");
+
+-- CreateIndex
+CREATE INDEX "verification_documents_listing_authorization_id_idx" ON "verification_documents"("listing_authorization_id");
+
+-- CreateIndex
+CREATE INDEX "listing_authorizations_listing_id_status_created_at_idx" ON "listing_authorizations"("listing_id", "status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_authorizations_submitter_user_id_created_at_idx" ON "listing_authorizations"("submitter_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_authorizations_reviewed_by_reviewed_at_idx" ON "listing_authorizations"("reviewed_by", "reviewed_at");
+
+-- CreateIndex
+CREATE INDEX "localities_country_code_state_code_city_name_is_active_idx" ON "localities"("country_code", "state_code", "city_name", "is_active");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "localities_country_code_state_code_city_name_slug_key" ON "localities"("country_code", "state_code", "city_name", "slug");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "property_types_slug_key" ON "property_types"("slug");
+
+-- CreateIndex
+CREATE INDEX "property_types_is_active_sort_order_idx" ON "property_types"("is_active", "sort_order");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listings_slug_key" ON "listings"("slug");
+
+-- CreateIndex
+CREATE INDEX "listings_status_purpose_property_type_id_city_name_idx" ON "listings"("status", "purpose", "property_type_id", "city_name");
+
+-- CreateIndex
+CREATE INDEX "listings_status_country_code_state_code_city_name_idx" ON "listings"("status", "country_code", "state_code", "city_name");
+
+-- CreateIndex
+CREATE INDEX "listings_status_locality_id_price_idx" ON "listings"("status", "locality_id", "price");
+
+-- CreateIndex
+CREATE INDEX "listings_status_created_at_idx" ON "listings"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listings_seller_user_id_status_idx" ON "listings"("seller_user_id", "status");
+
+-- CreateIndex
+CREATE INDEX "listings_expires_at_status_idx" ON "listings"("expires_at", "status");
+
+-- CreateIndex
+CREATE INDEX "listing_images_listing_id_is_cover_idx" ON "listing_images"("listing_id", "is_cover");
+
+-- CreateIndex
+CREATE INDEX "listing_images_perceptual_hash_idx" ON "listing_images"("perceptual_hash");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_images_listing_id_sort_order_key" ON "listing_images"("listing_id", "sort_order");
+
+-- CreateIndex
+CREATE INDEX "listing_duplicate_candidates_review_status_created_at_idx" ON "listing_duplicate_candidates"("review_status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_duplicate_candidates_candidate_listing_id_idx" ON "listing_duplicate_candidates"("candidate_listing_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_duplicate_candidates_listing_id_candidate_listing_i_key" ON "listing_duplicate_candidates"("listing_id", "candidate_listing_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_features_slug_key" ON "listing_features"("slug");
+
+-- CreateIndex
+CREATE INDEX "listing_feature_values_feature_id_listing_id_idx" ON "listing_feature_values"("feature_id", "listing_id");
+
+-- CreateIndex
+CREATE INDEX "enquiries_listing_id_created_at_idx" ON "enquiries"("listing_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "enquiries_seller_user_id_seller_response_status_created_at_idx" ON "enquiries"("seller_user_id", "seller_response_status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "enquiries_customer_user_id_created_at_idx" ON "enquiries"("customer_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "enquiries_customer_phone_created_at_idx" ON "enquiries"("customer_phone", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_views_listing_id_created_at_idx" ON "listing_views"("listing_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_views_user_id_created_at_idx" ON "listing_views"("user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_views_created_at_idx" ON "listing_views"("created_at");
+
+-- CreateIndex
+CREATE INDEX "saved_listings_listing_id_idx" ON "saved_listings"("listing_id");
+
+-- CreateIndex
+CREATE INDEX "saved_searches_user_id_alert_frequency_idx" ON "saved_searches"("user_id", "alert_frequency");
+
+-- CreateIndex
+CREATE INDEX "viewing_requests_seller_user_id_status_created_at_idx" ON "viewing_requests"("seller_user_id", "status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "viewing_requests_customer_user_id_created_at_idx" ON "viewing_requests"("customer_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "viewing_requests_listing_id_status_idx" ON "viewing_requests"("listing_id", "status");
+
+-- CreateIndex
+CREATE INDEX "privacy_requests_status_created_at_idx" ON "privacy_requests"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "privacy_requests_user_id_created_at_idx" ON "privacy_requests"("user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "reviews_reviewed_user_id_status_created_at_idx" ON "reviews"("reviewed_user_id", "status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "reviews_listing_id_status_idx" ON "reviews"("listing_id", "status");
+
+-- CreateIndex
+CREATE INDEX "reviews_service_id_status_idx" ON "reviews"("service_id", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "reviews_reviewer_user_id_context_type_context_id_key" ON "reviews"("reviewer_user_id", "context_type", "context_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "service_categories_slug_key" ON "service_categories"("slug");
+
+-- CreateIndex
+CREATE INDEX "service_categories_is_active_name_idx" ON "service_categories"("is_active", "name");
+
+-- CreateIndex
+CREATE INDEX "services_provider_user_id_status_idx" ON "services"("provider_user_id", "status");
+
+-- CreateIndex
+CREATE INDEX "services_category_id_status_idx" ON "services"("category_id", "status");
+
+-- CreateIndex
+CREATE INDEX "reports_target_type_target_id_idx" ON "reports"("target_type", "target_id");
+
+-- CreateIndex
+CREATE INDEX "reports_status_created_at_idx" ON "reports"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "reports_reporter_user_id_created_at_idx" ON "reports"("reporter_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "notifications_user_id_status_created_at_idx" ON "notifications"("user_id", "status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "notifications_status_created_at_idx" ON "notifications"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "audit_logs_actor_user_id_created_at_idx" ON "audit_logs"("actor_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "audit_logs_entity_type_entity_id_created_at_idx" ON "audit_logs"("entity_type", "entity_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "audit_logs_created_at_idx" ON "audit_logs"("created_at");
+
+-- CreateIndex
+CREATE INDEX "outbox_events_processed_at_available_at_idx" ON "outbox_events"("processed_at", "available_at");
+
+-- CreateIndex
+CREATE INDEX "outbox_events_aggregate_type_aggregate_id_created_at_idx" ON "outbox_events"("aggregate_type", "aggregate_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "idempotency_keys_expires_at_idx" ON "idempotency_keys"("expires_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "idempotency_keys_scope_hash_key_hash_key" ON "idempotency_keys"("scope_hash", "key_hash");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "plans_name_key" ON "plans"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "subscriptions_provider_subscription_id_key" ON "subscriptions"("provider_subscription_id");
+
+-- CreateIndex
+CREATE INDEX "subscriptions_user_id_status_ends_at_idx" ON "subscriptions"("user_id", "status", "ends_at");
+
+-- CreateIndex
+CREATE INDEX "subscriptions_plan_id_status_idx" ON "subscriptions"("plan_id", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "promotions_payment_id_key" ON "promotions"("payment_id");
+
+-- CreateIndex
+CREATE INDEX "promotions_listing_id_status_starts_at_ends_at_idx" ON "promotions"("listing_id", "status", "starts_at", "ends_at");
+
+-- CreateIndex
+CREATE INDEX "promotions_user_id_created_at_idx" ON "promotions"("user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payments_user_id_created_at_idx" ON "payments"("user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payments_status_created_at_idx" ON "payments"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payments_purpose_status_idx" ON "payments"("purpose", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payments_provider_provider_order_id_key" ON "payments"("provider", "provider_order_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payments_provider_provider_payment_id_key" ON "payments"("provider", "provider_payment_id");
+
+-- CreateIndex
+CREATE INDEX "refunds_status_created_at_idx" ON "refunds"("status", "created_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "refunds_payment_id_provider_refund_id_key" ON "refunds"("payment_id", "provider_refund_id");
+
+-- CreateIndex
+CREATE INDEX "otp_requests_phone_purpose_created_at_idx" ON "otp_requests"("phone", "purpose", "created_at");
+
+-- CreateIndex
+CREATE INDEX "otp_requests_user_id_purpose_status_idx" ON "otp_requests"("user_id", "purpose", "status");
+
+-- CreateIndex
+CREATE INDEX "otp_requests_status_expires_at_idx" ON "otp_requests"("status", "expires_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "refresh_tokens_token_hash_key" ON "refresh_tokens"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "refresh_tokens_user_id_expires_at_idx" ON "refresh_tokens"("user_id", "expires_at");
+
+-- CreateIndex
+CREATE INDEX "refresh_tokens_expires_at_revoked_at_idx" ON "refresh_tokens"("expires_at", "revoked_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "auth_tokens_token_hash_key" ON "auth_tokens"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "auth_tokens_user_id_purpose_expires_at_idx" ON "auth_tokens"("user_id", "purpose", "expires_at");
+
+-- AddForeignKey
+ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_access_scopes" ADD CONSTRAINT "admin_access_scopes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_access_scopes" ADD CONSTRAINT "admin_access_scopes_granted_by_fkey" FOREIGN KEY ("granted_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_invitations" ADD CONSTRAINT "admin_invitations_invited_by_fkey" FOREIGN KEY ("invited_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_invitations" ADD CONSTRAINT "admin_invitations_accepted_by_fkey" FOREIGN KEY ("accepted_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_mfa_credentials" ADD CONSTRAINT "admin_mfa_credentials_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_mfa_recovery_codes" ADD CONSTRAINT "admin_mfa_recovery_codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "admin_mfa_credentials"("user_id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_locality_id_fkey" FOREIGN KEY ("locality_id") REFERENCES "localities"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_verifications" ADD CONSTRAINT "user_verifications_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_verifications" ADD CONSTRAINT "user_verifications_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "verification_documents" ADD CONSTRAINT "verification_documents_verification_id_fkey" FOREIGN KEY ("verification_id") REFERENCES "user_verifications"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "verification_documents" ADD CONSTRAINT "verification_documents_listing_authorization_id_fkey" FOREIGN KEY ("listing_authorization_id") REFERENCES "listing_authorizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_authorizations" ADD CONSTRAINT "listing_authorizations_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_authorizations" ADD CONSTRAINT "listing_authorizations_submitter_user_id_fkey" FOREIGN KEY ("submitter_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_authorizations" ADD CONSTRAINT "listing_authorizations_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "property_type_purposes" ADD CONSTRAINT "property_type_purposes_property_type_id_fkey" FOREIGN KEY ("property_type_id") REFERENCES "property_types"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listings" ADD CONSTRAINT "listings_seller_user_id_fkey" FOREIGN KEY ("seller_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listings" ADD CONSTRAINT "listings_property_type_id_fkey" FOREIGN KEY ("property_type_id") REFERENCES "property_types"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listings" ADD CONSTRAINT "listings_locality_id_fkey" FOREIGN KEY ("locality_id") REFERENCES "localities"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "property_details" ADD CONSTRAINT "property_details_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_images" ADD CONSTRAINT "listing_images_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_candidates_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_candidates_candidate_listing_id_fkey" FOREIGN KEY ("candidate_listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_candidates_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_feature_values" ADD CONSTRAINT "listing_feature_values_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_feature_values" ADD CONSTRAINT "listing_feature_values_feature_id_fkey" FOREIGN KEY ("feature_id") REFERENCES "listing_features"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_seller_user_id_fkey" FOREIGN KEY ("seller_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_customer_user_id_fkey" FOREIGN KEY ("customer_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_views" ADD CONSTRAINT "listing_views_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_views" ADD CONSTRAINT "listing_views_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "saved_listings" ADD CONSTRAINT "saved_listings_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "saved_listings" ADD CONSTRAINT "saved_listings_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "saved_searches" ADD CONSTRAINT "saved_searches_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "viewing_requests" ADD CONSTRAINT "viewing_requests_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "viewing_requests" ADD CONSTRAINT "viewing_requests_customer_user_id_fkey" FOREIGN KEY ("customer_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "viewing_requests" ADD CONSTRAINT "viewing_requests_seller_user_id_fkey" FOREIGN KEY ("seller_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "privacy_requests" ADD CONSTRAINT "privacy_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reviews" ADD CONSTRAINT "reviews_reviewer_user_id_fkey" FOREIGN KEY ("reviewer_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reviews" ADD CONSTRAINT "reviews_reviewed_user_id_fkey" FOREIGN KEY ("reviewed_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reviews" ADD CONSTRAINT "reviews_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reviews" ADD CONSTRAINT "reviews_service_id_fkey" FOREIGN KEY ("service_id") REFERENCES "services"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "services" ADD CONSTRAINT "services_provider_user_id_fkey" FOREIGN KEY ("provider_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "services" ADD CONSTRAINT "services_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "service_categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reports" ADD CONSTRAINT "reports_reporter_user_id_fkey" FOREIGN KEY ("reporter_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reports" ADD CONSTRAINT "reports_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "notifications" ADD CONSTRAINT "notifications_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "idempotency_keys" ADD CONSTRAINT "idempotency_keys_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_plan_id_fkey" FOREIGN KEY ("plan_id") REFERENCES "plans"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "promotions" ADD CONSTRAINT "promotions_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "promotions" ADD CONSTRAINT "promotions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "promotions" ADD CONSTRAINT "promotions_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "payments"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payments" ADD CONSTRAINT "payments_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payments" ADD CONSTRAINT "payments_subscription_id_fkey" FOREIGN KEY ("subscription_id") REFERENCES "subscriptions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "payments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "otp_requests" ADD CONSTRAINT "otp_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "auth_tokens" ADD CONSTRAINT "auth_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

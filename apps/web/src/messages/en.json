@@ -9,5 +9,46 @@
   "Language": {
     "label": "Language",
     "error": "Could not save your language preference. Please try again."
+  },
+  "Auth": {
+    "brand": "Property Portal",
+    "email": "Email address",
+    "password": "Password",
+    "submitting": "Please wait...",
+    "requestFailed": "The request could not be completed. Please try again.",
+    "missingToken": "This link is incomplete or invalid. Request a new email and try again.",
+    "title": {
+      "login": "Welcome back",
+      "register": "Create your account",
+      "forgot": "Reset your password",
+      "reset": "Choose a new password",
+      "verify": "Verify your email"
+    },
+    "description": {
+      "login": "Sign in to continue to your account.",
+      "register": "Create one account to search and manage your property activity.",
+      "forgot": "Enter your email and we will send reset instructions if the account can be recovered.",
+      "reset": "Choose a new password for your account.",
+      "verify": "Confirm your email address to activate your account."
+    },
+    "submit": {
+      "login": "Sign in",
+      "register": "Create account",
+      "forgot": "Send reset instructions",
+      "reset": "Update password",
+      "verify": "Verify email"
+    },
+    "success": {
+      "login": "Signed in.",
+      "register": "If this email can be registered, a verification message will be sent.",
+      "forgot": "If the account can be recovered, password reset instructions will be sent.",
+      "reset": "Password updated. Please sign in again.",
+      "verify": "Email verified. You can now sign in."
+    },
+    "links": {
+      "login": "Sign in",
+      "register": "Create an account",
+      "forgot": "Forgot password?"
+    }
   }
 }
