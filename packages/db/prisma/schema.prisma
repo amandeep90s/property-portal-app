@@ -1,8 +1,1353 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
   provider = "postgresql"
+  extensions = [postgis]
+}
+
+// Cross-field invariants below require SQL constraints or application checks.
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+
+  @@map("user_status")
+}
+
+enum UserRoleType {
+  OWNER
+  DEALER
+  SERVICE_PROVIDER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum PreferredLanguage {
+  EN
+  HI
+  PA
+
+  @@map("preferred_language")
+}
+
+enum AdminPermission {
+  USER_SUPPORT
+  LISTING_MODERATION
+  SELLER_VERIFICATION
+  PRIVACY_REVIEW
+  BILLING
+  CONFIGURATION
+  AUDIT_READ
+
+  @@map("admin_permission")
+}
+
+enum AdminScopeType {
+  GLOBAL
+  CITY
+
+  @@map("admin_scope_type")
+}
+
+enum VerificationType {
+  IDENTITY
+  DEALER_BUSINESS
+  RERA_AGENT_REGISTRATION
+
+  @@map("verification_type")
+}
+
+enum VerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+
+  @@map("verification_status")
+}
+
+enum VerificationDocumentType {
+  PAN
+  VOTER_ID
+  DRIVING_LICENCE
+  PASSPORT
+  BUSINESS_REGISTRATION
+  RERA_CERTIFICATE
+  PROPERTY_TAX_RECORD
+  UTILITY_BILL
+  SALE_DEED_EXCERPT
+  ALLOTMENT_LETTER
+  OWNER_AUTHORIZATION
+  OTHER
+
+  @@map("verification_document_type")
+}
+
+enum ListingAuthorityType {
+  OWNER
+  AUTHORIZED_REPRESENTATIVE
+  AUTHORIZED_DEALER
+
+  @@map("listing_authority_type")
+}
+
+enum ListingAuthorizationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  REVOKED
+  EXPIRED
+
+  @@map("listing_authorization_status")
+}
+
+enum PropertyPurpose {
+  SALE
+  RENT
+  LEASE
+  PG
+
+  @@map("property_purpose")
+}
+
+enum AreaUnit {
+  SQFT
+  SQYD
+  SQM
+  MARLA
+  KANAL
+  ACRE
+
+  @@map("area_unit")
+}
+
+enum AreaBasis {
+  CARPET
+  BUILT_UP
+  SUPER_BUILT_UP
+  PLOT
+  UNSPECIFIED
+
+  @@map("area_basis")
+}
+
+enum PriceType {
+  TOTAL
+  MONTHLY
+  YEARLY
+  PER_UNIT
+  PER_BED_MONTH
+  PER_ROOM_MONTH
+
+  @@map("price_type")
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FURNISHED
+  NOT_APPLICABLE
+
+  @@map("furnishing")
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  PAUSED
+  SOLD
+  RENTED
+  LEASED
+  EXPIRED
+  ARCHIVED
+
+  @@map("listing_status")
+}
+
+enum BrokerageDisclosure {
+  NONE
+  AMOUNT
+  NEGOTIABLE
+  UNKNOWN
+
+  @@map("brokerage_disclosure")
+}
+
+enum PgPriceBasis {
+  PER_BED
+  PER_ROOM
+  WHOLE_PROPERTY
+
+  @@map("pg_price_basis")
+}
+
+enum PgMeals {
+  INCLUDED
+  OPTIONAL
+  NOT_PROVIDED
+  UNKNOWN
+
+  @@map("pg_meals")
+}
+
+enum FacingDirection {
+  NORTH
+  NORTH_EAST
+  EAST
+  SOUTH_EAST
+  SOUTH
+  SOUTH_WEST
+  WEST
+  NORTH_WEST
+  OTHER
+  UNKNOWN
+
+  @@map("facing_direction")
+}
+
+enum PossessionStatus {
+  READY_TO_MOVE
+  UNDER_CONSTRUCTION
+  NEW_LAUNCH
+  RESALE
+  OTHER
+  UNKNOWN
+
+  @@map("possession_status")
+}
+
+enum DuplicateReviewStatus {
+  PENDING
+  DUPLICATE
+  NOT_DUPLICATE
+  AUTHORIZED_CO_LISTING
+
+  @@map("duplicate_review_status")
+}
+
+enum EnquiryResponseStatus {
+  NEW
+  CONTACTED
+  VIEWING_ARRANGED
+  CLOSED
+  SPAM
+
+  @@map("enquiry_response_status")
+}
+
+enum AlertFrequency {
+  OFF
+  DAILY
+  WEEKLY
+
+  @@map("alert_frequency")
+}
+
+enum ViewingRequestStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+  COMPLETED
+
+  @@map("viewing_request_status")
+}
+
+enum PrivacyRequestType {
+  ACCESS
+  CORRECTION
+  DELETION
+  CONSENT_WITHDRAWAL
+  GRIEVANCE
+
+  @@map("privacy_request_type")
+}
+
+enum PrivacyRequestStatus {
+  OPEN
+  IN_REVIEW
+  COMPLETED
+  REJECTED
+
+  @@map("privacy_request_status")
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+
+  @@map("review_status")
+}
+
+enum ReviewContextType {
+  USER
+  LISTING
+  SERVICE
+
+  @@map("review_context_type")
+}
+
+enum ServicePriceType {
+  FIXED
+  STARTING_AT
+  QUOTE
+  HOURLY
+  DAILY
+
+  @@map("service_price_type")
+}
+
+enum ServiceStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+
+  @@map("service_status")
+}
+
+enum ReportTargetType {
+  USER
+  LISTING
+  REVIEW
+  SERVICE
+
+  @@map("report_target_type")
+}
+
+enum ReportReason {
+  SPAM
+  SCAM
+  INACCURATE_INFORMATION
+  DUPLICATE_LISTING
+  HARASSMENT
+  PROHIBITED_CONTENT
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+
+  @@map("report_status")
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  IN_APP
+
+  @@map("notification_channel")
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+
+  @@map("notification_status")
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  CASHFREE
+  PHONEPE
+  OTHER
+
+  @@map("payment_provider")
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+
+  @@map("payment_status")
+}
+
+enum PaymentPurpose {
+  LISTING_PROMOTION
+  SUBSCRIPTION
+  SERVICE_PROVIDER_PLAN
+  LEAD_CREDIT
+  OTHER
+
+  @@map("payment_purpose")
+}
+
+enum BillingPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  ONE_TIME
+
+  @@map("billing_period")
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+  PAST_DUE
+
+  @@map("subscription_status")
+}
+
+enum PromotionType {
+  FEATURED
+  BOOSTED
+  SPONSORED
+
+  @@map("promotion_type")
+}
+
+enum PromotionStatus {
+  PENDING
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  FAILED
+
+  @@map("promotion_status")
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+
+  @@map("refund_status")
+}
+
+enum OtpPurpose {
+  PHONE_VERIFICATION
+  LOGIN
+  OTHER
+
+  @@map("otp_purpose")
+}
+
+enum OtpProvider {
+  SMS
+  VOICE
+  WHATSAPP
+  OTHER
+
+  @@map("otp_provider")
+}
+
+enum OtpStatus {
+  PENDING
+  VERIFIED
+  EXPIRED
+  FAILED
+  LOCKED
+
+  @@map("otp_status")
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+
+  @@map("auth_token_purpose")
+}
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String?    @unique @db.VarChar(320)
+  phone           String?    @unique @db.VarChar(32)
+  passwordHash    String?    @map("password_hash") @db.VarChar(255)
+  status          UserStatus @default(PENDING)
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+
+  roles                          UserRole[]
+  profile                        UserProfile?
+  adminScopes                    AdminAccessScope[]          @relation("AdminScopeUser")
+  grantedAdminScopes             AdminAccessScope[]          @relation("AdminScopeGrantor")
+  verifications                  UserVerification[]          @relation("VerificationSubject")
+  verificationReviews            UserVerification[]          @relation("VerificationReviewer")
+  reviewedDuplicateCandidates    ListingDuplicateCandidate[] @relation("DuplicateCandidateReviewer")
+  submittedListingAuthorizations ListingAuthorization[]      @relation("AuthorizationSubmitter")
+  reviewedListingAuthorizations  ListingAuthorization[]      @relation("AuthorizationReviewer")
+  listings                       Listing[]                   @relation("ListingSeller")
+  customerEnquiries              Enquiry[]                   @relation("EnquiryCustomer")
+  sellerEnquiries                Enquiry[]                   @relation("EnquirySeller")
+  listingViews                   ListingView[]
+  savedListings                  SavedListing[]
+  savedSearches                  SavedSearch[]
+  customerViewingRequests        ViewingRequest[]            @relation("ViewingCustomer")
+  sellerViewingRequests          ViewingRequest[]            @relation("ViewingSeller")
+  privacyRequests                PrivacyRequest[]
+  writtenReviews                 Review[]                    @relation("ReviewReviewer")
+  receivedReviews                Review[]                    @relation("ReviewSubject")
+  providedServices               Service[]                   @relation("ServiceProvider")
+  reports                        Report[]                    @relation("ReportReporter")
+  reviewedReports                Report[]                    @relation("ReportReviewer")
+  notifications                  Notification[]
+  auditLogs                      AuditLog[]                  @relation("AuditActor")
+  idempotencyKeys                IdempotencyKey[]
+  subscriptions                  Subscription[]
+  promotions                     Promotion[]
+  payments                       Payment[]
+  otpRequests                    OtpRequest[]
+  refreshTokens                  RefreshToken[]
+  authTokens                     AuthToken[]
+  adminMfaCredential             AdminMfaCredential?
+  adminInvitationsSent           AdminInvitation[]           @relation("AdminInvitationSender")
+  adminInvitationsAccepted       AdminInvitation[]           @relation("AdminInvitationAcceptor")
+
+  @@map("users")
+}
+
+model UserRole {
+  userId    String       @map("user_id") @db.Uuid
+  role      UserRoleType
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // ADMIN grants must be invitation/seed-only and cannot coexist with seller roles.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}
+
+model AdminAccessScope {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  permission  AdminPermission
+  scopeType   AdminScopeType  @map("scope_type")
+  countryCode String?         @map("country_code") @db.Char(2)
+  stateCode   String?         @map("state_code") @db.VarChar(12)
+  cityName    String?         @map("city_name") @db.VarChar(120)
+  grantedById String          @map("granted_by") @db.Uuid
+  expiresAt   DateTime?       @map("expires_at") @db.Timestamptz(6)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // CITY scopes require location fields; GLOBAL scopes must not carry them.
+  user      User @relation("AdminScopeUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User @relation("AdminScopeGrantor", fields: [grantedById], references: [id], onDelete: Restrict)
+
+  @@index([userId, permission, expiresAt])
+  @@index([scopeType, countryCode, stateCode, cityName])
+  @@map("admin_access_scopes")
+}
+
+model AdminInvitation {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @db.VarChar(320)
+  tokenHash    String    @unique @map("token_hash") @db.VarChar(255)
+  invitedById  String    @map("invited_by") @db.Uuid
+  acceptedById String?   @map("accepted_by") @db.Uuid
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt   DateTime? @map("accepted_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  invitedBy  User  @relation("AdminInvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+  acceptedBy User? @relation("AdminInvitationAcceptor", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@index([email, expiresAt])
+  @@map("admin_invitations")
+}
+
+model AdminMfaCredential {
+  userId           String    @id @map("user_id") @db.Uuid
+  secretCiphertext String    @map("secret_ciphertext") @db.Text
+  enabledAt        DateTime? @map("enabled_at") @db.Timestamptz(6)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recoveryCodes AdminMfaRecoveryCode[]
+
+  @@map("admin_mfa_credentials")
+}
+
+model AdminMfaRecoveryCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  credential AdminMfaCredential @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, tokenHash])
+  @@map("admin_mfa_recovery_codes")
+}
+
+model UserProfile {
+  userId                        String            @id @map("user_id") @db.Uuid
+  username                      String            @unique @db.VarChar(80)
+  fullName                      String            @map("full_name") @db.VarChar(160)
+  profileImageKey               String?           @map("profile_image_key") @db.VarChar(512)
+  bio                           String?           @db.Text
+  address                       String?           @db.Text
+  countryCode                   String            @map("country_code") @db.Char(2)
+  countryName                   String            @map("country_name") @db.VarChar(120)
+  stateCode                     String            @map("state_code") @db.VarChar(12)
+  stateName                     String            @map("state_name") @db.VarChar(120)
+  cityName                      String            @map("city_name") @db.VarChar(120)
+  localityId                    String?           @map("locality_id") @db.Uuid
+  businessName                  String?           @map("business_name") @db.VarChar(200)
+  businessType                  String?           @map("business_type") @db.VarChar(120)
+  businessRegistrationReference String?           @map("business_registration_reference") @db.VarChar(160)
+  latitude                      Decimal?          @db.Decimal(9, 6)
+  longitude                     Decimal?          @db.Decimal(9, 6)
+  preferredLanguage             PreferredLanguage @default(EN) @map("preferred_language")
+  createdAt                     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locality Locality? @relation(fields: [localityId], references: [id], onDelete: SetNull)
+
+  @@index([countryCode, stateCode, cityName])
+  @@index([localityId])
+  @@map("user_profiles")
+}
+
+model UserVerification {
+  id                   String             @id @default(uuid()) @db.Uuid
+  userId               String             @map("user_id") @db.Uuid
+  verificationType     VerificationType   @map("verification_type")
+  status               VerificationStatus @default(PENDING)
+  submittedAt          DateTime?          @map("submitted_at") @db.Timestamptz(6)
+  reviewedAt           DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  reviewedById         String?            @map("reviewed_by") @db.Uuid
+  rejectionReason      String?            @map("rejection_reason") @db.Text
+  expiresAt            DateTime?          @map("expires_at") @db.Timestamptz(6)
+  businessType         String?            @map("business_type") @db.VarChar(120)
+  registryName         String?            @map("registry_name") @db.VarChar(160)
+  registryReference    String?            @map("registry_reference") @db.VarChar(160)
+  registryResult       String?            @map("registry_result") @db.VarChar(160)
+  consentAt            DateTime?          @map("consent_at") @db.Timestamptz(6)
+  consentNoticeVersion String?            @map("consent_notice_version") @db.VarChar(80)
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user      User                   @relation("VerificationSubject", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer  User?                  @relation("VerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  documents VerificationDocument[]
+
+  @@index([userId, verificationType, createdAt])
+  @@index([status, expiresAt])
+  @@index([reviewedById, reviewedAt])
+  @@map("user_verifications")
+}
+
+model VerificationDocument {
+  id                      String                   @id @default(uuid()) @db.Uuid
+  verificationId          String?                  @map("verification_id") @db.Uuid
+  listingAuthorizationId  String?                  @map("listing_authorization_id") @db.Uuid
+  documentType            VerificationDocumentType @map("document_type")
+  storageKey              String                   @unique @map("storage_key") @db.VarChar(512)
+  originalFilename        String                   @map("original_filename") @db.VarChar(255)
+  mimeType                String                   @map("mime_type") @db.VarChar(160)
+  fileSize                BigInt                   @map("file_size")
+  documentNumberEncrypted String?                  @map("document_number_encrypted") @db.Text
+  uploadedAt              DateTime                 @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  // Exactly one parent ID must be set; add a database CHECK in the initial migration.
+  // `OTHER` must never be treated as permission to accept Aadhaar.
+  verification         UserVerification?     @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  listingAuthorization ListingAuthorization? @relation(fields: [listingAuthorizationId], references: [id], onDelete: Cascade)
+
+  @@index([verificationId])
+  @@index([listingAuthorizationId])
+  @@map("verification_documents")
+}
+
+model ListingAuthorization {
+  id                   String                     @id @default(uuid()) @db.Uuid
+  listingId            String                     @map("listing_id") @db.Uuid
+  submitterUserId      String                     @map("submitter_user_id") @db.Uuid
+  authorityType        ListingAuthorityType       @map("authority_type")
+  status               ListingAuthorizationStatus @default(PENDING)
+  reviewedById         String?                    @map("reviewed_by") @db.Uuid
+  reviewedAt           DateTime?                  @map("reviewed_at") @db.Timestamptz(6)
+  expiresAt            DateTime?                  @map("expires_at") @db.Timestamptz(6)
+  ownerConfirmationAt  DateTime?                  @map("owner_confirmation_at") @db.Timestamptz(6)
+  rejectionReason      String?                    @map("rejection_reason") @db.Text
+  consentAt            DateTime?                  @map("consent_at") @db.Timestamptz(6)
+  consentNoticeVersion String?                    @map("consent_notice_version") @db.VarChar(80)
+  createdAt            DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing   Listing                @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  submitter User                   @relation("AuthorizationSubmitter", fields: [submitterUserId], references: [id], onDelete: Restrict)
+  reviewer  User?                  @relation("AuthorizationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  documents VerificationDocument[]
+
+  @@index([listingId, status, createdAt])
+  @@index([submitterUserId, createdAt])
+  @@index([reviewedById, reviewedAt])
+  @@map("listing_authorizations")
+}
+
+model Locality {
+  id          String   @id @default(uuid()) @db.Uuid
+  countryCode String   @map("country_code") @db.Char(2)
+  stateCode   String   @map("state_code") @db.VarChar(12)
+  cityName    String   @map("city_name") @db.VarChar(120)
+  name        String   @db.VarChar(160)
+  slug        String   @db.VarChar(180)
+  aliases     Json     @default("[]") @db.JsonB
+  postalCode  String?  @map("postal_code") @db.VarChar(20)
+  latitude    Decimal? @db.Decimal(9, 6)
+  longitude   Decimal? @db.Decimal(9, 6)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profiles UserProfile[]
+  listings Listing[]
+
+  @@unique([countryCode, stateCode, cityName, slug])
+  @@index([countryCode, stateCode, cityName, isActive])
+  @@map("localities")
+}
+
+model PropertyType {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String   @db.VarChar(120)
+  slug             String   @unique @db.VarChar(120)
+  attributesSchema Json     @default("{}") @map("attributes_schema") @db.JsonB
+  sortOrder        Int      @default(0) @map("sort_order")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  purposes PropertyTypePurpose[]
+  listings Listing[]
+
+  @@index([isActive, sortOrder])
+  @@map("property_types")
+}
+
+model PropertyTypePurpose {
+  propertyTypeId String          @map("property_type_id") @db.Uuid
+  purpose        PropertyPurpose
+
+  propertyType PropertyType @relation(fields: [propertyTypeId], references: [id], onDelete: Cascade)
+
+  @@id([propertyTypeId, purpose])
+  @@map("property_type_purposes")
+}
+
+model Listing {
+  id                       String                                 @id @default(uuid()) @db.Uuid
+  sellerUserId             String                                 @map("seller_user_id") @db.Uuid
+  title                    String                                 @db.VarChar(240)
+  slug                     String                                 @unique @db.VarChar(240)
+  description              String                                 @db.Text
+  purpose                  PropertyPurpose
+  propertyTypeId           String                                 @map("property_type_id") @db.Uuid
+  countryCode              String                                 @map("country_code") @db.Char(2)
+  countryName              String                                 @map("country_name") @db.VarChar(120)
+  stateCode                String                                 @map("state_code") @db.VarChar(12)
+  stateName                String                                 @map("state_name") @db.VarChar(120)
+  cityName                 String                                 @map("city_name") @db.VarChar(120)
+  localityId               String?                                @map("locality_id") @db.Uuid
+  address                  String?                                @db.Text
+  // PostGIS column; never expose its exact value publicly without an explicit policy.
+  location                 Unsupported("geography(Point, 4326)")?
+  price                    BigInt?
+  priceType                PriceType                              @map("price_type")
+  negotiable               Boolean                                @default(false)
+  areaValue                Decimal?                               @map("area_value") @db.Decimal(14, 2)
+  areaUnit                 AreaUnit?                              @map("area_unit")
+  areaBasis                AreaBasis                              @default(UNSPECIFIED) @map("area_basis")
+  areaSqmNormalized        Decimal?                               @map("area_sqm_normalized") @db.Decimal(14, 4)
+  bedrooms                 Int?
+  bathrooms                Int?
+  furnishing               Furnishing?
+  status                   ListingStatus                          @default(DRAFT)
+  publishedAt              DateTime?                              @map("published_at") @db.Timestamptz(6)
+  expiresAt                DateTime?                              @map("expires_at") @db.Timestamptz(6)
+  lastConfirmedAvailableAt DateTime?                              @map("last_confirmed_available_at") @db.Timestamptz(6)
+  soldAt                   DateTime?                              @map("sold_at") @db.Timestamptz(6)
+  createdAt                DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                DateTime?                              @map("deleted_at") @db.Timestamptz(6)
+
+  seller              User                        @relation("ListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  propertyType        PropertyType                @relation(fields: [propertyTypeId], references: [id], onDelete: Restrict)
+  locality            Locality?                   @relation(fields: [localityId], references: [id], onDelete: SetNull)
+  details             PropertyDetails?
+  images              ListingImage[]
+  authorizations      ListingAuthorization[]
+  duplicateCandidates ListingDuplicateCandidate[] @relation("DuplicateSource")
+  candidateFor        ListingDuplicateCandidate[] @relation("DuplicateTarget")
+  featureValues       ListingFeatureValue[]
+  enquiries           Enquiry[]
+  views               ListingView[]
+  savedBy             SavedListing[]
+  viewingRequests     ViewingRequest[]
+  reviews             Review[]
+  promotions          Promotion[]
+
+  @@index([status, purpose, propertyTypeId, cityName])
+  @@index([status, countryCode, stateCode, cityName])
+  @@index([status, localityId, price])
+  @@index([status, createdAt])
+  @@index([sellerUserId, status])
+  @@index([expiresAt, status])
+  @@map("listings")
+}
+
+model PropertyDetails {
+  listingId              String              @id @map("listing_id") @db.Uuid
+  availabilityDate       DateTime?           @map("availability_date") @db.Date
+  depositAmountInr       BigInt?             @map("deposit_amount_inr")
+  maintenanceAmountInr   BigInt?             @map("maintenance_amount_inr")
+  maintenanceIncluded    Boolean?            @map("maintenance_included")
+  brokerageAmountInr     BigInt?             @map("brokerage_amount_inr")
+  brokerageDisclosure    BrokerageDisclosure @default(UNKNOWN) @map("brokerage_disclosure")
+  pgPriceBasis           PgPriceBasis?       @map("pg_price_basis")
+  pgSharingCapacity      Int?                @map("pg_sharing_capacity")
+  pgMeals                PgMeals?            @map("pg_meals")
+  tenantPreferences      Json?               @map("tenant_preferences") @db.JsonB
+  reraRegistrationNumber String?             @map("rera_registration_number") @db.VarChar(100)
+  plotDimensions         String?             @map("plot_dimensions") @db.VarChar(120)
+  facing                 FacingDirection?
+  roadWidth              Decimal?            @map("road_width") @db.Decimal(10, 2)
+  floorNumber            Int?                @map("floor_number")
+  totalFloors            Int?                @map("total_floors")
+  constructionYear       Int?                @map("construction_year")
+  possessionStatus       PossessionStatus?   @map("possession_status")
+  parking                Boolean?
+  gatedCommunity         Boolean?            @map("gated_community")
+  additionalAttributes   Json                @default("{}") @map("additional_attributes") @db.JsonB
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@map("property_details")
+}
+
+model ListingImage {
+  id             String   @id @default(uuid()) @db.Uuid
+  listingId      String   @map("listing_id") @db.Uuid
+  storageKey     String   @map("storage_key") @db.VarChar(512)
+  sortOrder      Int      @default(0) @map("sort_order")
+  isCover        Boolean  @default(false) @map("is_cover")
+  width          Int?
+  height         Int?
+  perceptualHash String?  @map("perceptual_hash") @db.VarChar(128)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, sortOrder])
+  @@index([listingId, isCover])
+  @@index([perceptualHash])
+  @@map("listing_images")
+}
+
+model ListingDuplicateCandidate {
+  id                 String                @id @default(uuid()) @db.Uuid
+  listingId          String                @map("listing_id") @db.Uuid
+  candidateListingId String                @map("candidate_listing_id") @db.Uuid
+  similarityScore    Decimal               @map("similarity_score") @db.Decimal(5, 4)
+  matchedSignals     Json                  @default("{}") @map("matched_signals") @db.JsonB
+  reviewStatus       DuplicateReviewStatus @default(PENDING) @map("review_status")
+  reviewedById       String?               @map("reviewed_by") @db.Uuid
+  reviewReason       String?               @map("review_reason") @db.Text
+  reviewedAt         DateTime?             @map("reviewed_at") @db.Timestamptz(6)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // Store each UUID pair in canonical order to prevent mirrored duplicates.
+  listing          Listing @relation("DuplicateSource", fields: [listingId], references: [id], onDelete: Cascade)
+  candidateListing Listing @relation("DuplicateTarget", fields: [candidateListingId], references: [id], onDelete: Cascade)
+  reviewer         User?   @relation("DuplicateCandidateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([listingId, candidateListingId])
+  @@index([reviewStatus, createdAt])
+  @@index([candidateListingId])
+  @@map("listing_duplicate_candidates")
+}
+
+model ListingFeature {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(120)
+  slug      String   @unique @db.VarChar(120)
+  category  String?  @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listingValues ListingFeatureValue[]
+
+  @@map("listing_features")
+}
+
+model ListingFeatureValue {
+  listingId String @map("listing_id") @db.Uuid
+  featureId String @map("feature_id") @db.Uuid
+
+  listing Listing        @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  feature ListingFeature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, featureId])
+  @@index([featureId, listingId])
+  @@map("listing_feature_values")
+}
+
+model Enquiry {
+  id                   String                @id @default(uuid()) @db.Uuid
+  listingId            String                @map("listing_id") @db.Uuid
+  sellerUserId         String                @map("seller_user_id") @db.Uuid
+  customerUserId       String?               @map("customer_user_id") @db.Uuid
+  customerName         String                @map("customer_name") @db.VarChar(160)
+  customerPhone        String                @map("customer_phone") @db.VarChar(32)
+  customerEmail        String?               @map("customer_email") @db.VarChar(320)
+  message              String?               @db.Text
+  consent              Boolean
+  consentAt            DateTime              @map("consent_at") @db.Timestamptz(6)
+  consentNoticeVersion String                @map("consent_notice_version") @db.VarChar(80)
+  marketingOptIn       Boolean               @default(false) @map("marketing_opt_in")
+  marketingOptInAt     DateTime?             @map("marketing_opt_in_at") @db.Timestamptz(6)
+  contactRevealedAt    DateTime?             @map("contact_revealed_at") @db.Timestamptz(6)
+  sellerResponseStatus EnquiryResponseStatus @default(NEW) @map("seller_response_status")
+  source               String                @db.VarChar(80)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  seller   User    @relation("EnquirySeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  customer User?   @relation("EnquiryCustomer", fields: [customerUserId], references: [id], onDelete: SetNull)
+
+  @@index([listingId, createdAt])
+  @@index([sellerUserId, sellerResponseStatus, createdAt])
+  @@index([customerUserId, createdAt])
+  @@index([customerPhone, createdAt])
+  @@map("enquiries")
+}
+
+model ListingView {
+  id          String   @id @default(uuid()) @db.Uuid
+  listingId   String   @map("listing_id") @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  anonymousId String?  @map("anonymous_id") @db.VarChar(128)
+  sessionId   String?  @map("session_id") @db.VarChar(128)
+  source      String?  @db.VarChar(80)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([listingId, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("listing_views")
+}
+
+model SavedListing {
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+  @@index([listingId])
+  @@map("saved_listings")
+}
+
+model SavedSearch {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  criteria       Json           @db.JsonB
+  alertFrequency AlertFrequency @default(OFF) @map("alert_frequency")
+  lastNotifiedAt DateTime?      @map("last_notified_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, alertFrequency])
+  @@map("saved_searches")
+}
+
+model ViewingRequest {
+  id                   String               @id @default(uuid()) @db.Uuid
+  listingId            String               @map("listing_id") @db.Uuid
+  customerUserId       String?              @map("customer_user_id") @db.Uuid
+  sellerUserId         String               @map("seller_user_id") @db.Uuid
+  requestedTimeWindows Json                 @map("requested_time_windows") @db.JsonB
+  status               ViewingRequestStatus @default(REQUESTED)
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  customer User?   @relation("ViewingCustomer", fields: [customerUserId], references: [id], onDelete: SetNull)
+  seller   User    @relation("ViewingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+
+  @@index([sellerUserId, status, createdAt])
+  @@index([customerUserId, createdAt])
+  @@index([listingId, status])
+  @@map("viewing_requests")
+}
+
+model PrivacyRequest {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String?              @map("user_id") @db.Uuid
+  requestType PrivacyRequestType   @map("request_type")
+  status      PrivacyRequestStatus @default(OPEN)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt  DateTime?            @map("resolved_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("privacy_requests")
+}
+
+model Review {
+  id             String            @id @default(uuid()) @db.Uuid
+  reviewerUserId String            @map("reviewer_user_id") @db.Uuid
+  reviewedUserId String            @map("reviewed_user_id") @db.Uuid
+  contextType    ReviewContextType @map("context_type")
+  contextId      String            @map("context_id") @db.Uuid
+  listingId      String?           @map("listing_id") @db.Uuid
+  serviceId      String?           @map("service_id") @db.Uuid
+  rating         Int               @db.SmallInt
+  review         String?           @db.Text
+  status         ReviewStatus      @default(PENDING)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // Enforce rating range, no self-reviews, and context/target consistency in the API and migration.
+  reviewer User     @relation("ReviewReviewer", fields: [reviewerUserId], references: [id], onDelete: Restrict)
+  subject  User     @relation("ReviewSubject", fields: [reviewedUserId], references: [id], onDelete: Restrict)
+  listing  Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  service  Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewerUserId, contextType, contextId])
+  @@index([reviewedUserId, status, createdAt])
+  @@index([listingId, status])
+  @@index([serviceId, status])
+  @@map("reviews")
+}
+
+model ServiceCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(120)
+  slug      String   @unique @db.VarChar(120)
+  icon      String?  @db.VarChar(160)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  services Service[]
+
+  @@index([isActive, name])
+  @@map("service_categories")
+}
+
+model Service {
+  id             String           @id @default(uuid()) @db.Uuid
+  providerUserId String           @map("provider_user_id") @db.Uuid
+  categoryId     String           @map("category_id") @db.Uuid
+  title          String           @db.VarChar(200)
+  description    String           @db.Text
+  priceType      ServicePriceType @map("price_type")
+  startingPrice  BigInt?          @map("starting_price")
+  serviceArea    Json             @map("service_area") @db.JsonB
+  status         ServiceStatus    @default(DRAFT)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  provider User            @relation("ServiceProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
+  category ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews  Review[]
+
+  @@index([providerUserId, status])
+  @@index([categoryId, status])
+  @@map("services")
+}
+
+model Report {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporterUserId String?          @map("reporter_user_id") @db.Uuid
+  targetType     ReportTargetType @map("target_type")
+  targetId       String           @map("target_id") @db.Uuid
+  reason         ReportReason
+  description    String?          @db.Text
+  status         ReportStatus     @default(OPEN)
+  reviewedById   String?          @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?        @map("reviewed_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // targetId is polymorphic; resolve it using targetType in the application.
+  reporter User? @relation("ReportReporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
+  reviewer User? @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([targetType, targetId])
+  @@index([status, createdAt])
+  @@index([reporterUserId, createdAt])
+  @@map("reports")
+}
+
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  channel   NotificationChannel
+  type      String              @db.VarChar(120)
+  payload   Json                @db.JsonB
+  status    NotificationStatus  @default(PENDING)
+  sentAt    DateTime?           @map("sent_at") @db.Timestamptz(6)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  action      String   @db.VarChar(120)
+  entityType  String   @map("entity_type") @db.VarChar(120)
+  entityId    String?  @map("entity_id") @db.Uuid
+  metadata    Json     @default("{}") @db.JsonB
+  ipAddress   String?  @map("ip_address") @db.Inet
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  aggregateType String    @map("aggregate_type") @db.VarChar(120)
+  aggregateId   String    @map("aggregate_id") @db.Uuid
+  eventType     String    @map("event_type") @db.VarChar(160)
+  payload       Json      @db.JsonB
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  availableAt   DateTime  @default(now()) @map("available_at") @db.Timestamptz(6)
+  attemptCount  Int       @default(0) @map("attempt_count")
+  processedAt   DateTime? @map("processed_at") @db.Timestamptz(6)
+  lastErrorCode String?   @map("last_error_code") @db.VarChar(120)
+
+  @@index([processedAt, availableAt])
+  @@index([aggregateType, aggregateId, createdAt])
+  @@map("outbox_events")
+}
+
+model IdempotencyKey {
+  id                String   @id @default(uuid()) @db.Uuid
+  actorUserId       String?  @map("actor_user_id") @db.Uuid
+  scopeHash         String   @map("scope_hash") @db.VarChar(128)
+  keyHash           String   @map("key_hash") @db.VarChar(128)
+  operation         String   @db.VarChar(160)
+  responseReference String?  @map("response_reference") @db.VarChar(512)
+  expiresAt         DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@unique([scopeHash, keyHash])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model Plan {
+  id              String        @id @default(uuid()) @db.Uuid
+  name            String        @unique @db.VarChar(120)
+  pricePaise      BigInt        @map("price_paise")
+  currency        String        @default("INR") @db.Char(3)
+  billingPeriod   BillingPeriod @map("billing_period")
+  listingLimit    Int?          @map("listing_limit")
+  featuredCredits Int           @default(0) @map("featured_credits")
+  features        Json          @default("{}") @db.JsonB
+  isActive        Boolean       @default(true) @map("is_active")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid()) @db.Uuid
+  userId                 String             @map("user_id") @db.Uuid
+  planId                 String             @map("plan_id") @db.Uuid
+  status                 SubscriptionStatus @default(PENDING)
+  startsAt               DateTime?          @map("starts_at") @db.Timestamptz(6)
+  endsAt                 DateTime?          @map("ends_at") @db.Timestamptz(6)
+  providerSubscriptionId String?            @unique @map("provider_subscription_id") @db.VarChar(200)
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  plan     Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments Payment[]
+
+  @@index([userId, status, endsAt])
+  @@index([planId, status])
+  @@map("subscriptions")
+}
+
+model Promotion {
+  id            String          @id @default(uuid()) @db.Uuid
+  listingId     String          @map("listing_id") @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  promotionType PromotionType   @map("promotion_type")
+  startsAt      DateTime        @map("starts_at") @db.Timestamptz(6)
+  endsAt        DateTime        @map("ends_at") @db.Timestamptz(6)
+  status        PromotionStatus @default(PENDING)
+  paymentId     String?         @unique @map("payment_id") @db.Uuid
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing Listing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([listingId, status, startsAt, endsAt])
+  @@index([userId, createdAt])
+  @@map("promotions")
+}
+
+model Payment {
+  id                String          @id @default(uuid()) @db.Uuid
+  userId            String          @map("user_id") @db.Uuid
+  subscriptionId    String?         @map("subscription_id") @db.Uuid
+  provider          PaymentProvider
+  providerOrderId   String          @map("provider_order_id") @db.VarChar(200)
+  providerPaymentId String?         @map("provider_payment_id") @db.VarChar(200)
+  amountPaise       BigInt          @map("amount_paise")
+  feePaise          BigInt?         @map("fee_paise")
+  currency          String          @default("INR") @db.Char(3)
+  status            PaymentStatus   @default(PENDING)
+  purpose           PaymentPurpose
+  metadata          Json            @default("{}") @db.JsonB
+  paidAt            DateTime?       @map("paid_at") @db.Timestamptz(6)
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  promotion    Promotion?
+  refunds      Refund[]
+
+  @@unique([provider, providerOrderId])
+  @@unique([provider, providerPaymentId])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([purpose, status])
+  @@map("payments")
+}
+
+model Refund {
+  id               String       @id @default(uuid()) @db.Uuid
+  paymentId        String       @map("payment_id") @db.Uuid
+  providerRefundId String?      @map("provider_refund_id") @db.VarChar(200)
+  amountPaise      BigInt       @map("amount_paise")
+  status           RefundStatus @default(PENDING)
+  reason           String?      @db.Text
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, providerRefundId])
+  @@index([status, createdAt])
+  @@map("refunds")
+}
+
+model OtpRequest {
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String?     @map("user_id") @db.Uuid
+  phone        String      @db.VarChar(32)
+  purpose      OtpPurpose
+  provider     OtpProvider
+  status       OtpStatus   @default(PENDING)
+  codeHash     String?     @map("code_hash") @db.VarChar(255)
+  expiresAt    DateTime    @map("expires_at") @db.Timestamptz(6)
+  attemptCount Int         @default(0) @map("attempt_count")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  verifiedAt   DateTime?   @map("verified_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([phone, purpose, createdAt])
+  @@index([userId, purpose, status])
+  @@index([status, expiresAt])
+  @@map("otp_requests")
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(255)
+  deviceLabel String?   @map("device_label") @db.VarChar(160)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt, revokedAt])
+  @@map("refresh_tokens")
+}
+
+model AuthToken {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  purpose    AuthTokenPurpose
+  tokenHash  String           @unique @map("token_hash") @db.VarChar(255)
+  expiresAt  DateTime         @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime?        @map("consumed_at") @db.Timestamptz(6)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, expiresAt])
+  @@map("auth_tokens")
 }

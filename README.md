@@ -30,10 +30,13 @@ runs at [http://localhost:3001](http://localhost:3001).
 
 Prisma dependencies and schema live in `packages/db`; the API consumes the
 workspace package rather than installing Prisma directly. Use
-`pnpm --filter @repo/db db:generate` to generate the client and
-`pnpm --filter @repo/db db:migrate` to run migrations. Set `DATABASE_URL` in the
-root `.env` file or process environment before using database operations; the
-API can start without it until a database operation is requested. The API's
+`pnpm db:generate` to generate the client, `pnpm db:push` to sync a schema
+without migrations, or `pnpm db:migrate` to create and run migrations.
+`pnpm db:studio` opens Prisma Studio; `pnpm db:reset` resets the development
+database. Set `DATABASE_URL` in the root `.env` file or process environment
+before using database operations; the API can start without it until a database
+operation is requested. The PostgreSQL server must have PostGIS installed; the
+initial migration enables it before creating the geography column. The API's
 Turbo `dev` task forwards `DATABASE_URL`. Request validation is set up with
 Zod's `ZodValidationPipe`; attach it to route parameters such as
 `@Body(new ZodValidationPipe(schema))`.

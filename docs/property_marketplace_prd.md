@@ -1,12 +1,27 @@
 # Pathankot Property Marketplace — PRD & Solution Architecture
 
-- **Version:** 1.3
-- **Status:** MVP planning (enterprise scale profile defined)
+- **Version:** 1.4
+- **Status:** Final founder-approved MVP baseline; launch gates pending
+- **Founder approval:** 2026-12-02
 - **Scale target:** Phased pilot to highly available enterprise production
 - **Launch geography:** Pathankot, Punjab, India
 - **Architecture:** Modular monolith / Turborepo
 - **Product:** Property marketplace + local property service directory
 - **Requirements review:** 2026-12-02
+
+---
+
+## Baseline approval and release gates
+
+The founder approved the recommendations on 2026-12-02. This document is the approved baseline for development, not a declaration that legal review, production readiness or enterprise targets have already been achieved.
+
+- **MVP:** Deliver the P0 property marketplace first; P1 items are optional follow-on features, not blockers to the pilot. Native apps and paid products remain outside the initial MVP.
+- **Pilot:** Use the 90-day working targets in section 1; review them after the pilot with local operators.
+- **Legal and privacy gate:** Before collecting or processing real verification documents, or launching publicly with personal data, an Indian legal professional must review and approve the applicable document, consent, data-retention and grievance policies. Use synthetic data until approved. Verification must never be represented as proof of ownership or title.
+- **Deployment gate:** Start with a managed database and a small deployment. Document actual cost, availability and recovery limitations; validate enterprise targets before claiming them. The founder approves production spend.
+- **Pricing gate:** Listings remain free during the pilot. Introduce paid promotions only after validating local demand and operating costs and receiving founder approval.
+- **Mobile:** Reuse versioned REST APIs; native apps and mobile-specific authentication are deferred and must not delay the web MVP.
+- **Change control:** The founder is the product decision-maker. Record proposed changes, rationale, effects on scope, cost, security and launch date, and founder approval in this document or the project's issue tracker before changing the baseline. Technical, operations and legal reviews remain launch gates; their approval is not implied by founder approval.
 
 ---
 
@@ -27,7 +42,13 @@ The platform should be designed for Pathankot first, while supporting expansion 
 
 ### MVP success metrics
 
-Before the pilot, define a numerical target, measurement window and owner for each launch metric; review targets with local operators after the pilot baseline. Do not treat raw counts as success without a denominator.
+For the first 90 days after the pilot opens, the founder owns these working targets; review them with local operators after the pilot. They are directional goals, not guarantees or automatic launch criteria:
+
+- **100 active listings** at day 90: published, available, not paused, expired or closed; exclude duplicates.
+- **20 onboarded sellers** by day 90: distinct owners/dealers who passed applicable checks and have at least one approved listing.
+- **50 valid enquiries** during the 90 days: enquiries associated with a published listing, excluding records identified as spam or duplicates; do not assume they led to a transaction.
+
+Track the following supporting measures with denominators. Establish baselines during the pilot and agree numerical targets, windows and owners for the remaining measures before using them as success gates.
 
 | Metric                   | Definition to instrument                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -49,11 +70,13 @@ Before the pilot, define a numerical target, measurement window and owner for ea
 
 ### Included
 
+P0 items in section 21 are required for the initial pilot. The P1 capabilities listed here are planned follow-ons and do not block pilot launch.
+
 - Public property search and browse
 - Property detail pages
 - Buy, rent, lease and PG use cases
 - Categories: plot/land, house, villa, apartment/flat, builder floor, studio, farmhouse, shop/showroom, office, warehouse, industrial, PG and other
-- Owner, dealer and service-provider registration
+- Owner and dealer registration; service-provider registration (P1)
 - Email verification
 - Seller mobile verification by OTP is required before a seller can publish listings (use a supported SMS/voice channel; WhatsApp can be added later)
 - Identity document submission (Aadhaar excluded)
@@ -71,13 +94,13 @@ Before the pilot, define a numerical target, measurement window and owner for ea
 - Rental and PG-specific pricing, availability and occupancy details
 - Listing availability confirmation and stale-listing controls
 - Listing expiry and seller close-as-sold/rented controls
-- Service-provider profiles and service offerings
-- Reviews/ratings with moderation
+- Service-provider profiles and service offerings (P1)
+- Reviews/ratings with moderation (P1)
 - Admin dashboard and audit logs
 - SEO-friendly URLs and metadata
 - Basic analytics
 - Responsive mobile-first design
-- Punjabi and English customer-facing experience, with language preference retained
+- English, Hindi and Punjabi customer-facing experience, with language preference retained
 - Saved listings (P1) and saved-search alerts with user-controlled notification frequency (P1)
 - Viewing requests with seller confirmation (P1)
 
@@ -311,7 +334,7 @@ Run duplicate checks when a listing is submitted and after material edits. Use s
 
 - Same or nearby location, locality and normalized address/plot/unit identifiers.
 - Same purpose and property type, with similar area (compare using area basis), bedrooms/floors and other category-specific details.
-- Similar title/description after text normalization, including common English/Punjabi spellings.
+- Similar title/description after text normalization, including common English, Hindi and Punjabi spellings.
 - Reused listing photos detected with an internal perceptual-image hash.
 - Seller/contact overlap as a supporting signal only; a dealer can legitimately advertise multiple properties.
 - Price similarity as a weak signal only; prices change and are not a property identifier.
@@ -374,7 +397,7 @@ Only offer categories valid for the selected purpose; keep `OTHER` as a moderate
 Use the `country-state-city` npm package as the source for country, state and city selection. Do not create or seed database master tables for those package-provided values. Persist the selected country/state/city identifiers and display values on profiles and listings; use country and state ISO codes plus the city name as the stable location key, not package array positions or generated database IDs.
 
 Localities and landmarks are not supplied by that package. Keep only the product-managed locality data needed for Pathankot search, aliases and coordinates; relate it to a city using the country/state codes and city name, not a city master-table foreign key. Seed and validate Pathankot localities with local knowledge. Support nearby villages/towns and district expansion later.
-Allow locality/landmark discovery in English and Punjabi spellings. Public pages and maps must not expose a precise private residential address or exact coordinates by default; show the seller-selected locality or an approximate map pin.
+Allow locality/landmark discovery in English, Hindi and Punjabi spellings. Public pages and maps must not expose a precise private residential address or exact coordinates by default; show the seller-selected locality or an approximate map pin.
 
 ### Units
 
@@ -441,7 +464,7 @@ Viewing requests are not bookings or guarantees. Capture requested time windows 
 
 ## 10. Monetization
 
-Do not charge during the initial inventory-building period. Launch with free listings and focus on trust, local supply and qualified leads.
+Do not charge for listings during the 90-day pilot. Focus on trust, local supply and qualified leads. After the pilot, offer paid promotions only after validating local demand and operating costs and receiving founder approval; the prices below are hypotheses, not approved rates.
 
 ### Revenue streams
 
@@ -486,7 +509,7 @@ Identity verification should not be pay-to-verify.
 
 Recommended initial integration: **Razorpay**, subject to merchant onboarding and current terms. Evaluate Cashfree and PhonePe PG as alternatives.
 
-MVP payment methods:
+When monetization is approved after the pilot, support:
 
 - UPI
 - Cards
@@ -602,6 +625,7 @@ Modules own their business logic and repositories. Avoid direct cross-module dat
 - Ownership policies
 - Idempotency keys for payment operations and retryable side-effecting mutations (enquiries, contact reveals, listing submissions and verification submissions)
 - Backward-compatible API/schema changes and a documented deprecation policy for `/api/v1`
+- Web and future mobile clients must use the same versioned business APIs and server-side authorization; do not make native mobile apps a web MVP dependency.
 - Pre-signed, short-lived object-storage uploads for large media/documents; do not proxy large files through API instances
 - Keep read-after-write operations (publish, moderation, enquiry state) on the authoritative database; document bounded eventual consistency for search indexes/caches
 - Apply explicit timeouts and bounded retries with backoff to external services; surface unavailable dependencies rather than returning success-shaped fallbacks
@@ -670,7 +694,7 @@ Enforce city scope in every admin query and mutation, not only in the UI. Grant 
 - `business_registration_reference VARCHAR NULL` (where applicable)
 - `latitude DECIMAL NULL`
 - `longitude DECIMAL NULL`
-- `preferred_language ENUM(EN, PA) DEFAULT EN`
+- `preferred_language ENUM(EN, HI, PA) DEFAULT EN`
 - `created_at`
 - `updated_at`
 
@@ -726,7 +750,7 @@ Exactly one of `verification_id` or `listing_authorization_id` must be set. Docu
 - `city_name VARCHAR`
 - `name VARCHAR`
 - `slug VARCHAR`
-- `aliases JSONB` (known English/Punjabi spellings and transliterations)
+- `aliases JSONB` (known English, Hindi and Punjabi spellings and transliterations)
 - `postal_code VARCHAR NULL`
 - `latitude DECIMAL NULL`
 - `longitude DECIMAL NULL`
@@ -1289,6 +1313,8 @@ Initial recommendation:
 Do not store access tokens in localStorage if a secure cookie-based architecture can be used.
 Require MFA for all admin accounts; use phishing-resistant MFA where supported. Prohibit shared admin accounts and provide a separately audited break-glass process.
 
+For a future native app, add a mobile-appropriate authentication flow before release: store refresh tokens in platform-secure storage, rotate and revoke them, use short-lived access tokens, and support device-session logout. Protect tokens in transit and do not hard-code secrets in the app. Mobile-specific authentication and push notification endpoints are deferred until native app development; they must not weaken web session security.
+
 ### Authorization
 
 - Role guards.
@@ -1373,6 +1399,7 @@ Use Docker-based deployment for the pilot, but treat a single VPS or Compose hos
 - Choose region and recovery location based on latency, privacy/data-residency review and recovery requirements
 
 Components:
+
 - Caddy or Nginx reverse proxy with HTTPS
 - Next.js container
 - NestJS API container
@@ -1453,13 +1480,13 @@ flowchart TD
 
 Treat these as production acceptance targets, not a public SLA until measured and operationally supported:
 
-| Objective | Requirement |
-|---|---|
-| Availability | 99.9% monthly availability for public search, listing detail and contact/enquiry APIs in the enterprise profile |
-| Latency | Search API p95 ≤800 ms; other critical API p95 ≤500 ms under the agreed capacity test; public-page LCP ≤2.5 seconds at the 75th percentile on mobile |
-| Capacity | Forecast 12-month traffic and inventory before launch; test with realistic data at 2× forecast peak traffic while meeting latency and error-rate objectives |
-| Recovery | Enterprise database RPO ≤15 minutes and RTO ≤4 hours, proven through scheduled restore/failover exercises |
-| Resilience | A single web/API/worker instance or availability-zone failure must not lose committed data or take down all public read traffic |
+| Objective    | Requirement                                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Availability | 99.9% monthly availability for public search, listing detail and contact/enquiry APIs in the enterprise profile                                             |
+| Latency      | Search API p95 ≤800 ms; other critical API p95 ≤500 ms under the agreed capacity test; public-page LCP ≤2.5 seconds at the 75th percentile on mobile        |
+| Capacity     | Forecast 12-month traffic and inventory before launch; test with realistic data at 2× forecast peak traffic while meeting latency and error-rate objectives |
+| Recovery     | Enterprise database RPO ≤15 minutes and RTO ≤4 hours, proven through scheduled restore/failover exercises                                                   |
+| Resilience   | A single web/API/worker instance or availability-zone failure must not lose committed data or take down all public read traffic                             |
 
 Define service-level indicators, error budgets, alert thresholds, runbooks and an incident owner for these objectives. The pilot may use a lower-cost topology, but must state its actual recovery and availability limits and must not claim enterprise SLOs prematurely.
 Measure availability using successful valid requests and independent synthetic checks; exclude expected client errors (4xx) from server-availability calculations.
@@ -1529,7 +1556,7 @@ Property discovery is search-engine dependent.
 
 ### Phase 0 — Foundation
 
-- Confirm product requirements and local marketplace policies.
+- Record the founder-approved MVP baseline and coordinate the legal/privacy review before any real verification documents or public launch.
 - Repo setup: pnpm + Turborepo.
 - Next.js app, NestJS app, worker app.
 - PostgreSQL, Prisma, Redis.
@@ -1548,7 +1575,7 @@ Property discovery is search-engine dependent.
 - Capability enforcement and seller/provider onboarding on an existing customer account.
 - Username slug.
 - Profile management.
-- English/Punjabi language preference and localized core customer-facing strings.
+- English/Hindi/Punjabi language preference and localized core customer-facing strings.
 - Admin seed/invitation.
 
 ### Phase 2 — Verification and admin
@@ -1618,8 +1645,8 @@ Property discovery is search-engine dependent.
 - Backup restore, database failover and application rollback tests; confirm RPO/RTO for the chosen profile.
 - Verify enterprise multi-zone failover before claiming enterprise availability objectives.
 - Admin dashboard.
-- Terms/privacy policies.
-- Privacy request, consent withdrawal and grievance workflows; confirm legal review and applicable DPDP commencement dates.
+- Terms/privacy policies and privacy request, consent withdrawal and grievance workflows.
+- Confirm independent legal approval of verification documents, seller authorization, consent, retention and grievance policies before processing real documents or public launch; check applicable DPDP commencement dates.
 - Production deployment.
 - Seed Pathankot locality/category data.
 - Onboard first dealers and property owners.
@@ -1641,24 +1668,25 @@ Property discovery is search-engine dependent.
 ### P0 — Must launch
 
 - Auth and role system
-- Owner/dealer/provider profiles
+- Owner/dealer profiles
 - Identity verification
 - Seller mobile OTP verification before publishing
 - Dealer/business credential and listing-authority review
 - Property listing CRUD
 - Listing moderation
-- Duplicate detection and human review before publication
+- Duplicate detection, human review before publication and seller appeal
 - Property search and detail pages
 - Contact reveal + enquiry capture
 - Admin
 - Locality/category master data
 - Email notifications
 - Listing expiry
+- Listing renewal
 - Availability reconfirmation and paused/stale listing behavior
 - Transparent rental and PG pricing, area basis and key cost fields
 - Punjabi/English customer-facing core journeys
 - Consent notice and privacy/grievance contact for enquiry and verification data
-- Metric definitions and pilot-approved numerical launch targets
+- Instrumentation for the founder-approved 90-day pilot targets and supporting metric definitions
 - Operational SLOs, capacity/load test and recovery targets for the deployment profile; do not claim enterprise SLOs until validated
 - SEO
 - Responsive UX
@@ -1666,13 +1694,13 @@ Property discovery is search-engine dependent.
 ### P1 — Strongly recommended
 
 - Service provider directory
+- Service-provider profiles and registration
 - Reviews
 - Saved properties
 - WhatsApp contact links
 - Reports/abuse
 - Seller analytics
-- Listing renewal
-- User duplicate reports and seller duplicate appeals
+- Customer duplicate reports
 - Saved searches and configurable alerts
 - Approximate map-based discovery
 - Seller-confirmed viewing requests
@@ -1696,20 +1724,20 @@ Property discovery is search-engine dependent.
 
 ## 22. Key architectural decisions (ADRs)
 
-| Decision      | Choice                           | Reason                                     |
-| ------------- | -------------------------------- | ------------------------------------------ |
-| Architecture  | Modular monolith                 | Simple deployment, clear domain boundaries |
-| Monorepo      | Turborepo + pnpm                 | Shared tooling and packages                |
-| Frontend      | Next.js                          | SEO and server rendering                   |
-| Backend       | NestJS                           | Modular structure, DI, guards, testing     |
-| Database      | PostgreSQL                       | Relational consistency, reporting          |
-| ORM           | Prisma                           | Type safety and migrations                 |
-| Geo           | PostGIS                          | Radius/geo search when needed              |
-| Cache/queue   | Redis + BullMQ                   | Jobs, rate limits, cache                   |
-| Storage       | Object storage                   | Images/documents outside DB                |
-| Search        | PostgreSQL initially             | Lower cost and operational simplicity      |
-| Payments      | Razorpay abstraction             | Indian payment ecosystem                   |
-| Deployment    | Docker                           | Portable, reproducible deploys             |
+| Decision      | Choice                                                                | Reason                                                                                  |
+| ------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Architecture  | Modular monolith                                                      | Simple deployment, clear domain boundaries                                              |
+| Monorepo      | Turborepo + pnpm                                                      | Shared tooling and packages                                                             |
+| Frontend      | Next.js                                                               | SEO and server rendering                                                                |
+| Backend       | NestJS                                                                | Modular structure, DI, guards, testing                                                  |
+| Database      | PostgreSQL                                                            | Relational consistency, reporting                                                       |
+| ORM           | Prisma                                                                | Type safety and migrations                                                              |
+| Geo           | PostGIS                                                               | Radius/geo search when needed                                                           |
+| Cache/queue   | Redis + BullMQ                                                        | Jobs, rate limits, cache                                                                |
+| Storage       | Object storage                                                        | Images/documents outside DB                                                             |
+| Search        | PostgreSQL initially                                                  | Lower cost and operational simplicity                                                   |
+| Payments      | Razorpay abstraction                                                  | Indian payment ecosystem                                                                |
+| Deployment    | Docker                                                                | Portable, reproducible deploys                                                          |
 | Initial scale | Single active region, multi-zone enterprise profile, modular monolith | Scale replicas independently; add cross-region recovery before active-active complexity |
 
 ---
@@ -1726,9 +1754,9 @@ Property discovery is search-engine dependent.
 | Spam enquiries                        | Rate limits, CAPTCHA, OTP escalation                                                                              |
 | Identity document exposure            | Private storage, signed URLs, strict access, retention policy                                                     |
 | Poor search relevance                 | Curated locality master, PostgreSQL indexes, analytics                                                            |
-| Traffic or inventory growth           | Stateless replicas, load testing, database pooling/read replicas and measured search-engine migration gates     |
-| Zone/region outage                    | Multi-zone enterprise topology, point-in-time recovery, replicated backups and scheduled recovery exercises     |
-| Unbounded analytics/event growth      | Time partitioning, retention limits, aggregation and storage/queue monitoring                                    |
+| Traffic or inventory growth           | Stateless replicas, load testing, database pooling/read replicas and measured search-engine migration gates       |
+| Zone/region outage                    | Multi-zone enterprise topology, point-in-time recovery, replicated backups and scheduled recovery exercises       |
+| Unbounded analytics/event growth      | Time partitioning, retention limits, aggregation and storage/queue monitoring                                     |
 | Payment disputes                      | Server-side verification, idempotent webhooks, clear terms                                                        |
 | Single-person operations              | Admin tools, queue dashboard, documented workflows                                                                |
 | Premature complexity                  | No microservices, no Kubernetes, no dedicated search engine initially                                             |
@@ -1772,3 +1800,103 @@ Build a **Pathankot-first property and services marketplace** using:
 The biggest product differentiator should not initially be the number of features. It should be **trustworthy local inventory, verified sellers, accurate localities, fresh listings and high-quality enquiries**.
 
 Launch free, manually onboard a small group of reputable Pathankot dealers and owners, collect feedback, and only introduce paid boosts after the platform consistently delivers leads.
+
+---
+
+## 26. Application development flow and completion tracker
+
+Start with Step 0 and move through the phases in order. Each phase has a completion checkbox and a list of acceptance items. Check individual items as they are verified; check the phase only when every required item is complete. Record the completion date and evidence (such as a PR, test report, decision or approval) next to the phase. Keep unchecked items visible as the work progresses. A legal, security, operations or founder approval remains its own gate and must not be inferred from completing another phase.
+
+### Step 0 — Project kickoff and PRD confirmation
+
+- [ ] **Step complete**
+- [ ] Confirm this PRD is the working product baseline and identify the founder/product decision-maker.
+- [ ] Confirm the initial pilot is the Pathankot P0 web MVP; P1 and post-MVP items remain out of launch scope unless explicitly approved.
+- [ ] Agree the first release goals, success metrics, pilot timeline, owners and expected spend.
+- [ ] Record open product decisions, risks and external dependencies; assign an owner and due date to each.
+- [ ] Confirm the legal/privacy review required before processing real verification documents or launching publicly with personal data. Use synthetic data until approved.
+
+### Step 1 — Development foundation
+
+- [ ] **Step complete**
+- [ ] Verify developers can install dependencies and run the web app, API and required local services using documented setup steps.
+- [x] Establish environment configuration and secret handling; do not commit secrets. (2026-12-03: `.env.example`, `.gitignore`, and README setup guidance.)
+- [ ] Establish database schema, migration and seed workflow; verify against a clean development database. (2026-12-03: Prisma models are defined; initial migration, seed data and clean-database verification remain pending.)
+- [ ] Establish pull-request CI for lint, typecheck, tests and build.
+- [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
+- [ ] Establish development and staging environments using synthetic or properly anonymized data.
+
+### Step 2 — Accounts, profiles and access control
+
+- [ ] **Step complete**
+- [ ] Implement registration, login, email verification and secure session handling.
+- [ ] Implement customer, owner, dealer, service-provider and admin capabilities with server-side authorization.
+- [ ] Implement profile management and unique seller username slugs; allow eligible users to add a seller/provider capability without a second account.
+- [ ] Implement English/Hindi/Punjabi language preference and localized core customer-facing strings. (Hindi is already scaffolded in the web locale files; persist `HI` in the profile preference.)
+- [ ] Establish and verify a controlled admin invitation/bootstrap process.
+
+### Step 3 — Verification and administration
+
+- [ ] **Step complete**
+- [ ] Implement private document upload and access controls; verify documents are not publicly accessible or available to unauthorized accounts.
+- [ ] Implement seller phone and identity verification, excluding Aadhaar as specified in this PRD.
+- [ ] Implement dealer/business credential review separately from listing-authority review.
+- [ ] Implement the admin review queue with approve/reject outcomes, reasons, timestamps and audit history.
+- [ ] Display only precisely scoped verification labels; do not imply identity or listing checks prove ownership or title.
+- [ ] Do not enable real-document collection until the legal/privacy review in Step 0 is approved.
+
+### Step 4 — Property listings and moderation
+
+- [ ] **Step complete**
+- [ ] Implement locality/property-type master data and validated drafts for P0 property categories and purposes.
+- [ ] Implement category-specific details, including rental/PG pricing, cost disclosure and occupancy fields.
+- [ ] Implement listing image upload and gallery handling; keep non-public evidence private.
+- [ ] Implement listing-authority review, moderation, duplicate-candidate review and seller appeals.
+- [ ] Implement listing status transitions, soft deletion, expiry/renewal and seller availability confirmation.
+- [ ] Verify only eligible, approved listings can be published and that listing changes follow moderation rules.
+
+### Step 5 — Public discovery and enquiries
+
+- [ ] **Step complete**
+- [ ] Implement responsive Pathankot homepage, public search, P0 filters, listing cards and detail pages.
+- [ ] Implement SEO metadata and human-readable listing/locality URLs without exposing private data.
+- [ ] Implement contact reveal with the required enquiry form, validation, abuse controls and rate limits.
+- [ ] Implement enquiry persistence, seller notifications and a seller view for managing enquiries.
+- [ ] Implement seller actions to pause, close as sold/rented or renew; do not show expired/unavailable listings as active.
+- [ ] Test customer search-to-enquiry and seller notification-to-enquiry-management journeys end to end.
+
+### Step 6 — Launch-critical trust and operations
+
+- [ ] **Step complete**
+- [ ] Implement admin reporting/moderation workflows and audit coverage for sensitive administrative actions.
+- [ ] Implement required privacy request, consent withdrawal and grievance workflows.
+- [ ] Seed and validate Pathankot locality/category data; use only authorized, consented listing inventory.
+- [ ] Onboard pilot owners/dealers and verify they can complete listing and enquiry workflows.
+- [ ] Confirm P1 service-provider features, reviews, saved listings/search alerts and viewing requests are not silently treated as MVP launch blockers.
+
+### Step 7 — Release readiness
+
+- [ ] **Step complete**
+- [ ] Complete unit, integration, API contract and end-to-end testing for critical P0 flows and authorization boundaries.
+- [ ] Complete security, dependency, secret and container checks; resolve or document approved exceptions to release-blocking findings.
+- [ ] Run realistic capacity/performance tests for the selected pilot profile and record results and known limits.
+- [ ] Verify monitoring, alerting, incident ownership and operational runbooks.
+- [ ] Test database backup restoration and application rollback; document actual recovery limits.
+- [ ] Complete staging smoke tests, migration compatibility checks and production configuration review.
+- [ ] Record required founder, legal, security and operations approvals and approvers.
+
+### Step 8 — Pilot launch and review
+
+- [ ] **Step complete**
+- [ ] Deploy the approved release and verify health checks, critical user journeys, alerts and rollback readiness.
+- [ ] Verify no synthetic test accounts/documents are presented as real users or listings.
+- [ ] Open the Pathankot pilot and monitor inventory quality, valid enquiries, moderation workload and incidents.
+- [ ] Review agreed success metrics on the scheduled dates; record findings and approve follow-up scope.
+
+### Step 9 — Approved post-MVP work
+
+- [ ] **Step complete**
+- [ ] Prioritize P1 service-provider discovery, reviews, saved listings/search alerts and viewing requests based on pilot findings.
+- [ ] Validate local demand, costs and operational support before enabling paid promotions or subscriptions.
+- [ ] Implement payments, webhook idempotency, receipts/refunds and seller analytics only after founder approval.
+- [ ] Reassess capacity, recovery and enterprise reliability objectives using measured production traffic before making enterprise availability claims.
