@@ -1,11 +1,11 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
   previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
   extensions = [postgis]
 }
 
@@ -482,7 +482,7 @@ enum AuthTokenPurpose {
 }
 
 model User {
-  id              String     @id @default(uuid()) @db.Uuid
+  id              String     @id @default(uuid(7)) @db.Uuid
   email           String?    @unique @db.VarChar(320)
   phone           String?    @unique @db.VarChar(32)
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
@@ -546,7 +546,7 @@ model UserRole {
 }
 
 model AdminAccessScope {
-  id          String          @id @default(uuid()) @db.Uuid
+  id          String          @id @default(uuid(7)) @db.Uuid
   userId      String          @map("user_id") @db.Uuid
   permission  AdminPermission
   scopeType   AdminScopeType  @map("scope_type")
@@ -567,7 +567,7 @@ model AdminAccessScope {
 }
 
 model AdminInvitation {
-  id           String    @id @default(uuid()) @db.Uuid
+  id           String    @id @default(uuid(7)) @db.Uuid
   email        String    @db.VarChar(320)
   tokenHash    String    @unique @map("token_hash") @db.VarChar(255)
   invitedById  String    @map("invited_by") @db.Uuid
@@ -599,7 +599,7 @@ model AdminMfaCredential {
 }
 
 model AdminMfaRecoveryCode {
-  id        String    @id @default(uuid()) @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
   tokenHash String    @map("token_hash") @db.VarChar(255)
   usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
@@ -642,7 +642,7 @@ model UserProfile {
 }
 
 model UserVerification {
-  id                   String             @id @default(uuid()) @db.Uuid
+  id                   String             @id @default(uuid(7)) @db.Uuid
   userId               String             @map("user_id") @db.Uuid
   verificationType     VerificationType   @map("verification_type")
   status               VerificationStatus @default(PENDING)
@@ -671,7 +671,7 @@ model UserVerification {
 }
 
 model VerificationDocument {
-  id                      String                   @id @default(uuid()) @db.Uuid
+  id                      String                   @id @default(uuid(7)) @db.Uuid
   verificationId          String?                  @map("verification_id") @db.Uuid
   listingAuthorizationId  String?                  @map("listing_authorization_id") @db.Uuid
   documentType            VerificationDocumentType @map("document_type")
@@ -693,7 +693,7 @@ model VerificationDocument {
 }
 
 model ListingAuthorization {
-  id                   String                     @id @default(uuid()) @db.Uuid
+  id                   String                     @id @default(uuid(7)) @db.Uuid
   listingId            String                     @map("listing_id") @db.Uuid
   submitterUserId      String                     @map("submitter_user_id") @db.Uuid
   authorityType        ListingAuthorityType       @map("authority_type")
@@ -720,7 +720,7 @@ model ListingAuthorization {
 }
 
 model Locality {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid(7)) @db.Uuid
   countryCode String   @map("country_code") @db.Char(2)
   stateCode   String   @map("state_code") @db.VarChar(12)
   cityName    String   @map("city_name") @db.VarChar(120)
@@ -743,7 +743,7 @@ model Locality {
 }
 
 model PropertyType {
-  id               String   @id @default(uuid()) @db.Uuid
+  id               String   @id @default(uuid(7)) @db.Uuid
   name             String   @db.VarChar(120)
   slug             String   @unique @db.VarChar(120)
   attributesSchema Json     @default("{}") @map("attributes_schema") @db.JsonB
@@ -770,7 +770,7 @@ model PropertyTypePurpose {
 }
 
 model Listing {
-  id                       String                                 @id @default(uuid()) @db.Uuid
+  id                       String                                 @id @default(uuid(7)) @db.Uuid
   sellerUserId             String                                 @map("seller_user_id") @db.Uuid
   title                    String                                 @db.VarChar(240)
   slug                     String                                 @unique @db.VarChar(240)
@@ -860,7 +860,7 @@ model PropertyDetails {
 }
 
 model ListingImage {
-  id             String   @id @default(uuid()) @db.Uuid
+  id             String   @id @default(uuid(7)) @db.Uuid
   listingId      String   @map("listing_id") @db.Uuid
   storageKey     String   @map("storage_key") @db.VarChar(512)
   sortOrder      Int      @default(0) @map("sort_order")
@@ -879,7 +879,7 @@ model ListingImage {
 }
 
 model ListingDuplicateCandidate {
-  id                 String                @id @default(uuid()) @db.Uuid
+  id                 String                @id @default(uuid(7)) @db.Uuid
   listingId          String                @map("listing_id") @db.Uuid
   candidateListingId String                @map("candidate_listing_id") @db.Uuid
   similarityScore    Decimal               @map("similarity_score") @db.Decimal(5, 4)
@@ -902,7 +902,7 @@ model ListingDuplicateCandidate {
 }
 
 model ListingFeature {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid(7)) @db.Uuid
   name      String   @db.VarChar(120)
   slug      String   @unique @db.VarChar(120)
   category  String?  @db.VarChar(100)
@@ -927,7 +927,7 @@ model ListingFeatureValue {
 }
 
 model Enquiry {
-  id                   String                @id @default(uuid()) @db.Uuid
+  id                   String                @id @default(uuid(7)) @db.Uuid
   listingId            String                @map("listing_id") @db.Uuid
   sellerUserId         String                @map("seller_user_id") @db.Uuid
   customerUserId       String?               @map("customer_user_id") @db.Uuid
@@ -958,7 +958,7 @@ model Enquiry {
 }
 
 model ListingView {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid(7)) @db.Uuid
   listingId   String   @map("listing_id") @db.Uuid
   userId      String?  @map("user_id") @db.Uuid
   anonymousId String?  @map("anonymous_id") @db.VarChar(128)
@@ -989,7 +989,7 @@ model SavedListing {
 }
 
 model SavedSearch {
-  id             String         @id @default(uuid()) @db.Uuid
+  id             String         @id @default(uuid(7)) @db.Uuid
   userId         String         @map("user_id") @db.Uuid
   criteria       Json           @db.JsonB
   alertFrequency AlertFrequency @default(OFF) @map("alert_frequency")
@@ -1004,7 +1004,7 @@ model SavedSearch {
 }
 
 model ViewingRequest {
-  id                   String               @id @default(uuid()) @db.Uuid
+  id                   String               @id @default(uuid(7)) @db.Uuid
   listingId            String               @map("listing_id") @db.Uuid
   customerUserId       String?              @map("customer_user_id") @db.Uuid
   sellerUserId         String               @map("seller_user_id") @db.Uuid
@@ -1024,7 +1024,7 @@ model ViewingRequest {
 }
 
 model PrivacyRequest {
-  id          String               @id @default(uuid()) @db.Uuid
+  id          String               @id @default(uuid(7)) @db.Uuid
   userId      String?              @map("user_id") @db.Uuid
   requestType PrivacyRequestType   @map("request_type")
   status      PrivacyRequestStatus @default(OPEN)
@@ -1039,7 +1039,7 @@ model PrivacyRequest {
 }
 
 model Review {
-  id             String            @id @default(uuid()) @db.Uuid
+  id             String            @id @default(uuid(7)) @db.Uuid
   reviewerUserId String            @map("reviewer_user_id") @db.Uuid
   reviewedUserId String            @map("reviewed_user_id") @db.Uuid
   contextType    ReviewContextType @map("context_type")
@@ -1066,7 +1066,7 @@ model Review {
 }
 
 model ServiceCategory {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid(7)) @db.Uuid
   name      String   @db.VarChar(120)
   slug      String   @unique @db.VarChar(120)
   icon      String?  @db.VarChar(160)
@@ -1081,7 +1081,7 @@ model ServiceCategory {
 }
 
 model Service {
-  id             String           @id @default(uuid()) @db.Uuid
+  id             String           @id @default(uuid(7)) @db.Uuid
   providerUserId String           @map("provider_user_id") @db.Uuid
   categoryId     String           @map("category_id") @db.Uuid
   title          String           @db.VarChar(200)
@@ -1104,7 +1104,7 @@ model Service {
 }
 
 model Report {
-  id             String           @id @default(uuid()) @db.Uuid
+  id             String           @id @default(uuid(7)) @db.Uuid
   reporterUserId String?          @map("reporter_user_id") @db.Uuid
   targetType     ReportTargetType @map("target_type")
   targetId       String           @map("target_id") @db.Uuid
@@ -1126,7 +1126,7 @@ model Report {
 }
 
 model Notification {
-  id        String              @id @default(uuid()) @db.Uuid
+  id        String              @id @default(uuid(7)) @db.Uuid
   userId    String              @map("user_id") @db.Uuid
   channel   NotificationChannel
   type      String              @db.VarChar(120)
@@ -1143,7 +1143,7 @@ model Notification {
 }
 
 model AuditLog {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid(7)) @db.Uuid
   actorUserId String?  @map("actor_user_id") @db.Uuid
   action      String   @db.VarChar(120)
   entityType  String   @map("entity_type") @db.VarChar(120)
@@ -1161,7 +1161,7 @@ model AuditLog {
 }
 
 model OutboxEvent {
-  id            String    @id @default(uuid()) @db.Uuid
+  id            String    @id @default(uuid(7)) @db.Uuid
   aggregateType String    @map("aggregate_type") @db.VarChar(120)
   aggregateId   String    @map("aggregate_id") @db.Uuid
   eventType     String    @map("event_type") @db.VarChar(160)
@@ -1178,7 +1178,7 @@ model OutboxEvent {
 }
 
 model IdempotencyKey {
-  id                String   @id @default(uuid()) @db.Uuid
+  id                String   @id @default(uuid(7)) @db.Uuid
   actorUserId       String?  @map("actor_user_id") @db.Uuid
   scopeHash         String   @map("scope_hash") @db.VarChar(128)
   keyHash           String   @map("key_hash") @db.VarChar(128)
@@ -1195,7 +1195,7 @@ model IdempotencyKey {
 }
 
 model Plan {
-  id              String        @id @default(uuid()) @db.Uuid
+  id              String        @id @default(uuid(7)) @db.Uuid
   name            String        @unique @db.VarChar(120)
   pricePaise      BigInt        @map("price_paise")
   currency        String        @default("INR") @db.Char(3)
@@ -1213,7 +1213,7 @@ model Plan {
 }
 
 model Subscription {
-  id                     String             @id @default(uuid()) @db.Uuid
+  id                     String             @id @default(uuid(7)) @db.Uuid
   userId                 String             @map("user_id") @db.Uuid
   planId                 String             @map("plan_id") @db.Uuid
   status                 SubscriptionStatus @default(PENDING)
@@ -1233,7 +1233,7 @@ model Subscription {
 }
 
 model Promotion {
-  id            String          @id @default(uuid()) @db.Uuid
+  id            String          @id @default(uuid(7)) @db.Uuid
   listingId     String          @map("listing_id") @db.Uuid
   userId        String          @map("user_id") @db.Uuid
   promotionType PromotionType   @map("promotion_type")
@@ -1254,7 +1254,7 @@ model Promotion {
 }
 
 model Payment {
-  id                String          @id @default(uuid()) @db.Uuid
+  id                String          @id @default(uuid(7)) @db.Uuid
   userId            String          @map("user_id") @db.Uuid
   subscriptionId    String?         @map("subscription_id") @db.Uuid
   provider          PaymentProvider
@@ -1284,7 +1284,7 @@ model Payment {
 }
 
 model Refund {
-  id               String       @id @default(uuid()) @db.Uuid
+  id               String       @id @default(uuid(7)) @db.Uuid
   paymentId        String       @map("payment_id") @db.Uuid
   providerRefundId String?      @map("provider_refund_id") @db.VarChar(200)
   amountPaise      BigInt       @map("amount_paise")
@@ -1301,7 +1301,7 @@ model Refund {
 }
 
 model OtpRequest {
-  id           String      @id @default(uuid()) @db.Uuid
+  id           String      @id @default(uuid(7)) @db.Uuid
   userId       String?     @map("user_id") @db.Uuid
   phone        String      @db.VarChar(32)
   purpose      OtpPurpose
@@ -1322,7 +1322,7 @@ model OtpRequest {
 }
 
 model RefreshToken {
-  id          String    @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid(7)) @db.Uuid
   userId      String    @map("user_id") @db.Uuid
   tokenHash   String    @unique @map("token_hash") @db.VarChar(255)
   deviceLabel String?   @map("device_label") @db.VarChar(160)
@@ -1338,7 +1338,7 @@ model RefreshToken {
 }
 
 model AuthToken {
-  id         String           @id @default(uuid()) @db.Uuid
+  id         String           @id @default(uuid(7)) @db.Uuid
   userId     String           @map("user_id") @db.Uuid
   purpose    AuthTokenPurpose
   tokenHash  String           @unique @map("token_hash") @db.VarChar(255)
