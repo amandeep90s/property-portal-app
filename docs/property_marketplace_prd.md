@@ -547,7 +547,7 @@ interface PaymentProvider {
 
 ### Pattern
 
-**Modular monolith**: one API codebase and one authoritative relational database, with separate domain modules and background workers. Keep the web/API stateless so replicas can be added behind a load balancer; store durable state in PostgreSQL/object storage, not process memory or Redis. Use Redis for cache/queue coordination only. Emit domain events through a transactional outbox so database updates and asynchronous work cannot silently diverge.
+**Modular monolith**: one API codebase and one authoritative relational database, with separate domain modules and background workers. Keep the web/API stateless so replicas can be added behind a load balancer; store durable state in PostgreSQL/object storage, not process memory or Redis. Use Redis for cache and rate-limit coordination, and pg-boss for PostgreSQL-backed durable jobs. Emit domain events through a transactional outbox so database updates and asynchronous work cannot silently diverge.
 
 Scale web/API replicas, worker concurrency, database capacity and search infrastructure independently based on measured load and SLOs. Preserve module boundaries, but do not split into microservices until a measured scaling, reliability or team-ownership need justifies the added operational cost.
 
@@ -571,9 +571,9 @@ flowchart TD
     API --> Admin[Admin Module]
     API --> Notifications[Notifications Module]
 
-    Modules --> DB[(PostgreSQL + PostGIS)]
-    API --> Redis[(Redis)]
-    Redis --> Worker[BullMQ Worker]
+    Modules --> DB[(PostgreSQL + PostGIS + pg-boss)]
+    API --> Redis[(Redis cache / rate limits)]
+    Worker <--> DB
     API --> Storage[Private/Public Object Storage]
     Worker --> Email[Resend / Email]
     Worker --> WhatsApp[WhatsApp Provider]
@@ -1089,7 +1089,7 @@ property-marketplace/
 ├── apps/
 │   ├── web/                      # Next.js public + user dashboards
 │   ├── api/                      # NestJS REST API
-│   └── worker/                   # BullMQ workers
+│   └── worker/                   # pg-boss workers
 ├── packages/
 │   ├── ui/                       # Shared UI components
 │   ├── config/                   # Shared eslint/tsconfig
@@ -1351,7 +1351,7 @@ For a future native app, add a mobile-appropriate authentication flow before rel
 
 ## 17. Background jobs
 
-Use Redis + BullMQ.
+Use pg-boss for PostgreSQL-backed background jobs. Keep Redis for cache and rate limiting; do not use Redis as the durable job store.
 
 Jobs:
 
@@ -1372,7 +1372,7 @@ Jobs:
 - Analytics aggregation
 - Cleanup of expired OTPs and refresh tokens
 
-Use retries with backoff and dead-letter handling. Jobs must be idempotent. Publish durable domain events through the transactional outbox; monitor queue depth and oldest-job age, alert on dead letters, and support audited replay. Isolate latency-sensitive payment/verification work from bulk image and analytics queues. Do not put credentials, OTPs, identity documents or unnecessary personal data in job payloads.
+Use retries with backoff and dead-letter handling. Jobs must be idempotent. Write domain changes and outbox records in the same PostgreSQL transaction, then dispatch outbox events to pg-boss with retryable, idempotent delivery and reconciliation for undispatched events. Monitor queue depth and oldest-job age, alert on dead letters, and support audited replay. Isolate latency-sensitive payment/verification work from bulk image and analytics queues. Do not put credentials, OTPs, identity documents or unnecessary personal data in job payloads.
 
 ---
 
@@ -1392,7 +1392,7 @@ Use Docker-based deployment for the pilot, but treat a single VPS or Compose hos
 
 - Managed compute behind a load balancer, with at least two stateless web/API replicas across availability zones; scale workers separately by queue depth/age
 - Managed PostgreSQL with high availability, point-in-time recovery and connection pooling; add read replicas for suitable read/analytics workloads
-- Managed highly available Redis for cache/queues, never the source of truth for transactional data
+- Managed highly available Redis for cache and rate limits; PostgreSQL stores durable pg-boss job state
 - Private networking for data services, CDN/WAF for public traffic, and object storage for media/documents
 - Encrypted database backups replicated to a separate recovery location; use read replicas only for workloads that tolerate their documented replication lag
 - Central logs, metrics, traces and alerting; infrastructure and environment configuration managed as code
@@ -1405,7 +1405,7 @@ Components:
 - NestJS API container
 - Worker container
 - Managed PostgreSQL
-- Managed Redis
+- Managed Redis for cache and rate limits
 - Cloudflare DNS/CDN/WAF
 - Cloudflare R2 or equivalent object storage
 - GitHub Actions CI/CD
@@ -1420,7 +1420,7 @@ flowchart TD
     Web[Next.js stateless replicas]
     API[NestJS stateless replicas]
     Worker[Independently scaled workers]
-    DB[(Managed PostgreSQL HA primary)]
+    DB[(Managed PostgreSQL HA primary + pg-boss)]
     Replica[(Read replica)]
     Redis[(Managed Redis HA)]
     R2[Object Storage]
@@ -1436,8 +1436,7 @@ flowchart TD
     API -->|eligible reads| Replica
     API --> Redis
     API --> R2
-    Redis --> Worker
-    Worker --> DB
+    Worker <--> DB
     Worker --> R2
     DB --> DR
     R2 --> DR
@@ -1559,7 +1558,7 @@ Property discovery is search-engine dependent.
 - Record the founder-approved MVP baseline and coordinate the legal/privacy review before any real verification documents or public launch.
 - Repo setup: pnpm + Turborepo.
 - Next.js app, NestJS app, worker app.
-- PostgreSQL, Prisma, Redis.
+- PostgreSQL, Prisma, pg-boss and Redis (cache/rate limits).
 - CI, lint, typecheck, Docker.
 - Shared validation and API client.
 - Environment configuration.
@@ -1733,7 +1732,8 @@ Property discovery is search-engine dependent.
 | Database      | PostgreSQL                                                            | Relational consistency, reporting                                                       |
 | ORM           | Prisma                                                                | Type safety and migrations                                                              |
 | Geo           | PostGIS                                                               | Radius/geo search when needed                                                           |
-| Cache/queue   | Redis + BullMQ                                                        | Jobs, rate limits, cache                                                                |
+| Cache/rate limit | Redis                                                               | Cache and rate limits                                                                   |
+| Job queue     | PostgreSQL + pg-boss                                                 | Durable background jobs using the existing database                                    |
 | Storage       | Object storage                                                        | Images/documents outside DB                                                             |
 | Search        | PostgreSQL initially                                                  | Lower cost and operational simplicity                                                   |
 | Payments      | Razorpay abstraction                                                  | Indian payment ecosystem                                                                |
@@ -1789,7 +1789,7 @@ Build a **Pathankot-first property and services marketplace** using:
 - Next.js + TypeScript
 - NestJS + TypeScript
 - PostgreSQL + Prisma + PostGIS
-- Redis + BullMQ
+- PostgreSQL + pg-boss for durable background jobs; Redis for cache and rate limits
 - Cloudflare R2 (or equivalent object storage)
 - Resend
 - Razorpay when monetization begins
