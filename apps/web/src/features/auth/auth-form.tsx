@@ -4,6 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
+import {
+  emailSchemaBody,
+  loginSchema,
+  messageResponseSchema,
+  registerSchema,
+  resetPasswordSchema,
+  sessionResponseSchema,
+  tokenSchema,
+} from "@repo/contracts";
 
 type AuthMode = "login" | "register" | "forgot" | "reset" | "verify";
 
@@ -26,25 +35,38 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
     setError("");
     setMessage("");
 
-    let body: Record<string, string>;
-    if (mode === "verify" || mode === "reset") {
-      if (!token) {
-        setError(t("missingToken"));
-        setPending(false);
-        return;
-      }
-      body = { token };
-    } else {
-      body = { email };
+    const input =
+      mode === "verify"
+        ? { token: token ?? "" }
+        : mode === "reset"
+          ? { token: token ?? "", password }
+          : mode === "forgot"
+            ? { email }
+            : { email, password };
+    const validation =
+      mode === "login"
+        ? loginSchema.safeParse(input)
+        : mode === "register"
+          ? registerSchema.safeParse(input)
+          : mode === "forgot"
+            ? emailSchemaBody.safeParse(input)
+            : mode === "reset"
+              ? resetPasswordSchema.safeParse(input)
+              : tokenSchema.safeParse(input);
+
+    if (!validation.success) {
+      setError(
+        (mode === "verify" || mode === "reset") && !token
+          ? t("missingToken")
+          : t("validationFailed"),
+      );
+      return;
     }
 
-    if (mode === "login" || mode === "register" || mode === "reset") {
-      body.password = password;
-    }
+    setPending(true);
 
     try {
       const response = await fetch(
@@ -53,7 +75,7 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify(validation.data),
         },
       );
       const responseBody: unknown = await response.json().catch(() => undefined);
@@ -63,12 +85,19 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
       }
 
       if (mode === "login") {
+        if (!sessionResponseSchema.safeParse(responseBody).success) {
+          throw new Error(t("requestFailed"));
+        }
         router.replace("/");
         router.refresh();
         return;
       }
 
-      setMessage(readApiError(responseBody) ?? t(`success.${mode}`));
+      const result = messageResponseSchema.safeParse(responseBody);
+      if (!result.success) {
+        throw new Error(t("requestFailed"));
+      }
+      setMessage(result.data.message);
     } catch (requestError: unknown) {
       setError(requestError instanceof Error ? requestError.message : t("requestFailed"));
     } finally {

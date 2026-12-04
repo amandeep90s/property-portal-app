@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
-import { AuthService } from "./auth.service.js";
-import { ACCESS_TOKEN_COOKIE } from "./auth.constants.js";
-import type { AuthenticatedRequest } from "./auth.types.js";
+import { AuthService } from "@/auth/auth.service.js";
+import { ACCESS_TOKEN_COOKIE } from "@/auth/auth.constants.js";
+import type { AuthenticatedRequest } from "@/auth/auth.types.js";
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {

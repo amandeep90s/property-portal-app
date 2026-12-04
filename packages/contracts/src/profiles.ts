@@ -37,6 +37,32 @@ export const activateCapabilitySchema = z.object({
   capability: z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"]),
 });
 
+export const profileResponseSchema = z.object({
+  username: z.string(),
+  fullName: z.string(),
+  profileImageKey: z.string().nullable(),
+  bio: z.string().nullable(),
+  location: z.object({
+    countryCode: z.string(),
+    countryName: z.string(),
+    stateCode: z.string(),
+    stateName: z.string(),
+    cityName: z.string(),
+  }),
+  businessName: z.string().nullable(),
+  businessType: z.string().nullable(),
+  preferredLanguage: languageSchema,
+  capabilities: z.array(z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"])),
+});
+
+export const capabilitiesResponseSchema = z.object({
+  capabilities: z.array(
+    z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER", "ADMIN"]),
+  ),
+});
+
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type CapabilityInput = z.infer<typeof activateCapabilitySchema>;
+export type ProfileResponse = z.infer<typeof profileResponseSchema>;
+export type CapabilitiesResponse = z.infer<typeof capabilitiesResponseSchema>;

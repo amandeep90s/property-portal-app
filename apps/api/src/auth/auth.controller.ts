@@ -7,77 +7,109 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common";
-import type { Request, Response } from "express";
-import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe.js";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
-  ACCESS_TOKEN_COOKIE,
-  ACCESS_TOKEN_TTL_SECONDS,
-  REFRESH_TOKEN_COOKIE,
-  REFRESH_TOKEN_TTL_MS,
-} from "./auth.constants.js";
-import {
+  adminLoginSchema,
   emailSchemaBody,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
   tokenSchema,
-} from "./auth.schemas.js";
-import { AuthService } from "./auth.service.js";
+  type AdminLoginInput,
+  type EmailInput,
+  type LoginInput,
+  type MessageResponse,
+  type RegisterInput,
+  type ResetPasswordInput,
+  type SessionResponse,
+  type TokenInput,
+} from "@repo/contracts";
+import type { Request, Response } from "express";
+import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
+import {
+  ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_SESSION_TTL_MS,
+  REFRESH_TOKEN_COOKIE,
+  REFRESH_TOKEN_TTL_MS,
+} from "@/auth/auth.constants.js";
+import { AuthService } from "@/auth/auth.service.js";
 
 @Controller("auth")
+@UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("register")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   register(
     @Body(new ZodValidationPipe(registerSchema))
-    body: {
-      email: string;
-      password: string;
-    },
+    body: RegisterInput,
   ) {
     return this.authService.register(body.email, body.password);
   }
 
   @Post("verify-email")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   verifyEmail(
     @Body(new ZodValidationPipe(tokenSchema))
-    body: {
-      token: string;
-    },
+    body: TokenInput,
   ) {
     return this.authService.verifyEmail(body.token);
   }
 
   @Post("verify-email/resend")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   resendVerificationEmail(
     @Body(new ZodValidationPipe(emailSchemaBody))
-    body: {
-      email: string;
-    },
+    body: EmailInput,
   ) {
     return this.authService.resendVerificationEmail(body.email);
   }
 
   @Post("login")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async login(
     @Body(new ZodValidationPipe(loginSchema))
-    body: { email: string; password: string },
+    body: LoginInput,
     @Res({ passthrough: true }) response: Response,
-  ) {
+  ): Promise<SessionResponse> {
     const session = await this.authService.login(body.email, body.password);
     this.setSessionCookies(response, session.accessToken, session.refreshToken);
     return { user: session.user };
   }
 
-  @Post("refresh")
+  @Post("admin/login")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
-  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  async adminLogin(
+    @Body(new ZodValidationPipe(adminLoginSchema))
+    body: AdminLoginInput,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
+    const session = await this.authService.adminLogin(body.email, body.password, body.code);
+    this.setSessionCookies(
+      response,
+      session.accessToken,
+      session.refreshToken,
+      ADMIN_SESSION_TTL_MS,
+    );
+    return { user: session.user };
+  }
+
+  @Post("refresh")
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
     const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
     if (typeof rawRefreshToken !== "string") {
       this.clearSession(response);
@@ -91,7 +123,10 @@ export class AuthController {
 
   @Post("logout")
   @HttpCode(HttpStatus.OK)
-  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<MessageResponse> {
     const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
     await this.authService.logout(
       typeof rawRefreshToken === "string" ? rawRefreshToken : undefined,
@@ -100,29 +135,31 @@ export class AuthController {
   }
 
   @Post("forgot-password")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   requestPasswordReset(
     @Body(new ZodValidationPipe(emailSchemaBody))
-    body: {
-      email: string;
-    },
+    body: EmailInput,
   ) {
     return this.authService.requestPasswordReset(body.email);
   }
 
   @Post("reset-password")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   resetPassword(
     @Body(new ZodValidationPipe(resetPasswordSchema))
-    body: {
-      token: string;
-      password: string;
-    },
+    body: ResetPasswordInput,
   ) {
     return this.authService.resetPassword(body.token, body.password);
   }
 
-  private setSessionCookies(response: Response, accessToken: string, refreshToken: string): void {
+  private setSessionCookies(
+    response: Response,
+    accessToken: string,
+    refreshToken: string,
+    refreshTtl = REFRESH_TOKEN_TTL_MS,
+  ): void {
     const secure = process.env.NODE_ENV === "production";
 
     response.cookie(ACCESS_TOKEN_COOKIE, accessToken, {
@@ -137,11 +174,11 @@ export class AuthController {
       secure,
       sameSite: "strict",
       path: "/api/v1/auth",
-      maxAge: REFRESH_TOKEN_TTL_MS,
+      maxAge: refreshTtl,
     });
   }
 
-  private clearSession(response: Response): { message: string } {
+  private clearSession(response: Response): MessageResponse {
     const secure = process.env.NODE_ENV === "production";
     response.clearCookie(ACCESS_TOKEN_COOKIE, {
       httpOnly: true,

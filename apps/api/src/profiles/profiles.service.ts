@@ -4,38 +4,21 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "../infrastructure/database/prisma.service.js";
-import type { CapabilityInput, CreateProfileInput, UpdateProfileInput } from "./profile.schemas.js";
-
-const publicProfileSelect = {
-  username: true,
-  fullName: true,
-  profileImageKey: true,
-  bio: true,
-  countryCode: true,
-  countryName: true,
-  stateCode: true,
-  stateName: true,
-  cityName: true,
-  businessName: true,
-  businessType: true,
-  preferredLanguage: true,
-  user: {
-    select: {
-      roles: { select: { role: true } },
-    },
-  },
-} as const;
+import type {
+  CapabilitiesResponse,
+  CapabilityInput,
+  CreateProfileInput,
+  ProfileResponse,
+  UpdateProfileInput,
+} from "@repo/contracts";
+import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 
 @Injectable()
 export class ProfilesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly profiles: PrismaProfilesRepository) {}
 
   async getByUsername(username: string) {
-    const profile = await this.prisma.client.userProfile.findUnique({
-      where: { username: username.toLowerCase() },
-      select: publicProfileSelect,
-    });
+    const profile = await this.profiles.findByUsername(username.toLowerCase());
 
     if (!profile) {
       throw new NotFoundException("Profile not found");
@@ -45,10 +28,7 @@ export class ProfilesService {
   }
 
   async getMine(userId: string) {
-    const profile = await this.prisma.client.userProfile.findUnique({
-      where: { userId },
-      select: publicProfileSelect,
-    });
+    const profile = await this.profiles.findByUserId(userId);
 
     if (!profile) {
       throw new NotFoundException("Profile has not been created");
@@ -59,15 +39,7 @@ export class ProfilesService {
 
   async createOrReplace(userId: string, input: CreateProfileInput) {
     try {
-      const profile = await this.prisma.client.userProfile.upsert({
-        where: { userId },
-        create: {
-          userId,
-          ...this.normalizeProfile(input),
-        },
-        update: this.normalizeProfile(input),
-        select: publicProfileSelect,
-      });
+      const profile = await this.profiles.createOrReplace(userId, this.normalizeProfile(input));
 
       return this.toPublicProfile(profile);
     } catch (error: unknown) {
@@ -80,11 +52,7 @@ export class ProfilesService {
 
   async updateMine(userId: string, input: UpdateProfileInput) {
     try {
-      const profile = await this.prisma.client.userProfile.update({
-        where: { userId },
-        data: this.normalizeProfile(input),
-        select: publicProfileSelect,
-      });
+      const profile = await this.profiles.update(userId, this.normalizeProfile(input));
 
       return this.toPublicProfile(profile);
     } catch (error: unknown) {
@@ -98,14 +66,8 @@ export class ProfilesService {
     }
   }
 
-  async activateCapability(userId: string, input: CapabilityInput) {
-    const user = await this.prisma.client.user.findUnique({
-      where: { id: userId },
-      select: {
-        roles: { select: { role: true } },
-        profile: { select: { userId: true } },
-      },
-    });
+  async activateCapability(userId: string, input: CapabilityInput): Promise<CapabilitiesResponse> {
+    const user = await this.profiles.findUserForCapability(userId);
 
     if (!user?.profile) {
       throw new BadRequestException("Create a profile before activating a capability");
@@ -115,30 +77,8 @@ export class ProfilesService {
       throw new BadRequestException("Admin accounts cannot activate seller capabilities");
     }
 
-    await this.prisma.client.$transaction(async (transaction) => {
-      const inserted = await transaction.userRole.createMany({
-        data: [{ userId, role: input.capability }],
-        skipDuplicates: true,
-      });
-
-      if (inserted.count === 1) {
-        await transaction.auditLog.create({
-          data: {
-            actorUserId: userId,
-            action: "USER_CAPABILITY_ACTIVATED",
-            entityType: "USER",
-            entityId: userId,
-            metadata: { capability: input.capability },
-          },
-        });
-      }
-    });
-
-    const roles = await this.prisma.client.userRole.findMany({
-      where: { userId },
-      select: { role: true },
-      orderBy: { role: "asc" },
-    });
+    await this.profiles.activateCapability(userId, input.capability);
+    const roles = await this.profiles.findRoles(userId);
 
     return { capabilities: roles.map(({ role }) => role) };
   }
@@ -150,21 +90,9 @@ export class ProfilesService {
     };
   }
 
-  private toPublicProfile(profile: {
-    username: string;
-    fullName: string;
-    profileImageKey: string | null;
-    bio: string | null;
-    countryCode: string;
-    countryName: string;
-    stateCode: string;
-    stateName: string;
-    cityName: string;
-    businessName: string | null;
-    businessType: string | null;
-    preferredLanguage: string;
-    user: { roles: Array<{ role: string }> };
-  }) {
+  private toPublicProfile(
+    profile: NonNullable<Awaited<ReturnType<PrismaProfilesRepository["findByUserId"]>>>,
+  ): ProfileResponse {
     return {
       username: profile.username,
       fullName: profile.fullName,

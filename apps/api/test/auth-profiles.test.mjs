@@ -1,0 +1,271 @@
+import "reflect-metadata";
+import { createHash } from "node:crypto";
+import { jest } from "@jest/globals";
+import { BadRequestException, UnauthorizedException } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import {
+  capabilitiesResponseSchema,
+  messageResponseSchema,
+  profileResponseSchema,
+  registerSchema,
+  sessionResponseSchema,
+} from "@repo/contracts";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+import { AccessTokenGuard } from "@/auth/access-token.guard.js";
+import { AuthService } from "@/auth/auth.service.js";
+import { ProfilesController } from "@/profiles/profiles.controller.js";
+import { ProfilesService } from "@/profiles/profiles.service.js";
+
+const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
+const { AuthController } = await import("@/auth/auth.controller.js");
+
+const sessionUser = {
+  id: "user-1",
+  email: "owner@example.com",
+  roles: ["OWNER"],
+  profile: { username: "owner", fullName: "Owner", preferredLanguage: "EN" },
+};
+
+const publicProfile = {
+  username: "owner",
+  fullName: "Owner",
+  profileImageKey: null,
+  bio: null,
+  location: {
+    countryCode: "IN",
+    countryName: "India",
+    stateCode: "PB",
+    stateName: "Punjab",
+    cityName: "Pathankot",
+  },
+  businessName: null,
+  businessType: null,
+  preferredLanguage: "EN",
+  capabilities: ["OWNER"],
+};
+
+describe("authentication and profile HTTP boundaries", () => {
+  let app;
+  let auth;
+  let profiles;
+
+  beforeEach(async () => {
+    auth = {
+      login: jest.fn().mockResolvedValue({
+        accessToken: "access",
+        refreshToken: "refresh",
+        user: sessionUser,
+      }),
+      adminLogin: jest.fn().mockResolvedValue({
+        accessToken: "admin-access",
+        refreshToken: "admin-refresh",
+        user: { ...sessionUser, roles: ["ADMIN"] },
+      }),
+      register: jest.fn().mockResolvedValue({ message: "Accepted" }),
+      verifyEmail: jest.fn().mockResolvedValue({ message: "Verified" }),
+      resendVerificationEmail: jest.fn().mockResolvedValue({ message: "Accepted" }),
+      requestPasswordReset: jest.fn().mockResolvedValue({ message: "Accepted" }),
+      resetPassword: jest.fn().mockResolvedValue({ message: "Reset" }),
+      refresh: jest.fn().mockResolvedValue({
+        accessToken: "access",
+        refreshToken: "refresh",
+        user: sessionUser,
+      }),
+      logout: jest.fn().mockResolvedValue({ message: "Signed out" }),
+      verifyAccessToken: jest.fn().mockResolvedValue({ userId: "user-1" }),
+    };
+    profiles = {
+      getMine: jest.fn().mockResolvedValue(publicProfile),
+    };
+    const module = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
+      controllers: [AuthController, ProfilesController],
+      providers: [
+        ThrottlerGuard,
+        AccessTokenGuard,
+        { provide: AuthService, useValue: auth },
+        { provide: ProfilesService, useValue: profiles },
+      ],
+    }).compile();
+
+    app = module.createNestApplication();
+    app.use(cookieParser());
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  test("limits login attempts per IP without consuming the registration limit", async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const response = await request(app.getHttpServer())
+        .post("/auth/login")
+        .send({ email: "owner@example.com", password: "password" })
+        .expect(200);
+      expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
+      expect(response.body).toEqual({ user: sessionUser });
+      expect(response.headers["set-cookie"]).toHaveLength(2);
+      expect(response.headers["set-cookie"].every((cookie) => cookie.includes("HttpOnly"))).toBe(
+        true,
+      );
+    }
+
+    await request(app.getHttpServer())
+      .post("/auth/login")
+      .set("X-Forwarded-For", "203.0.113.1")
+      .send({ email: "owner@example.com", password: "password" })
+      .expect(429);
+    expect(auth.login).toHaveBeenCalledTimes(5);
+
+    const registration = await request(app.getHttpServer())
+      .post("/auth/register")
+      .send({ email: "owner@example.com", password: "long-password-123" })
+      .expect(202);
+    expect(messageResponseSchema.safeParse(registration.body).success).toBe(true);
+  });
+
+  test("validates admin MFA input and limits the session cookie lifetime", async () => {
+    await request(app.getHttpServer())
+      .post("/auth/admin/login")
+      .send({ email: "admin@example.com", password: "password", code: "12345" })
+      .expect(400);
+    expect(auth.adminLogin).not.toHaveBeenCalled();
+    const response = await request(app.getHttpServer())
+      .post("/auth/admin/login")
+      .send({ email: "admin@example.com", password: "password", code: "123456" })
+      .expect(200);
+    expect(response.headers["set-cookie"]).toHaveLength(2);
+    expect(response.headers["set-cookie"].every((cookie) => cookie.includes("Max-Age=900"))).toBe(true);
+    expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
+  });
+
+  test.each([
+    ["register", { email: "owner@example.com", password: "long-password-123" }, 5, 202],
+    ["verify-email", { token: "t".repeat(43) }, 10, 200],
+    ["verify-email/resend", { email: "owner@example.com" }, 5, 202],
+    ["forgot-password", { email: "owner@example.com" }, 5, 202],
+    ["reset-password", { token: "t".repeat(43), password: "long-password-123" }, 10, 200],
+    ["refresh", {}, 120, 200],
+    ["logout", {}, 30, 200],
+  ])("enforces the %s limit", async (route, body, limit, status) => {
+    for (let attempt = 0; attempt < limit; attempt++) {
+      await request(app.getHttpServer())
+        .post(`/auth/${route}`)
+        .set("Cookie", "property_refresh=refresh")
+        .send(body)
+        .expect(status);
+    }
+
+    await request(app.getHttpServer())
+      .post(`/auth/${route}`)
+      .set("Cookie", "property_refresh=refresh")
+      .send(body)
+      .expect(429);
+  });
+
+  test("protects the current profile and uses the authenticated principal", async () => {
+    await request(app.getHttpServer()).get("/profiles/me").expect(401);
+    expect(profiles.getMine).not.toHaveBeenCalled();
+
+    const response = await request(app.getHttpServer())
+      .get("/profiles/me")
+      .set("Cookie", "property_access=valid-access")
+      .set("X-User-Id", "another-user")
+      .expect(200);
+    expect(auth.verifyAccessToken).toHaveBeenCalledWith("valid-access");
+    expect(profiles.getMine).toHaveBeenCalledWith("user-1");
+    expect(profileResponseSchema.safeParse(response.body).success).toBe(true);
+  });
+});
+
+describe("session and capability rules", () => {
+  test("rotates a valid refresh token and rejects revoked tokens", async () => {
+    const storedToken = {
+      id: "token-1",
+      userId: "user-1",
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user: {
+        ...sessionUser,
+        status: "ACTIVE",
+        emailVerifiedAt: new Date(),
+        roles: [{ role: "OWNER" }],
+      },
+    };
+    const repository = {
+      findRefreshToken: jest.fn().mockResolvedValue(storedToken),
+      rotateRefreshToken: jest.fn().mockResolvedValue(undefined),
+    };
+    const jwt = { signAsync: jest.fn().mockResolvedValue("new-access") };
+    const config = { get: jest.fn().mockReturnValue("x".repeat(32)) };
+    const service = new AuthService(repository, jwt, config, {});
+
+    const result = await service.refresh("old-refresh");
+    const oldHash = createHash("sha256").update("old-refresh").digest("hex");
+    const newHash = createHash("sha256").update(result.refreshToken).digest("hex");
+    expect(repository.findRefreshToken).toHaveBeenCalledWith(oldHash);
+    expect(repository.rotateRefreshToken).toHaveBeenCalledWith(
+      "token-1",
+      "user-1",
+      newHash,
+      expect.any(Date),
+      expect.any(Date),
+    );
+    expect(result.refreshToken).not.toBe("old-refresh");
+    expect(sessionResponseSchema.safeParse({ user: result.user }).success).toBe(true);
+
+    repository.findRefreshToken.mockResolvedValue({ ...storedToken, revokedAt: new Date() });
+    await expect(service.refresh("old-refresh")).rejects.toBeInstanceOf(UnauthorizedException);
+    repository.findRefreshToken.mockResolvedValue({
+      ...storedToken,
+      expiresAt: new Date(Date.now() - 1),
+    });
+    await expect(service.refresh("old-refresh")).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(repository.rotateRefreshToken).toHaveBeenCalledTimes(1);
+  });
+
+  test("requires a profile and prevents admins from activating seller capabilities", async () => {
+    const repository = {
+      findUserForCapability: jest.fn().mockResolvedValue(null),
+      activateCapability: jest.fn(),
+      findRoles: jest.fn(),
+    };
+    const service = new ProfilesService(repository);
+
+    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    repository.findUserForCapability.mockResolvedValue({
+      profile: { userId: "user-1" },
+      roles: [{ role: "ADMIN" }],
+    });
+    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(repository.activateCapability).not.toHaveBeenCalled();
+
+    repository.findUserForCapability.mockResolvedValue({
+      profile: { userId: "user-1" },
+      roles: [],
+    });
+    repository.activateCapability.mockResolvedValue(undefined);
+    repository.findRoles.mockResolvedValue([{ role: "OWNER" }]);
+    const result = await service.activateCapability("user-1", { capability: "OWNER" });
+    expect(capabilitiesResponseSchema.safeParse(result).success).toBe(true);
+    expect(result).toEqual({ capabilities: ["OWNER"] });
+  });
+});
+
+test("shared contracts validate request and response boundaries", () => {
+  expect(registerSchema.safeParse({ email: "owner@example.com", password: "short" }).success).toBe(
+    false,
+  );
+  expect(sessionResponseSchema.safeParse({ user: { ...sessionUser, roles: ["UNKNOWN"] } }).success).toBe(
+    false,
+  );
+  expect(profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success).toBe(
+    false,
+  );
+});

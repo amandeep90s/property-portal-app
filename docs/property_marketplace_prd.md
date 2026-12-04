@@ -1723,22 +1723,22 @@ Property discovery is search-engine dependent.
 
 ## 22. Key architectural decisions (ADRs)
 
-| Decision      | Choice                                                                | Reason                                                                                  |
-| ------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Architecture  | Modular monolith                                                      | Simple deployment, clear domain boundaries                                              |
-| Monorepo      | Turborepo + pnpm                                                      | Shared tooling and packages                                                             |
-| Frontend      | Next.js                                                               | SEO and server rendering                                                                |
-| Backend       | NestJS                                                                | Modular structure, DI, guards, testing                                                  |
-| Database      | PostgreSQL                                                            | Relational consistency, reporting                                                       |
-| ORM           | Prisma                                                                | Type safety and migrations                                                              |
-| Geo           | PostGIS                                                               | Radius/geo search when needed                                                           |
-| Cache/rate limit | Redis                                                               | Cache and rate limits                                                                   |
-| Job queue     | PostgreSQL + pg-boss                                                 | Durable background jobs using the existing database                                    |
-| Storage       | Object storage                                                        | Images/documents outside DB                                                             |
-| Search        | PostgreSQL initially                                                  | Lower cost and operational simplicity                                                   |
-| Payments      | Razorpay abstraction                                                  | Indian payment ecosystem                                                                |
-| Deployment    | Docker                                                                | Portable, reproducible deploys                                                          |
-| Initial scale | Single active region, multi-zone enterprise profile, modular monolith | Scale replicas independently; add cross-region recovery before active-active complexity |
+| Decision         | Choice                                                                | Reason                                                                                  |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Architecture     | Modular monolith                                                      | Simple deployment, clear domain boundaries                                              |
+| Monorepo         | Turborepo + pnpm                                                      | Shared tooling and packages                                                             |
+| Frontend         | Next.js                                                               | SEO and server rendering                                                                |
+| Backend          | NestJS                                                                | Modular structure, DI, guards, testing                                                  |
+| Database         | PostgreSQL                                                            | Relational consistency, reporting                                                       |
+| ORM              | Prisma                                                                | Type safety and migrations                                                              |
+| Geo              | PostGIS                                                               | Radius/geo search when needed                                                           |
+| Cache/rate limit | Redis                                                                 | Cache and rate limits                                                                   |
+| Job queue        | PostgreSQL + pg-boss                                                  | Durable background jobs using the existing database                                     |
+| Storage          | Object storage                                                        | Images/documents outside DB                                                             |
+| Search           | PostgreSQL initially                                                  | Lower cost and operational simplicity                                                   |
+| Payments         | Razorpay abstraction                                                  | Indian payment ecosystem                                                                |
+| Deployment       | Docker                                                                | Portable, reproducible deploys                                                          |
+| Initial scale    | Single active region, multi-zone enterprise profile, modular monolith | Scale replicas independently; add cross-region recovery before active-active complexity |
 
 ---
 
@@ -1805,7 +1805,7 @@ Launch free, manually onboard a small group of reputable Pathankot dealers and o
 
 ## 26. Application development flow and completion tracker
 
-Start with Step 0 and move through the phases in order. Each phase has a completion checkbox and a list of acceptance items. Check individual items as they are verified; check the phase only when every required item is complete. Record the completion date and evidence (such as a PR, test report, decision or approval) next to the phase. Keep unchecked items visible as the work progresses. A legal, security, operations or founder approval remains its own gate and must not be inferred from completing another phase.
+Start with Step 0 and move through the phases in order. Each phase has a completion checkbox and a list of acceptance items. Check acceptance items as they are verified; check the phase only when every required item is complete. Nested **source implementation** checkboxes record code that has been written, not verified or release-ready functionality. Record the completion date and evidence (such as a PR, test report, decision or approval) next to the phase. Keep unchecked items visible as the work progresses. A legal, security, operations or founder approval remains its own gate and must not be inferred from completing another phase.
 
 ### Step 0 — Project kickoff and PRD confirmation
 
@@ -1821,25 +1821,41 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] **Step complete**
 - [ ] Verify developers can install dependencies and run the web app, API and required local services using documented setup steps.
 - [x] Establish environment configuration and secret handling; do not commit secrets. (2026-12-03: `.env.example`, `.gitignore`, and README setup guidance.)
-- [ ] Establish database schema, migration and seed workflow; verify against a clean development database. (2026-12-03: Prisma models are defined; initial migration, seed data and clean-database verification remain pending.)
-- [ ] Establish pull-request CI for lint, typecheck, tests and build.
+- [ ] Establish database schema, migration and seed workflow; verify against a clean development database.
+  - [x] Initial schema and migration implemented; the user confirmed the initial migration worked on another machine.
+  - [ ] Validate the later admin MFA migration and its triggers, and the complete clean-database workflow. Seed data is deferred until the end of app development.
+- [ ] Establish pull-request CI for lint, typecheck, tests and build. (CI is deferred until the end of app development.)
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
+  - [x] Source implementation: shared Zod contracts and request validation, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction.
+  - [ ] Verify these foundations and complete consistent API error conventions.
 - [ ] Establish development and staging environments using synthetic or properly anonymized data.
 
 ### Step 2 — Accounts, profiles and access control
 
 - [ ] **Step complete**
 - [ ] Implement registration, login, email verification and secure session handling.
+  - [x] Source implementation: email registration and verification, password login and reset, refresh-token rotation, logout, and protected access tokens.
+  - [ ] Run build, API and integration tests; validate deployment-level session and rate-limit protections.
 - [ ] Implement customer, owner, dealer, service-provider and admin capabilities with server-side authorization.
+  - [x] Source implementation: authenticated seller/provider capability activation with profile and admin-role checks, plus audit records for new capability grants.
+  - [ ] Complete scoped admin authorization and verify all capability boundaries.
 - [ ] Implement profile management and unique seller username slugs; allow eligible users to add a seller/provider capability without a second account.
+  - [x] Source implementation: current and public profile reads, profile create/update, unique usernames and capability activation.
+  - [ ] Verify the API and complete the associated user-facing workflows.
 - [ ] Implement English/Hindi/Punjabi language preference and localized core customer-facing strings. (Hindi is already scaffolded in the web locale files; persist `HI` in the profile preference.)
+  - [x] Source implementation: profile contracts and persistence support `EN`, `HI` and `PA` preferences.
+  - [ ] Complete and verify localized core user-facing strings.
 - [ ] Establish and verify a controlled admin invitation/bootstrap process.
+  - [x] Source implementation: offline MFA provisioning helper and TOTP admin login with 15-minute non-refreshable sessions, replay protection, account attempt limits and revocation. See [Admin MFA setup](admin-mfa-setup.md).
+  - [ ] Validate the MFA migration, bootstrap and security boundaries on a working database; admin invitations and recovery codes remain pending.
 
 ### Step 3 — Verification and administration
 
 - [ ] **Step complete**
 - [ ] Implement private document upload and access controls; verify documents are not publicly accessible or available to unauthorized accounts.
 - [ ] Implement seller phone and identity verification, excluding Aadhaar as specified in this PRD.
+  - [x] Source implementation: authenticated, paginated `GET /api/v1/verifications/me` returns only the current user's stored verification history and excludes document data.
+  - [ ] Verify the history endpoint and implement submission, phone/identity verification and review workflows.
 - [ ] Implement dealer/business credential review separately from listing-authority review.
 - [ ] Implement the admin review queue with approve/reject outcomes, reasons, timestamps and audit history.
 - [ ] Display only precisely scoped verification labels; do not imply identity or listing checks prove ownership or title.

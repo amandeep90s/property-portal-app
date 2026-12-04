@@ -1,8 +1,4 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
-import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe.js";
-import { AccessTokenGuard } from "../auth/access-token.guard.js";
-import { CurrentUser } from "../auth/current-user.decorator.js";
-import type { AuthPrincipal } from "../auth/auth.types.js";
 import {
   activateCapabilitySchema,
   createProfileSchema,
@@ -10,8 +6,12 @@ import {
   type CapabilityInput,
   type CreateProfileInput,
   type UpdateProfileInput,
-} from "./profile.schemas.js";
-import { ProfilesService } from "./profiles.service.js";
+} from "@repo/contracts";
+import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
+import { AccessTokenGuard } from "@/auth/access-token.guard.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
+import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { ProfilesService } from "@/profiles/profiles.service.js";
 
 @Controller("profiles")
 export class ProfilesController {
