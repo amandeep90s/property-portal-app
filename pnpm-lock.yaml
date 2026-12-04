@@ -363,6 +363,40 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  apps/worker:
+    dependencies:
+      '@repo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      dotenv:
+        specifier: 18.0.10
+        version: 18.0.10
+      pg-boss:
+        specifier: ^12.40.1
+        version: 12.40.1(@opentelemetry/api@1.10.0)
+      pino:
+        specifier: 10.4.0
+        version: 10.4.0
+    devDependencies:
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../../packages/oxlint-config
+      '@repo/prettier-config':
+        specifier: workspace:*
+        version: link:../../packages/prettier-config
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      oxlint:
+        specifier: 1.95.0
+        version: 1.95.0(oxlint-tsgolint@7.0.2009)
+      prettier:
+        specifier: 3.10.1
+        version: 3.10.1
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
   apps/web:
     dependencies:
       '@base-ui/react':

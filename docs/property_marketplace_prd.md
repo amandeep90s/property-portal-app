@@ -1856,6 +1856,7 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
   - [x] Source implementation: shared Zod contracts and request validation, typed API client, standard success envelopes, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API client](api-client.md), [API success responses](api-success-responses.md) and [API error conventions](api-errors.md).
   - [x] Verify API error and success envelopes with focused API and client contract tests (2026-12-04).
+- [x] Source foundation: independent pg-boss worker runtime, retry/dead-letter queue, outbox dispatcher and transaction-scoped `appendOutboxEvent` helper; domain event handlers and operational queue monitoring/replay remain pending.
 - [ ] Establish development and staging environments using synthetic or properly anonymized data.
 
 ### Step 2 — Accounts, profiles and access control
