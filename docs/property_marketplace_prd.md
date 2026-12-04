@@ -1853,8 +1853,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [ ] Verify trigger behavior and the complete clean-database workflow. Seed data is deferred until the end of app development.
 - [ ] Establish pull-request CI for lint, typecheck, tests and build. (CI is deferred until the end of app development.)
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
-  - [x] Source implementation: shared Zod contracts and request validation, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction.
-  - [ ] Verify these foundations and complete consistent API error conventions.
+  - [x] Source implementation: shared Zod contracts and request validation, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API error conventions](api-errors.md).
+  - [ ] Verify these foundations and validate the error contract across API responses.
 - [ ] Establish development and staging environments using synthetic or properly anonymized data.
 
 ### Step 2 — Accounts, profiles and access control

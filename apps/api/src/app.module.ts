@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
+import { APP_FILTER } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
+import { v7 as uuidv7 } from "uuid";
 import { fileURLToPath } from "node:url";
 import { AdminModule } from "@/admin/admin.module.js";
 import { AuthModule } from "@/auth/auth.module.js";
@@ -10,6 +12,7 @@ import { ListingsModule } from "@/listings/listings.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
+import { ApiExceptionFilter } from "@/common/filters/api-exception.filter.js";
 
 @Module({
   imports: [
@@ -20,6 +23,11 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.LOG_LEVEL ?? "info",
+        genReqId(_request, response) {
+          const requestId = uuidv7();
+          response.setHeader("X-Request-Id", requestId);
+          return requestId;
+        },
         serializers: {
           req(request) {
             return {
@@ -55,5 +63,6 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     ListingsModule,
   ],
   controllers: [AppController, HealthController],
+  providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
 export class AppModule {}

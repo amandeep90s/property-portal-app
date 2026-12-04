@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import type { ApiErrorIssue, ApiErrorResponse } from "@repo/contracts";
 import type { Request, Response } from "express";
-import { randomUUID } from "node:crypto";
+import { v7 as uuidv7 } from "uuid";
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -17,7 +17,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    const requestId = typeof request.id === "string" ? request.id : randomUUID();
+    const requestId = typeof request.id === "string" ? request.id : uuidv7();
     const problem = toApiError(exception, status, request.path, requestId);
 
     response.setHeader("X-Request-Id", requestId);
