@@ -7,6 +7,7 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 
 - `apps/web`: Next.js frontend
 - `apps/api`: NestJS API
+- `apps/worker`: pg-boss worker and transactional outbox dispatcher
 - `packages/api-client`: typed fetch client for the shared success and error envelopes
 - `packages/contracts`: shared request and response schemas
 - `packages/db`: Prisma schema, migrations and generated client
@@ -21,7 +22,7 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 ## Local development
 
 1. Copy `.env.example` to `.env` at the repository root and configure the
-   database. Prisma reads this file.
+   database. Prisma and the worker read this file.
 2. Configure the API in `apps/.env` or its process environment. The API reads
    `apps/.env`; the root `.env` is not automatically loaded by the API. Set
    `DATABASE_URL`, a `JWT_ACCESS_SECRET` of at least 32 characters, and the
@@ -43,6 +44,14 @@ URLs. The seed includes the approved property categories and a clearly named
 synthetic Pathankot locality for development; replace it with an approved local
 catalog before public launch. `pnpm db:reset` is destructive, requires
 `CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
+
+The worker starts with `pnpm dev` and polls pending outbox records into the
+PostgreSQL-backed pg-boss queue. Register event handlers in
+`apps/worker/src/handlers.ts` before producing those event types; handlers must be
+idempotent because delivery is at least once. Failed jobs retry with backoff
+and are retained in the `outbox-events-dead-letter` queue after the retry
+limit. `appendOutboxEvent` from `@repo/db` accepts a Prisma transaction client
+so domain writes and their outbox record can commit atomically.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.

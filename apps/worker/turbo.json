@@ -1,0 +1,8 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "env": ["DATABASE_URL", "LOG_LEVEL", "OUTBOX_POLL_INTERVAL_MS"]
+    }
+  }
+}
