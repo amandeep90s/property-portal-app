@@ -26,18 +26,20 @@ describe("admin verification API", () => {
   beforeEach(async () => {
     auth = { verifyAccessToken: jest.fn().mockResolvedValue(principal) };
     repository = {
-      listQueue: jest.fn().mockResolvedValue([{
-        id: verificationId,
-        userId: subjectId,
-        verificationType: "IDENTITY",
-        status: "PENDING",
-        countryCode: "IN",
-        stateCode: "PB",
-        cityName: "Pathankot",
-        submittedAt: null,
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-        documents: [{ storageKey: "private" }],
-      }]),
+      listQueue: jest.fn().mockResolvedValue([
+        {
+          id: verificationId,
+          userId: subjectId,
+          verificationType: "IDENTITY",
+          status: "PENDING",
+          countryCode: "IN",
+          stateCode: "PB",
+          cityName: "Pathankot",
+          submittedAt: null,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          documents: [{ storageKey: "private" }],
+        },
+      ]),
       startReview: jest.fn().mockResolvedValue({
         id: verificationId,
         status: "UNDER_REVIEW",
@@ -165,11 +167,13 @@ describe("admin verification API", () => {
 test("a failed audit is surfaced instead of reporting a successful decision", async () => {
   const auditError = new Error("audit unavailable");
   const transaction = {
-    $queryRaw: jest.fn().mockResolvedValue([{
-      id: verificationId,
-      status: "REJECTED",
-      reviewedAt: new Date(),
-    }]),
+    $queryRaw: jest.fn().mockResolvedValue([
+      {
+        id: verificationId,
+        status: "REJECTED",
+        reviewedAt: new Date(),
+      },
+    ]),
     auditLog: { create: jest.fn().mockRejectedValue(auditError) },
   };
   const repository = new PrismaAdminVerificationsRepository({

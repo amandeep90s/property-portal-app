@@ -685,6 +685,7 @@ model VerificationDocument {
   fileSize                BigInt                   @map("file_size")
   documentNumberEncrypted String?                  @map("document_number_encrypted") @db.Text
   uploadedAt              DateTime                 @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  supersededAt            DateTime?                @map("superseded_at") @db.Timestamptz(6)
 
   // Exactly one parent ID must be set; add a database CHECK in the initial migration.
   // `OTHER` must never be treated as permission to accept Aadhaar.
@@ -692,6 +693,7 @@ model VerificationDocument {
   listingAuthorization ListingAuthorization? @relation(fields: [listingAuthorizationId], references: [id], onDelete: Cascade)
 
   @@index([verificationId])
+  @@index([verificationId, supersededAt])
   @@index([listingAuthorizationId])
   @@map("verification_documents")
 }

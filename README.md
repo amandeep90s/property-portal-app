@@ -75,6 +75,10 @@ for scope, safeguards and outstanding validation.
 The source implementation of WhatsApp phone verification is documented in
 [Phone verification](docs/phone-verification.md); live delivery still needs
 Meta configuration and testing.
+The [verification document foundation](docs/verification-documents.md) is
+disabled by default and restricted to synthetic development/test data.
+The [listing draft API](docs/listing-drafts.md) supports private seller drafts
+and active catalog reads; publication is not implemented.
 
 Implementation progress, pending work and launch gates are tracked in the
 [PRD development flow](docs/property_marketplace_prd.md#26-application-development-flow-and-completion-tracker).

@@ -137,7 +137,9 @@ describe("authentication and profile HTTP boundaries", () => {
       .send({ email: "admin@example.com", password: "password", code: "123456" })
       .expect(200);
     expect(response.headers["set-cookie"]).toHaveLength(2);
-    expect(response.headers["set-cookie"].every((cookie) => cookie.includes("Max-Age=900"))).toBe(true);
+    expect(response.headers["set-cookie"].every((cookie) => cookie.includes("Max-Age=900"))).toBe(
+      true,
+    );
     expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
   });
 
@@ -234,16 +236,16 @@ describe("session and capability rules", () => {
     };
     const service = new ProfilesService(repository);
 
-    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
+    await expect(
+      service.activateCapability("user-1", { capability: "OWNER" }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     repository.findUserForCapability.mockResolvedValue({
       profile: { userId: "user-1" },
       roles: [{ role: "ADMIN" }],
     });
-    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
+    await expect(
+      service.activateCapability("user-1", { capability: "OWNER" }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(repository.activateCapability).not.toHaveBeenCalled();
 
     repository.findUserForCapability.mockResolvedValue({
@@ -262,10 +264,10 @@ test("shared contracts validate request and response boundaries", () => {
   expect(registerSchema.safeParse({ email: "owner@example.com", password: "short" }).success).toBe(
     false,
   );
-  expect(sessionResponseSchema.safeParse({ user: { ...sessionUser, roles: ["UNKNOWN"] } }).success).toBe(
-    false,
-  );
-  expect(profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success).toBe(
-    false,
-  );
+  expect(
+    sessionResponseSchema.safeParse({ user: { ...sessionUser, roles: ["UNKNOWN"] } }).success,
+  ).toBe(false);
+  expect(
+    profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success,
+  ).toBe(false);
 });
