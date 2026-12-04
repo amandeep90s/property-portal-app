@@ -6,3 +6,4 @@ export * from "./admin-access.js";
 export * from "./admin-verifications.js";
 export * from "./profiles.js";
 export * from "./verifications.js";
+export * from "./api-error.js";
