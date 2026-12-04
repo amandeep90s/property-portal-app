@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { jest } from "@jest/globals";
 import { BadRequestException, UnauthorizedException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import {
   capabilitiesResponseSchema,
   messageResponseSchema,
@@ -14,10 +13,12 @@ import {
 import cookieParser from "cookie-parser";
 import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthController } from "@/auth/auth.controller.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { ProfilesController } from "@/profiles/profiles.controller.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
+
+const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
+const { AuthController } = await import("@/auth/auth.controller.js");
 
 const sessionUser = {
   id: "user-1",
