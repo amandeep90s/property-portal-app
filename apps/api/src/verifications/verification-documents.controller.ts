@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Header,
   HttpCode,
@@ -11,11 +10,15 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
   adminVerificationIdSchema,
   verificationDocumentUploadSchema,
+  verificationDocumentUploadResponseSchema,
   verificationDraftSchema,
+  verificationDraftResponseSchema,
+  verificationSubmissionResponseSchema,
   type AdminVerificationId,
   type VerificationDocumentUpload,
   type VerificationDraft,
@@ -25,6 +28,12 @@ import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
+  ApiAccessAuth,
+  ApiValidatedBody,
+  ApiValidatedMultipartBody,
+  ApiZodResponse,
+} from "@/common/swagger/schema-decorators.js";
+import {
   MAX_DOCUMENT_BYTES,
   VerificationDocumentsService,
   type VerificationUploadFile,
@@ -32,21 +41,34 @@ import {
 
 @Controller("verifications")
 @UseGuards(ThrottlerGuard, AccessTokenGuard)
+@ApiTags("Verifications")
 export class VerificationDocumentsController {
   constructor(private readonly documents: VerificationDocumentsService) {}
 
   @Post("drafts")
   @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "Create a verification draft" })
+  @ApiAccessAuth()
+  @ApiZodResponse(verificationDraftResponseSchema, 201, "Verification draft created.")
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   createDraft(
     @CurrentUser() principal: AuthPrincipal,
-    @Body(new ZodValidationPipe(verificationDraftSchema)) body: VerificationDraft,
+    @ApiValidatedBody(verificationDraftSchema) body: VerificationDraft,
   ) {
     return this.documents.createDraft(principal.userId, body);
   }
 
   @Post(":id/documents")
   @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "Upload a verification document",
+    description: "Uploads one PDF, JPEG, or PNG document (maximum 5 MiB) for a verification draft.",
+  })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })
+  @ApiZodResponse(verificationDocumentUploadResponseSchema, 201, "Document uploaded.")
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor("file", {
@@ -56,13 +78,22 @@ export class VerificationDocumentsController {
   upload(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(adminVerificationIdSchema)) params: AdminVerificationId,
-    @Body(new ZodValidationPipe(verificationDocumentUploadSchema)) body: VerificationDocumentUpload,
+    @ApiValidatedMultipartBody(verificationDocumentUploadSchema) body: VerificationDocumentUpload,
     @UploadedFile() file: VerificationUploadFile | undefined,
   ) {
     return this.documents.upload(principal.userId, params.id, body, file);
   }
 
   @Post(":id/submit")
+  @ApiOperation({ summary: "Submit a verification for review" })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })
+  @ApiZodResponse(
+    verificationSubmissionResponseSchema,
+    HttpStatus.OK,
+    "Verification submitted for review.",
+  )
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @HttpCode(HttpStatus.OK)
   @Header("Cache-Control", "no-store")
   @Throttle({ default: { limit: 5, ttl: 60_000 } })

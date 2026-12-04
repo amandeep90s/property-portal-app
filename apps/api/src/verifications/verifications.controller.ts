@@ -1,21 +1,38 @@
-import { Controller, Get, Header, Query, UseGuards } from "@nestjs/common";
-import { verificationListQuerySchema, type VerificationListQuery } from "@repo/contracts";
+import { Controller, Get, Header, UseGuards } from "@nestjs/common";
+import { ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import {
+  verificationListQuerySchema,
+  verificationListResponseSchema,
+  type VerificationListQuery,
+} from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
-import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
+import {
+  ApiAccessAuth,
+  ApiValidatedQuery,
+  ApiZodResponse,
+} from "@/common/swagger/schema-decorators.js";
 import { VerificationsService } from "@/verifications/verifications.service.js";
 
 @Controller("verifications")
 @UseGuards(AccessTokenGuard)
+@ApiTags("Verifications")
 export class VerificationsController {
   constructor(private readonly verifications: VerificationsService) {}
 
   @Get("me")
   @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "List the current user's verifications",
+    description: "Returns verification records and their current review status.",
+  })
+  @ApiAccessAuth()
+  @ApiZodResponse(verificationListResponseSchema)
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
   listMine(
     @CurrentUser() user: AuthPrincipal,
-    @Query(new ZodValidationPipe(verificationListQuerySchema)) query: VerificationListQuery,
+    @ApiValidatedQuery(verificationListQuerySchema) query: VerificationListQuery,
   ) {
     return this.verifications.listMine(user.userId, query);
   }

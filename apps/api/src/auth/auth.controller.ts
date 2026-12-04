@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   HttpCode,
   HttpStatus,
@@ -10,6 +9,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
   adminLoginSchema,
   emailSchemaBody,
@@ -17,6 +17,8 @@ import {
   registerSchema,
   resetPasswordSchema,
   tokenSchema,
+  messageResponseSchema,
+  sessionResponseSchema,
   type AdminLoginInput,
   type EmailInput,
   type LoginInput,
@@ -27,7 +29,7 @@ import {
   type TokenInput,
 } from "@repo/contracts";
 import type { Request, Response } from "express";
-import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
+import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
@@ -39,44 +41,72 @@ import { AuthService } from "@/auth/auth.service.js";
 
 @Controller("auth")
 @UseGuards(ThrottlerGuard)
+@ApiTags("Authentication")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("register")
+  @ApiOperation({
+    summary: "Register an account",
+    description: "Creates a user and sends an email verification link.",
+  })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Registration accepted; the response does not reveal whether the email is already registered.",
+  )
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   register(
-    @Body(new ZodValidationPipe(registerSchema))
+    @ApiValidatedBody(registerSchema)
     body: RegisterInput,
   ) {
     return this.authService.register(body.email, body.password);
   }
 
   @Post("verify-email")
+  @ApiOperation({ summary: "Verify an email address" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Email address verified.")
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   verifyEmail(
-    @Body(new ZodValidationPipe(tokenSchema))
+    @ApiValidatedBody(tokenSchema)
     body: TokenInput,
   ) {
     return this.authService.verifyEmail(body.token);
   }
 
   @Post("verify-email/resend")
+  @ApiOperation({ summary: "Resend an email verification link" })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Request accepted; response avoids disclosing account existence.",
+  )
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   resendVerificationEmail(
-    @Body(new ZodValidationPipe(emailSchemaBody))
+    @ApiValidatedBody(emailSchemaBody)
     body: EmailInput,
   ) {
     return this.authService.resendVerificationEmail(body.email);
   }
 
   @Post("login")
+  @ApiOperation({
+    summary: "Sign in",
+    description: "Sets HttpOnly access and refresh cookies and returns the signed-in user.",
+  })
+  @ApiZodResponse(
+    sessionResponseSchema,
+    HttpStatus.OK,
+    "Signed in; sets HttpOnly access and refresh cookies.",
+  )
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or email not verified." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body(new ZodValidationPipe(loginSchema))
+    @ApiValidatedBody(loginSchema)
     body: LoginInput,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
@@ -86,10 +116,21 @@ export class AuthController {
   }
 
   @Post("admin/login")
+  @ApiOperation({
+    summary: "Sign in as an administrator",
+    description:
+      "Requires an enabled administrator MFA credential; sets an administrator session cookie.",
+  })
+  @ApiZodResponse(
+    sessionResponseSchema,
+    HttpStatus.OK,
+    "Administrator signed in; sets HttpOnly access and refresh cookies.",
+  )
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or MFA code." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async adminLogin(
-    @Body(new ZodValidationPipe(adminLoginSchema))
+    @ApiValidatedBody(adminLoginSchema)
     body: AdminLoginInput,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
@@ -104,6 +145,13 @@ export class AuthController {
   }
 
   @Post("refresh")
+  @ApiOperation({
+    summary: "Refresh the session",
+    description: "Rotates the refresh token and sets new HttpOnly session cookies.",
+  })
+  @ApiCookieAuth("refresh-token")
+  @ApiZodResponse(sessionResponseSchema, HttpStatus.OK, "Session refreshed.")
+  @ApiUnauthorizedResponse({ description: "Refresh session is missing, invalid, or expired." })
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -122,6 +170,12 @@ export class AuthController {
   }
 
   @Post("logout")
+  @ApiOperation({
+    summary: "Sign out",
+    description: "Revokes the refresh session when present and clears session cookies.",
+  })
+  @ApiCookieAuth("refresh-token")
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Signed out.")
   @HttpCode(HttpStatus.OK)
   async logout(
     @Req() request: Request,
@@ -135,20 +189,29 @@ export class AuthController {
   }
 
   @Post("forgot-password")
+  @ApiOperation({ summary: "Request a password reset" })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Request accepted; response avoids disclosing account existence.",
+  )
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   requestPasswordReset(
-    @Body(new ZodValidationPipe(emailSchemaBody))
+    @ApiValidatedBody(emailSchemaBody)
     body: EmailInput,
   ) {
     return this.authService.requestPasswordReset(body.email);
   }
 
   @Post("reset-password")
+  @ApiOperation({ summary: "Reset a password" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Password reset successfully.")
+  @ApiUnauthorizedResponse({ description: "Reset token is invalid or expired." })
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   resetPassword(
-    @Body(new ZodValidationPipe(resetPasswordSchema))
+    @ApiValidatedBody(resetPasswordSchema)
     body: ResetPasswordInput,
   ) {
     return this.authService.resetPassword(body.token, body.password);
