@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { Prisma, createPrismaClient } from "@repo/db";
-import { adminPermissionPredicate } from "@/admin/admin-authorization.js";
-import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
+import { adminPermissionPredicate } from "@/modules/admin/admin-authorization.js";
+import { PrismaAdminAccessRepository } from "@/modules/admin/repositories/prisma-admin-access.repository.js";
 
 const databaseUrl = process.env.ADMIN_AUTH_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;

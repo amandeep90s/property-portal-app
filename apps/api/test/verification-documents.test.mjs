@@ -20,19 +20,19 @@ import {
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
 import {
   MAX_DOCUMENT_BYTES,
   VerificationDocumentsService,
-} from "@/verifications/verification-documents.service.js";
-import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
+} from "@/modules/verifications/services/verification-documents.service.js";
+import { VerificationDocumentStorageService } from "@/modules/verifications/services/verification-document-storage.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const { VerificationDocumentsController } =
-  await import("@/verifications/verification-documents.controller.js");
+  await import("@/modules/verifications/verification-documents.controller.js");
 const { AdminVerificationDocumentsController } =
-  await import("@/admin/admin-verification-documents.controller.js");
+  await import("@/modules/admin/admin-verification-documents.controller.js");
 const userId = "018f0000-0000-7000-8000-000000000001";
 const verificationId = "018f0000-0000-7000-8000-000000000002";
 const documentId = "018f0000-0000-7000-8000-000000000003";

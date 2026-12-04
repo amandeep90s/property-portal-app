@@ -11,6 +11,11 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 - `packages/db`: Prisma schema, migrations and generated client
 - `packages/oxlint-config`, `packages/prettier-config`: shared tooling
 
+API domains live in `apps/api/src/modules/<domain>`, with controllers and the
+Nest module at the domain root and services/repositories in their own
+subdirectories. Shared concerns remain in `common`, `infrastructure` and
+`openapi`.
+
 ## Requirements
 
 - Node.js 24 or newer

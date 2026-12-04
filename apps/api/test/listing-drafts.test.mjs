@@ -9,14 +9,14 @@ import {
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
-import { ListingDraftsService } from "@/listings/listing-drafts.service.js";
+import { ListingDraftsService } from "@/modules/listings/services/listing-drafts.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
-const { ListingDraftsController } = await import("@/listings/listing-drafts.controller.js");
-const { ListingCatalogController } = await import("@/listings/listing-catalog.controller.js");
+const { ListingDraftsController } = await import("@/modules/listings/listing-drafts.controller.js");
+const { ListingCatalogController } = await import("@/modules/listings/listing-catalog.controller.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";

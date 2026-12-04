@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
-import { PrismaListingDraftsRepository } from "@/listings/repositories/prisma-listing-drafts.repository.js";
+import { PrismaListingDraftsRepository } from "@/modules/listings/repositories/prisma-listing-drafts.repository.js";
 
 const databaseUrl = process.env.LISTING_DRAFT_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;

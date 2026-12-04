@@ -8,14 +8,14 @@ import {
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
-import { phoneOtpHash, phoneOtpKey, phoneOtpMatches } from "@/auth/phone-otp.js";
-import { PhoneVerificationService } from "@/auth/phone-verification.service.js";
-import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
+import { phoneOtpHash, phoneOtpKey, phoneOtpMatches } from "@/modules/auth/phone-otp.js";
+import { PhoneVerificationService } from "@/modules/auth/services/phone-verification.service.js";
+import { WhatsappCloudService } from "@/modules/auth/providers/whatsapp-cloud.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
-const { PhoneVerificationController } = await import("@/auth/phone-verification.controller.js");
+const { PhoneVerificationController } = await import("@/modules/auth/phone-verification.controller.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const requestId = "018f0000-0000-7000-8000-000000000002";

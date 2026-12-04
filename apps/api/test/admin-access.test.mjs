@@ -4,11 +4,11 @@ import { Test } from "@nestjs/testing";
 import { adminAccessResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AdminAccessController } from "@/admin/admin-access.controller.js";
-import { AdminAccessService } from "@/admin/admin-access.service.js";
-import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
+import { AdminAccessController } from "@/modules/admin/admin-access.controller.js";
+import { AdminAccessService } from "@/modules/admin/services/admin-access.service.js";
+import { PrismaAdminAccessRepository } from "@/modules/admin/repositories/prisma-admin-access.repository.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
 
 describe("admin access HTTP boundary", () => {
   let app;

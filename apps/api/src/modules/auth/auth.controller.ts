@@ -1,0 +1,260 @@
+import {
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from "@nestjs/common";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import {
+  adminLoginSchema,
+  emailSchemaBody,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  tokenSchema,
+  messageResponseSchema,
+  sessionResponseSchema,
+  type AdminLoginInput,
+  type EmailInput,
+  type LoginInput,
+  type MessageResponse,
+  type RegisterInput,
+  type ResetPasswordInput,
+  type SessionResponse,
+  type TokenInput,
+} from "@repo/contracts";
+import type { Request, Response } from "express";
+import { ApiValidatedBody, ApiZodResponse } from "@/openapi/schema-decorators.js";
+import {
+  ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_SESSION_TTL_MS,
+  REFRESH_TOKEN_COOKIE,
+  REFRESH_TOKEN_TTL_MS,
+} from "@/modules/auth/auth.constants.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
+
+@Controller("auth")
+@UseGuards(ThrottlerGuard)
+@ApiTags("Authentication")
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post("register")
+  @ApiOperation({
+    summary: "Register an account",
+    description: "Creates a user and sends an email verification link.",
+  })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Registration accepted; the response does not reveal whether the email is already registered.",
+  )
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.ACCEPTED)
+  register(
+    @ApiValidatedBody(registerSchema)
+    body: RegisterInput,
+  ) {
+    return this.authService.register(body.email, body.password);
+  }
+
+  @Post("verify-email")
+  @ApiOperation({ summary: "Verify an email address" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Email address verified.")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  verifyEmail(
+    @ApiValidatedBody(tokenSchema)
+    body: TokenInput,
+  ) {
+    return this.authService.verifyEmail(body.token);
+  }
+
+  @Post("verify-email/resend")
+  @ApiOperation({ summary: "Resend an email verification link" })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Request accepted; response avoids disclosing account existence.",
+  )
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.ACCEPTED)
+  resendVerificationEmail(
+    @ApiValidatedBody(emailSchemaBody)
+    body: EmailInput,
+  ) {
+    return this.authService.resendVerificationEmail(body.email);
+  }
+
+  @Post("login")
+  @ApiOperation({
+    summary: "Sign in",
+    description: "Sets HttpOnly access and refresh cookies and returns the signed-in user.",
+  })
+  @ApiZodResponse(
+    sessionResponseSchema,
+    HttpStatus.OK,
+    "Signed in; sets HttpOnly access and refresh cookies.",
+  )
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or email not verified." })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @ApiValidatedBody(loginSchema)
+    body: LoginInput,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
+    const session = await this.authService.login(body.email, body.password);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken);
+    return { user: session.user };
+  }
+
+  @Post("admin/login")
+  @ApiOperation({
+    summary: "Sign in as an administrator",
+    description:
+      "Requires an enabled administrator MFA credential; sets an administrator session cookie.",
+  })
+  @ApiZodResponse(
+    sessionResponseSchema,
+    HttpStatus.OK,
+    "Administrator signed in; sets HttpOnly access and refresh cookies.",
+  )
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or MFA code." })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async adminLogin(
+    @ApiValidatedBody(adminLoginSchema)
+    body: AdminLoginInput,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
+    const session = await this.authService.adminLogin(body.email, body.password, body.code);
+    this.setSessionCookies(
+      response,
+      session.accessToken,
+      session.refreshToken,
+      ADMIN_SESSION_TTL_MS,
+    );
+    return { user: session.user };
+  }
+
+  @Post("refresh")
+  @ApiOperation({
+    summary: "Refresh the session",
+    description: "Rotates the refresh token and sets new HttpOnly session cookies.",
+  })
+  @ApiCookieAuth("refresh-token")
+  @ApiZodResponse(sessionResponseSchema, HttpStatus.OK, "Session refreshed.")
+  @ApiUnauthorizedResponse({ description: "Refresh session is missing, invalid, or expired." })
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
+    const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
+    if (typeof rawRefreshToken !== "string") {
+      this.clearSession(response);
+      throw new UnauthorizedException("Refresh session is invalid or expired");
+    }
+
+    const session = await this.authService.refresh(rawRefreshToken);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken);
+    return { user: session.user };
+  }
+
+  @Post("logout")
+  @ApiOperation({
+    summary: "Sign out",
+    description: "Revokes the refresh session when present and clears session cookies.",
+  })
+  @ApiCookieAuth("refresh-token")
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Signed out.")
+  @HttpCode(HttpStatus.OK)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<MessageResponse> {
+    const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
+    await this.authService.logout(
+      typeof rawRefreshToken === "string" ? rawRefreshToken : undefined,
+    );
+    return this.clearSession(response);
+  }
+
+  @Post("forgot-password")
+  @ApiOperation({ summary: "Request a password reset" })
+  @ApiZodResponse(
+    messageResponseSchema,
+    HttpStatus.ACCEPTED,
+    "Request accepted; response avoids disclosing account existence.",
+  )
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.ACCEPTED)
+  requestPasswordReset(
+    @ApiValidatedBody(emailSchemaBody)
+    body: EmailInput,
+  ) {
+    return this.authService.requestPasswordReset(body.email);
+  }
+
+  @Post("reset-password")
+  @ApiOperation({ summary: "Reset a password" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Password reset successfully.")
+  @ApiUnauthorizedResponse({ description: "Reset token is invalid or expired." })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  resetPassword(
+    @ApiValidatedBody(resetPasswordSchema)
+    body: ResetPasswordInput,
+  ) {
+    return this.authService.resetPassword(body.token, body.password);
+  }
+
+  private setSessionCookies(
+    response: Response,
+    accessToken: string,
+    refreshToken: string,
+    refreshTtl = REFRESH_TOKEN_TTL_MS,
+  ): void {
+    const secure = process.env.NODE_ENV === "production";
+
+    response.cookie(ACCESS_TOKEN_COOKIE, accessToken, {
+      httpOnly: true,
+      secure,
+      sameSite: "strict",
+      path: "/api/v1",
+      maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
+    });
+    response.cookie(REFRESH_TOKEN_COOKIE, refreshToken, {
+      httpOnly: true,
+      secure,
+      sameSite: "strict",
+      path: "/api/v1/auth",
+      maxAge: refreshTtl,
+    });
+  }
+
+  private clearSession(response: Response): MessageResponse {
+    const secure = process.env.NODE_ENV === "production";
+    response.clearCookie(ACCESS_TOKEN_COOKIE, {
+      httpOnly: true,
+      secure,
+      sameSite: "strict",
+      path: "/api/v1",
+    });
+    response.clearCookie(REFRESH_TOKEN_COOKIE, {
+      httpOnly: true,
+      secure,
+      sameSite: "strict",
+      path: "/api/v1/auth",
+    });
+    return { message: "Signed out" };
+  }
+}

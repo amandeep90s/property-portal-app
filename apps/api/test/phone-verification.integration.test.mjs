@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { ConflictException, HttpException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
-import { PrismaPhoneVerificationRepository } from "@/auth/repositories/prisma-phone-verification.repository.js";
+import { PrismaPhoneVerificationRepository } from "@/modules/auth/repositories/prisma-phone-verification.repository.js";
 
 const databaseUrl = process.env.PHONE_OTP_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;

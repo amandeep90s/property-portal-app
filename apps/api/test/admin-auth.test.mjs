@@ -5,9 +5,9 @@ import { HttpException, ServiceUnavailableException, UnauthorizedException } fro
 import * as argon2 from "argon2";
 import { generate, generateSecret } from "otplib";
 import { adminLoginSchema } from "@repo/contracts";
-import { AuthService } from "@/auth/auth.service.js";
-import { decryptAdminMfaSecret, encryptAdminMfaSecret } from "@/auth/admin-mfa-crypto.js";
-import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
+import { decryptAdminMfaSecret, encryptAdminMfaSecret } from "@/modules/auth/admin-mfa-crypto.js";
+import { PrismaAuthRepository } from "@/modules/auth/repositories/prisma-auth.repository.js";
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const encryptionKey = "ab".repeat(32);

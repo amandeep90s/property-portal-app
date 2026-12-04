@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { NotFoundException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
-import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
+import { PrismaAdminVerificationsRepository } from "@/modules/admin/repositories/prisma-admin-verifications.repository.js";
 
 const databaseUrl = process.env.ADMIN_AUTH_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;

@@ -7,11 +7,11 @@ import {
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AdminVerificationsController } from "@/admin/admin-verifications.controller.js";
-import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
-import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
+import { AdminVerificationsController } from "@/modules/admin/admin-verifications.controller.js";
+import { AdminVerificationsService } from "@/modules/admin/services/admin-verifications.service.js";
+import { PrismaAdminVerificationsRepository } from "@/modules/admin/repositories/prisma-admin-verifications.repository.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
 
 const adminId = "018f0000-0000-7000-8000-000000000001";
 const subjectId = "018f0000-0000-7000-8000-000000000002";

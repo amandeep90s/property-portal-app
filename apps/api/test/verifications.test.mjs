@@ -4,11 +4,11 @@ import { Test } from "@nestjs/testing";
 import { verificationListResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
-import { PrismaVerificationsRepository } from "@/verifications/repositories/prisma-verifications.repository.js";
-import { VerificationsController } from "@/verifications/verifications.controller.js";
-import { VerificationsService } from "@/verifications/verifications.service.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
+import { PrismaVerificationsRepository } from "@/modules/verifications/repositories/prisma-verifications.repository.js";
+import { VerificationsController } from "@/modules/verifications/verifications.controller.js";
+import { VerificationsService } from "@/modules/verifications/services/verifications.service.js";
 
 const record = {
   id: "verification-1",

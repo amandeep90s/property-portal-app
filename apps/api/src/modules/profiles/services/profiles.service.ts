@@ -1,0 +1,122 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import type {
+  CapabilitiesResponse,
+  CapabilityInput,
+  CreateProfileInput,
+  ProfileResponse,
+  UpdateProfileInput,
+} from "@repo/contracts";
+import { PrismaProfilesRepository } from "@/modules/profiles/repositories/prisma-profiles.repository.js";
+
+@Injectable()
+export class ProfilesService {
+  constructor(private readonly profiles: PrismaProfilesRepository) {}
+
+  async getByUsername(username: string) {
+    const profile = await this.profiles.findByUsername(username.toLowerCase());
+
+    if (!profile) {
+      throw new NotFoundException("Profile not found");
+    }
+
+    return this.toPublicProfile(profile);
+  }
+
+  async getMine(userId: string) {
+    const profile = await this.profiles.findByUserId(userId);
+
+    if (!profile) {
+      throw new NotFoundException("Profile has not been created");
+    }
+
+    return this.toPublicProfile(profile);
+  }
+
+  async createOrReplace(userId: string, input: CreateProfileInput) {
+    try {
+      const profile = await this.profiles.createOrReplace(userId, this.normalizeProfile(input));
+
+      return this.toPublicProfile(profile);
+    } catch (error: unknown) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException("That username is already in use");
+      }
+      throw error;
+    }
+  }
+
+  async updateMine(userId: string, input: UpdateProfileInput) {
+    try {
+      const profile = await this.profiles.update(userId, this.normalizeProfile(input));
+
+      return this.toPublicProfile(profile);
+    } catch (error: unknown) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException("That username is already in use");
+      }
+      if (isRecordNotFoundError(error)) {
+        throw new NotFoundException("Profile has not been created");
+      }
+      throw error;
+    }
+  }
+
+  async activateCapability(userId: string, input: CapabilityInput): Promise<CapabilitiesResponse> {
+    const user = await this.profiles.findUserForCapability(userId);
+
+    if (!user?.profile) {
+      throw new BadRequestException("Create a profile before activating a capability");
+    }
+
+    if (user.roles.some(({ role }) => role === "ADMIN")) {
+      throw new BadRequestException("Admin accounts cannot activate seller capabilities");
+    }
+
+    await this.profiles.activateCapability(userId, input.capability);
+    const roles = await this.profiles.findRoles(userId);
+
+    return { capabilities: roles.map(({ role }) => role) };
+  }
+
+  private normalizeProfile<T extends CreateProfileInput | UpdateProfileInput>(input: T): T {
+    return {
+      ...input,
+      ...(input.username ? { username: input.username.toLowerCase() } : {}),
+    };
+  }
+
+  private toPublicProfile(
+    profile: NonNullable<Awaited<ReturnType<PrismaProfilesRepository["findByUserId"]>>>,
+  ): ProfileResponse {
+    return {
+      username: profile.username,
+      fullName: profile.fullName,
+      profileImageKey: profile.profileImageKey,
+      bio: profile.bio,
+      location: {
+        countryCode: profile.countryCode,
+        countryName: profile.countryName,
+        stateCode: profile.stateCode,
+        stateName: profile.stateName,
+        cityName: profile.cityName,
+      },
+      businessName: profile.businessName,
+      businessType: profile.businessType,
+      preferredLanguage: profile.preferredLanguage,
+      capabilities: profile.user.roles.map(({ role }) => role).filter((role) => role !== "ADMIN"),
+    };
+  }
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
+
+function isRecordNotFoundError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2025";
+}

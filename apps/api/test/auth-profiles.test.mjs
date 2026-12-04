@@ -12,13 +12,13 @@ import {
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
-import { ProfilesController } from "@/profiles/profiles.controller.js";
-import { ProfilesService } from "@/profiles/profiles.service.js";
+import { AccessTokenGuard } from "@/modules/auth/guards/access-token.guard.js";
+import { AuthService } from "@/modules/auth/services/auth.service.js";
+import { ProfilesController } from "@/modules/profiles/profiles.controller.js";
+import { ProfilesService } from "@/modules/profiles/services/profiles.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
-const { AuthController } = await import("@/auth/auth.controller.js");
+const { AuthController } = await import("@/modules/auth/auth.controller.js");
 
 const sessionUser = {
   id: "user-1",
