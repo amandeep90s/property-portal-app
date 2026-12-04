@@ -711,8 +711,13 @@ Enforce city scope in every admin query and mutation, not only in the UI. Grant 
 - `reviewed_by UUID FK users NULL`
 - `rejection_reason TEXT NULL`
 - `expires_at NULL`
+- `consent_at NULL`, `consent_notice_version NULL` (not populated by the synthetic submission flow)
 - `created_at`
 - `updated_at`
+
+Synthetic submission records a catalog-validated location snapshot and
+`submitted_at` atomically with the transition to `PENDING`; later profile
+changes do not change that snapshot.
 
 #### `verification_documents`
 
@@ -726,8 +731,14 @@ Enforce city scope in every admin query and mutation, not only in the UI. Grant 
 - `file_size BIGINT`
 - `document_number_encrypted VARCHAR NULL`
 - `uploaded_at`
+- `superseded_at NULL` (set when a draft document is replaced; prior rows and objects remain private)
 
-Exactly one of `verification_id` or `listing_authorization_id` must be set. Documents are private. Use signed, short-lived access URLs and strict admin authorization. Do not accept Aadhaar.
+Exactly one of `verification_id` or `listing_authorization_id` must be set.
+The current upload API sets only `verification_id`; a database check for the
+general invariant remains pending. Submitted synthetic verifications require
+one current (`superseded_at IS NULL`) matching document. Documents are private.
+Use signed, short-lived access URLs and strict admin authorization. Do not
+accept Aadhaar.
 
 #### `listing_authorizations`
 
@@ -759,15 +770,24 @@ Exactly one of `verification_id` or `listing_authorization_id` must be set. Docu
 - `is_active BOOLEAN`
 - Unique `(country_code, state_code, city_name, slug)`
 
+The locality read API returns active records in the requested canonical city,
+including configured aliases; it does not seed this table.
+
 #### `property_types`
 
 - `id UUID PK`
 - `name VARCHAR`
 - `slug VARCHAR UNIQUE`
-- `purpose_support JSONB` or a relation to allowed purposes
+- Allowed purposes are stored in the `property_type_purposes` relation.
 - `attributes_schema JSONB`
 - `sort_order INT`
 - `is_active BOOLEAN`
+
+#### `property_type_purposes`
+
+- `property_type_id UUID FK property_types`
+- `purpose ENUM(SALE, RENT, LEASE, PG)`
+- Primary key `(property_type_id, purpose)`
 
 #### `listings`
 
@@ -789,8 +809,8 @@ Exactly one of `verification_id` or `listing_authorization_id` must be set. Docu
 - `price BIGINT NULL` (asking amount in whole INR rupees; never paise)
 - `price_type ENUM(TOTAL, MONTHLY, YEARLY, PER_UNIT, PER_BED_MONTH, PER_ROOM_MONTH)`
 - `negotiable BOOLEAN`
-- `area_value DECIMAL`
-- `area_unit ENUM(SQFT, SQYD, SQM, MARLA, KANAL, ACRE)`
+- `area_value DECIMAL(14,2) NULL`
+- `area_unit ENUM(SQFT, SQYD, SQM, MARLA, KANAL, ACRE) NULL`
 - `area_basis ENUM(CARPET, BUILT_UP, SUPER_BUILT_UP, PLOT, UNSPECIFIED)`
 - `area_sqm_normalized DECIMAL NULL`
 - `bedrooms INT NULL`
@@ -804,6 +824,11 @@ Exactly one of `verification_id` or `listing_authorization_id` must be set. Docu
 - `created_at`
 - `updated_at`
 - `deleted_at NULL`
+
+The draft API assigns the seller and `DRAFT` status server-side, keeps the slug
+stable, stores prices as whole INR and area in the supplied unit, and does not
+set normalized area. Draft reads and updates are restricted to the active
+owner/dealer seller. See [Listing drafts](listing-drafts.md).
 
 Indexes should be driven by real filter combinations. Start with indexes on status, purpose, type, country/state/city/locality, price and created time; use composite indexes for common search patterns. Validate location fields against the selected values from `country-state-city` at input time; do not rely on a database foreign key to package data.
 
@@ -1856,11 +1881,15 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 
 - [ ] **Step complete**
 - [ ] Implement private document upload and access controls; verify documents are not publicly accessible or available to unauthorized accounts.
+  - [x] Source foundation: disabled-by-default synthetic draft upload, private S3 configuration checks, scoped reviewer URL issuance and audit records. See [Verification documents](verification-documents.md).
+  - [x] Source foundation: synthetic draft document replacement retains prior versions and restricts reviewer access to the current version.
+  - [ ] Validate migration, build, API and PostgreSQL tests and a private bucket with synthetic data. Malware scanning, actual-download audit, reconciliation, retention, privacy review and production enablement remain pending.
 - [ ] Implement seller phone and identity verification, excluding Aadhaar as specified in this PRD.
   - [x] Source implementation: authenticated first-time WhatsApp phone OTP request and verification, consent recording, bounded attempts and shared database request limits. See [Phone verification](phone-verification.md).
   - [ ] Apply and test the OTP migration, run PostgreSQL integration tests, validate Meta delivery and consent with an authorized test account, and decide a fallback channel. Identity evidence review is still pending.
   - [x] Source implementation: authenticated, paginated `GET /api/v1/verifications/me` returns only the current user's stored verification history and excludes document data.
-  - [ ] Verify the history endpoint and implement submission, phone/identity verification and review workflows.
+  - [x] Source foundation: synthetic submission requires a verified phone, matching current evidence and a catalog-validated profile location; it snapshots the location and audits the pending transition.
+  - [ ] Verify the history and submission endpoints, complete consent and identity evidence review, and validate phone verification.
 - [ ] Implement dealer/business credential review separately from listing-authority review.
 - [ ] Implement the admin review queue with approve/reject outcomes, reasons, timestamps and audit history.
   - [x] Source implementation: MFA-protected, city-scoped queue, start-review and rejection with transactional audit records; verification location is a fixed submission snapshot.
@@ -1872,6 +1901,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 
 - [ ] **Step complete**
 - [ ] Implement locality/property-type master data and validated drafts for P0 property categories and purposes.
+  - [x] Source foundation: paginated active catalog reads and private owner/dealer draft create, read and edit with server-side ownership, canonical locations and transactional audit.
+  - [ ] Validate build and PostgreSQL/API tests; configure managed catalog data, category-specific completeness, moderation and publication. See [Listing drafts](listing-drafts.md).
 - [ ] Implement category-specific details, including rental/PG pricing, cost disclosure and occupancy fields.
 - [ ] Implement listing image upload and gallery handling; keep non-public evidence private.
 - [ ] Implement listing-authority review, moderation, duplicate-candidate review and seller appeals.

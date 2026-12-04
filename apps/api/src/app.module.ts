@@ -6,6 +6,7 @@ import { AdminModule } from "@/admin/admin.module.js";
 import { AuthModule } from "@/auth/auth.module.js";
 import { AppController } from "@/app.controller.js";
 import { HealthController } from "@/health/health.controller.js";
+import { ListingsModule } from "@/listings/listings.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
@@ -51,6 +52,7 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     AdminModule,
     ProfilesModule,
     VerificationsModule,
+    ListingsModule,
   ],
   controllers: [AppController, HealthController],
 })

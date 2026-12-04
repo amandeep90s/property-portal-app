@@ -72,26 +72,30 @@ describe("admin access HTTP boundary", () => {
     });
     expect(response.headers["cache-control"]).toBe("no-store");
     expect(adminAccessResponseSchema.parse(response.body)).toEqual({
-      grants: [{
-        permission: "SELLER_VERIFICATION",
-        scopeType: "CITY",
-        countryCode: "IN",
-        stateCode: "PB",
-        cityName: "Pathankot",
-        expiresAt: "2030-01-01T00:00:00.000Z",
-      }],
+      grants: [
+        {
+          permission: "SELLER_VERIFICATION",
+          scopeType: "CITY",
+          countryCode: "IN",
+          stateCode: "PB",
+          cityName: "Pathankot",
+          expiresAt: "2030-01-01T00:00:00.000Z",
+        },
+      ],
     });
   });
 
   test("distinguishes no grants from a session revoked before the database query", async () => {
-    repository.findActiveGrants.mockResolvedValueOnce([{
-      permission: null,
-      scopeType: null,
-      countryCode: null,
-      stateCode: null,
-      cityName: null,
-      expiresAt: null,
-    }]);
+    repository.findActiveGrants.mockResolvedValueOnce([
+      {
+        permission: null,
+        scopeType: null,
+        countryCode: null,
+        stateCode: null,
+        cityName: null,
+        expiresAt: null,
+      },
+    ]);
     const empty = await request(app.getHttpServer())
       .get("/admin/access/me")
       .set("Cookie", "property_access=admin")

@@ -51,10 +51,12 @@ describe("admin sessions", () => {
         enabledAt: new Date(),
         secretCiphertext: encryptAdminMfaSecret(userId, secret, encryptionKey),
       }),
-      createAdminSession: jest.fn(async (_userId, _sessionId, _hash, _passwordHash, _ciphertext, step) => {
-        if (lastStep && step <= lastStep) throw new UnauthorizedException();
-        lastStep = step;
-      }),
+      createAdminSession: jest.fn(
+        async (_userId, _sessionId, _hash, _passwordHash, _ciphertext, step) => {
+          if (lastStep && step <= lastStep) throw new UnauthorizedException();
+          lastStep = step;
+        },
+      ),
       findAccessUser: jest.fn().mockResolvedValue(user),
       findAdminSession: jest.fn().mockResolvedValue({ id: "session" }),
       findRefreshToken: jest.fn(),
@@ -65,9 +67,7 @@ describe("admin sessions", () => {
       verifyAsync: jest.fn(),
     };
     const config = {
-      get: jest.fn((name) =>
-        name === "ADMIN_MFA_ENCRYPTION_KEY" ? encryptionKey : signingKey,
-      ),
+      get: jest.fn((name) => (name === "ADMIN_MFA_ENCRYPTION_KEY" ? encryptionKey : signingKey)),
     };
     service = new AuthService(repository, jwt, config, {});
   });
@@ -89,7 +89,9 @@ describe("admin sessions", () => {
     const invalidCode = ["000000", "000001", "000002"].find(
       (candidate) => candidate !== code && candidate !== previousCode,
     );
-    await expect(service.adminLogin(user.email, "correct-password", invalidCode)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(
+      service.adminLogin(user.email, "correct-password", invalidCode),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
     const session = await service.adminLogin(user.email, "correct-password", code);
     expect(session.user.roles).toEqual(["ADMIN"]);
     expect(jwt.signAsync.mock.calls[0][0]).toMatchObject({
@@ -124,9 +126,13 @@ describe("admin sessions", () => {
       adminSessionId: "session",
     });
     repository.findAdminSession.mockResolvedValue(null);
-    await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
     repository.findAccessUser.mockResolvedValue({ ...user, roles: [{ role: "OWNER" }] });
-    await expect(service.verifyAccessToken("demoted")).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.verifyAccessToken("demoted")).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 
   test("does not refresh admin sessions or legacy sessions promoted to admin", async () => {
@@ -155,9 +161,9 @@ describe("admin sessions", () => {
 
   test("enforces the shared account attempt limit", async () => {
     repository.countAdminLoginAttempt.mockResolvedValue(6);
-    await expect(service.adminLogin(user.email, "correct-password", "123456")).rejects.toBeInstanceOf(
-      HttpException,
-    );
+    await expect(
+      service.adminLogin(user.email, "correct-password", "123456"),
+    ).rejects.toBeInstanceOf(HttpException);
     expect(repository.findLoginUser).not.toHaveBeenCalled();
   });
 });
@@ -174,7 +180,15 @@ test("admin session creation atomically guards replay and rolls back on reuse", 
   });
   const step = new Date();
   await expect(
-    repository.createAdminSession(userId, "session", "hash", "password-hash", "cipher", step, new Date()),
+    repository.createAdminSession(
+      userId,
+      "session",
+      "hash",
+      "password-hash",
+      "cipher",
+      step,
+      new Date(),
+    ),
   ).rejects.toBeInstanceOf(UnauthorizedException);
   expect(transaction.adminMfaCredential.updateMany.mock.calls[0][0].where).toMatchObject({
     userId,
@@ -186,12 +200,26 @@ test("admin session creation atomically guards replay and rolls back on reuse", 
 
   transaction.$queryRaw.mockResolvedValue([]);
   await expect(
-    repository.createAdminSession(userId, "session", "hash", "old-password-hash", "cipher", step, new Date()),
+    repository.createAdminSession(
+      userId,
+      "session",
+      "hash",
+      "old-password-hash",
+      "cipher",
+      step,
+      new Date(),
+    ),
   ).rejects.toBeInstanceOf(UnauthorizedException);
   expect(transaction.adminMfaCredential.updateMany).toHaveBeenCalledTimes(1);
 });
 
 test("admin login contract requires a six-digit code", () => {
-  expect(adminLoginSchema.safeParse({ email: "admin@example.com", password: "p", code: "123456" }).success).toBe(true);
-  expect(adminLoginSchema.safeParse({ email: "admin@example.com", password: "p", code: "12345" }).success).toBe(false);
+  expect(
+    adminLoginSchema.safeParse({ email: "admin@example.com", password: "p", code: "123456" })
+      .success,
+  ).toBe(true);
+  expect(
+    adminLoginSchema.safeParse({ email: "admin@example.com", password: "p", code: "12345" })
+      .success,
+  ).toBe(false);
 });

@@ -25,10 +25,18 @@ const keyHex = "ab".repeat(32);
 test("phone OTP hashes are keyed and bound to the request, user and phone", () => {
   const key = phoneOtpKey(keyHex);
   const hash = phoneOtpHash(key, requestId, userId, input.phone, "123456");
-  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, input.phone, "123456"))).toBe(true);
-  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, input.phone, "123457"))).toBe(false);
-  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, "+919876543211", "123456"))).toBe(false);
-  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, "another-user", input.phone, "123456"))).toBe(false);
+  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, input.phone, "123456"))).toBe(
+    true,
+  );
+  expect(phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, input.phone, "123457"))).toBe(
+    false,
+  );
+  expect(
+    phoneOtpMatches(hash, phoneOtpHash(key, requestId, userId, "+919876543211", "123456")),
+  ).toBe(false);
+  expect(
+    phoneOtpMatches(hash, phoneOtpHash(key, requestId, "another-user", input.phone, "123456")),
+  ).toBe(false);
   expect(() => phoneOtpKey("weak")).toThrow(ServiceUnavailableException);
 });
 
@@ -124,7 +132,10 @@ describe("phone verification HTTP boundary", () => {
       providers: [
         ThrottlerGuard,
         AccessTokenGuard,
-        { provide: AuthService, useValue: { verifyAccessToken: jest.fn().mockResolvedValue({ userId }) } },
+        {
+          provide: AuthService,
+          useValue: { verifyAccessToken: jest.fn().mockResolvedValue({ userId }) },
+        },
         { provide: PhoneVerificationService, useValue: verification },
       ],
     }).compile();

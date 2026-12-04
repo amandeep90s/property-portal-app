@@ -51,7 +51,10 @@ statements, and self-review is excluded. A queue request with no matching grant
 returns an empty list. Out-of-scope,
 nonexistent and unavailable records return the same 404 for transitions.
 Queue reads and successful transitions are audited transactionally. The queue
-contains no document data; document upload and access are not implemented.
+contains no document data. A disabled-by-default, synthetic-only document
+foundation provides separate scoped access routes; see
+[Verification documents](verification-documents.md). Submission and approval
+are restricted to synthetic development/testing and disabled, respectively.
 
 The verification-location migration adds a country/state/city snapshot that
 cannot be changed once set. New submission workflows must populate it from a
