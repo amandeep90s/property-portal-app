@@ -119,7 +119,10 @@ describe("admin sessions", () => {
       tokenUse: "access",
       adminSessionId: "session",
     });
-    await expect(service.verifyAccessToken("admin")).resolves.toEqual({ userId });
+    await expect(service.verifyAccessToken("admin")).resolves.toEqual({
+      userId,
+      adminSessionId: "session",
+    });
     repository.findAdminSession.mockResolvedValue(null);
     await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
     repository.findAccessUser.mockResolvedValue({ ...user, roles: [{ role: "OWNER" }] });

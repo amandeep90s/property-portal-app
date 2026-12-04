@@ -644,6 +644,9 @@ model UserProfile {
 model UserVerification {
   id                   String             @id @default(uuid(7)) @db.Uuid
   userId               String             @map("user_id") @db.Uuid
+  countryCode          String?            @map("country_code") @db.Char(2)
+  stateCode            String?            @map("state_code") @db.VarChar(12)
+  cityName             String?            @map("city_name") @db.VarChar(120)
   verificationType     VerificationType   @map("verification_type")
   status               VerificationStatus @default(PENDING)
   submittedAt          DateTime?          @map("submitted_at") @db.Timestamptz(6)
@@ -667,6 +670,7 @@ model UserVerification {
   @@index([userId, verificationType, createdAt])
   @@index([status, expiresAt])
   @@index([reviewedById, reviewedAt])
+  @@index([countryCode, stateCode, cityName, status])
   @@map("user_verifications")
 }
 
@@ -1301,17 +1305,19 @@ model Refund {
 }
 
 model OtpRequest {
-  id           String      @id @default(uuid(7)) @db.Uuid
-  userId       String?     @map("user_id") @db.Uuid
-  phone        String      @db.VarChar(32)
-  purpose      OtpPurpose
-  provider     OtpProvider
-  status       OtpStatus   @default(PENDING)
-  codeHash     String?     @map("code_hash") @db.VarChar(255)
-  expiresAt    DateTime    @map("expires_at") @db.Timestamptz(6)
-  attemptCount Int         @default(0) @map("attempt_count")
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  verifiedAt   DateTime?   @map("verified_at") @db.Timestamptz(6)
+  id                   String      @id @default(uuid(7)) @db.Uuid
+  userId               String?     @map("user_id") @db.Uuid
+  phone                String      @db.VarChar(32)
+  purpose              OtpPurpose
+  provider             OtpProvider
+  status               OtpStatus   @default(PENDING)
+  codeHash             String?     @map("code_hash") @db.VarChar(255)
+  expiresAt            DateTime    @map("expires_at") @db.Timestamptz(6)
+  attemptCount         Int         @default(0) @map("attempt_count")
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  verifiedAt           DateTime?   @map("verified_at") @db.Timestamptz(6)
+  whatsappOptInAt      DateTime?   @map("whatsapp_opt_in_at") @db.Timestamptz(6)
+  whatsappOptInVersion String?     @map("whatsapp_opt_in_version") @db.VarChar(80)
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
