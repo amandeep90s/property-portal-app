@@ -38,9 +38,6 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
-The lockfile needs to be refreshed for recent workspace and API dependencies
-before a frozen-lockfile install will work.
-
 Prisma commands include `pnpm db:push` for schema synchronization without a
 migration and `pnpm db:studio` for Prisma Studio. `pnpm db:reset` destroys
 development database data.
@@ -62,8 +59,9 @@ and watch mode.
 
 ## API and project status
 
-The API contains authentication, profile and capability endpoints, plus
-authenticated, paginated verification history without document data.
+The API contains authentication, profile and capability endpoints, admin
+grant introspection, authenticated verification history, and an admin
+verification queue with start-review and rejection actions.
 Shared contracts live in `packages/contracts`. Authentication uses per-IP,
 per-process in-memory rate limits; trusted proxy configuration and shared
 rate-limit storage are still needed for deployment.
@@ -71,8 +69,12 @@ rate-limit storage are still needed for deployment.
 Admin TOTP authentication and offline bootstrap are a development foundation,
 not a release-ready admin system. See [Admin MFA setup](docs/admin-mfa-setup.md)
 for provisioning, security requirements and outstanding validation.
-Scoped authorization, admin review routes and real document collection are
-not yet available.
+Verification approval remains disabled; real document collection is not yet
+available. See [Admin verification review](docs/admin-mfa-setup.md#verification-review)
+for scope, safeguards and outstanding validation.
+The source implementation of WhatsApp phone verification is documented in
+[Phone verification](docs/phone-verification.md); live delivery still needs
+Meta configuration and testing.
 
 Implementation progress, pending work and launch gates are tracked in the
 [PRD development flow](docs/property_marketplace_prd.md#26-application-development-flow-and-completion-tracker).

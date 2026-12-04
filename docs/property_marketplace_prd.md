@@ -22,6 +22,7 @@ The founder approved the recommendations on 2026-12-02. This document is the app
 - **Pricing gate:** Listings remain free during the pilot. Introduce paid promotions only after validating local demand and operating costs and receiving founder approval.
 - **Mobile:** Reuse versioned REST APIs; native apps and mobile-specific authentication are deferred and must not delay the web MVP.
 - **Change control:** The founder is the product decision-maker. Record proposed changes, rationale, effects on scope, cost, security and launch date, and founder approval in this document or the project's issue tracker before changing the baseline. Technical, operations and legal reviews remain launch gates; their approval is not implied by founder approval.
+- **Phone verification channel (2026-12-04):** The user selected Meta's WhatsApp API for phone verification. Verify provider onboarding, template/consent requirements, costs and delivery limits before launch. The fallback for users without WhatsApp remains undecided; this selection does not imply legal or operational approval.
 
 ---
 
@@ -78,7 +79,7 @@ P0 items in section 21 are required for the initial pilot. The P1 capabilities l
 - Categories: plot/land, house, villa, apartment/flat, builder floor, studio, farmhouse, shop/showroom, office, warehouse, industrial, PG and other
 - Owner and dealer registration; service-provider registration (P1)
 - Email verification
-- Seller mobile verification by OTP is required before a seller can publish listings (use a supported SMS/voice channel; WhatsApp can be added later)
+- Seller mobile verification by OTP is required before a seller can publish listings (Meta WhatsApp API selected; fallback channel undecided)
 - Identity document submission (Aadhaar excluded)
 - Admin verification workflow
 - Precisely scoped identity, dealer-business and listing-authority labels
@@ -702,6 +703,7 @@ Enforce city scope in every admin query and mutation, not only in the UI. Grant 
 
 - `id UUID PK`
 - `user_id UUID FK`
+- `country_code`, `state_code`, `city_name` (immutable location snapshot, all nullable for legacy records)
 - `verification_type ENUM(IDENTITY, DEALER_BUSINESS, RERA_AGENT_REGISTRATION)`
 - `status ENUM(NOT_SUBMITTED, PENDING, UNDER_REVIEW, VERIFIED, REJECTED, EXPIRED)`
 - `submitted_at`
@@ -1308,7 +1310,7 @@ Initial recommendation:
 - Secure, HTTP-only, SameSite cookies for refresh/session tokens.
 - Short-lived access tokens.
 - Refresh-token rotation and revocation.
-- Mobile OTP verification is required before a seller can publish; use an approved SMS/voice provider initially, with WhatsApp verification as a later channel option.
+- Mobile OTP verification is required before a seller can publish. Use Meta's WhatsApp API as selected for delivery; determine a fallback for users without WhatsApp before launch.
 
 Do not store access tokens in localStorage if a secure cookie-based architecture can be used.
 Require MFA for all admin accounts; use phishing-resistant MFA where supported. Prohibit shared admin accounts and provide a separately audited break-glass process.
@@ -1711,7 +1713,6 @@ Property discovery is search-engine dependent.
 - Dealer subscriptions
 - Lead credits
 - Payment gateway
-- WhatsApp OTP
 - Advanced map search
 - Recommendations
 - Multi-city support
@@ -1823,7 +1824,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [x] Establish environment configuration and secret handling; do not commit secrets. (2026-12-03: `.env.example`, `.gitignore`, and README setup guidance.)
 - [ ] Establish database schema, migration and seed workflow; verify against a clean development database.
   - [x] Initial schema and migration implemented; the user confirmed the initial migration worked on another machine.
-  - [ ] Validate the later admin MFA migration and its triggers, and the complete clean-database workflow. Seed data is deferred until the end of app development.
+  - [x] The user confirmed the later admin MFA migration ran successfully on another machine.
+  - [ ] Verify trigger behavior and the complete clean-database workflow. Seed data is deferred until the end of app development.
 - [ ] Establish pull-request CI for lint, typecheck, tests and build. (CI is deferred until the end of app development.)
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
   - [x] Source implementation: shared Zod contracts and request validation, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction.
@@ -1838,7 +1840,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [ ] Run build, API and integration tests; validate deployment-level session and rate-limit protections.
 - [ ] Implement customer, owner, dealer, service-provider and admin capabilities with server-side authorization.
   - [x] Source implementation: authenticated seller/provider capability activation with profile and admin-role checks, plus audit records for new capability grants.
-  - [ ] Complete scoped admin authorization and verify all capability boundaries.
+  - [x] Source implementation: admin grant introspection and database predicates for current MFA sessions, permissions, expiry and global/city scope.
+  - [ ] Apply the predicates to every future privileged resource query and mutation, add the associated audit records, and verify authorization boundaries with PostgreSQL integration tests.
 - [ ] Implement profile management and unique seller username slugs; allow eligible users to add a seller/provider capability without a second account.
   - [x] Source implementation: current and public profile reads, profile create/update, unique usernames and capability activation.
   - [ ] Verify the API and complete the associated user-facing workflows.
@@ -1847,17 +1850,21 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [ ] Complete and verify localized core user-facing strings.
 - [ ] Establish and verify a controlled admin invitation/bootstrap process.
   - [x] Source implementation: offline MFA provisioning helper and TOTP admin login with 15-minute non-refreshable sessions, replay protection, account attempt limits and revocation. See [Admin MFA setup](admin-mfa-setup.md).
-  - [ ] Validate the MFA migration, bootstrap and security boundaries on a working database; admin invitations and recovery codes remain pending.
+  - [ ] Validate bootstrap and security boundaries on a working database; admin invitations and recovery codes remain pending. The user confirmed the MFA migration, build and existing tests passed on another machine.
 
 ### Step 3 — Verification and administration
 
 - [ ] **Step complete**
 - [ ] Implement private document upload and access controls; verify documents are not publicly accessible or available to unauthorized accounts.
 - [ ] Implement seller phone and identity verification, excluding Aadhaar as specified in this PRD.
+  - [x] Source implementation: authenticated first-time WhatsApp phone OTP request and verification, consent recording, bounded attempts and shared database request limits. See [Phone verification](phone-verification.md).
+  - [ ] Apply and test the OTP migration, run PostgreSQL integration tests, validate Meta delivery and consent with an authorized test account, and decide a fallback channel. Identity evidence review is still pending.
   - [x] Source implementation: authenticated, paginated `GET /api/v1/verifications/me` returns only the current user's stored verification history and excludes document data.
   - [ ] Verify the history endpoint and implement submission, phone/identity verification and review workflows.
 - [ ] Implement dealer/business credential review separately from listing-authority review.
 - [ ] Implement the admin review queue with approve/reject outcomes, reasons, timestamps and audit history.
+  - [x] Source implementation: MFA-protected, city-scoped queue, start-review and rejection with transactional audit records; verification location is a fixed submission snapshot.
+  - [ ] Validate the new migration and review workflows with PostgreSQL integration tests. Approval remains disabled until evidence review, phone verification and legal/privacy prerequisites are complete.
 - [ ] Display only precisely scoped verification labels; do not imply identity or listing checks prove ownership or title.
 - [ ] Do not enable real-document collection until the legal/privacy review in Step 0 is approved.
 

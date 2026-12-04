@@ -1,11 +1,70 @@
 # Admin MFA setup
 
-This is a development foundation. The MFA migration, PostgreSQL concurrency
-and rate-limit behavior, login flow and operating procedures still need
-integration testing and security review. Scoped permission enforcement,
-administrative review routes, recovery codes and an admin frontend are not yet
-implemented. Do not expose privileged routes until unexpired grants and city
-scope are enforced on every query and mutation, and sensitive access is audited.
+This is a development foundation. The user confirmed the MFA migration, build
+and existing tests passed on another machine. PostgreSQL concurrency, rate-limit
+behavior, end-to-end provisioning and operating procedures still need
+integration testing and security review. Recovery codes and an admin frontend
+are not yet implemented.
+
+## Permission enforcement
+
+`GET /api/v1/admin/access/me` requires an admin MFA session and returns only
+the caller's current grants. This response is informational, not an
+authorization decision for a resource.
+
+The API provides a database predicate for GLOBAL or CITY permissions. It checks
+the current account, MFA session, permission, grant expiry and matching
+country/state/city within the resource query. A city grant never authorizes a
+global-only operation; matching uses exact stored values. Missing or malformed
+location grants do not authorize access. Future admin routes must put this
+predicate in each actual read or mutation, using database columns for the
+resource's location rather than client-supplied location claims. For mutations,
+audit the action in the same transaction; audit sensitive evidence reads before
+returning data. The helper is not a guard automatically protecting routes.
+Revocations and expiries are evaluated at the start of each database statement;
+coordinate concurrent sensitive operations with grant changes when stricter
+serialization is required.
+
+Opt-in PostgreSQL integration tests use
+`ADMIN_AUTH_INTEGRATION_DATABASE_URL`. Point it only at a disposable database
+with all migrations applied; it writes test fixtures in a transaction and
+rolls them back. After building, run `pnpm --filter api test` with that variable
+set to exercise scope, session and verification review checks. Without it,
+those tests are skipped.
+
+## Verification review
+
+- `GET /api/v1/admin/verifications` lists pending and under-review records,
+  using `page` (1–10,000, default 1) and `pageSize` (1–50, default 20).
+- `POST /api/v1/admin/verifications/:id/start-review` transitions a pending
+  record to under review.
+- `POST /api/v1/admin/verifications/:id/reject` rejects an under-review record
+  with `{ "reason": "..." }`. The reason is visible to the submitter and stored
+  in the audit log; do not include sensitive identity data or secrets.
+- `POST /api/v1/admin/verifications/:id/approve` always returns 503. Approval
+  must remain disabled until evidence review and phone verification are
+  implemented and legal/privacy prerequisites are satisfied.
+
+These routes require an active admin MFA session. The queue and transitions
+apply `SELLER_VERIFICATION` permission and location checks inside their database
+statements, and self-review is excluded. A queue request with no matching grant
+returns an empty list. Out-of-scope,
+nonexistent and unavailable records return the same 404 for transitions.
+Queue reads and successful transitions are audited transactionally. The queue
+contains no document data; document upload and access are not implemented.
+
+The verification-location migration adds a country/state/city snapshot that
+cannot be changed once set. New submission workflows must populate it from a
+validated location at submission time. Existing records remain unassigned:
+city-scoped admins cannot review them, while global admins can. If the original
+submission location can be established, a trusted operator may backfill an
+unassigned snapshot once using parameterized statements and an audit record in
+the same transaction. Do not infer the original location from the seller's
+current editable profile. Correcting an already-set snapshot requires a new
+submission and an audited operating process.
+
+The migration, review routes, audit rollback and PostgreSQL scope tests are
+new and still require validation on a working database before deployment.
 
 ## Session behavior
 

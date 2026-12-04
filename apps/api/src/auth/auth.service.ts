@@ -297,7 +297,9 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return { userId: user.id };
+    return hasAdminRole(user)
+      ? { userId: user.id, adminSessionId: payload.adminSessionId }
+      : { userId: user.id };
   }
 
   private async sendEmailToken(
