@@ -38,6 +38,9 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
+Interactive API documentation is available at
+`http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
+`http://localhost:3001/api/v1/docs-json`.
 Prisma commands include `pnpm db:push` for schema synchronization without a
 migration and `pnpm db:studio` for Prisma Studio. `pnpm db:reset` destroys
 development database data.
