@@ -10,6 +10,8 @@
     "db:generate": "turbo run db:generate",
     "db:push": "turbo run db:push",
     "db:migrate": "turbo run db:migrate",
+    "db:setup": "pnpm --filter @repo/db db:setup",
+    "db:seed": "pnpm --filter @repo/db db:seed",
     "db:reset": "pnpm --filter @repo/db db:reset",
     "db:studio": "turbo run db:studio"
   },

@@ -9,6 +9,7 @@ import {
   type SchemaObject,
 } from "@nestjs/swagger";
 import { z } from "zod";
+import { apiSuccessResponseSchema } from "@repo/contracts";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 
 type JsonSchemaDirection = "input" | "output";
@@ -124,6 +125,6 @@ export function ApiZodResponse(
   return ApiResponse({
     status,
     description,
-    schema: toOpenApiSchema(schema, "output"),
+    schema: toOpenApiSchema(apiSuccessResponseSchema(schema), "output"),
   });
 }

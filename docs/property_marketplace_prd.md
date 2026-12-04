@@ -1850,11 +1850,12 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] Establish database schema, migration and seed workflow; verify against a clean development database.
   - [x] Initial schema and migration implemented; the user confirmed the initial migration worked on another machine.
   - [x] The user confirmed the later admin MFA migration ran successfully on another machine.
-  - [ ] Verify trigger behavior and the complete clean-database workflow. Seed data is deferred until the end of app development.
+  - [x] Source implementation: loopback-only local setup/reset commands and idempotent property-type plus synthetic locality seeds.
+  - [ ] Verify trigger behavior and the complete clean-database workflow against local PostgreSQL.
 - [ ] Establish pull-request CI for lint, typecheck, tests and build. (CI is deferred until the end of app development.)
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
-  - [x] Source implementation: shared Zod contracts and request validation, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API error conventions](api-errors.md).
-  - [ ] Verify these foundations and validate the error contract across API responses.
+  - [x] Source implementation: shared Zod contracts and request validation, typed API client, standard success envelopes, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API client](api-client.md), [API success responses](api-success-responses.md) and [API error conventions](api-errors.md).
+  - [x] Verify API error and success envelopes with focused API and client contract tests (2026-12-04).
 - [ ] Establish development and staging environments using synthetic or properly anonymized data.
 
 ### Step 2 — Accounts, profiles and access control

@@ -7,6 +7,7 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 
 - `apps/web`: Next.js frontend
 - `apps/api`: NestJS API
+- `packages/api-client`: typed fetch client for the shared success and error envelopes
 - `packages/contracts`: shared request and response schemas
 - `packages/db`: Prisma schema, migrations and generated client
 - `packages/oxlint-config`, `packages/prettier-config`: shared tooling
@@ -26,15 +27,22 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
    `DATABASE_URL`, a `JWT_ACCESS_SECRET` of at least 32 characters, and the
    email settings needed for registration and password reset. See `.env.example`
    for the available settings.
-3. Install dependencies, apply the database migrations, generate the Prisma
-   client and start the apps:
+3. Install dependencies, apply migrations and the development seed, generate
+   the Prisma client and start the apps:
 
    ```sh
    pnpm install
-   pnpm db:migrate
+   pnpm db:setup
    pnpm db:generate
    pnpm dev
    ```
+
+`pnpm db:setup` applies checked-in migrations and seeds the local database.
+`pnpm db:seed` can be rerun safely. Both commands accept only loopback database
+URLs. The seed includes the approved property categories and a clearly named
+synthetic Pathankot locality for development; replace it with an approved local
+catalog before public launch. `pnpm db:reset` is destructive, requires
+`CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
@@ -42,8 +50,7 @@ Interactive API documentation is available at
 `http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
 `http://localhost:3001/api/v1/docs-json`.
 Prisma commands include `pnpm db:push` for schema synchronization without a
-migration and `pnpm db:studio` for Prisma Studio. `pnpm db:reset` destroys
-development database data.
+migration and `pnpm db:studio` for Prisma Studio.
 
 ## Validation
 
@@ -54,6 +61,8 @@ pnpm check-types
 pnpm --filter web format:check
 pnpm --filter api format:check
 pnpm --filter api test
+pnpm --filter @repo/api-client test
+pnpm --filter @repo/db test
 ```
 
 Build the workspace before running API tests; they resolve API imports against

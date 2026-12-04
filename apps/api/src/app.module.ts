@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { APP_FILTER } from "@nestjs/core";
+import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { v7 as uuidv7 } from "uuid";
@@ -13,6 +13,7 @@ import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
 import { ApiExceptionFilter } from "@/common/filters/api-exception.filter.js";
+import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interceptor.js";
 
 @Module({
   imports: [
@@ -63,6 +64,9 @@ import { ApiExceptionFilter } from "@/common/filters/api-exception.filter.js";
     ListingsModule,
   ],
   controllers: [AppController, HealthController],
-  providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: ApiSuccessInterceptor },
+  ],
 })
 export class AppModule {}

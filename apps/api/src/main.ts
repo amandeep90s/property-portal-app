@@ -11,7 +11,7 @@ async function bootstrap() {
   const swaggerConfig = new DocumentBuilder()
     .setTitle("Property Portal API")
     .setDescription(
-      "REST API for authentication, profiles, property listings, and user/admin verification. Authenticated endpoints accept the property_access cookie or a Bearer access token.",
+      "REST API for authentication, profiles, property listings, and user/admin verification. Successful responses use the standard data/meta envelope; errors use Problem Details. Authenticated endpoints accept the property_access cookie or a Bearer access token.",
     )
     .setVersion("1.0")
     .addCookieAuth("property_access", { type: "apiKey", in: "cookie" }, "access-token")
