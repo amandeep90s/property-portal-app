@@ -2,11 +2,12 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { fileURLToPath } from "node:url";
-import { AuthModule } from "./auth/auth.module.js";
-import { AppController } from "./app.controller.js";
-import { HealthController } from "./health/health.controller.js";
-import { DatabaseModule } from "./infrastructure/database/database.module.js";
-import { ProfilesModule } from "./profiles/profiles.module.js";
+import { AuthModule } from "@/auth/auth.module.js";
+import { AppController } from "@/app.controller.js";
+import { HealthController } from "@/health/health.controller.js";
+import { DatabaseModule } from "@/infrastructure/database/database.module.js";
+import { ProfilesModule } from "@/profiles/profiles.module.js";
+import { VerificationsModule } from "@/verifications/verifications.module.js";
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { ProfilesModule } from "./profiles/profiles.module.js";
     DatabaseModule,
     AuthModule,
     ProfilesModule,
+    VerificationsModule,
   ],
   controllers: [AppController, HealthController],
 })

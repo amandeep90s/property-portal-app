@@ -134,11 +134,11 @@ For PG listings, the page must clearly show:
 
 The system must use separate, precise labels. A listing must never receive a generic label such as “Verified Property.”
 
-| Label | Plain-language meaning |
-| --- | --- |
-| **Identity Verified** | A reviewer checked the seller's permitted identity evidence and the seller has verified their mobile number. This does not prove property ownership or title. |
-| **Dealer Business Checked** | A reviewer checked the dealer or business credentials. This is separate from listing authority. |
-| **Listing Authority Reviewed** | A reviewer checked evidence that the person or dealer may advertise this particular listing. This does not prove clear title or legality. |
+| Label                          | Plain-language meaning                                                                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identity Verified**          | A reviewer checked the seller's permitted identity evidence and the seller has verified their mobile number. This does not prove property ownership or title. |
+| **Dealer Business Checked**    | A reviewer checked the dealer or business credentials. This is separate from listing authority.                                                               |
+| **Listing Authority Reviewed** | A reviewer checked evidence that the person or dealer may advertise this particular listing. This does not prove clear title or legality.                     |
 
 The page should show the meaning or scope of the label and the review date. Labels expire or are removed if evidence expires, is revoked or can no longer be validated.
 

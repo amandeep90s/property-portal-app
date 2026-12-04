@@ -17,6 +17,7 @@
     "submitting": "Please wait...",
     "requestFailed": "The request could not be completed. Please try again.",
     "missingToken": "This link is incomplete or invalid. Request a new email and try again.",
+    "validationFailed": "Please check your details and try again.",
     "title": {
       "login": "Welcome back",
       "register": "Create your account",

@@ -2,7 +2,7 @@ import { NestFactory } from "@nestjs/core";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { Logger } from "nestjs-pino";
-import { AppModule } from "./app.module.js";
+import { AppModule } from "@/app.module.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
