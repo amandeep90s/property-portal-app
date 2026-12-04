@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
+import { createApiClient } from "@repo/api-client";
 import {
   emailSchemaBody,
   loginSchema,
@@ -23,6 +24,10 @@ const endpointByMode: Record<AuthMode, string> = {
   reset: "/reset-password",
   verify: "/verify-email",
 };
+
+const apiClient = createApiClient({
+  baseUrl: `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api/v1`,
+});
 
 export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
   const t = useTranslations("Auth");
@@ -69,35 +74,23 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
     setPending(true);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api/v1/auth${endpointByMode[mode]}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(validation.data),
-        },
-      );
-      const responseBody: unknown = await response.json().catch(() => undefined);
-
-      if (!response.ok) {
-        throw new Error(readApiError(responseBody) ?? t("requestFailed"));
-      }
+      const path = `/auth${endpointByMode[mode]}`;
+      const request = {
+        method: "POST",
+        credentials: "include" as const,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validation.data),
+      };
 
       if (mode === "login") {
-        if (!sessionResponseSchema.safeParse(responseBody).success) {
-          throw new Error(t("requestFailed"));
-        }
+        await apiClient.request(path, sessionResponseSchema, request);
         router.replace("/");
         router.refresh();
         return;
       }
 
-      const result = messageResponseSchema.safeParse(responseBody);
-      if (!result.success) {
-        throw new Error(t("requestFailed"));
-      }
-      setMessage(result.data.message);
+      const result = await apiClient.request(path, messageResponseSchema, request);
+      setMessage(result.message);
     } catch (requestError: unknown) {
       setError(requestError instanceof Error ? requestError.message : t("requestFailed"));
     } finally {
@@ -189,16 +182,4 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
       </nav>
     </section>
   );
-}
-
-function readApiError(responseBody: unknown): string | undefined {
-  if (
-    typeof responseBody === "object" &&
-    responseBody !== null &&
-    "message" in responseBody &&
-    typeof responseBody.message === "string"
-  ) {
-    return responseBody.message;
-  }
-  return undefined;
 }

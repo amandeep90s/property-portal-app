@@ -1,10 +1,11 @@
 import { Controller, Header, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
-import { ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import { ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
   phoneVerificationConfirmSchema,
   phoneVerificationRequestSchema,
   phoneVerificationRequestResponseSchema,
+  messageResponseSchema,
   type PhoneVerificationConfirm,
   type PhoneVerificationRequest,
 } from "@repo/contracts";
@@ -53,7 +54,7 @@ export class PhoneVerificationController {
     description: "Confirms the six-digit code for a pending phone verification request.",
   })
   @ApiAccessAuth()
-  @ApiOkResponse({ description: "Phone number verified." })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Phone number verified.")
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @Header("Cache-Control", "no-store")
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
