@@ -17,9 +17,11 @@ standard problem response's `errors` array without changing the draft. A
 successful submission changes `DRAFT` to
 `PENDING_REVIEW` and writes an audit record in the same transaction.
 
-The current API does not yet provide listing-authority approval or listing
-image upload. Those records must be provisioned through approved development
-fixtures before a draft can pass these gates. This is intentional: an admin
+The current API supports the synthetic-only listing-authority submission and
+review flow described in [Listing-authority evidence API](listing-authorizations.md).
+It does not yet provide listing image upload; a photo record must be provisioned
+through an approved development fixture before a draft can pass the photo gate.
+Real authority documents remain disabled until privacy/legal approval. An admin
 approval cannot bypass seller verification, authority evidence, or image
 requirements.
 

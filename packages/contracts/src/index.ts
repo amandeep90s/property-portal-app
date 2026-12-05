@@ -4,6 +4,7 @@ export * from "./verification-documents.js";
 export * from "./listing-drafts.js";
 export * from "./listing-details.js";
 export * from "./listing-publication.js";
+export * from "./listing-authorizations.js";
 export * from "./admin-access.js";
 export * from "./admin-catalog.js";
 export * from "./admin-dashboard.js";
