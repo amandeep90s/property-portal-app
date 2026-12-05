@@ -836,7 +836,10 @@ remove a purpose referenced by any listing.
 The draft API assigns the seller and `DRAFT` status server-side, keeps the slug
 stable, stores prices as whole INR and area in the supplied unit, and does not
 set normalized area. Draft reads and updates are restricted to the active
-owner/dealer seller. See [Listing drafts](listing-drafts.md).
+owner/dealer seller. Draft submission, scoped moderation and public listing
+read endpoints are documented in [Listing submission, moderation and
+discovery](listing-publication.md); these APIs do not replace the remaining
+image upload, listing-authority or full status-lifecycle work.
 
 Indexes should be driven by real filter combinations. Start with indexes on status, purpose, type, country/state/city/locality, price and created time; use composite indexes for common search patterns. Validate location fields against the selected values from `country-state-city` at input time; do not rely on a database foreign key to package data.
 
@@ -1929,15 +1932,22 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [ ] Run API and PostgreSQL tests; implement category/purpose completeness, mandatory PG charges and policy-reviewed preferences before publication. See [Listing drafts](listing-drafts.md).
 - [ ] Implement listing image upload and gallery handling; keep non-public evidence private.
 - [ ] Implement listing-authority review, moderation, duplicate-candidate review and seller appeals.
+  - [x] Source implementation: verified sellers can submit complete drafts; MFA-protected, city-scoped moderators can view the queue and review details, start review, approve or reject with transactional audit. Submission and approval recheck phone, identity, approved authority and photo requirements. See [Listing submission, moderation and discovery](listing-publication.md).
+  - [ ] Implement listing-authority evidence submission/review, image upload/review access, duplicate-candidate review and seller appeals.
 - [ ] Implement listing status transitions, soft deletion, expiry/renewal and seller availability confirmation.
   - [x] Source implementation: authenticated seller-owned draft soft deletion with transactional audit; deleted drafts are excluded from draft reads and edits. See [Listing drafts](listing-drafts.md).
+  - [x] Source implementation: draft submission transitions to `PENDING_REVIEW`; moderation transitions through `UNDER_REVIEW` to `PUBLISHED` or `REJECTED`; published listing reads exclude deleted, expired and inactive-seller listings. See [Listing submission, moderation and discovery](listing-publication.md).
   - [ ] Validate draft deletion build, API and PostgreSQL tests; implement deletion and lifecycle actions for non-draft listings.
 - [ ] Verify only eligible, approved listings can be published and that listing changes follow moderation rules.
+  - [x] Source implementation: submission and approval enforce current phone, identity, listing-authority and photo gates in transactional server-side checks.
+  - [ ] Validate the gates and moderation transitions with PostgreSQL/API tests; implement change resubmission and re-moderation rules.
 
 ### Step 5 — Public discovery and enquiries
 
 - [ ] **Step complete**
 - [ ] Implement responsive Pathankot homepage, public search, P0 filters, listing cards and detail pages.
+  - [x] Source implementation: public API search and slug detail endpoints return currently published listings with purpose, property type, location, price, area and bedroom filters; private address and seller contact fields are omitted. See [Listing submission, moderation and discovery](listing-publication.md).
+  - [ ] Implement the customer-facing homepage, search UI, complete P0 filters, image delivery and listing detail pages.
 - [ ] Implement SEO metadata and human-readable listing/locality URLs without exposing private data.
 - [ ] Implement contact reveal with the required enquiry form, validation, abuse controls and rate limits.
 - [ ] Implement enquiry persistence, seller notifications and a seller view for managing enquiries.
