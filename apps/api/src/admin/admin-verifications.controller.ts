@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Header,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Header, HttpCode, HttpStatus, Param, Post, UseGuards } from "@nestjs/common";
 import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
@@ -103,8 +94,7 @@ export class AdminVerificationsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Approve a verification",
-    description:
-      "Approval is currently unavailable until evidence review and phone verification are implemented.",
+    description: "Approval is currently unavailable until evidence review and phone verification are implemented.",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })

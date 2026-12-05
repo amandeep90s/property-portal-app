@@ -6,10 +6,7 @@ import { PrismaVerificationsRepository } from "@/verifications/repositories/pris
 export class VerificationsService {
   constructor(private readonly verifications: PrismaVerificationsRepository) {}
 
-  async listMine(
-    userId: string,
-    { page, pageSize }: VerificationListQuery,
-  ): Promise<VerificationListResponse> {
+  async listMine(userId: string, { page, pageSize }: VerificationListQuery): Promise<VerificationListResponse> {
     const records = await this.verifications.findForUser(userId, page, pageSize);
 
     return {

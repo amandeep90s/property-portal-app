@@ -1,13 +1,4 @@
-import {
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-  Res,
-  UnauthorizedException,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
@@ -97,11 +88,7 @@ export class AuthController {
     summary: "Sign in",
     description: "Sets HttpOnly access and refresh cookies and returns the signed-in user.",
   })
-  @ApiZodResponse(
-    sessionResponseSchema,
-    HttpStatus.OK,
-    "Signed in; sets HttpOnly access and refresh cookies.",
-  )
+  @ApiZodResponse(sessionResponseSchema, HttpStatus.OK, "Signed in; sets HttpOnly access and refresh cookies.")
   @ApiUnauthorizedResponse({ description: "Invalid credentials or email not verified." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
@@ -118,8 +105,7 @@ export class AuthController {
   @Post("admin/login")
   @ApiOperation({
     summary: "Sign in as an administrator",
-    description:
-      "Requires an enabled administrator MFA credential; sets an administrator session cookie.",
+    description: "Requires an enabled administrator MFA credential; sets an administrator session cookie.",
   })
   @ApiZodResponse(
     sessionResponseSchema,
@@ -135,12 +121,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
     const session = await this.authService.adminLogin(body.email, body.password, body.code);
-    this.setSessionCookies(
-      response,
-      session.accessToken,
-      session.refreshToken,
-      ADMIN_SESSION_TTL_MS,
-    );
+    this.setSessionCookies(response, session.accessToken, session.refreshToken, ADMIN_SESSION_TTL_MS);
     return { user: session.user };
   }
 
@@ -154,10 +135,7 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: "Refresh session is missing, invalid, or expired." })
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
-  async refresh(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<SessionResponse> {
+  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<SessionResponse> {
     const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
     if (typeof rawRefreshToken !== "string") {
       this.clearSession(response);
@@ -176,14 +154,9 @@ export class AuthController {
   })
   @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Signed out.")
   @HttpCode(HttpStatus.OK)
-  async logout(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<MessageResponse> {
+  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<MessageResponse> {
     const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
-    await this.authService.logout(
-      typeof rawRefreshToken === "string" ? rawRefreshToken : undefined,
-    );
+    await this.authService.logout(typeof rawRefreshToken === "string" ? rawRefreshToken : undefined);
     return this.clearSession(response);
   }
 

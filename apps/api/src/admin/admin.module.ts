@@ -13,14 +13,16 @@ import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-us
 import { AdminVerificationsController } from "@/admin/admin-verifications.controller.js";
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { AdminVerificationDocumentsController } from "@/admin/admin-verification-documents.controller.js";
+import { AdminListingsController } from "@/admin/admin-listings.controller.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 import { AuthModule } from "@/auth/auth.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
+import { ListingsModule } from "@/listings/listings.module.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, VerificationsModule],
+  imports: [AuthModule, DatabaseModule, VerificationsModule, ListingsModule],
   controllers: [
     AdminAccessController,
     AdminCatalogController,
@@ -28,6 +30,7 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     AdminUsersController,
     AdminVerificationsController,
     AdminVerificationDocumentsController,
+    AdminListingsController,
   ],
   providers: [
     AdminAccessService,

@@ -83,8 +83,7 @@ export class AdminCatalogController {
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Update a property type",
-    description:
-      "Requires global CONFIGURATION permission. Purposes used by listings cannot be removed.",
+    description: "Requires global CONFIGURATION permission. Purposes used by listings cannot be removed.",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })
@@ -118,8 +117,7 @@ export class AdminCatalogController {
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Create a locality",
-    description:
-      "Requires CONFIGURATION permission for the canonical city. The city and slug cannot be changed later.",
+    description: "Requires CONFIGURATION permission for the canonical city. The city and slug cannot be changed later.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(adminLocalityResponseSchema, 201)

@@ -156,10 +156,7 @@ async function validateReferences(transaction: Transaction, input: ListingDraftI
   return location;
 }
 
-function listingData(
-  input: ListingDraftInput,
-  location: NonNullable<ReturnType<typeof resolveCatalogLocation>>,
-) {
+function listingData(input: ListingDraftInput, location: NonNullable<ReturnType<typeof resolveCatalogLocation>>) {
   return {
     title: input.title,
     description: input.description,
@@ -353,27 +350,16 @@ export class PrismaListingDraftsRepository {
     });
   }
 
-  async updateDetails(
-    userId: string,
-    id: string,
-    patch: ListingDetailsPatch,
-  ): Promise<ListingDetailsRow> {
+  async updateDetails(userId: string, id: string, patch: ListingDetailsPatch): Promise<ListingDetailsRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSeller(transaction, userId);
       await lockDraft(transaction, userId, id);
-      const {
-        availabilityDate,
-        depositAmountInr,
-        maintenanceAmountInr,
-        brokerageAmountInr,
-        ...other
-      } = patch;
+      const { availabilityDate, depositAmountInr, maintenanceAmountInr, brokerageAmountInr, ...other } = patch;
       const data = {
         ...other,
         ...(availabilityDate !== undefined
           ? {
-              availabilityDate:
-                availabilityDate === null ? null : new Date(`${availabilityDate}T00:00:00.000Z`),
+              availabilityDate: availabilityDate === null ? null : new Date(`${availabilityDate}T00:00:00.000Z`),
             }
           : {}),
         ...(depositAmountInr !== undefined
@@ -381,8 +367,7 @@ export class PrismaListingDraftsRepository {
           : {}),
         ...(maintenanceAmountInr !== undefined
           ? {
-              maintenanceAmountInr:
-                maintenanceAmountInr === null ? null : BigInt(maintenanceAmountInr),
+              maintenanceAmountInr: maintenanceAmountInr === null ? null : BigInt(maintenanceAmountInr),
             }
           : {}),
         ...(brokerageAmountInr !== undefined

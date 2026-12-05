@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  Header,
-  HttpCode,
-  Param,
-  Patch,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Delete, Get, Header, HttpCode, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import {
   ApiNoContentResponse,
@@ -61,10 +51,7 @@ export class ListingDraftsController {
   @ApiAccessAuth()
   @ApiZodResponse(listingDraftResponseSchema, 201, "Listing draft created.")
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
-  create(
-    @CurrentUser() principal: AuthPrincipal,
-    @ApiValidatedBody(listingDraftInputSchema) body: ListingDraftInput,
-  ) {
+  create(@CurrentUser() principal: AuthPrincipal, @ApiValidatedBody(listingDraftInputSchema) body: ListingDraftInput) {
     return this.drafts.create(principal.userId, body);
   }
 

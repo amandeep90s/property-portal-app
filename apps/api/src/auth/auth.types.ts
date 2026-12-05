@@ -18,9 +18,7 @@ export type AuthenticatedRequest = Request & {
   authPrincipal?: AuthPrincipal;
 };
 
-export type SessionUser = NonNullable<
-  Awaited<ReturnType<PrismaAuthRepository["findRefreshToken"]>>
->["user"];
+export type SessionUser = NonNullable<Awaited<ReturnType<PrismaAuthRepository["findRefreshToken"]>>>["user"];
 
 export interface SessionTokens {
   accessToken: string;

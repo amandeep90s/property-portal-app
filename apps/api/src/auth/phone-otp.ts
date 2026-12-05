@@ -8,16 +8,8 @@ export function phoneOtpKey(value: string | undefined): Buffer {
   return Buffer.from(value, "hex");
 }
 
-export function phoneOtpHash(
-  key: Buffer,
-  requestId: string,
-  userId: string,
-  phone: string,
-  code: string,
-): string {
-  return createHmac("sha256", key)
-    .update(`phone-otp:${requestId}:${userId}:${phone}:${code}`)
-    .digest("hex");
+export function phoneOtpHash(key: Buffer, requestId: string, userId: string, phone: string, code: string): string {
+  return createHmac("sha256", key).update(`phone-otp:${requestId}:${userId}:${phone}:${code}`).digest("hex");
 }
 
 export function phoneOtpMatches(storedHash: string, candidateHash: string): boolean {

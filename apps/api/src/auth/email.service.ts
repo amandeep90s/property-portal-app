@@ -35,12 +35,7 @@ export class EmailService {
     return url.toString();
   }
 
-  private async send(
-    to: string,
-    subject: string,
-    actionUrl: string,
-    actionLabel: string,
-  ): Promise<void> {
+  private async send(to: string, subject: string, actionUrl: string, actionLabel: string): Promise<void> {
     const values = this.configuredValues();
     if (!values) {
       throw new ServiceUnavailableException("Email delivery is not configured");

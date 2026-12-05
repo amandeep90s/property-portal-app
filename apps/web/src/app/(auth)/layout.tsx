@@ -7,9 +7,7 @@ export default function AuthLayout({ children }: Readonly<{ children: ReactNode 
       <div className="mx-auto flex w-full max-w-5xl justify-end">
         <LanguageSelector />
       </div>
-      <div className="mx-auto flex min-h-[calc(100vh-7rem)] max-w-md items-center justify-center">
-        {children}
-      </div>
+      <div className="mx-auto flex min-h-[calc(100vh-7rem)] max-w-md items-center justify-center">{children}</div>
     </main>
   );
 }

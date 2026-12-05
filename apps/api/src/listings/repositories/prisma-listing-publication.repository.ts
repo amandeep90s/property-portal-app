@@ -1,0 +1,456 @@
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { Prisma } from "@repo/db";
+import type { AdminListingQueueQuery, PublicListingQuery } from "@repo/contracts";
+import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
+import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+
+interface AdminListingQueueRow {
+  id: string;
+  slug: string;
+  title: string;
+  purpose: "SALE" | "RENT" | "LEASE" | "PG";
+  status: "PENDING_REVIEW" | "UNDER_REVIEW";
+  propertyType: string;
+  countryCode: string;
+  stateCode: string;
+  cityName: string;
+  locality: string | null;
+  submittedAt: Date;
+}
+
+export interface AdminListingReviewRow {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  purpose: "SALE" | "RENT" | "LEASE" | "PG";
+  status: "PENDING_REVIEW" | "UNDER_REVIEW";
+  propertyType: string;
+  countryCode: string;
+  stateCode: string;
+  cityName: string;
+  locality: string | null;
+  address: string | null;
+  price: bigint | null;
+  priceType: "TOTAL" | "MONTHLY" | "YEARLY" | "PER_UNIT" | "PER_BED_MONTH" | "PER_ROOM_MONTH";
+  negotiable: boolean;
+  areaValue: string | null;
+  areaUnit: "SQFT" | "SQYD" | "SQM" | "MARLA" | "KANAL" | "ACRE" | null;
+  areaBasis: "CARPET" | "BUILT_UP" | "SUPER_BUILT_UP" | "PLOT" | "UNSPECIFIED";
+  bedrooms: number | null;
+  bathrooms: number | null;
+  furnishing: "UNFURNISHED" | "SEMI_FURNISHED" | "FURNISHED" | "NOT_APPLICABLE" | null;
+  photoCount: number;
+  identityVerified: boolean;
+  authorityStatus: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVOKED" | "EXPIRED" | null;
+  submittedAt: Date;
+}
+
+interface ListingDecisionRow {
+  id: string;
+  status: "UNDER_REVIEW" | "PUBLISHED" | "REJECTED";
+  reviewedAt: Date;
+}
+
+const listingCity = {
+  countryCode: Prisma.sql`listing."country_code"`,
+  stateCode: Prisma.sql`listing."state_code"`,
+  cityName: Prisma.sql`listing."city_name"`,
+};
+
+const publicListingSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  description: true,
+  purpose: true,
+  propertyType: { select: { name: true } },
+  countryCode: true,
+  countryName: true,
+  stateCode: true,
+  stateName: true,
+  cityName: true,
+  locality: { select: { name: true } },
+  price: true,
+  priceType: true,
+  negotiable: true,
+  areaValue: true,
+  areaUnit: true,
+  areaBasis: true,
+  bedrooms: true,
+  bathrooms: true,
+  furnishing: true,
+  publishedAt: true,
+} as const;
+
+@Injectable()
+export class PrismaListingPublicationRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async submit(userId: string, id: string) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const seller = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid
+          AND "status" = 'ACTIVE' AND "email_verified_at" IS NOT NULL
+          AND "phone_verified_at" IS NOT NULL FOR UPDATE
+      `;
+      if (!seller[0]) {
+        throw new BadRequestException("A verified phone number is required to submit a listing");
+      }
+      const roles = await transaction.$queryRaw<{ role: string }[]>`
+        SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
+      `;
+      if (
+        roles.some((role) => role.role === "ADMIN") ||
+        !roles.some((role) => role.role === "OWNER" || role.role === "DEALER")
+      ) {
+        throw new ForbiddenException("An owner or dealer capability is required");
+      }
+
+      const rows = await transaction.$queryRaw<
+        {
+          id: string;
+          title: string;
+          description: string;
+          price: bigint | null;
+          areaValue: string | null;
+          areaUnit: string | null;
+          areaBasis: string;
+          localityId: string | null;
+          status: string;
+          cityName: string;
+        }[]
+      >`
+        SELECT listing."id", listing."title", listing."description", listing."price",
+          listing."area_value"::text AS "areaValue", listing."area_unit" AS "areaUnit",
+          listing."area_basis" AS "areaBasis", listing."locality_id" AS "localityId",
+          listing."status", listing."city_name" AS "cityName"
+        FROM "listings" AS listing
+        WHERE listing."id" = ${id}::uuid AND listing."seller_user_id" = ${userId}::uuid
+          AND listing."status" = 'DRAFT' AND listing."deleted_at" IS NULL
+        FOR UPDATE
+      `;
+      const listing = rows[0];
+      if (!listing) throw new NotFoundException("Listing draft not found");
+
+      const missing: string[] = [];
+      if (listing.description.trim().length < 20) missing.push("description");
+      if (listing.price === null) missing.push("price");
+      if (!listing.areaValue || !listing.areaUnit || listing.areaBasis === "UNSPECIFIED") {
+        missing.push("area");
+      }
+      if (!listing.localityId) missing.push("locality");
+
+      const evidence = await transaction.$queryRaw<
+        {
+          identityVerified: boolean;
+          authorizationApproved: boolean;
+          hasImage: boolean;
+        }[]
+      >`
+        SELECT
+          EXISTS (
+            SELECT 1 FROM "user_verifications" AS verification
+            WHERE verification."user_id" = ${userId}::uuid
+              AND verification."verification_type" = 'IDENTITY'
+              AND verification."status" = 'VERIFIED'
+              AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
+          ) AS "identityVerified",
+          EXISTS (
+            SELECT 1 FROM "listing_authorizations" AS authorization
+            WHERE authorization."listing_id" = ${id}::uuid
+              AND authorization."submitter_user_id" = ${userId}::uuid
+              AND authorization."status" = 'APPROVED'
+              AND (authorization."expires_at" IS NULL OR authorization."expires_at" > statement_timestamp())
+          ) AS "authorizationApproved",
+          EXISTS (
+            SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = ${id}::uuid
+          ) AS "hasImage"
+      `;
+      if (!evidence[0]?.identityVerified) missing.push("verified identity");
+      if (!evidence[0]?.authorizationApproved) missing.push("approved listing authority");
+      if (!evidence[0]?.hasImage) missing.push("at least one property photo");
+      if (missing.length) {
+        throw new BadRequestException({
+          message: "Complete the listing requirements before submitting for review",
+          issues: missing.map((requirement) => ({
+            path: requirement,
+            message: "This requirement must be completed",
+          })),
+        });
+      }
+
+      const updated = await transaction.listing.update({
+        where: { id },
+        data: { status: "PENDING_REVIEW" },
+        select: { id: true, status: true, updatedAt: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "LISTING_SUBMITTED_FOR_REVIEW",
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { from: "DRAFT", to: "PENDING_REVIEW" },
+        },
+      });
+      return updated;
+    });
+  }
+
+  async listQueue(
+    principal: AdminPrincipal,
+    { page, pageSize, status }: AdminListingQueueQuery,
+  ): Promise<AdminListingQueueRow[]> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<AdminListingQueueRow[]>(Prisma.sql`
+        SELECT listing."id", listing."slug", listing."title", listing."purpose", listing."status",
+          property_type."name" AS "propertyType", listing."country_code" AS "countryCode",
+          listing."state_code" AS "stateCode", listing."city_name" AS "cityName",
+          locality."name" AS "locality", submission."created_at" AS "submittedAt"
+        FROM "listings" AS listing
+        JOIN "property_types" AS property_type ON property_type."id" = listing."property_type_id"
+        LEFT JOIN "localities" AS locality ON locality."id" = listing."locality_id"
+        JOIN LATERAL (
+          SELECT audit."created_at"
+          FROM "audit_logs" AS audit
+          WHERE audit."entity_type" = 'LISTING' AND audit."entity_id" = listing."id"
+            AND audit."action" = 'LISTING_SUBMITTED_FOR_REVIEW'
+          ORDER BY audit."created_at" DESC LIMIT 1
+        ) AS submission ON true
+        WHERE listing."deleted_at" IS NULL
+          AND listing."status" IN ('PENDING_REVIEW', 'UNDER_REVIEW')
+          AND (${status ?? null}::listing_status IS NULL OR listing."status" = ${status ?? null}::listing_status)
+          AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        ORDER BY submission."created_at" ASC, listing."id" ASC
+        LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
+      `);
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_LISTING_QUEUE_VIEWED",
+          entityType: "LISTING",
+          metadata: {
+            page,
+            pageSize,
+            status: status ?? null,
+            listingIds: rows.map((row) => row.id),
+          },
+        },
+      });
+      return rows;
+    });
+  }
+
+  async findForReview(principal: AdminPrincipal, id: string): Promise<AdminListingReviewRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<AdminListingReviewRow[]>(Prisma.sql`
+        SELECT listing."id", listing."slug", listing."title", listing."description",
+          listing."purpose", listing."status", property_type."name" AS "propertyType",
+          listing."country_code" AS "countryCode", listing."state_code" AS "stateCode",
+          listing."city_name" AS "cityName", locality."name" AS "locality", listing."address",
+          listing."price", listing."price_type" AS "priceType", listing."negotiable",
+          listing."area_value"::text AS "areaValue", listing."area_unit" AS "areaUnit",
+          listing."area_basis" AS "areaBasis", listing."bedrooms", listing."bathrooms",
+          listing."furnishing",
+          (SELECT count(*)::int FROM "listing_images" AS image
+            WHERE image."listing_id" = listing."id") AS "photoCount",
+          EXISTS (
+            SELECT 1 FROM "user_verifications" AS verification
+            WHERE verification."user_id" = listing."seller_user_id"
+              AND verification."verification_type" = 'IDENTITY'
+              AND verification."status" = 'VERIFIED'
+              AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
+          ) AS "identityVerified",
+          (
+            SELECT authorization."status"::text
+            FROM "listing_authorizations" AS authorization
+            WHERE authorization."listing_id" = listing."id"
+            ORDER BY authorization."created_at" DESC LIMIT 1
+          ) AS "authorityStatus",
+          submission."created_at" AS "submittedAt"
+        FROM "listings" AS listing
+        JOIN "property_types" AS property_type ON property_type."id" = listing."property_type_id"
+        LEFT JOIN "localities" AS locality ON locality."id" = listing."locality_id"
+        JOIN LATERAL (
+          SELECT audit."created_at"
+          FROM "audit_logs" AS audit
+          WHERE audit."entity_type" = 'LISTING' AND audit."entity_id" = listing."id"
+            AND audit."action" = 'LISTING_SUBMITTED_FOR_REVIEW'
+          ORDER BY audit."created_at" DESC LIMIT 1
+        ) AS submission ON true
+        WHERE listing."id" = ${id}::uuid AND listing."deleted_at" IS NULL
+          AND listing."status" IN ('PENDING_REVIEW', 'UNDER_REVIEW')
+          AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+      `);
+      const row = rows[0];
+      if (!row) throw new NotFoundException("Listing not found or unavailable for review");
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_LISTING_REVIEW_VIEWED",
+          entityType: "LISTING",
+          entityId: id,
+        },
+      });
+      return row;
+    });
+  }
+
+  async startReview(principal: AdminPrincipal, id: string): Promise<ListingDecisionRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<ListingDecisionRow[]>(Prisma.sql`
+        UPDATE "listings" AS listing
+        SET "status" = 'UNDER_REVIEW', "updated_at" = statement_timestamp()
+        WHERE listing."id" = ${id}::uuid AND listing."status" = 'PENDING_REVIEW'
+          AND listing."deleted_at" IS NULL
+          AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        RETURNING listing."id", listing."status", listing."updated_at" AS "reviewedAt"
+      `);
+      const row = rows[0];
+      if (!row) throw new NotFoundException("Listing not found or not available for review");
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_LISTING_REVIEW_STARTED",
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { from: "PENDING_REVIEW", to: "UNDER_REVIEW" },
+        },
+      });
+      return row;
+    });
+  }
+
+  async approve(principal: AdminPrincipal, id: string): Promise<ListingDecisionRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<ListingDecisionRow[]>(Prisma.sql`
+        UPDATE "listings" AS listing
+        SET "status" = 'PUBLISHED', "published_at" = statement_timestamp(),
+          "updated_at" = statement_timestamp()
+        WHERE listing."id" = ${id}::uuid AND listing."status" = 'UNDER_REVIEW'
+          AND listing."deleted_at" IS NULL
+          AND EXISTS (
+            SELECT 1 FROM "users" AS seller
+            WHERE seller."id" = listing."seller_user_id" AND seller."status" = 'ACTIVE'
+              AND seller."email_verified_at" IS NOT NULL AND seller."phone_verified_at" IS NOT NULL
+              AND seller."deleted_at" IS NULL
+              AND EXISTS (
+                SELECT 1 FROM "user_roles" AS seller_role
+                WHERE seller_role."user_id" = seller."id" AND seller_role."role" IN ('OWNER', 'DEALER')
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM "user_roles" AS admin_role
+                WHERE admin_role."user_id" = seller."id" AND admin_role."role" = 'ADMIN'
+              )
+          )
+          AND EXISTS (
+            SELECT 1 FROM "user_verifications" AS verification
+            WHERE verification."user_id" = listing."seller_user_id"
+              AND verification."verification_type" = 'IDENTITY'
+              AND verification."status" = 'VERIFIED'
+              AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
+          )
+          AND EXISTS (
+            SELECT 1 FROM "listing_authorizations" AS authorization
+            WHERE authorization."listing_id" = listing."id" AND authorization."status" = 'APPROVED'
+              AND (authorization."expires_at" IS NULL OR authorization."expires_at" > statement_timestamp())
+          )
+          AND EXISTS (SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = listing."id")
+          AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        RETURNING listing."id", listing."status", listing."published_at" AS "reviewedAt"
+      `);
+      const row = rows[0];
+      if (!row) {
+        throw new NotFoundException("Listing not found or publication requirements are no longer met");
+      }
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_LISTING_PUBLISHED",
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { from: "UNDER_REVIEW", to: "PUBLISHED" },
+        },
+      });
+      return row;
+    });
+  }
+
+  async reject(principal: AdminPrincipal, id: string, reason: string): Promise<ListingDecisionRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<ListingDecisionRow[]>(Prisma.sql`
+        UPDATE "listings" AS listing
+        SET "status" = 'REJECTED', "updated_at" = statement_timestamp()
+        WHERE listing."id" = ${id}::uuid AND listing."status" = 'UNDER_REVIEW'
+          AND listing."deleted_at" IS NULL
+          AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        RETURNING listing."id", listing."status", listing."updated_at" AS "reviewedAt"
+      `);
+      const row = rows[0];
+      if (!row) throw new NotFoundException("Listing not found or not available for review");
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_LISTING_REJECTED",
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { from: "UNDER_REVIEW", to: "REJECTED", reason },
+        },
+      });
+      return row;
+    });
+  }
+
+  async listPublic(query: PublicListingQuery) {
+    const where: Prisma.ListingWhereInput = {
+      status: "PUBLISHED",
+      deletedAt: null,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      seller: { is: { status: "ACTIVE", deletedAt: null } },
+      ...(query.purpose ? { purpose: query.purpose } : {}),
+      ...(query.propertyTypeId ? { propertyTypeId: query.propertyTypeId } : {}),
+      ...(query.countryCode ? { countryCode: query.countryCode } : {}),
+      ...(query.stateCode ? { stateCode: query.stateCode } : {}),
+      ...(query.cityName ? { cityName: { equals: query.cityName, mode: "insensitive" } } : {}),
+      ...(query.localityId ? { localityId: query.localityId } : {}),
+      ...(query.bedrooms === undefined ? {} : { bedrooms: query.bedrooms }),
+      ...(query.minPrice || query.maxPrice
+        ? {
+            price: {
+              ...(query.minPrice ? { gte: BigInt(query.minPrice) } : {}),
+              ...(query.maxPrice ? { lte: BigInt(query.maxPrice) } : {}),
+            },
+          }
+        : {}),
+    };
+    const orderBy: Prisma.ListingOrderByWithRelationInput[] =
+      query.sort === "price_asc"
+        ? [{ price: "asc" }, { id: "asc" }]
+        : query.sort === "price_desc"
+          ? [{ price: "desc" }, { id: "asc" }]
+          : [{ publishedAt: "desc" }, { id: "desc" }];
+    return this.prisma.client.listing.findMany({
+      where,
+      select: publicListingSelect,
+      orderBy,
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize + 1,
+    });
+  }
+
+  async findPublic(slug: string) {
+    const row = await this.prisma.client.listing.findFirst({
+      where: {
+        slug,
+        status: "PUBLISHED",
+        deletedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        seller: { is: { status: "ACTIVE", deletedAt: null } },
+      },
+      select: publicListingSelect,
+    });
+    if (!row) throw new NotFoundException("Listing not found");
+    return row;
+  }
+}

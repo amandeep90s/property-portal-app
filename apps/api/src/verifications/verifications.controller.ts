@@ -8,11 +8,7 @@ import {
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
-import {
-  ApiAccessAuth,
-  ApiValidatedQuery,
-  ApiZodResponse,
-} from "@/common/swagger/schema-decorators.js";
+import { ApiAccessAuth, ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { VerificationsService } from "@/verifications/verifications.service.js";
 
 @Controller("verifications")

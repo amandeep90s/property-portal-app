@@ -20,46 +20,41 @@ export class WhatsappCloudService {
     const settings = this.settings();
     let response: Response;
     try {
-      response = await fetch(
-        `https://graph.facebook.com/${settings.version}/${settings.phoneNumberId}/messages`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${settings.accessToken}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: phone.slice(1),
-            type: "template",
-            template: {
-              name: settings.templateName,
-              language: { code: settings.language },
-              components: [
-                { type: "body", parameters: [{ type: "text", text: code }] },
-                {
-                  type: "button",
-                  sub_type: "url",
-                  index: "0",
-                  parameters: [{ type: "text", text: code }],
-                },
-              ],
-            },
-          }),
-          redirect: "error",
-          signal: AbortSignal.timeout(10_000),
+      response = await fetch(`https://graph.facebook.com/${settings.version}/${settings.phoneNumberId}/messages`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${settings.accessToken}`,
+          "content-type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: phone.slice(1),
+          type: "template",
+          template: {
+            name: settings.templateName,
+            language: { code: settings.language },
+            components: [
+              { type: "body", parameters: [{ type: "text", text: code }] },
+              {
+                type: "button",
+                sub_type: "url",
+                index: "0",
+                parameters: [{ type: "text", text: code }],
+              },
+            ],
+          },
+        }),
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      });
     } catch {
       this.logger.warn("WhatsApp verification request could not be sent");
       throw new ServiceUnavailableException("WhatsApp verification delivery is unavailable");
     }
 
     if (!response.ok) {
-      this.logger.warn(
-        `WhatsApp verification provider rejected the request (HTTP ${response.status})`,
-      );
+      this.logger.warn(`WhatsApp verification provider rejected the request (HTTP ${response.status})`);
       throw new ServiceUnavailableException("WhatsApp verification delivery is unavailable");
     }
     let body: unknown;

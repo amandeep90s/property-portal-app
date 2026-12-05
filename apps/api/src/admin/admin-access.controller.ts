@@ -1,10 +1,5 @@
 import { Controller, Get, Header, UseGuards } from "@nestjs/common";
-import {
-  ApiForbiddenResponse,
-  ApiOperation,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
+import { ApiForbiddenResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { adminAccessResponseSchema } from "@repo/contracts";
 import { AdminAccessService } from "@/admin/admin-access.service.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
