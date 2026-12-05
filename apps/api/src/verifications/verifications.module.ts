@@ -21,6 +21,6 @@ import { VerificationDocumentStorageService } from "@/verifications/verification
     VerificationDocumentStorageService,
     ThrottlerGuard,
   ],
-  exports: [VerificationDocumentsService],
+  exports: [VerificationDocumentsService, VerificationDocumentStorageService],
 })
 export class VerificationsModule {}

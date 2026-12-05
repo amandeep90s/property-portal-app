@@ -9,17 +9,28 @@ import { ListingDraftsService } from "@/listings/listing-drafts.service.js";
 import { ListingPublicationService } from "@/listings/listing-publication.service.js";
 import { PrismaListingDraftsRepository } from "@/listings/repositories/prisma-listing-drafts.repository.js";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
+import { ListingAuthorizationsController } from "@/listings/listing-authorizations.controller.js";
+import { ListingAuthorizationsService } from "@/listings/listing-authorizations.service.js";
+import { PrismaListingAuthorizationsRepository } from "@/listings/repositories/prisma-listing-authorizations.repository.js";
+import { VerificationsModule } from "@/verifications/verifications.module.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
-  controllers: [ListingCatalogController, ListingDraftsController, ListingPublicationController],
+  imports: [AuthModule, DatabaseModule, VerificationsModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
+  controllers: [
+    ListingCatalogController,
+    ListingDraftsController,
+    ListingAuthorizationsController,
+    ListingPublicationController,
+  ],
   providers: [
     ListingDraftsService,
     ListingPublicationService,
+    ListingAuthorizationsService,
     PrismaListingDraftsRepository,
     PrismaListingPublicationRepository,
+    PrismaListingAuthorizationsRepository,
     ThrottlerGuard,
   ],
-  exports: [ListingPublicationService],
+  exports: [ListingPublicationService, ListingAuthorizationsService],
 })
 export class ListingsModule {}

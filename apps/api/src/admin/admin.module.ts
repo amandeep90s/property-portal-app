@@ -14,6 +14,7 @@ import { AdminVerificationsController } from "@/admin/admin-verifications.contro
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { AdminVerificationDocumentsController } from "@/admin/admin-verification-documents.controller.js";
 import { AdminListingsController } from "@/admin/admin-listings.controller.js";
+import { AdminListingAuthorizationsController } from "@/admin/admin-listing-authorizations.controller.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 import { AuthModule } from "@/auth/auth.module.js";
@@ -31,6 +32,7 @@ import { ListingsModule } from "@/listings/listings.module.js";
     AdminVerificationsController,
     AdminVerificationDocumentsController,
     AdminListingsController,
+    AdminListingAuthorizationsController,
   ],
   providers: [
     AdminAccessService,
