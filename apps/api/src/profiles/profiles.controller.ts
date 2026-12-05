@@ -80,7 +80,7 @@ export class ProfilesController {
   @UseGuards(AccessTokenGuard)
   @ApiOperation({ summary: "Activate a profile capability" })
   @ApiAccessAuth()
-  @ApiZodResponse(capabilitiesResponseSchema)
+  @ApiZodResponse(capabilitiesResponseSchema, 201)
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   activateCapability(
     @CurrentUser() user: AuthPrincipal,

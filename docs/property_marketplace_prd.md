@@ -771,7 +771,9 @@ accept Aadhaar.
 - Unique `(country_code, state_code, city_name, slug)`
 
 The locality read API returns active records in the requested canonical city,
-including configured aliases; it does not seed this table.
+including configured aliases; it does not seed this table. The admin catalog API
+supports scoped creation, listing and updates, retaining immutable city and
+slug identifiers. See [Admin catalog](admin-catalog.md).
 
 #### `property_types`
 
@@ -783,11 +785,17 @@ including configured aliases; it does not seed this table.
 - `sort_order INT`
 - `is_active BOOLEAN`
 
+Global configuration admins can create, list and update property types through
+the admin catalog API. Slugs are immutable and writes are audited.
+
 #### `property_type_purposes`
 
 - `property_type_id UUID FK property_types`
 - `purpose ENUM(SALE, RENT, LEASE, PG)`
 - Primary key `(property_type_id, purpose)`
+
+The admin API replaces the allowed-purpose set transactionally and refuses to
+remove a purpose referenced by any listing.
 
 #### `listings`
 
@@ -858,6 +866,11 @@ Indexes should be driven by real filter combinations. Start with indexes on stat
 - `additional_attributes JSONB`
 
 Use dedicated columns for attributes frequently filtered; JSONB for uncommon category-specific attributes.
+The private draft details API reads and partially updates the typed fields above,
+except road width and the JSON fields. Money is transmitted as whole-INR
+strings and availability as a calendar date. RERA data is seller-declared.
+Road-width units, policy-approved tenant preferences, additional attributes and
+mandatory PG charges remain pending; draft data is not publication validation.
 
 #### `listing_images`
 
@@ -1856,6 +1869,10 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
   - [x] Source implementation: shared Zod contracts and request validation, typed API client, standard success envelopes, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API client](api-client.md), [API success responses](api-success-responses.md) and [API error conventions](api-errors.md).
   - [x] Verify API error and success envelopes with focused API and client contract tests (2026-12-04).
+- [ ] Validate Swagger/OpenAPI documentation against the running API.
+  - [x] Source implementation: interactive documentation and contract-derived schemas for implemented routes, including authentication and Problem Details responses.
+  - [x] The user confirmed Swagger and the build pass on another machine.
+  - [ ] Run the OpenAPI regression test and restrict documentation access before public deployment.
 - [x] Source foundation: independent pg-boss worker runtime, retry/dead-letter queue, outbox dispatcher and transaction-scoped `appendOutboxEvent` helper; domain event handlers and operational queue monitoring/replay remain pending.
 - [ ] Establish development and staging environments using synthetic or properly anonymized data.
 
@@ -1904,11 +1921,17 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] **Step complete**
 - [ ] Implement locality/property-type master data and validated drafts for P0 property categories and purposes.
   - [x] Source foundation: paginated active catalog reads and private owner/dealer draft create, read and edit with server-side ownership, canonical locations and transactional audit.
+  - [x] Source implementation: MFA-protected admin catalog list/create/update with global property-type or city-scoped locality configuration permissions and transactional write audits. See [Admin catalog](admin-catalog.md).
+  - [ ] Validate admin catalog build, API and PostgreSQL scope/conflict tests on a configured machine.
   - [ ] Validate build and PostgreSQL/API tests; configure managed catalog data, category-specific completeness, moderation and publication. See [Listing drafts](listing-drafts.md).
 - [ ] Implement category-specific details, including rental/PG pricing, cost disclosure and occupancy fields.
+  - [x] Source foundation: private draft details read and partial update for rental costs, PG basis/sharing/meals and typed property attributes; audit and owner/draft checks use the existing transaction.
+  - [ ] Run API and PostgreSQL tests; implement category/purpose completeness, mandatory PG charges and policy-reviewed preferences before publication. See [Listing drafts](listing-drafts.md).
 - [ ] Implement listing image upload and gallery handling; keep non-public evidence private.
 - [ ] Implement listing-authority review, moderation, duplicate-candidate review and seller appeals.
 - [ ] Implement listing status transitions, soft deletion, expiry/renewal and seller availability confirmation.
+  - [x] Source implementation: authenticated seller-owned draft soft deletion with transactional audit; deleted drafts are excluded from draft reads and edits. See [Listing drafts](listing-drafts.md).
+  - [ ] Validate draft deletion build, API and PostgreSQL tests; implement deletion and lifecycle actions for non-draft listings.
 - [ ] Verify only eligible, approved listings can be published and that listing changes follow moderation rules.
 
 ### Step 5 — Public discovery and enquiries
@@ -1925,6 +1948,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 
 - [ ] **Step complete**
 - [ ] Implement admin reporting/moderation workflows and audit coverage for sensitive administrative actions.
+  - [x] Source foundation: admin dashboard API returns permission- and city-scoped verification queue and listing status counts, with transactional view audit. See [Admin dashboard](admin-mfa-setup.md#dashboard).
+  - [ ] Validate dashboard build, API and PostgreSQL scope/revocation tests; implement the remaining operational and marketplace metrics.
 - [ ] Implement required privacy request, consent withdrawal and grievance workflows.
 - [ ] Seed and validate Pathankot locality/category data; use only authorized, consented listing inventory.
 - [ ] Onboard pilot owners/dealers and verify they can complete listing and enquiry workflows.

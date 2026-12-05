@@ -6,6 +6,26 @@ behavior, end-to-end provisioning and operating procedures still need
 integration testing and security review. Recovery codes and an admin frontend
 are not yet implemented.
 
+## Dashboard
+
+`GET /api/v1/admin/dashboard` requires an active admin MFA session and returns
+aggregate counts with `Cache-Control: no-store`. The `verificationQueue`
+object counts pending and under-review records accessible under current
+`SELLER_VERIFICATION` grants, excluding the admin's own submissions. The
+`listings` object counts non-deleted `PENDING_REVIEW` and `PUBLISHED` listings
+accessible under current `LISTING_MODERATION` grants. Each object is `null`
+when the caller lacks that permission; an authorized scope with no records
+returns zero counts. Global grants include records in any city, including
+unassigned verification locations; city grants apply to matching stored
+locations. Overlapping grants do not duplicate counts.
+
+The published count is a status count, not the PRD's active inventory metric:
+expiry and other publication rules are not yet implemented. Counts are read in
+one database statement and a dashboard-view audit is recorded transactionally
+without subject IDs or count values. No user totals, enquiry metrics or other
+analytics are included. PostgreSQL scope, revocation and API tests must be run
+on a configured machine before deployment.
+
 ## Permission enforcement
 
 `GET /api/v1/admin/access/me` requires an admin MFA session and returns only

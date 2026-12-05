@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isWholeInrAmount } from "./whole-inr.js";
 
 const purposeSchema = z.enum(["SALE", "RENT", "LEASE", "PG"]);
 const areaUnitSchema = z.enum([
@@ -33,9 +34,7 @@ const furnishingSchema = z.enum([
 const priceSchema = z
   .string()
   .refine(
-    (value) =>
-      /^(0|[1-9]\d{0,18})$/.test(value) &&
-      BigInt(value) <= 9223372036854775807n,
+    isWholeInrAmount,
     "Price must be a non-negative whole-INR amount within the database range",
   );
 const areaSchema = z

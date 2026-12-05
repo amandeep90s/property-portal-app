@@ -9,6 +9,7 @@ import {
   listingDraftInputSchema,
   type ListingDraftInput,
   type ListingDraftPatch,
+  type ListingDetailsPatch,
   type LocalityQuery,
   type PropertyTypeQuery,
 } from "@repo/contracts";
@@ -46,7 +47,29 @@ const draftSelect = {
   updatedAt: true,
 } as const;
 
+const detailsSelect = {
+  availabilityDate: true,
+  depositAmountInr: true,
+  maintenanceAmountInr: true,
+  maintenanceIncluded: true,
+  brokerageAmountInr: true,
+  brokerageDisclosure: true,
+  pgPriceBasis: true,
+  pgSharingCapacity: true,
+  pgMeals: true,
+  reraRegistrationNumber: true,
+  plotDimensions: true,
+  facing: true,
+  floorNumber: true,
+  totalFloors: true,
+  constructionYear: true,
+  possessionStatus: true,
+  parking: true,
+  gatedCommunity: true,
+} as const;
+
 export type ListingDraftRow = Prisma.ListingGetPayload<{ select: typeof draftSelect }>;
+export type ListingDetailsRow = Prisma.PropertyDetailsGetPayload<{ select: typeof detailsSelect }>;
 type Transaction = Prisma.TransactionClient;
 const validateDraft = new ZodValidationPipe(listingDraftInputSchema);
 
@@ -90,6 +113,15 @@ async function lockSeller(transaction: Transaction, userId: string): Promise<voi
   ) {
     throw new ForbiddenException("An owner or dealer capability is required");
   }
+}
+
+async function lockDraft(transaction: Transaction, userId: string, id: string): Promise<void> {
+  const rows = await transaction.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "listings" WHERE "id" = ${id}::uuid
+      AND "seller_user_id" = ${userId}::uuid AND "status" = 'DRAFT'
+      AND "deleted_at" IS NULL FOR UPDATE
+  `;
+  if (!rows[0]) throw new NotFoundException("Listing draft not found");
 }
 
 async function validateReferences(transaction: Transaction, input: ListingDraftInput) {
@@ -250,12 +282,7 @@ export class PrismaListingDraftsRepository {
   async update(userId: string, id: string, patch: ListingDraftPatch): Promise<ListingDraftRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSeller(transaction, userId);
-      const rows = await transaction.$queryRaw<{ id: string }[]>`
-        SELECT "id" FROM "listings" WHERE "id" = ${id}::uuid
-          AND "seller_user_id" = ${userId}::uuid AND "status" = 'DRAFT'
-          AND "deleted_at" IS NULL FOR UPDATE
-      `;
-      if (!rows[0]) throw new NotFoundException("Listing draft not found");
+      await lockDraft(transaction, userId, id);
       const current = await transaction.listing.findUniqueOrThrow({
         where: { id },
         select: draftSelect,
@@ -285,6 +312,98 @@ export class PrismaListingDraftsRepository {
         data: {
           actorUserId: userId,
           action: "LISTING_DRAFT_UPDATED",
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { fields: Object.keys(patch).sort() },
+        },
+      });
+      return row;
+    });
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await lockSeller(transaction, userId);
+      await lockDraft(transaction, userId, id);
+      await transaction.listing.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+        select: { id: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "LISTING_DRAFT_DELETED",
+          entityType: "LISTING",
+          entityId: id,
+        },
+      });
+    });
+  }
+
+  async findDetails(userId: string, id: string): Promise<ListingDetailsRow | null> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockSeller(transaction, userId);
+      const listing = await transaction.listing.findFirst({
+        where: { id, sellerUserId: userId, status: "DRAFT", deletedAt: null },
+        select: { details: { select: detailsSelect } },
+      });
+      if (!listing) throw new NotFoundException("Listing draft not found");
+      return listing.details;
+    });
+  }
+
+  async updateDetails(
+    userId: string,
+    id: string,
+    patch: ListingDetailsPatch,
+  ): Promise<ListingDetailsRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockSeller(transaction, userId);
+      await lockDraft(transaction, userId, id);
+      const {
+        availabilityDate,
+        depositAmountInr,
+        maintenanceAmountInr,
+        brokerageAmountInr,
+        ...other
+      } = patch;
+      const data = {
+        ...other,
+        ...(availabilityDate !== undefined
+          ? {
+              availabilityDate:
+                availabilityDate === null ? null : new Date(`${availabilityDate}T00:00:00.000Z`),
+            }
+          : {}),
+        ...(depositAmountInr !== undefined
+          ? { depositAmountInr: depositAmountInr === null ? null : BigInt(depositAmountInr) }
+          : {}),
+        ...(maintenanceAmountInr !== undefined
+          ? {
+              maintenanceAmountInr:
+                maintenanceAmountInr === null ? null : BigInt(maintenanceAmountInr),
+            }
+          : {}),
+        ...(brokerageAmountInr !== undefined
+          ? { brokerageAmountInr: brokerageAmountInr === null ? null : BigInt(brokerageAmountInr) }
+          : {}),
+      } satisfies Prisma.PropertyDetailsUncheckedUpdateInput;
+      const row = await transaction.propertyDetails.upsert({
+        where: { listingId: id },
+        create: { listingId: id, ...data },
+        update: data,
+        select: detailsSelect,
+      });
+      await transaction.listing.update({
+        where: { id },
+        data: { updatedAt: new Date() },
+        select: { id: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "LISTING_DETAILS_UPDATED",
           entityType: "LISTING",
           entityId: id,
           metadata: { fields: Object.keys(patch).sort() },

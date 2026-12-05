@@ -47,7 +47,10 @@ export class VerificationDocumentsController {
 
   @Post("drafts")
   @Header("Cache-Control", "no-store")
-  @ApiOperation({ summary: "Create a verification draft" })
+  @ApiOperation({
+    summary: "Create a verification draft",
+    description: "Disabled by default and limited to synthetic development/test data.",
+  })
   @ApiAccessAuth()
   @ApiZodResponse(verificationDraftResponseSchema, 201, "Verification draft created.")
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
@@ -63,7 +66,8 @@ export class VerificationDocumentsController {
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Upload a verification document",
-    description: "Uploads one PDF, JPEG, or PNG document (maximum 5 MiB) for a verification draft.",
+    description:
+      "Disabled by default and limited to synthetic development/test data. Uploads one PDF, JPEG, or PNG document (maximum 5 MiB).",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })

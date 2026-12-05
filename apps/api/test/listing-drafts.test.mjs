@@ -4,6 +4,8 @@ import { Test } from "@nestjs/testing";
 import {
   listingDraftInputSchema,
   listingDraftResponseSchema,
+  listingDetailsPatchSchema,
+  listingDetailsResponseSchema,
   localityListResponseSchema,
   propertyTypeListResponseSchema,
 } from "@repo/contracts";
@@ -72,6 +74,65 @@ test("validates exact money, area pairs and server-controlled fields", () => {
   ).toBe(false);
   expect(listingDraftInputSchema.safeParse({ ...input, status: "PUBLISHED" }).success).toBe(false);
   expect(listingDraftInputSchema.safeParse({ ...input, sellerUserId: userId }).success).toBe(false);
+});
+
+test("validates details without losing money precision or accepting unsupported fields", () => {
+  expect(listingDetailsPatchSchema.safeParse({
+    availabilityDate: "2028-02-29",
+    depositAmountInr: "9223372036854775807",
+    pgSharingCapacity: 2,
+  }).success).toBe(true);
+  for (const patch of [
+    {},
+    { availabilityDate: "2027-02-29" },
+    { availabilityDate: "0000-01-01" },
+    { depositAmountInr: "9223372036854775808" },
+    { maintenanceAmountInr: 100 },
+    { brokerageAmountInr: "-1" },
+    { pgSharingCapacity: 0 },
+    { totalFloors: -1 },
+    { tenantPreferences: { gender: "test" } },
+    { roadWidth: "10" },
+  ]) {
+    expect(listingDetailsPatchSchema.safeParse(patch).success).toBe(false);
+  }
+  expect(listingDetailsPatchSchema.safeParse({ parking: false, depositAmountInr: null }).success)
+    .toBe(true);
+});
+
+test("serializes private details amounts and calendar dates exactly", async () => {
+  const row = {
+    availabilityDate: new Date("2028-02-29T00:00:00.000Z"),
+    depositAmountInr: 9223372036854775807n,
+    maintenanceAmountInr: 0n,
+    maintenanceIncluded: false,
+    brokerageAmountInr: null,
+    brokerageDisclosure: "UNKNOWN",
+    pgPriceBasis: "PER_BED",
+    pgSharingCapacity: 2,
+    pgMeals: "OPTIONAL",
+    reraRegistrationNumber: null,
+    plotDimensions: null,
+    facing: null,
+    floorNumber: -1,
+    totalFloors: 2,
+    constructionYear: 2020,
+    possessionStatus: null,
+    parking: false,
+    gatedCommunity: null,
+  };
+  const repository = { findDetails: jest.fn().mockResolvedValue(row) };
+  const service = new ListingDraftsService(repository);
+  const response = await service.findDetails(userId, listingId);
+  expect(listingDetailsResponseSchema.safeParse(response).success).toBe(true);
+  expect(response).toMatchObject({
+    availabilityDate: "2028-02-29",
+    depositAmountInr: "9223372036854775807",
+    maintenanceAmountInr: "0",
+    parking: false,
+  });
+  repository.findDetails.mockResolvedValueOnce(null);
+  expect(await service.findDetails(userId, listingId)).toBeNull();
 });
 
 test("returns exact price and area strings and hides other listing fields", async () => {
@@ -150,6 +211,9 @@ describe("listing draft HTTP boundaries", () => {
       list: jest.fn().mockResolvedValue({ items: [], page: 1, pageSize: 20, hasMore: false }),
       find: jest.fn().mockResolvedValue({ id: listingId, status: "DRAFT" }),
       update: jest.fn().mockResolvedValue({ id: listingId, status: "DRAFT" }),
+      remove: jest.fn().mockResolvedValue(undefined),
+      findDetails: jest.fn().mockResolvedValue(null),
+      updateDetails: jest.fn().mockResolvedValue({ pgSharingCapacity: 2 }),
       propertyTypes: jest.fn().mockResolvedValue({
         items: [{ id: typeId, name: "Plot", slug: "plot", purposes: ["SALE"] }],
         page: 1,
@@ -177,6 +241,39 @@ describe("listing draft HTTP boundaries", () => {
   });
 
   afterEach(async () => app.close());
+
+  test("protects and validates draft deletion", async () => {
+    await request(app.getHttpServer()).delete(`/listings/drafts/${listingId}`).expect(401);
+    await request(app.getHttpServer())
+      .delete("/listings/drafts/not-an-id")
+      .set("Cookie", "property_access=valid")
+      .expect(400);
+    const response = await request(app.getHttpServer())
+      .delete(`/listings/drafts/${listingId}`)
+      .set("Cookie", "property_access=valid")
+      .set("X-User-Id", "another-user")
+      .expect("Cache-Control", "no-store")
+      .expect(204);
+    expect(response.text).toBe("");
+    expect(service.remove).toHaveBeenCalledTimes(1);
+    expect(service.remove).toHaveBeenCalledWith(userId, listingId);
+  });
+
+  test("protects and validates private details routes", async () => {
+    await request(app.getHttpServer()).get(`/listings/drafts/${listingId}/details`).expect(401);
+    await request(app.getHttpServer())
+      .patch(`/listings/drafts/${listingId}/details`)
+      .set("Cookie", "property_access=valid")
+      .send({ pgSharingCapacity: 0 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/listings/drafts/${listingId}/details`)
+      .set("Cookie", "property_access=valid")
+      .send({ pgSharingCapacity: 2 })
+      .expect("Cache-Control", "no-store")
+      .expect(200);
+    expect(service.updateDetails).toHaveBeenCalledWith(userId, listingId, { pgSharingCapacity: 2 });
+  });
 
   test("requires auth and ignores claims in headers while rejecting controlled fields", async () => {
     await request(app.getHttpServer()).post("/listings/drafts").send(input).expect(401);
