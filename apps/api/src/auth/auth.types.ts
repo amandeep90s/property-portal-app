@@ -11,6 +11,7 @@ export interface AccessTokenPayload {
   sub: string;
   tokenUse: "access";
   adminSessionId?: string;
+  sessionVersion?: number;
 }
 
 export type AuthenticatedRequest = Request & {

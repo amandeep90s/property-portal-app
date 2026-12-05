@@ -6,6 +6,63 @@ behavior, end-to-end provisioning and operating procedures still need
 integration testing and security review. Recovery codes and an admin frontend
 are not yet implemented.
 
+## Dashboard
+
+`GET /api/v1/admin/dashboard` requires an active admin MFA session and returns
+aggregate counts with `Cache-Control: no-store`. The `verificationQueue`
+object counts pending and under-review records accessible under current
+`SELLER_VERIFICATION` grants, excluding the admin's own submissions. The
+`listings` object counts non-deleted `PENDING_REVIEW` and `PUBLISHED` listings
+accessible under current `LISTING_MODERATION` grants. Each object is `null`
+when the caller lacks that permission; an authorized scope with no records
+returns zero counts. Global grants include records in any city, including
+unassigned verification locations; city grants apply to matching stored
+locations. Overlapping grants do not duplicate counts.
+
+The published count is a status count, not the PRD's active inventory metric:
+expiry and other publication rules are not yet implemented. Counts are read in
+one database statement and a dashboard-view audit is recorded transactionally
+without subject IDs or count values. No user totals, enquiry metrics or other
+analytics are included. PostgreSQL scope, revocation and API tests must be run
+on a configured machine before deployment.
+
+## User management
+
+- `GET /api/v1/admin/users` lists non-deleted, non-admin users with their ID,
+  email, username, status and creation time. `page` and `pageSize` default to
+  1 and 20, and page size is at most 50.
+- `PATCH /api/v1/admin/users/:id/status` accepts
+  `{ "status": "SUSPENDED", "reason": "..." }` or status `ACTIVE` to
+  reactivate. The non-empty reason is stored in the audit record; do not
+  include sensitive personal information. Only verified ACTIVE accounts can
+  be suspended and only verified SUSPENDED accounts can be reactivated.
+
+Both routes require an admin MFA session and a GLOBAL `USER_SUPPORT` grant;
+city grants do not authorize account-wide actions or list access. The list
+returns empty without a global grant. Changes to admin accounts, the actor's
+own account, deleted accounts, pending accounts, nonexistent users and
+unauthorized or already-completed transitions return 404. Responses are
+non-cacheable. User-list reads and successful status changes are audited in
+the same transaction; list audit records contain pagination but no user data.
+
+Each change increments the user's session version and revokes refresh tokens
+transactionally. Old access tokens remain invalid after reactivation; a user
+must sign in again. Ordinary login and refresh lock and recheck the user's
+status and session version before creating a session. Legacy access tokens
+without a version remain valid only while the stored version is zero.
+Requests already authorized before a suspension may still be in flight.
+
+Apply the session-version migration and deploy the updated authentication
+code to **all** API instances before enabling user status changes. Older
+instances do not enforce the version and must not serve requests concurrently
+with status changes. Run the authentication, admin user and PostgreSQL scope,
+audit and concurrent-session tests on a configured machine before deployment.
+The concurrency test commits temporary fixtures and deletes them by ID; use a
+disposable database. Admin-role changes and grant revocation still require
+coordinated operations as described below.
+Suspension does not change listing status; public listing visibility and
+moderation rules remain unimplemented.
+
 ## Permission enforcement
 
 `GET /api/v1/admin/access/me` requires an admin MFA session and returns only

@@ -58,6 +58,11 @@ at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
 Interactive API documentation is available at
 `http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
 `http://localhost:3001/api/v1/docs-json`.
+The UI and specification are currently exposed wherever the API runs; restrict
+access at the deployment boundary before exposing the service publicly.
+Login sets HttpOnly cookies, so use the same host for the UI and API when
+testing cookie-authenticated requests. Verification document routes are
+disabled by default and accept synthetic development/test data only.
 Prisma commands include `pnpm db:push` for schema synchronization without a
 migration and `pnpm db:studio` for Prisma Studio.
 
@@ -82,7 +87,9 @@ and watch mode.
 
 The API contains authentication, profile and capability endpoints, admin
 grant introspection, authenticated verification history, and an admin
-verification queue with start-review and rejection actions.
+verification queue with start-review and rejection actions. An initial admin
+dashboard reports permission-scoped verification queue and listing status
+counts; see [Admin dashboard](docs/admin-mfa-setup.md#dashboard).
 Shared contracts live in `packages/contracts`. Authentication uses per-IP,
 per-process in-memory rate limits; trusted proxy configuration and shared
 rate-limit storage are still needed for deployment.
@@ -99,7 +106,9 @@ Meta configuration and testing.
 The [verification document foundation](docs/verification-documents.md) is
 disabled by default and restricted to synthetic development/test data.
 The [listing draft API](docs/listing-drafts.md) supports private seller drafts
-and active catalog reads; publication is not implemented.
+and property details, as well as active catalog reads; publication is not implemented.
+The [admin catalog API](docs/admin-catalog.md) manages property types and
+localities with scoped configuration grants.
 
 Implementation progress, pending work and launch gates are tracked in the
 [PRD development flow](docs/property_marketplace_prd.md#26-application-development-flow-and-completion-tracker).

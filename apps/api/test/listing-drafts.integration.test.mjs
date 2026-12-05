@@ -152,25 +152,103 @@ databaseTest(
           expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).cityName).toBe(
             "Pathankot",
           );
+          expect(await repository.findDetails(ownerId, draft.id)).toBeNull();
+          await expect(repository.findDetails(dealerId, draft.id)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          await expect(
+            repository.updateDetails(dealerId, draft.id, { parking: true }),
+          ).rejects.toBeInstanceOf(NotFoundException);
+          await tx.listing.update({
+            where: { id: draft.id },
+            data: { updatedAt: new Date("2020-01-01T00:00:00.000Z") },
+          });
+          const details = await repository.updateDetails(ownerId, draft.id, {
+            availabilityDate: "2028-02-29",
+            depositAmountInr: "9223372036854775807",
+            maintenanceAmountInr: "0",
+            pgSharingCapacity: 2,
+            pgMeals: "OPTIONAL",
+            parking: false,
+          });
+          expect(details.depositAmountInr).toBe(9223372036854775807n);
+          expect(details.maintenanceAmountInr).toBe(0n);
+          expect(details.availabilityDate.toISOString()).toBe("2028-02-29T00:00:00.000Z");
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).updatedAt.getTime())
+            .toBeGreaterThan(new Date("2020-01-01T00:00:00.000Z").getTime());
+          const editedDetails = await repository.updateDetails(ownerId, draft.id, {
+            depositAmountInr: null,
+            pgSharingCapacity: 3,
+          });
+          expect(editedDetails.depositAmountInr).toBeNull();
+          expect(editedDetails.pgSharingCapacity).toBe(3);
+          expect(editedDetails.pgMeals).toBe("OPTIONAL");
+          expect(editedDetails.parking).toBe(false);
+          expect((await repository.findDetails(ownerId, draft.id)).pgSharingCapacity).toBe(3);
           const audits = await tx.auditLog.findMany({ where: { entityId: draft.id } });
           expect(audits.map((entry) => entry.action).sort()).toEqual([
+            "LISTING_DETAILS_UPDATED",
+            "LISTING_DETAILS_UPDATED",
             "LISTING_DRAFT_CREATED",
             "LISTING_DRAFT_UPDATED",
           ]);
-          await tx.listing.update({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+          expect(JSON.stringify(audits.map((entry) => entry.metadata))).not.toContain(
+            "9223372036854775807",
+          );
+          await expect(repository.remove(dealerId, draft.id)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          await expect(repository.remove(customerId, draft.id)).rejects.toBeInstanceOf(
+            ForbiddenException,
+          );
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).deletedAt)
+            .toBeNull();
+          expect(await tx.auditLog.count({
+            where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
+          })).toBe(0);
+          await repository.remove(ownerId, draft.id);
+          const deleted = await tx.listing.findUniqueOrThrow({ where: { id: draft.id } });
+          expect(deleted.deletedAt).toBeInstanceOf(Date);
+          expect(deleted.status).toBe("DRAFT");
+          expect(await tx.propertyDetails.findUnique({ where: { listingId: draft.id } }))
+            .not.toBeNull();
+          expect(await tx.auditLog.count({
+            where: { entityId: draft.id, actorUserId: ownerId, action: "LISTING_DRAFT_DELETED" },
+          })).toBe(1);
+          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(
+            draft.id,
+          );
+          await expect(repository.remove(ownerId, draft.id)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          expect(await tx.auditLog.count({
+            where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
+          })).toBe(1);
           await expect(repository.find(ownerId, draft.id)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          await expect(repository.findDetails(ownerId, draft.id)).rejects.toBeInstanceOf(
             NotFoundException,
           );
           await expect(
             repository.update(ownerId, draft.id, { title: "Deleted" }),
           ).rejects.toBeInstanceOf(NotFoundException);
+          await expect(
+            repository.updateDetails(ownerId, draft.id, { parking: true }),
+          ).rejects.toBeInstanceOf(NotFoundException);
           await tx.listing.update({ where: { id: draft.id }, data: { deletedAt: null } });
           await tx.listing.update({ where: { id: draft.id }, data: { status: "PUBLISHED" } });
+          await expect(repository.remove(ownerId, draft.id)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
           await expect(repository.find(ownerId, draft.id)).rejects.toBeInstanceOf(
             NotFoundException,
           );
           await expect(
             repository.update(ownerId, draft.id, { title: "No edit" }),
+          ).rejects.toBeInstanceOf(NotFoundException);
+          await expect(
+            repository.updateDetails(ownerId, draft.id, { parking: true }),
           ).rejects.toBeInstanceOf(NotFoundException);
           expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(
             draft.id,

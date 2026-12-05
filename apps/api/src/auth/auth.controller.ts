@@ -174,7 +174,6 @@ export class AuthController {
     summary: "Sign out",
     description: "Revokes the refresh session when present and clears session cookies.",
   })
-  @ApiCookieAuth("refresh-token")
   @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Signed out.")
   @HttpCode(HttpStatus.OK)
   async logout(

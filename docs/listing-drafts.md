@@ -31,12 +31,24 @@ draft; they remain prerequisites for the future publishing workflow.
   and `pageSize`, with a maximum page size of 50.
 - `GET /api/v1/listings/drafts/:id` reads one owned draft.
 - `PATCH /api/v1/listings/drafts/:id` updates one owned draft.
+- `DELETE /api/v1/listings/drafts/:id` soft deletes one owned draft and
+  returns 204 with no body. A nonexistent, already deleted, non-owned or
+  non-draft listing returns 404.
+- `GET /api/v1/listings/drafts/:id/details` returns saved property details,
+  or `null` in the response envelope's `data` when none have been saved.
+- `PATCH /api/v1/listings/drafts/:id/details` creates or partially updates the
+  details. Omitted fields are unchanged; nullable fields can be cleared with
+  `null`. At least one field is required.
 
 These routes require authentication and return `Cache-Control: no-store` on
 success. Non-owned, deleted or non-draft listings are not exposed through
 these routes. Seller ID, status and slug are controlled by the server; a
 draft's slug is stable when its title changes. Creation and updates have
 transactional audit records without field values.
+Deletion retains the listing and its details in the database, sets `deletedAt`,
+and commits a deletion audit record in the same transaction. Deleted drafts
+are excluded from all draft reads and edits. There is no restore or permanent
+deletion endpoint in this slice.
 
 For example, the minimum create body is:
 
@@ -68,11 +80,35 @@ Responses also use strings for price and area to avoid numeric precision loss.
 Area normalization is not performed; edits to area or location clear any
 previous normalized value.
 
-Draft validation does not establish publication completeness or enforce
-category-specific rental/PG rules. Property details, images, draft deletion,
-listing authority, moderation, publication and public listing reads are not
-implemented in this slice. IP limits are process-local; shared abuse controls
-and trusted proxies are still required before deployment.
+## Property details
+
+The details endpoint accepts `availabilityDate` (a calendar date in
+`YYYY-MM-DD` form), `depositAmountInr`, `maintenanceAmountInr`,
+`maintenanceIncluded`, `brokerageAmountInr`, `brokerageDisclosure`,
+`pgPriceBasis`, `pgSharingCapacity`, `pgMeals`, `reraRegistrationNumber`,
+`plotDimensions`, `facing`, `floorNumber`, `totalFloors`, `constructionYear`,
+`possessionStatus`, `parking` and `gatedCommunity`. Money amounts are
+non-negative whole-INR strings within the PostgreSQL BIGINT range; `null`
+means unknown or unset and `"0"` remains an explicit zero. A negative floor
+number may represent a basement; sharing capacity must be positive. RERA
+numbers are seller-provided and not verified.
+
+Details are private and updated under the same seller, draft-status and
+soft-deletion checks as the draft. Updates and field-name-only audit records
+commit together. The separate `listings.updated_at` is refreshed when details
+change. Existing draft response shapes are unchanged.
+
+Drafts may be incomplete: the API validates individual field types and ranges
+but does not enforce category or purpose applicability, combinations such as
+brokerage disclosure versus amount, or publication completeness. Such rules
+must be enforced by the future submission workflow. Tenant preferences and
+guest/gender rules are not accepted pending policy/legal review. Road width is
+not accepted until its unit is specified. Additional attributes and mandatory
+PG charges are not implemented.
+
+Images, non-draft deletion, listing authority, moderation, publication and public
+listing reads are not implemented in this slice. IP limits are process-local;
+shared abuse controls and trusted proxies are still required before deployment.
 
 ## Validation
 

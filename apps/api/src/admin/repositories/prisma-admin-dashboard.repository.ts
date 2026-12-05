@@ -1,0 +1,85 @@
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Prisma, type AdminPermission } from "@repo/db";
+import {
+  adminPermissionPredicate,
+  validAdminSession,
+  validGrantScope,
+  type AdminPrincipal,
+} from "@/admin/admin-authorization.js";
+import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+
+export interface AdminDashboardRow {
+  verificationPending: bigint | null;
+  verificationUnderReview: bigint | null;
+  listingPendingReview: bigint | null;
+  listingPublished: bigint | null;
+}
+
+function hasPermission(principal: AdminPrincipal, permission: AdminPermission): Prisma.Sql {
+  return Prisma.sql`EXISTS (
+    SELECT 1 FROM "admin_access_scopes" AS grant_scope
+    WHERE grant_scope."user_id" = ${principal.userId}::uuid
+      AND grant_scope."permission" = ${permission}::admin_permission
+      AND (grant_scope."expires_at" IS NULL OR grant_scope."expires_at" > statement_timestamp())
+      AND ${validGrantScope()}
+  )`;
+}
+
+const verificationCity = {
+  countryCode: Prisma.sql`verification."country_code"`,
+  stateCode: Prisma.sql`verification."state_code"`,
+  cityName: Prisma.sql`verification."city_name"`,
+};
+const listingCity = {
+  countryCode: Prisma.sql`listing."country_code"`,
+  stateCode: Prisma.sql`listing."state_code"`,
+  cityName: Prisma.sql`listing."city_name"`,
+};
+
+@Injectable()
+export class PrismaAdminDashboardRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getDashboard(principal: AdminPrincipal): Promise<AdminDashboardRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<AdminDashboardRow[]>(Prisma.sql`
+        SELECT
+          CASE WHEN ${hasPermission(principal, "SELLER_VERIFICATION")}
+            THEN verification_counts.pending ELSE NULL END AS "verificationPending",
+          CASE WHEN ${hasPermission(principal, "SELLER_VERIFICATION")}
+            THEN verification_counts.under_review ELSE NULL END AS "verificationUnderReview",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN listing_counts.pending_review ELSE NULL END AS "listingPendingReview",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN listing_counts.published ELSE NULL END AS "listingPublished"
+        FROM LATERAL (
+          SELECT count(*) FILTER (WHERE verification."status" = 'PENDING') AS pending,
+            count(*) FILTER (WHERE verification."status" = 'UNDER_REVIEW') AS under_review
+          FROM "user_verifications" AS verification
+          WHERE verification."status" IN ('PENDING', 'UNDER_REVIEW')
+            AND verification."user_id" <> ${principal.userId}::uuid
+            AND ${adminPermissionPredicate(principal, "SELLER_VERIFICATION", verificationCity)}
+        ) AS verification_counts
+        CROSS JOIN LATERAL (
+          SELECT count(*) FILTER (WHERE listing."status" = 'PENDING_REVIEW') AS pending_review,
+            count(*) FILTER (WHERE listing."status" = 'PUBLISHED') AS published
+          FROM "listings" AS listing
+          WHERE listing."status" IN ('PENDING_REVIEW', 'PUBLISHED')
+            AND listing."deleted_at" IS NULL
+            AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        ) AS listing_counts
+        WHERE ${validAdminSession(principal)}
+      `);
+      const row = rows[0];
+      if (!row) throw new UnauthorizedException("Access session is invalid or expired");
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_DASHBOARD_VIEWED",
+          entityType: "ADMIN_DASHBOARD",
+        },
+      });
+      return row;
+    });
+  }
+}

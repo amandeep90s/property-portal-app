@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
+import type { Prisma } from "@repo/db";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
@@ -8,6 +9,7 @@ const sessionUserSelect = {
   id: true,
   email: true,
   status: true,
+  sessionVersion: true,
   emailVerifiedAt: true,
   roles: { select: { role: true } },
   profile: {
@@ -18,6 +20,23 @@ const sessionUserSelect = {
     },
   },
 } as const;
+
+async function lockActiveSessionUser(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  sessionVersion: number,
+): Promise<void> {
+  const rows = await transaction.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "users"
+    WHERE "id" = ${userId}::uuid AND "status" = 'ACTIVE'
+      AND "email_verified_at" IS NOT NULL AND "session_version" = ${sessionVersion}
+      AND NOT EXISTS (
+        SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" = 'ADMIN'
+      )
+    FOR UPDATE
+  `;
+  if (!rows[0]) throw new UnauthorizedException(INVALID_REFRESH_MESSAGE);
+}
 
 @Injectable()
 export class PrismaAuthRepository {
@@ -58,7 +77,13 @@ export class PrismaAuthRepository {
   async findAccessUser(userId: string) {
     return this.prisma.client.user.findUnique({
       where: { id: userId },
-      select: { id: true, status: true, emailVerifiedAt: true, roles: { select: { role: true } } },
+      select: {
+        id: true,
+        status: true,
+        sessionVersion: true,
+        emailVerifiedAt: true,
+        roles: { select: { role: true } },
+      },
     });
   }
 
@@ -204,10 +229,12 @@ export class PrismaAuthRepository {
     tokenHash: string,
     expiresAt: Date,
     now: Date,
+    sessionVersion: number,
   ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
+      await lockActiveSessionUser(transaction, userId, sessionVersion);
       const revoked = await transaction.refreshToken.updateMany({
-        where: { id: tokenId, revokedAt: null, expiresAt: { gt: now } },
+        where: { id: tokenId, userId, isAdminMfa: false, revokedAt: null, expiresAt: { gt: now } },
         data: { revokedAt: now },
       });
 
@@ -277,9 +304,15 @@ export class PrismaAuthRepository {
     });
   }
 
-  async createRefreshToken(userId: string, tokenHash: string, expiresAt: Date) {
-    return this.prisma.client.refreshToken.create({
-      data: { userId, tokenHash, expiresAt },
+  async createRefreshToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+    sessionVersion: number,
+  ) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockActiveSessionUser(transaction, userId, sessionVersion);
+      return transaction.refreshToken.create({ data: { userId, tokenHash, expiresAt } });
     });
   }
 }

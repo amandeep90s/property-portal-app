@@ -1,6 +1,15 @@
 import { Module } from "@nestjs/common";
 import { AdminAccessController } from "@/admin/admin-access.controller.js";
 import { AdminAccessService } from "@/admin/admin-access.service.js";
+import { AdminCatalogController } from "@/admin/admin-catalog.controller.js";
+import { AdminCatalogService } from "@/admin/admin-catalog.service.js";
+import { AdminDashboardController } from "@/admin/admin-dashboard.controller.js";
+import { AdminDashboardService } from "@/admin/admin-dashboard.service.js";
+import { AdminUsersController } from "@/admin/admin-users.controller.js";
+import { AdminUsersService } from "@/admin/admin-users.service.js";
+import { PrismaAdminCatalogRepository } from "@/admin/repositories/prisma-admin-catalog.repository.js";
+import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";
+import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";
 import { AdminVerificationsController } from "@/admin/admin-verifications.controller.js";
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { AdminVerificationDocumentsController } from "@/admin/admin-verification-documents.controller.js";
@@ -14,11 +23,20 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
   imports: [AuthModule, DatabaseModule, VerificationsModule],
   controllers: [
     AdminAccessController,
+    AdminCatalogController,
+    AdminDashboardController,
+    AdminUsersController,
     AdminVerificationsController,
     AdminVerificationDocumentsController,
   ],
   providers: [
     AdminAccessService,
+    AdminCatalogService,
+    AdminDashboardService,
+    AdminUsersService,
+    PrismaAdminDashboardRepository,
+    PrismaAdminUsersRepository,
+    PrismaAdminCatalogRepository,
     AdminVerificationsService,
     PrismaAdminAccessRepository,
     PrismaAdminVerificationsRepository,
