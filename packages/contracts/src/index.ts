@@ -6,6 +6,7 @@ export * from "./listing-details.js";
 export * from "./admin-access.js";
 export * from "./admin-catalog.js";
 export * from "./admin-dashboard.js";
+export * from "./admin-users.js";
 export * from "./admin-verifications.js";
 export * from "./profiles.js";
 export * from "./verifications.js";

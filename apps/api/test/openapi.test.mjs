@@ -31,6 +31,8 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["post", "/api/v1/verifications/{id}/submit"],
       ["get", "/api/v1/admin/access/me"],
       ["get", "/api/v1/admin/dashboard"],
+      ["get", "/api/v1/admin/users"],
+      ["patch", "/api/v1/admin/users/{id}/status"],
       ["get", "/api/v1/admin/property-types"],
       ["post", "/api/v1/admin/property-types"],
       ["patch", "/api/v1/admin/property-types/{id}"],

@@ -215,6 +215,7 @@ export class AuthService {
       nextRefreshTokenHash,
       nextExpiresAt,
       now,
+      storedToken.user.sessionVersion,
     );
 
     return {
@@ -293,7 +294,10 @@ export class AuthService {
       ) {
         throw new UnauthorizedException("Access session is invalid or expired");
       }
-    } else if (payload.adminSessionId !== undefined) {
+    } else if (
+      payload.adminSessionId !== undefined ||
+      (payload.sessionVersion === undefined ? 0 : payload.sessionVersion) !== user.sessionVersion
+    ) {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
@@ -335,6 +339,7 @@ export class AuthService {
       user.id,
       hashToken(refreshToken),
       refreshExpiresAt,
+      user.sessionVersion,
     );
 
     return {
@@ -345,10 +350,14 @@ export class AuthService {
   }
 
   private async createAccessToken(user: SessionUser, secret: string): Promise<string> {
-    return this.jwt.signAsync({ sub: user.id, tokenUse: "access" } satisfies AccessTokenPayload, {
-      secret,
-      expiresIn: ACCESS_TOKEN_TTL_SECONDS,
-    });
+    return this.jwt.signAsync(
+      {
+        sub: user.id,
+        tokenUse: "access",
+        sessionVersion: user.sessionVersion,
+      } satisfies AccessTokenPayload,
+      { secret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },
+    );
   }
 
   private accessTokenSecret(): string {

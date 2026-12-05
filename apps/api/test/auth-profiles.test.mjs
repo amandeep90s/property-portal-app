@@ -14,6 +14,7 @@ import cookieParser from "cookie-parser";
 import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import { ProfilesController } from "@/profiles/profiles.controller.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
 
@@ -183,6 +184,49 @@ describe("authentication and profile HTTP boundaries", () => {
 });
 
 describe("session and capability rules", () => {
+  test("invalidates old access tokens when the session version changes", async () => {
+    const repository = {
+      findAccessUser: jest.fn().mockResolvedValue({
+        id: "user-1",
+        status: "ACTIVE",
+        sessionVersion: 0,
+        emailVerifiedAt: new Date(),
+        roles: [],
+      }),
+    };
+    const jwt = { verifyAsync: jest.fn().mockResolvedValue({ sub: "user-1", tokenUse: "access" }) };
+    const service = new AuthService(repository, jwt, { get: () => "x".repeat(32) }, {});
+    await expect(service.verifyAccessToken("legacy")).resolves.toEqual({ userId: "user-1" });
+    repository.findAccessUser.mockResolvedValue({
+      id: "user-1",
+      status: "ACTIVE",
+      sessionVersion: 1,
+      emailVerifiedAt: new Date(),
+      roles: [],
+    });
+    await expect(service.verifyAccessToken("legacy")).rejects.toBeInstanceOf(UnauthorizedException);
+    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionVersion: 0 });
+    await expect(service.verifyAccessToken("stale")).rejects.toBeInstanceOf(UnauthorizedException);
+    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionVersion: 1 });
+    await expect(service.verifyAccessToken("new")).resolves.toEqual({ userId: "user-1" });
+  });
+
+  test("does not create or rotate a session from a stale user snapshot", async () => {
+    const transaction = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      refreshToken: { create: jest.fn(), updateMany: jest.fn() },
+    };
+    const repository = new PrismaAuthRepository({
+      client: { $transaction: (callback) => callback(transaction) },
+    });
+    await expect(repository.createRefreshToken("user-1", "hash", new Date(), 0))
+      .rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(repository.rotateRefreshToken("token-1", "user-1", "hash", new Date(), new Date(), 0))
+      .rejects.toBeInstanceOf(UnauthorizedException);
+    expect(transaction.refreshToken.create).not.toHaveBeenCalled();
+    expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
+  });
+
   test("rotates a valid refresh token and rejects revoked tokens", async () => {
     const storedToken = {
       id: "token-1",
@@ -192,6 +236,7 @@ describe("session and capability rules", () => {
       user: {
         ...sessionUser,
         status: "ACTIVE",
+        sessionVersion: 0,
         emailVerifiedAt: new Date(),
         roles: [{ role: "OWNER" }],
       },
@@ -214,6 +259,7 @@ describe("session and capability rules", () => {
       newHash,
       expect.any(Date),
       expect.any(Date),
+      0,
     );
     expect(result.refreshToken).not.toBe("old-refresh");
     expect(sessionResponseSchema.safeParse({ user: result.user }).success).toBe(true);

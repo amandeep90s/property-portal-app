@@ -1949,6 +1949,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] **Step complete**
 - [ ] Implement admin reporting/moderation workflows and audit coverage for sensitive administrative actions.
   - [x] Source foundation: admin dashboard API returns permission- and city-scoped verification queue and listing status counts, with transactional view audit. See [Admin dashboard](admin-mfa-setup.md#dashboard).
+  - [x] Source foundation: global user-support list and audited suspend/reactivate endpoints, with session-version invalidation. See [User management](admin-mfa-setup.md#user-management).
+  - [ ] Apply the session-version migration, deploy compatible authentication code to all API instances, and validate user-management and session concurrency on PostgreSQL.
   - [ ] Validate dashboard build, API and PostgreSQL scope/revocation tests; implement the remaining operational and marketplace metrics.
 - [ ] Implement required privacy request, consent withdrawal and grievance workflows.
 - [ ] Seed and validate Pathankot locality/category data; use only authorized, consented listing inventory.

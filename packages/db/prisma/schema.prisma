@@ -487,6 +487,7 @@ model User {
   phone           String?    @unique @db.VarChar(32)
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
   status          UserStatus @default(PENDING)
+  sessionVersion  Int        @default(0) @map("session_version")
   emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
   phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(6)
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
