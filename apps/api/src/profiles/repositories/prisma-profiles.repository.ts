@@ -67,10 +67,7 @@ export class PrismaProfilesRepository {
     });
   }
 
-  async activateCapability(
-    userId: string,
-    capability: CapabilityInput["capability"],
-  ): Promise<void> {
+  async activateCapability(userId: string, capability: CapabilityInput["capability"]): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
       const inserted = await transaction.userRole.createMany({
         data: [{ userId, role: capability }],

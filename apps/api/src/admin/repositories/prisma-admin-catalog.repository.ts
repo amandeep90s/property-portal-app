@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import {
   adminLocalityResponseSchema,
   type AdminCatalogQuery,
@@ -156,10 +151,7 @@ export class PrismaAdminCatalogRepository {
     `);
   }
 
-  async createLocality(
-    principal: AdminPrincipal,
-    input: AdminLocalityCreate,
-  ): Promise<LocalityRow> {
+  async createLocality(principal: AdminPrincipal, input: AdminLocalityCreate): Promise<LocalityRow> {
     return this.prisma.client.$transaction(async (tx) => {
       const id = randomUUID();
       const city = {
@@ -181,8 +173,7 @@ export class PrismaAdminCatalogRepository {
         )
         SELECT permission.allowed, inserted."id" FROM permission LEFT JOIN inserted ON true
       `);
-      if (!result[0]?.allowed)
-        throw new ForbiddenException("Configuration permission for this city is required");
+      if (!result[0]?.allowed) throw new ForbiddenException("Configuration permission for this city is required");
       if (!result[0].id) throw new ConflictException("Locality slug already exists in this city");
       await tx.auditLog.create({
         data: {
@@ -196,11 +187,7 @@ export class PrismaAdminCatalogRepository {
     });
   }
 
-  async updateLocality(
-    principal: AdminPrincipal,
-    id: string,
-    patch: AdminLocalityPatch,
-  ): Promise<LocalityRow> {
+  async updateLocality(principal: AdminPrincipal, id: string, patch: AdminLocalityPatch): Promise<LocalityRow> {
     return this.prisma.client.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<LocalityRow[]>(Prisma.sql`
         UPDATE "localities" AS locality SET

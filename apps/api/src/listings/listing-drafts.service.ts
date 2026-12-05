@@ -62,10 +62,7 @@ export class ListingDraftsService {
     return this.toResponse(await this.repository.create(userId, input));
   }
 
-  async list(
-    userId: string,
-    { page, pageSize }: ListingDraftListQuery,
-  ): Promise<ListingDraftListResponse> {
+  async list(userId: string, { page, pageSize }: ListingDraftListQuery): Promise<ListingDraftListResponse> {
     const rows = await this.repository.list(userId, page, pageSize);
     return {
       items: rows.slice(0, pageSize).map((row) => this.toResponse(row)),
@@ -79,11 +76,7 @@ export class ListingDraftsService {
     return this.toResponse(await this.repository.find(userId, id));
   }
 
-  async update(
-    userId: string,
-    id: string,
-    patch: ListingDraftPatch,
-  ): Promise<ListingDraftResponse> {
+  async update(userId: string, id: string, patch: ListingDraftPatch): Promise<ListingDraftResponse> {
     return this.toResponse(await this.repository.update(userId, id, patch));
   }
 
@@ -96,11 +89,7 @@ export class ListingDraftsService {
     return row === null ? null : this.toDetailsResponse(row);
   }
 
-  async updateDetails(
-    userId: string,
-    id: string,
-    patch: ListingDetailsPatch,
-  ): Promise<ListingDetailsResponse> {
+  async updateDetails(userId: string, id: string, patch: ListingDetailsPatch): Promise<ListingDetailsResponse> {
     return this.toDetailsResponse(await this.repository.updateDetails(userId, id, patch));
   }
 

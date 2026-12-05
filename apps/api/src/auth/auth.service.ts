@@ -21,15 +21,9 @@ import {
 import { decryptAdminMfaSecret } from "@/auth/admin-mfa-crypto.js";
 import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
-import type {
-  AccessTokenPayload,
-  AuthPrincipal,
-  SessionTokens,
-  SessionUser,
-} from "@/auth/auth.types.js";
+import type { AccessTokenPayload, AuthPrincipal, SessionTokens, SessionUser } from "@/auth/auth.types.js";
 
-const REGISTRATION_MESSAGE =
-  "If this email can be registered, a verification message will be sent.";
+const REGISTRATION_MESSAGE = "If this email can be registered, a verification message will be sent.";
 const INVALID_CREDENTIALS_MESSAGE = "Email or password is incorrect";
 const INVALID_ADMIN_CREDENTIALS_MESSAGE = "Email, password or authentication code is incorrect";
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
@@ -110,13 +104,7 @@ export class AuthService {
       user?.passwordHash !== undefined &&
       (await argon2.verify(user.passwordHash, password));
 
-    if (
-      !user ||
-      !passwordMatches ||
-      user.status !== "ACTIVE" ||
-      !user.emailVerifiedAt ||
-      hasAdminRole(user)
-    ) {
+    if (!user || !passwordMatches || user.status !== "ACTIVE" || !user.emailVerifiedAt || hasAdminRole(user)) {
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
@@ -251,12 +239,7 @@ export class AuthService {
     const authToken = await this.authRepository.findAuthToken(hashToken(token));
     const now = new Date();
 
-    if (
-      !authToken ||
-      authToken.purpose !== "PASSWORD_RESET" ||
-      authToken.consumedAt ||
-      authToken.expiresAt <= now
-    ) {
+    if (!authToken || authToken.purpose !== "PASSWORD_RESET" || authToken.consumedAt || authToken.expiresAt <= now) {
       throw new UnauthorizedException(INVALID_TOKEN_MESSAGE);
     }
 
@@ -301,9 +284,7 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return hasAdminRole(user)
-      ? { userId: user.id, adminSessionId: payload.adminSessionId }
-      : { userId: user.id };
+    return hasAdminRole(user) ? { userId: user.id, adminSessionId: payload.adminSessionId } : { userId: user.id };
   }
 
   private async sendEmailToken(

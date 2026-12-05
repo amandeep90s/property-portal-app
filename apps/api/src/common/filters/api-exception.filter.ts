@@ -1,10 +1,4 @@
-import {
-  Catch,
-  HttpException,
-  HttpStatus,
-  type ArgumentsHost,
-  type ExceptionFilter,
-} from "@nestjs/common";
+import { Catch, HttpException, HttpStatus, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
 import type { ApiErrorIssue, ApiErrorResponse } from "@repo/contracts";
 import type { Request, Response } from "express";
 import { v7 as uuidv7 } from "uuid";
@@ -15,8 +9,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
-    const status =
-      exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const requestId = typeof request.id === "string" ? request.id : uuidv7();
     const problem = toApiError(exception, status, request.path, requestId);
 
@@ -35,12 +28,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
   }
 }
 
-function toApiError(
-  exception: unknown,
-  status: number,
-  path: string,
-  requestId: string,
-): ApiErrorResponse {
+function toApiError(exception: unknown, status: number, path: string, requestId: string): ApiErrorResponse {
   const title = statusTitle(status);
   const result: ApiErrorResponse = {
     type: "about:blank",

@@ -13,11 +13,7 @@ import { PhoneVerificationService } from "@/auth/phone-verification.service.js";
 import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
 
 @Module({
-  imports: [
-    DatabaseModule,
-    JwtModule.register({}),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
-  ],
+  imports: [DatabaseModule, JwtModule.register({}), ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
   controllers: [AuthController, PhoneVerificationController],
   providers: [
     AccessTokenGuard,

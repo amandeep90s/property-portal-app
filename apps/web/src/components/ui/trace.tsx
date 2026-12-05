@@ -53,11 +53,7 @@ function TraceIcon({ className, ...props }: React.ComponentProps<"span">) {
 
 function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <span
-      data-slot="trace-title"
-      className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
-      {...props}
-    />
+    <span data-slot="trace-title" className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)} {...props} />
   );
 }
 
@@ -83,19 +79,11 @@ function TraceCollapsible({
       }
   )) {
   return (
-    <Collapsible
-      data-slot="trace-collapsible"
-      className={cn("flex w-full min-w-0 flex-col", className)}
-      {...props}
-    />
+    <Collapsible data-slot="trace-collapsible" className={cn("flex w-full min-w-0 flex-col", className)} {...props} />
   );
 }
 
-function TraceCollapsibleTrigger({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CollapsibleTrigger>) {
+function TraceCollapsibleTrigger({ className, children, ...props }: React.ComponentProps<typeof CollapsibleTrigger>) {
   return (
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
@@ -113,11 +101,7 @@ function TraceCollapsibleTrigger({
   );
 }
 
-function TraceCollapsibleContent({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CollapsibleContent>) {
+function TraceCollapsibleContent({ className, children, ...props }: React.ComponentProps<typeof CollapsibleContent>) {
   return (
     <CollapsibleContent
       data-slot="trace-collapsible-content"

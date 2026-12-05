@@ -100,9 +100,7 @@ export class PrismaVerificationDocumentsRepository {
           if (!verification) {
             throw new NotFoundException("Verification draft not found");
           }
-          if (
-            !allowedDocumentTypes[verification.verificationType].includes(document.documentType)
-          ) {
+          if (!allowedDocumentTypes[verification.verificationType].includes(document.documentType)) {
             throw new ConflictException("Document type does not match the verification type");
           }
           const existing = await transaction.verificationDocument.findMany({
@@ -130,9 +128,7 @@ export class PrismaVerificationDocumentsRepository {
             await transaction.auditLog.create({
               data: {
                 actorUserId: userId,
-                action: existing.length
-                  ? "VERIFICATION_DOCUMENT_REPLACED"
-                  : "VERIFICATION_DOCUMENT_UPLOADED",
+                action: existing.length ? "VERIFICATION_DOCUMENT_REPLACED" : "VERIFICATION_DOCUMENT_UPLOADED",
                 entityType: "VERIFICATION_DOCUMENT",
                 entityId: document.id,
                 metadata: {
@@ -147,9 +143,7 @@ export class PrismaVerificationDocumentsRepository {
               await cleanup();
             } catch {
               this.logger.error(`Document upload cleanup failed for storage key ${document.key}`);
-              throw new ServiceUnavailableException(
-                "Document upload cleanup requires operator attention",
-              );
+              throw new ServiceUnavailableException("Document upload cleanup requires operator attention");
             }
             throw error;
           }
@@ -159,9 +153,7 @@ export class PrismaVerificationDocumentsRepository {
       );
     } catch (error: unknown) {
       if (callbackCompleted) {
-        this.logger.error(
-          `Document upload commit outcome requires reconciliation for storage key ${document.key}`,
-        );
+        this.logger.error(`Document upload commit outcome requires reconciliation for storage key ${document.key}`);
       }
       throw error;
     }
@@ -217,9 +209,7 @@ export class PrismaVerificationDocumentsRepository {
           throw new ConflictException("Verify your phone number before submitting");
         }
 
-        const profiles = await transaction.$queryRaw<
-          { countryCode: string; stateCode: string; cityName: string }[]
-        >`
+        const profiles = await transaction.$queryRaw<{ countryCode: string; stateCode: string; cityName: string }[]>`
         SELECT "country_code" AS "countryCode", "state_code" AS "stateCode", "city_name" AS "cityName"
         FROM "user_profiles" WHERE "user_id" = ${userId}::uuid FOR SHARE
       `;
@@ -227,15 +217,9 @@ export class PrismaVerificationDocumentsRepository {
         if (!profile) {
           throw new ConflictException("Create a profile with a valid location before submitting");
         }
-        const location = resolveCatalogLocation(
-          profile.countryCode,
-          profile.stateCode,
-          profile.cityName,
-        );
+        const location = resolveCatalogLocation(profile.countryCode, profile.stateCode, profile.cityName);
         if (!location) {
-          throw new ConflictException(
-            "Select a valid profile country, state and city before submitting",
-          );
+          throw new ConflictException("Select a valid profile country, state and city before submitting");
         }
 
         const documents = await transaction.verificationDocument.findMany({
@@ -348,11 +332,7 @@ export class PrismaVerificationDocumentsRepository {
     });
   }
 
-  async authorizeReview(
-    principal: AdminPrincipal,
-    verificationId: string,
-    documentId: string,
-  ): Promise<string> {
+  async authorizeReview(principal: AdminPrincipal, verificationId: string, documentId: string): Promise<string> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<{ storageKey: string }[]>(Prisma.sql`
         SELECT document."storage_key" AS "storageKey"

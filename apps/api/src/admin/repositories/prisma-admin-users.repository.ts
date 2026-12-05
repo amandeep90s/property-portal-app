@@ -1,9 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import type {
-  AdminUserQuery,
-  AdminUserStatusPatch,
-  AdminUserStatusResponse,
-} from "@repo/contracts";
+import type { AdminUserQuery, AdminUserStatusPatch, AdminUserStatusResponse } from "@repo/contracts";
 import { Prisma } from "@repo/db";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -20,10 +16,7 @@ export interface AdminUserRow {
 export class PrismaAdminUsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(
-    principal: AdminPrincipal,
-    { page, pageSize }: AdminUserQuery,
-  ): Promise<AdminUserRow[]> {
+  async list(principal: AdminPrincipal, { page, pageSize }: AdminUserQuery): Promise<AdminUserRow[]> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<AdminUserRow[]>(Prisma.sql`
         SELECT target."id", target."email", target."status", profile."username",

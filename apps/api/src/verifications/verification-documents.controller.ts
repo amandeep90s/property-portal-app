@@ -92,11 +92,7 @@ export class VerificationDocumentsController {
   @ApiOperation({ summary: "Submit a verification for review" })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })
-  @ApiZodResponse(
-    verificationSubmissionResponseSchema,
-    HttpStatus.OK,
-    "Verification submitted for review.",
-  )
+  @ApiZodResponse(verificationSubmissionResponseSchema, HttpStatus.OK, "Verification submitted for review.")
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @HttpCode(HttpStatus.OK)
   @Header("Cache-Control", "no-store")

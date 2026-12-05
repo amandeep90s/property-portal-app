@@ -1,0 +1,214 @@
+import { z } from "zod";
+import { isWholeInrAmount } from "./whole-inr.js";
+
+const pagination = {
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+};
+
+const purposeSchema = z.enum(["SALE", "RENT", "LEASE", "PG"]);
+const listingStatusSchema = z.enum([
+  "PENDING_REVIEW",
+  "UNDER_REVIEW",
+  "PUBLISHED",
+  "REJECTED",
+]);
+
+export const submitListingResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.literal("PENDING_REVIEW"),
+  submittedAt: z.iso.datetime(),
+});
+
+export const adminListingIdSchema = z.strictObject({ id: z.uuid() });
+export const adminListingQueueQuerySchema = z.strictObject({
+  ...pagination,
+  status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW"]).optional(),
+});
+export const adminListingRejectSchema = z.strictObject({
+  reason: z.string().trim().min(1).max(500),
+});
+
+const adminListingQueueItemSchema = z.strictObject({
+  id: z.uuid(),
+  slug: z.string(),
+  title: z.string(),
+  purpose: purposeSchema,
+  status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW"]),
+  propertyType: z.string(),
+  countryCode: z.string(),
+  stateCode: z.string(),
+  cityName: z.string(),
+  locality: z.string().nullable(),
+  submittedAt: z.iso.datetime(),
+});
+export const adminListingQueueResponseSchema = z.strictObject({
+  items: z.array(adminListingQueueItemSchema),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const adminListingReviewResponseSchema = z.strictObject({
+  id: z.uuid(),
+  slug: z.string(),
+  title: z.string(),
+  description: z.string(),
+  purpose: purposeSchema,
+  status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW"]),
+  propertyType: z.string(),
+  countryCode: z.string(),
+  stateCode: z.string(),
+  cityName: z.string(),
+  locality: z.string().nullable(),
+  address: z.string().nullable(),
+  price: z.string().nullable(),
+  priceType: z.enum([
+    "TOTAL",
+    "MONTHLY",
+    "YEARLY",
+    "PER_UNIT",
+    "PER_BED_MONTH",
+    "PER_ROOM_MONTH",
+  ]),
+  negotiable: z.boolean(),
+  areaValue: z.string().nullable(),
+  areaUnit: z
+    .enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"])
+    .nullable(),
+  areaBasis: z.enum([
+    "CARPET",
+    "BUILT_UP",
+    "SUPER_BUILT_UP",
+    "PLOT",
+    "UNSPECIFIED",
+  ]),
+  bedrooms: z.number().int().nullable(),
+  bathrooms: z.number().int().nullable(),
+  furnishing: z
+    .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
+    .nullable(),
+  photoCount: z.number().int().min(0),
+  identityVerified: z.boolean(),
+  authorityStatus: z
+    .enum([
+      "PENDING",
+      "UNDER_REVIEW",
+      "APPROVED",
+      "REJECTED",
+      "REVOKED",
+      "EXPIRED",
+    ])
+    .nullable(),
+  submittedAt: z.iso.datetime(),
+});
+export const adminListingDecisionResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: listingStatusSchema,
+  reviewedAt: z.iso.datetime().nullable(),
+});
+
+export const publicListingQuerySchema = z
+  .strictObject({
+    ...pagination,
+    purpose: purposeSchema.optional(),
+    propertyTypeId: z.uuid().optional(),
+    countryCode: z.string().trim().length(2).toUpperCase().optional(),
+    stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),
+    cityName: z.string().trim().min(1).max(120).optional(),
+    localityId: z.uuid().optional(),
+    minPrice: z.string().refine(isWholeInrAmount).optional(),
+    maxPrice: z.string().refine(isWholeInrAmount).optional(),
+    bedrooms: z.coerce.number().int().min(0).max(50).optional(),
+    sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+  })
+  .refine(
+    (query) =>
+      query.minPrice === undefined ||
+      query.maxPrice === undefined ||
+      !isWholeInrAmount(query.minPrice) ||
+      !isWholeInrAmount(query.maxPrice) ||
+      BigInt(query.minPrice) <= BigInt(query.maxPrice),
+    {
+      message: "Minimum price must not exceed maximum price",
+      path: ["minPrice"],
+    },
+  );
+export const publicListingSlugSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(240)
+  .regex(/^[a-z0-9-]+$/);
+
+const publicListingFieldsSchema = z.strictObject({
+  id: z.uuid(),
+  slug: z.string(),
+  title: z.string(),
+  purpose: purposeSchema,
+  propertyType: z.string(),
+  countryCode: z.string(),
+  countryName: z.string(),
+  stateCode: z.string(),
+  stateName: z.string(),
+  cityName: z.string(),
+  locality: z.string().nullable(),
+  price: z.string().nullable(),
+  priceType: z.enum([
+    "TOTAL",
+    "MONTHLY",
+    "YEARLY",
+    "PER_UNIT",
+    "PER_BED_MONTH",
+    "PER_ROOM_MONTH",
+  ]),
+  negotiable: z.boolean(),
+  areaValue: z.string().nullable(),
+  areaUnit: z
+    .enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"])
+    .nullable(),
+  areaBasis: z.enum([
+    "CARPET",
+    "BUILT_UP",
+    "SUPER_BUILT_UP",
+    "PLOT",
+    "UNSPECIFIED",
+  ]),
+  bedrooms: z.number().int().nullable(),
+  bathrooms: z.number().int().nullable(),
+  publishedAt: z.iso.datetime(),
+});
+
+export const publicListingListResponseSchema = z.strictObject({
+  items: z.array(publicListingFieldsSchema),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const publicListingResponseSchema = publicListingFieldsSchema.extend({
+  description: z.string(),
+  furnishing: z
+    .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
+    .nullable(),
+});
+
+export type SubmitListingResponse = z.infer<typeof submitListingResponseSchema>;
+export type AdminListingId = z.infer<typeof adminListingIdSchema>;
+export type AdminListingQueueQuery = z.infer<
+  typeof adminListingQueueQuerySchema
+>;
+export type AdminListingReject = z.infer<typeof adminListingRejectSchema>;
+export type AdminListingQueueResponse = z.infer<
+  typeof adminListingQueueResponseSchema
+>;
+export type AdminListingReviewResponse = z.infer<
+  typeof adminListingReviewResponseSchema
+>;
+export type AdminListingDecisionResponse = z.infer<
+  typeof adminListingDecisionResponseSchema
+>;
+export type PublicListingQuery = z.infer<typeof publicListingQuerySchema>;
+export type PublicListingSlug = z.infer<typeof publicListingSlugSchema>;
+export type PublicListingListResponse = z.infer<
+  typeof publicListingListResponseSchema
+>;
+export type PublicListingResponse = z.infer<typeof publicListingResponseSchema>;

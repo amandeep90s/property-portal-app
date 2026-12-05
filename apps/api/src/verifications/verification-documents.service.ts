@@ -1,9 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import type {
-  VerificationDocumentUpload,
-  VerificationDraft,
-  VerificationSubmissionResponse,
-} from "@repo/contracts";
+import type { VerificationDocumentUpload, VerificationDraft, VerificationSubmissionResponse } from "@repo/contracts";
 import { randomUUID } from "node:crypto";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
@@ -49,10 +45,7 @@ export class VerificationDocumentsService {
     const signatures = new Map([
       ["application/pdf", { bytes: Buffer.from("%PDF-"), extension: "pdf" }],
       ["image/jpeg", { bytes: Buffer.from([0xff, 0xd8, 0xff]), extension: "jpg" }],
-      [
-        "image/png",
-        { bytes: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), extension: "png" },
-      ],
+      ["image/png", { bytes: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), extension: "png" }],
     ]);
     const signature = signatures.get(file.mimetype);
     if (!signature || !file.buffer.subarray(0, signature.bytes.length).equals(signature.bytes)) {
@@ -87,10 +80,7 @@ export class VerificationDocumentsService {
 
   async listForReview(principal: AuthPrincipal, verificationId: string) {
     this.storage.assertConfigured();
-    const documents = await this.repository.listForReview(
-      requireAdminPrincipal(principal),
-      verificationId,
-    );
+    const documents = await this.repository.listForReview(requireAdminPrincipal(principal), verificationId);
     return {
       items: documents.map((document) => {
         const fileSize = Number(document.fileSize);
@@ -110,11 +100,7 @@ export class VerificationDocumentsService {
 
   async reviewUrl(principal: AuthPrincipal, verificationId: string, documentId: string) {
     this.storage.assertConfigured();
-    const key = await this.repository.authorizeReview(
-      requireAdminPrincipal(principal),
-      verificationId,
-      documentId,
-    );
+    const key = await this.repository.authorizeReview(requireAdminPrincipal(principal), verificationId, documentId);
     const url = await this.storage.createReviewUrl(key);
     return { url, expiresInSeconds: 60 };
   }

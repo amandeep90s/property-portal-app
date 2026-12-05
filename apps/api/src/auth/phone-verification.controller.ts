@@ -13,11 +13,7 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { PhoneVerificationService } from "@/auth/phone-verification.service.js";
-import {
-  ApiAccessAuth,
-  ApiValidatedBody,
-  ApiZodResponse,
-} from "@/common/swagger/schema-decorators.js";
+import { ApiAccessAuth, ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 
 @Controller("auth/otp")
 @UseGuards(ThrottlerGuard, AccessTokenGuard)
@@ -28,8 +24,7 @@ export class PhoneVerificationController {
   @Post("request")
   @ApiOperation({
     summary: "Request phone verification",
-    description:
-      "Sends a verification code to the supplied phone through WhatsApp. Requires explicit WhatsApp opt-in.",
+    description: "Sends a verification code to the supplied phone through WhatsApp. Requires explicit WhatsApp opt-in.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(

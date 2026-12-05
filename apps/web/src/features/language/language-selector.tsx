@@ -17,11 +17,7 @@ export async function LanguageSelector() {
           {locales.map((locale) => (
             <form action={setLocale} key={locale}>
               <input type="hidden" name="locale" value={locale} />
-              <button
-                type="submit"
-                lang={locale}
-                className="rounded-md border border-input px-2 py-1 text-sm"
-              >
+              <button type="submit" lang={locale} className="rounded-md border border-input px-2 py-1 text-sm">
                 {localeNames[locale]}
               </button>
             </form>

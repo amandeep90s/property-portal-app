@@ -21,18 +21,10 @@ export function encryptAdminMfaSecret(userId: string, secret: string, key: strin
   ].join(".");
 }
 
-export function decryptAdminMfaSecret(
-  userId: string,
-  value: string,
-  key: string | undefined,
-): string {
+export function decryptAdminMfaSecret(userId: string, value: string, key: string | undefined): string {
   const encryptionKey = keyBytes(key);
   const parts = value.split(".");
-  if (
-    parts.length !== 4 ||
-    parts[0] !== "v1" ||
-    !parts.slice(1).every((part) => /^[A-Za-z0-9_-]+$/.test(part))
-  ) {
+  if (parts.length !== 4 || parts[0] !== "v1" || !parts.slice(1).every((part) => /^[A-Za-z0-9_-]+$/.test(part))) {
     throw new ServiceUnavailableException("Admin MFA credential is invalid");
   }
   const iv = Buffer.from(parts[1], "base64url");

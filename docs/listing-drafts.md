@@ -106,8 +106,9 @@ guest/gender rules are not accepted pending policy/legal review. Road width is
 not accepted until its unit is specified. Additional attributes and mandatory
 PG charges are not implemented.
 
-Images, non-draft deletion, listing authority, moderation, publication and public
-listing reads are not implemented in this slice. IP limits are process-local;
+See [Listing submission, moderation and discovery](listing-publication.md) for
+the gated publication workflow and public listing reads. Listing authority and
+image upload APIs are still not implemented. IP limits are process-local;
 shared abuse controls and trusted proxies are still required before deployment.
 
 ## Validation

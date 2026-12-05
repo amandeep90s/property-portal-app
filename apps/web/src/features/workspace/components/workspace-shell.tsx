@@ -18,13 +18,7 @@ const adminLinks = [
   { href: "/admin/access", label: "Access" },
 ];
 
-export function WorkspaceShell({
-  children,
-  admin = false,
-}: {
-  children: ReactNode;
-  admin?: boolean;
-}) {
+export function WorkspaceShell({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const links = admin ? adminLinks : customerLinks;
 
   return (
@@ -33,9 +27,7 @@ export function WorkspaceShell({
         <div className="mx-auto flex min-h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={admin ? "/admin" : "/dashboard"} className="font-semibold tracking-tight">
             Property Portal{" "}
-            <span className="ml-1 text-xs font-normal text-muted-foreground">
-              {admin ? "Operations" : "Workspace"}
-            </span>
+            <span className="ml-1 text-xs font-normal text-muted-foreground">{admin ? "Operations" : "Workspace"}</span>
           </Link>
           <div className="flex items-center gap-3">
             <Link

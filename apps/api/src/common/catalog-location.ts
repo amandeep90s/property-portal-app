@@ -1,10 +1,6 @@
 import { City, Country, State } from "country-state-city";
 
-export function resolveCatalogLocation(
-  countryInput: string,
-  stateInput: string,
-  cityInput: string,
-) {
+export function resolveCatalogLocation(countryInput: string, stateInput: string, cityInput: string) {
   const countryCode = countryInput.trim().toUpperCase();
   const stateCode = stateInput.trim().toUpperCase();
   const cityName = cityInput.trim().normalize("NFC").toLowerCase();

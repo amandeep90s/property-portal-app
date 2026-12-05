@@ -40,19 +40,12 @@ export class AdminVerificationsService {
     };
   }
 
-  async startReview(
-    principal: AuthPrincipal,
-    id: string,
-  ): Promise<AdminVerificationDecisionResponse> {
+  async startReview(principal: AuthPrincipal, id: string): Promise<AdminVerificationDecisionResponse> {
     const result = await this.repository.startReview(requireAdminPrincipal(principal), id);
     return { ...result, reviewedAt: result.reviewedAt?.toISOString() ?? null };
   }
 
-  async reject(
-    principal: AuthPrincipal,
-    id: string,
-    reason: string,
-  ): Promise<AdminVerificationDecisionResponse> {
+  async reject(principal: AuthPrincipal, id: string, reason: string): Promise<AdminVerificationDecisionResponse> {
     const result = await this.repository.reject(requireAdminPrincipal(principal), id, reason);
     return { ...result, reviewedAt: result.reviewedAt?.toISOString() ?? null };
   }

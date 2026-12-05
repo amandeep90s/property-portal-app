@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma, type AdminPermission } from "@repo/db";
-import {
-  type AdminPrincipal,
-  validAdminSession,
-  validGrantScope,
-} from "@/admin/admin-authorization.js";
+import { type AdminPrincipal, validAdminSession, validGrantScope } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 export interface AdminGrantRow {

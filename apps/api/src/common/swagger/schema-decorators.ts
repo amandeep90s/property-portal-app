@@ -37,11 +37,7 @@ function toOpenApiSchema(schema: z.ZodType, direction: JsonSchemaDirection): Sch
   return openApiSchema as SchemaObject;
 }
 
-function applyMethodDecorator(
-  target: object,
-  propertyKey: string | symbol,
-  decorator: MethodDecorator,
-): void {
+function applyMethodDecorator(target: object, propertyKey: string | symbol, decorator: MethodDecorator): void {
   const descriptor = Object.getOwnPropertyDescriptor(target, propertyKey);
   if (!descriptor) {
     throw new Error(`Could not document API method ${String(propertyKey)}`);
@@ -64,10 +60,7 @@ export function ApiValidatedBody(schema: z.ZodType): ParameterDecorator {
   };
 }
 
-export function ApiValidatedMultipartBody(
-  schema: z.ZodType,
-  fileField = "file",
-): ParameterDecorator {
+export function ApiValidatedMultipartBody(schema: z.ZodType, fileField = "file"): ParameterDecorator {
   const bodyDecorator = Body(new ZodValidationPipe(schema));
   const bodySchema = toOpenApiSchema(schema, "input");
   bodySchema.properties = {
@@ -107,11 +100,7 @@ export function ApiValidatedQuery(schema: z.ZodType): ParameterDecorator {
       throw new Error("Validated query schemas can only be used on API methods");
     }
     queryDecorator(target, propertyKey, parameterIndex);
-    applyMethodDecorator(
-      target,
-      propertyKey,
-      ApiBadRequestResponse({ description: "Invalid query parameters." }),
-    );
+    applyMethodDecorator(target, propertyKey, ApiBadRequestResponse({ description: "Invalid query parameters." }));
     for (const [name, propertySchema] of Object.entries(querySchema.properties ?? {})) {
       applyMethodDecorator(
         target,
@@ -128,11 +117,7 @@ export function ApiValidatedQuery(schema: z.ZodType): ParameterDecorator {
   };
 }
 
-export function ApiZodResponse(
-  schema: z.ZodType,
-  status = 200,
-  description = "Successful response",
-): MethodDecorator {
+export function ApiZodResponse(schema: z.ZodType, status = 200, description = "Successful response"): MethodDecorator {
   return ApiResponse({
     status,
     description,

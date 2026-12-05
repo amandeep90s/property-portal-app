@@ -45,10 +45,7 @@ export class AdminUsersController {
   })
   @ApiAccessAuth()
   @ApiZodResponse(adminUserListResponseSchema)
-  list(
-    @CurrentUser() principal: AuthPrincipal,
-    @ApiValidatedQuery(adminUserQuerySchema) query: AdminUserQuery,
-  ) {
+  list(@CurrentUser() principal: AuthPrincipal, @ApiValidatedQuery(adminUserQuerySchema) query: AdminUserQuery) {
     return this.users.list(principal, query);
   }
 
@@ -56,8 +53,7 @@ export class AdminUsersController {
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Suspend or reactivate a user",
-    description:
-      "Requires global USER_SUPPORT permission and a reason; admin accounts cannot be changed.",
+    description: "Requires global USER_SUPPORT permission and a reason; admin accounts cannot be changed.",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })

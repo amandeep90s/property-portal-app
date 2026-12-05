@@ -255,12 +255,7 @@ export class PrismaAuthRepository {
     });
   }
 
-  async resetPassword(
-    tokenId: string,
-    userId: string,
-    passwordHash: string,
-    now: Date,
-  ): Promise<void> {
+  async resetPassword(tokenId: string, userId: string, passwordHash: string, now: Date): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
       const consumed = await transaction.authToken.updateMany({
         where: { id: tokenId, consumedAt: null, expiresAt: { gt: now } },
@@ -304,12 +299,7 @@ export class PrismaAuthRepository {
     });
   }
 
-  async createRefreshToken(
-    userId: string,
-    tokenHash: string,
-    expiresAt: Date,
-    sessionVersion: number,
-  ) {
+  async createRefreshToken(userId: string, tokenHash: string, expiresAt: Date, sessionVersion: number) {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockActiveSessionUser(transaction, userId, sessionVersion);
       return transaction.refreshToken.create({ data: { userId, tokenHash, expiresAt } });

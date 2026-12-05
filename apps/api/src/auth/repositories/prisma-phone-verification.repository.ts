@@ -1,10 +1,4 @@
-import {
-  ConflictException,
-  HttpException,
-  HttpStatus,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from "@nestjs/common";
 import { createHmac } from "node:crypto";
 import { phoneOtpHash, phoneOtpMatches } from "@/auth/phone-otp.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -87,10 +81,7 @@ export class PrismaPhoneVerificationRepository {
         accountCount >= MAX_REQUESTS ||
         phoneCount >= MAX_REQUESTS
       ) {
-        throw new HttpException(
-          "Too many phone verification requests",
-          HttpStatus.TOO_MANY_REQUESTS,
-        );
+        throw new HttpException("Too many phone verification requests", HttpStatus.TOO_MANY_REQUESTS);
       }
 
       await transaction.otpRequest.updateMany({
@@ -124,39 +115,33 @@ export class PrismaPhoneVerificationRepository {
     });
   }
 
-  async verifyRequest(
-    userId: string,
-    requestId: string,
-    code: string,
-    key: Buffer,
-  ): Promise<"verified" | "invalid"> {
+  async verifyRequest(userId: string, requestId: string, code: string, key: Buffer): Promise<"verified" | "invalid"> {
     try {
-      return await this.prisma.client.$transaction(
-        async (transaction): Promise<"verified" | "invalid"> => {
-          const users = await transaction.$queryRaw<
-            { status: string; emailVerifiedAt: Date | null; phoneVerifiedAt: Date | null }[]
-          >`
+      return await this.prisma.client.$transaction(async (transaction): Promise<"verified" | "invalid"> => {
+        const users = await transaction.$queryRaw<
+          { status: string; emailVerifiedAt: Date | null; phoneVerifiedAt: Date | null }[]
+        >`
           SELECT "status", "email_verified_at" AS "emailVerifiedAt",
             "phone_verified_at" AS "phoneVerifiedAt"
           FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
         `;
-          const user = users[0];
-          if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
-            throw new UnauthorizedException("Access session is invalid or expired");
-          }
-          if (user.phoneVerifiedAt) {
-            throw new ConflictException("This account already has a verified phone number");
-          }
+        const user = users[0];
+        if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
+          throw new UnauthorizedException("Access session is invalid or expired");
+        }
+        if (user.phoneVerifiedAt) {
+          throw new ConflictException("This account already has a verified phone number");
+        }
 
-          const rows = await transaction.$queryRaw<
-            {
-              phone: string;
-              codeHash: string | null;
-              status: string;
-              expiresAt: Date;
-              attemptCount: number;
-            }[]
-          >`
+        const rows = await transaction.$queryRaw<
+          {
+            phone: string;
+            codeHash: string | null;
+            status: string;
+            expiresAt: Date;
+            attemptCount: number;
+          }[]
+        >`
           SELECT "phone", "code_hash" AS "codeHash", "status",
             "expires_at" AS "expiresAt", "attempt_count" AS "attemptCount"
           FROM "otp_requests"
@@ -164,73 +149,67 @@ export class PrismaPhoneVerificationRepository {
             AND "purpose" = 'PHONE_VERIFICATION' AND "provider" = 'WHATSAPP'
           FOR UPDATE
         `;
-          const request = rows[0];
-          if (!request || request.status !== "PENDING") {
-            return "invalid";
-          }
-          const clocks = await transaction.$queryRaw<{ now: Date }[]>`
+        const request = rows[0];
+        if (!request || request.status !== "PENDING") {
+          return "invalid";
+        }
+        const clocks = await transaction.$queryRaw<{ now: Date }[]>`
           SELECT statement_timestamp() AS "now"
         `;
-          const now = clocks[0]?.now;
-          if (!now) {
-            throw new Error("Could not read database time");
-          }
-          if (request.expiresAt <= now || request.attemptCount >= MAX_ATTEMPTS) {
-            await transaction.otpRequest.update({
-              where: { id: requestId },
-              data: {
-                status: request.expiresAt <= now ? "EXPIRED" : "LOCKED",
-                codeHash: null,
-              },
-            });
-            return "invalid";
-          }
-          if (!request.codeHash) {
-            throw new Error("Pending phone verification has no code hash");
-          }
-          const candidate = phoneOtpHash(key, requestId, userId, request.phone, code);
-          if (!phoneOtpMatches(request.codeHash, candidate)) {
-            const attempts = request.attemptCount + 1;
-            await transaction.otpRequest.update({
-              where: { id: requestId },
-              data: {
-                attemptCount: attempts,
-                ...(attempts >= MAX_ATTEMPTS ? { status: "LOCKED", codeHash: null } : {}),
-              },
-            });
-            return "invalid";
-          }
-          await transaction.user.update({
-            where: { id: userId },
-            data: { phone: request.phone, phoneVerifiedAt: now },
-          });
+        const now = clocks[0]?.now;
+        if (!now) {
+          throw new Error("Could not read database time");
+        }
+        if (request.expiresAt <= now || request.attemptCount >= MAX_ATTEMPTS) {
           await transaction.otpRequest.update({
             where: { id: requestId },
-            data: { status: "VERIFIED", verifiedAt: now, codeHash: null },
-          });
-          await transaction.otpRequest.updateMany({
-            where: { userId, purpose: "PHONE_VERIFICATION", status: "PENDING" },
-            data: { status: "EXPIRED", codeHash: null },
-          });
-          await transaction.auditLog.create({
             data: {
-              actorUserId: userId,
-              action: "PHONE_VERIFIED",
-              entityType: "USER",
-              entityId: userId,
-              metadata: { provider: "WHATSAPP" },
+              status: request.expiresAt <= now ? "EXPIRED" : "LOCKED",
+              codeHash: null,
             },
           });
-          return "verified";
-        },
-      );
+          return "invalid";
+        }
+        if (!request.codeHash) {
+          throw new Error("Pending phone verification has no code hash");
+        }
+        const candidate = phoneOtpHash(key, requestId, userId, request.phone, code);
+        if (!phoneOtpMatches(request.codeHash, candidate)) {
+          const attempts = request.attemptCount + 1;
+          await transaction.otpRequest.update({
+            where: { id: requestId },
+            data: {
+              attemptCount: attempts,
+              ...(attempts >= MAX_ATTEMPTS ? { status: "LOCKED", codeHash: null } : {}),
+            },
+          });
+          return "invalid";
+        }
+        await transaction.user.update({
+          where: { id: userId },
+          data: { phone: request.phone, phoneVerifiedAt: now },
+        });
+        await transaction.otpRequest.update({
+          where: { id: requestId },
+          data: { status: "VERIFIED", verifiedAt: now, codeHash: null },
+        });
+        await transaction.otpRequest.updateMany({
+          where: { userId, purpose: "PHONE_VERIFICATION", status: "PENDING" },
+          data: { status: "EXPIRED", codeHash: null },
+        });
+        await transaction.auditLog.create({
+          data: {
+            actorUserId: userId,
+            action: "PHONE_VERIFIED",
+            entityType: "USER",
+            entityId: userId,
+            metadata: { provider: "WHATSAPP" },
+          },
+        });
+        return "verified";
+      });
     } catch (error: unknown) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === "P2002"
-      ) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
         throw new ConflictException("This phone number cannot be verified for this account");
       }
       throw error;

@@ -1,11 +1,5 @@
 import { Controller, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
-import {
-  ApiNotFoundResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
+import { ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
   activateCapabilitySchema,
   capabilitiesResponseSchema,
@@ -16,11 +10,7 @@ import {
   type CreateProfileInput,
   type UpdateProfileInput,
 } from "@repo/contracts";
-import {
-  ApiAccessAuth,
-  ApiValidatedBody,
-  ApiZodResponse,
-} from "@/common/swagger/schema-decorators.js";
+import { ApiAccessAuth, ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
@@ -56,10 +46,7 @@ export class ProfilesController {
   @ApiAccessAuth()
   @ApiZodResponse(profileResponseSchema)
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
-  createOrReplace(
-    @CurrentUser() user: AuthPrincipal,
-    @ApiValidatedBody(createProfileSchema) body: CreateProfileInput,
-  ) {
+  createOrReplace(@CurrentUser() user: AuthPrincipal, @ApiValidatedBody(createProfileSchema) body: CreateProfileInput) {
     return this.profilesService.createOrReplace(user.userId, body);
   }
 
@@ -69,10 +56,7 @@ export class ProfilesController {
   @ApiAccessAuth()
   @ApiZodResponse(profileResponseSchema)
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
-  updateMine(
-    @CurrentUser() user: AuthPrincipal,
-    @ApiValidatedBody(updateProfileSchema) body: UpdateProfileInput,
-  ) {
+  updateMine(@CurrentUser() user: AuthPrincipal, @ApiValidatedBody(updateProfileSchema) body: UpdateProfileInput) {
     return this.profilesService.updateMine(user.userId, body);
   }
 

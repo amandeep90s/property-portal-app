@@ -26,11 +26,7 @@ export class AdminUsersService {
     };
   }
 
-  changeStatus(
-    principal: AuthPrincipal,
-    id: string,
-    patch: AdminUserStatusPatch,
-  ): Promise<AdminUserStatusResponse> {
+  changeStatus(principal: AuthPrincipal, id: string, patch: AdminUserStatusPatch): Promise<AdminUserStatusResponse> {
     return this.repository.changeStatus(requireAdminPrincipal(principal), id, patch);
   }
 }

@@ -63,11 +63,7 @@ export function AuthForm({ mode, token }: { mode: AuthMode; token?: string }) {
               : tokenSchema.safeParse(input);
 
     if (!validation.success) {
-      setError(
-        (mode === "verify" || mode === "reset") && !token
-          ? t("missingToken")
-          : t("validationFailed"),
-      );
+      setError((mode === "verify" || mode === "reset") && !token ? t("missingToken") : t("validationFailed"));
       return;
     }
 

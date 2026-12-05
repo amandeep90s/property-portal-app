@@ -1,10 +1,6 @@
 import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type {
-  MessageResponse,
-  PhoneVerificationRequest,
-  PhoneVerificationRequestResponse,
-} from "@repo/contracts";
+import type { MessageResponse, PhoneVerificationRequest, PhoneVerificationRequestResponse } from "@repo/contracts";
 import { randomInt, randomUUID } from "node:crypto";
 import { phoneOtpKey } from "@/auth/phone-otp.js";
 import { PrismaPhoneVerificationRepository } from "@/auth/repositories/prisma-phone-verification.repository.js";
@@ -18,10 +14,7 @@ export class PhoneVerificationService {
     private readonly config: ConfigService,
   ) {}
 
-  async requestCode(
-    userId: string,
-    input: PhoneVerificationRequest,
-  ): Promise<PhoneVerificationRequestResponse> {
+  async requestCode(userId: string, input: PhoneVerificationRequest): Promise<PhoneVerificationRequestResponse> {
     if (input.whatsappOptIn !== true) {
       throw new BadRequestException("WhatsApp verification opt-in is required");
     }
