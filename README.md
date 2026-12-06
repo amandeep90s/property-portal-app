@@ -89,26 +89,32 @@ The API contains authentication, profile and capability endpoints, admin
 grant introspection, authenticated verification history, and an admin
 verification queue with start-review and rejection actions. An initial admin
 dashboard reports permission-scoped verification queue and listing status
-counts; see [Admin dashboard](docs/admin-mfa-setup.md#dashboard).
+counts; see [Dashboard and user support](docs/API.md#dashboard-and-user-support).
 Shared contracts live in `packages/contracts`. Authentication uses per-IP,
 per-process in-memory rate limits; trusted proxy configuration and shared
 rate-limit storage are still needed for deployment.
 
 Admin TOTP authentication and offline bootstrap are a development foundation,
-not a release-ready admin system. See [Admin MFA setup](docs/admin-mfa-setup.md)
+not a release-ready admin system. See [Admin authentication and permissions](docs/API.md#admin-authentication-and-permissions)
 for provisioning, security requirements and outstanding validation.
 Verification approval remains disabled; real document collection is not yet
-available. See [Admin verification review](docs/admin-mfa-setup.md#verification-review)
-for scope, safeguards and outstanding validation.
+available. See [Verification review](docs/API.md#verification-review) for
+scope, safeguards and outstanding validation.
 The source implementation of WhatsApp phone verification is documented in
-[Phone verification](docs/phone-verification.md); live delivery still needs
+[Phone verification](docs/API.md#phone-verification); live delivery still needs
 Meta configuration and testing.
-The [verification document foundation](docs/verification-documents.md) is
+The [verification document foundation](docs/API.md#verification-documents) is
 disabled by default and restricted to synthetic development/test data.
-The [listing draft API](docs/listing-drafts.md) supports private seller drafts
-and property details, as well as active catalog reads; publication is not implemented.
-The [admin catalog API](docs/admin-catalog.md) manages property types and
+The [listing draft API](docs/API.md#listing-catalogs-and-drafts) supports private seller drafts
+and property details, as well as active catalog reads. Submission, moderation
+and public reads are documented in
+[listing publication](docs/API.md#listing-submission-moderation-and-discovery).
+The [admin catalog API](docs/API.md#admin-catalog) manages property types and
 localities with scoped configuration grants.
 
-Implementation progress, pending work and launch gates are tracked in the
-[PRD development flow](docs/property_marketplace_prd.md#26-application-development-flow-and-completion-tracker).
+## Documentation
+
+- [Product requirements and development flow](docs/PRD.md)
+- [Current architecture](docs/ARCHITECTURE.md)
+- [Database model and migrations](docs/DATABASE.md)
+- [API reference and conventions](docs/API.md)

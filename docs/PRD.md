@@ -1,4 +1,10 @@
-# Pathankot Property Marketplace — PRD & Solution Architecture
+# Pathankot Property Marketplace — Product Requirements Document
+
+> This is the approved product baseline and roadmap. For the current implemented
+> technical design, use [Architecture](./ARCHITECTURE.md),
+> [Database](./DATABASE.md) and [API](./API.md). The architecture, database and
+> endpoint sections later in this PRD preserve the original planning context;
+> they are not a substitute for the current implementation references.
 
 - **Version:** 1.4
 - **Status:** Final founder-approved MVP baseline; launch gates pending
@@ -773,7 +779,7 @@ accept Aadhaar.
 The locality read API returns active records in the requested canonical city,
 including configured aliases; it does not seed this table. The admin catalog API
 supports scoped creation, listing and updates, retaining immutable city and
-slug identifiers. See [Admin catalog](admin-catalog.md).
+slug identifiers. See [Admin catalog](./API.md#admin-catalog).
 
 #### `property_types`
 
@@ -838,8 +844,9 @@ stable, stores prices as whole INR and area in the supplied unit, and does not
 set normalized area. Draft reads and updates are restricted to the active
 owner/dealer seller. Draft submission, scoped moderation and public listing
 read endpoints are documented in [Listing submission, moderation and
-discovery](listing-publication.md); these APIs do not replace the remaining
-image upload, listing-authority or full status-lifecycle work.
+discovery](./API.md#listing-submission-moderation-and-discovery); these APIs do
+not replace the remaining image upload, listing-authority or full
+status-lifecycle work.
 
 Indexes should be driven by real filter combinations. Start with indexes on status, purpose, type, country/state/city/locality, price and created time; use composite indexes for common search patterns. Validate location fields against the selected values from `country-state-city` at input time; do not rely on a database foreign key to package data.
 
@@ -1870,7 +1877,7 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [ ] Verify trigger behavior and the complete clean-database workflow against local PostgreSQL.
 - [ ] Establish pull-request CI for lint, typecheck, tests and build. (CI is deferred until the end of app development.)
 - [ ] Implement shared request validation, API error conventions, health/readiness checks and privacy-safe structured logs.
-  - [x] Source implementation: shared Zod contracts and request validation, typed API client, standard success envelopes, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API client](api-client.md), [API success responses](api-success-responses.md) and [API error conventions](api-errors.md).
+  - [x] Source implementation: shared Zod contracts and request validation, typed API client, standard success envelopes, Problem Details API errors, server-generated request IDs, liveness/database readiness endpoints, and structured HTTP logging with sensitive header redaction. See [API client and response conventions](./API.md#typed-api-client).
   - [x] Verify API error and success envelopes with focused API and client contract tests (2026-12-04).
 - [ ] Validate Swagger/OpenAPI documentation against the running API.
   - [x] Source implementation: interactive documentation and contract-derived schemas for implemented routes, including authentication and Problem Details responses.
@@ -1896,18 +1903,18 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
   - [x] Source implementation: profile contracts and persistence support `EN`, `HI` and `PA` preferences.
   - [ ] Complete and verify localized core user-facing strings.
 - [ ] Establish and verify a controlled admin invitation/bootstrap process.
-  - [x] Source implementation: offline MFA provisioning helper and TOTP admin login with 15-minute non-refreshable sessions, replay protection, account attempt limits and revocation. See [Admin MFA setup](admin-mfa-setup.md).
+  - [x] Source implementation: offline MFA provisioning helper and TOTP admin login with 15-minute non-refreshable sessions, replay protection, account attempt limits and revocation. See [Admin authentication and permissions](./API.md#admin-authentication-and-permissions).
   - [ ] Validate bootstrap and security boundaries on a working database; admin invitations and recovery codes remain pending. The user confirmed the MFA migration, build and existing tests passed on another machine.
 
 ### Step 3 — Verification and administration
 
 - [ ] **Step complete**
 - [ ] Implement private document upload and access controls; verify documents are not publicly accessible or available to unauthorized accounts.
-  - [x] Source foundation: disabled-by-default synthetic draft upload, private S3 configuration checks, scoped reviewer URL issuance and audit records. See [Verification documents](verification-documents.md).
+  - [x] Source foundation: disabled-by-default synthetic draft upload, private S3 configuration checks, scoped reviewer URL issuance and audit records. See [Verification documents](./API.md#verification-documents).
   - [x] Source foundation: synthetic draft document replacement retains prior versions and restricts reviewer access to the current version.
   - [ ] Validate migration, build, API and PostgreSQL tests and a private bucket with synthetic data. Malware scanning, actual-download audit, reconciliation, retention, privacy review and production enablement remain pending.
 - [ ] Implement seller phone and identity verification, excluding Aadhaar as specified in this PRD.
-  - [x] Source implementation: authenticated first-time WhatsApp phone OTP request and verification, consent recording, bounded attempts and shared database request limits. See [Phone verification](phone-verification.md).
+  - [x] Source implementation: authenticated first-time WhatsApp phone OTP request and verification, consent recording, bounded attempts and shared database request limits. See [Phone verification](./API.md#phone-verification).
   - [ ] Apply and test the OTP migration, run PostgreSQL integration tests, validate Meta delivery and consent with an authorized test account, and decide a fallback channel. Identity evidence review is still pending.
   - [x] Source implementation: authenticated, paginated `GET /api/v1/verifications/me` returns only the current user's stored verification history and excludes document data.
   - [x] Source foundation: synthetic submission requires a verified phone, matching current evidence and a catalog-validated profile location; it snapshots the location and audits the pending transition.
@@ -1924,21 +1931,21 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 - [ ] **Step complete**
 - [ ] Implement locality/property-type master data and validated drafts for P0 property categories and purposes.
   - [x] Source foundation: paginated active catalog reads and private owner/dealer draft create, read and edit with server-side ownership, canonical locations and transactional audit.
-  - [x] Source implementation: MFA-protected admin catalog list/create/update with global property-type or city-scoped locality configuration permissions and transactional write audits. See [Admin catalog](admin-catalog.md).
+  - [x] Source implementation: MFA-protected admin catalog list/create/update with global property-type or city-scoped locality configuration permissions and transactional write audits. See [Admin catalog](./API.md#admin-catalog).
   - [ ] Validate admin catalog build, API and PostgreSQL scope/conflict tests on a configured machine.
-  - [ ] Validate build and PostgreSQL/API tests; configure managed catalog data, category-specific completeness, moderation and publication. See [Listing drafts](listing-drafts.md).
+  - [ ] Validate build and PostgreSQL/API tests; configure managed catalog data, category-specific completeness, moderation and publication. See [Listing catalogs and drafts](./API.md#listing-catalogs-and-drafts).
 - [ ] Implement category-specific details, including rental/PG pricing, cost disclosure and occupancy fields.
   - [x] Source foundation: private draft details read and partial update for rental costs, PG basis/sharing/meals and typed property attributes; audit and owner/draft checks use the existing transaction.
-  - [ ] Run API and PostgreSQL tests; implement category/purpose completeness, mandatory PG charges and policy-reviewed preferences before publication. See [Listing drafts](listing-drafts.md).
+  - [ ] Run API and PostgreSQL tests; implement category/purpose completeness, mandatory PG charges and policy-reviewed preferences before publication. See [Listing catalogs and drafts](./API.md#listing-catalogs-and-drafts).
 - [ ] Implement listing image upload and gallery handling; keep non-public evidence private.
 - [ ] Implement listing-authority review, moderation, duplicate-candidate review and seller appeals.
-  - [x] Source implementation: verified sellers can submit complete drafts; MFA-protected, city-scoped moderators can view the queue and review details, start review, approve or reject with transactional audit. Submission and approval recheck phone, identity, approved authority and photo requirements. See [Listing submission, moderation and discovery](listing-publication.md).
+  - [x] Source implementation: verified sellers can submit complete drafts; MFA-protected, city-scoped moderators can view the queue and review details, start review, approve or reject with transactional audit. Submission and approval recheck phone, identity, approved authority and photo requirements. See [Listing submission, moderation and discovery](./API.md#listing-submission-moderation-and-discovery).
   - [ ] Implement listing-authority evidence submission/review, image upload/review access, duplicate-candidate review and seller appeals.
-  - [x] Source implementation: synthetic-only owner/dealer submissions attach one type-matched document to an owned draft; MFA-protected city-scoped moderators can inspect metadata, request a 60-second private URL, start review, approve or reject with an audited reason. See [Listing-authority evidence API](listing-authorizations.md).
+  - [x] Source implementation: synthetic-only owner/dealer submissions attach one type-matched document to an owned draft; MFA-protected city-scoped moderators can inspect metadata, request a 60-second private URL, start review, approve or reject with an audited reason. See [Listing authority evidence](./API.md#listing-authority-evidence).
   - [ ] Approve privacy/legal notices and retention policy before real evidence collection; add consent versioning, owner confirmation where applicable, scanning, document replacement/renewal, expiry/revocation, duplicate-candidate review and seller appeals.
 - [ ] Implement listing status transitions, soft deletion, expiry/renewal and seller availability confirmation.
-  - [x] Source implementation: authenticated seller-owned draft soft deletion with transactional audit; deleted drafts are excluded from draft reads and edits. See [Listing drafts](listing-drafts.md).
-  - [x] Source implementation: draft submission transitions to `PENDING_REVIEW`; moderation transitions through `UNDER_REVIEW` to `PUBLISHED` or `REJECTED`; published listing reads exclude deleted, expired and inactive-seller listings. See [Listing submission, moderation and discovery](listing-publication.md).
+  - [x] Source implementation: authenticated seller-owned draft soft deletion with transactional audit; deleted drafts are excluded from draft reads and edits. See [Listing drafts](./API.md#listing-catalogs-and-drafts).
+  - [x] Source implementation: draft submission transitions to `PENDING_REVIEW`; moderation transitions through `UNDER_REVIEW` to `PUBLISHED` or `REJECTED`; published listing reads exclude deleted, expired and inactive-seller listings. See [Listing submission, moderation and discovery](./API.md#listing-submission-moderation-and-discovery).
   - [ ] Validate draft deletion build, API and PostgreSQL tests; implement deletion and lifecycle actions for non-draft listings.
 - [ ] Verify only eligible, approved listings can be published and that listing changes follow moderation rules.
   - [x] Source implementation: submission and approval enforce current phone, identity, listing-authority and photo gates in transactional server-side checks.
@@ -1948,7 +1955,7 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 
 - [ ] **Step complete**
 - [ ] Implement responsive Pathankot homepage, public search, P0 filters, listing cards and detail pages.
-  - [x] Source implementation: public API search and slug detail endpoints return currently published listings with purpose, property type, location, price, area and bedroom filters; private address and seller contact fields are omitted. See [Listing submission, moderation and discovery](listing-publication.md).
+  - [x] Source implementation: public API search and slug detail endpoints return currently published listings with purpose, property type, location, price, area and bedroom filters; private address and seller contact fields are omitted. See [Listing submission, moderation and discovery](./API.md#listing-submission-moderation-and-discovery).
   - [ ] Implement the customer-facing homepage, search UI, complete P0 filters, image delivery and listing detail pages.
 - [ ] Implement SEO metadata and human-readable listing/locality URLs without exposing private data.
 - [ ] Implement contact reveal with the required enquiry form, validation, abuse controls and rate limits.
@@ -1960,8 +1967,8 @@ Start with Step 0 and move through the phases in order. Each phase has a complet
 
 - [ ] **Step complete**
 - [ ] Implement admin reporting/moderation workflows and audit coverage for sensitive administrative actions.
-  - [x] Source foundation: admin dashboard API returns permission- and city-scoped verification queue and listing status counts, with transactional view audit. See [Admin dashboard](admin-mfa-setup.md#dashboard).
-  - [x] Source foundation: global user-support list and audited suspend/reactivate endpoints, with session-version invalidation. See [User management](admin-mfa-setup.md#user-management).
+  - [x] Source foundation: admin dashboard API returns permission- and city-scoped verification queue and listing status counts, with transactional view audit. See [Dashboard and user support](./API.md#dashboard-and-user-support).
+  - [x] Source foundation: global user-support list and audited suspend/reactivate endpoints, with session-version invalidation. See [Dashboard and user support](./API.md#dashboard-and-user-support).
   - [ ] Apply the session-version migration, deploy compatible authentication code to all API instances, and validate user-management and session concurrency on PostgreSQL.
   - [ ] Validate dashboard build, API and PostgreSQL scope/revocation tests; implement the remaining operational and marketplace metrics.
 - [ ] Implement required privacy request, consent withdrawal and grievance workflows.

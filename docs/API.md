@@ -1,0 +1,593 @@
+# API
+
+The NestJS API is versioned under `/api/v1`. The running OpenAPI document is
+the detailed contract:
+
+- Swagger UI: `http://localhost:3001/api/v1/docs`
+- OpenAPI JSON: `http://localhost:3001/api/v1/docs-json`
+
+These endpoints are available wherever the API runs; restrict them at the
+deployment boundary before public exposure. Request and response schemas are
+shared in `packages/contracts`; `packages/api-client` provides a typed client.
+All paths in this document include the `/api/v1` prefix unless stated otherwise.
+
+## Route overview
+
+- **Health:** `GET /health/live`, `GET /health/ready`.
+- **Authentication:** `POST /auth/register`, `/auth/verify-email`,
+  `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login`,
+  `/auth/refresh`, `/auth/logout`, `/auth/forgot-password` and
+  `/auth/reset-password`.
+- **Phone verification:** `POST /auth/otp/request`,
+  `/auth/otp/verify`.
+- **Profiles:** `GET /profiles/me`, `GET /profiles/:username`,
+  `PUT /profiles/me`, `PATCH /profiles/me` and
+  `POST /profiles/me/capabilities`.
+- **Verification:** `GET /verifications/me`; `POST /verifications/drafts`,
+  `/verifications/:id/documents` and `/verifications/:id/submit`.
+- **Listing catalogs:** `GET /property-types`, `GET /localities`.
+- **Listing drafts:** `POST /listings/drafts`; `GET /listings/drafts` and
+  `/listings/drafts/:id`; `PATCH /listings/drafts/:id`; `DELETE
+/listings/drafts/:id`; `GET` and `PATCH /listings/drafts/:id/details`.
+- **Listing authority:** `POST /listings/drafts/:id/authority`,
+  `GET /seller/listing-authorizations`.
+- **Public listings:** `GET /listings`, `GET /listings/:slug`;
+  `POST /listings/drafts/:id/submit`.
+- **Admin access and dashboard:** `GET /admin/access/me`,
+  `GET /admin/dashboard`.
+- **Admin users:** `GET /admin/users`,
+  `PATCH /admin/users/:id/status`.
+- **Admin catalog:** `GET` and `POST /admin/property-types`,
+  `PATCH /admin/property-types/:id`, `GET` and `POST /admin/localities`,
+  `PATCH /admin/localities/:id`.
+- **Admin verification review:** `GET /admin/verifications`;
+  `POST /admin/verifications/:id/start-review`, `/reject` and `/approve`;
+  `GET /admin/verifications/:id/documents`;
+  `POST /admin/verifications/:id/documents/:documentId/access`.
+- **Admin listing-authority review:** `GET /admin/listing-authorizations`;
+  `GET /admin/listing-authorizations/:id/documents`;
+  `POST /admin/listing-authorizations/:id/documents/:documentId/access`;
+  `POST /admin/listing-authorizations/:id/start-review`, `/approve` and
+  `/reject`.
+- **Admin listing moderation:** `GET /admin/listings`,
+  `GET /admin/listings/:id`, `POST /admin/listings/:id/start-review`,
+  `/approve` and `/reject`.
+
+## Response conventions
+
+### Successful responses
+
+Every successful response with a body uses this envelope:
+
+```json
+{
+  "data": { "message": "Signed out" },
+  "meta": { "requestId": "01953d32-62b9-7a52-97df-d76a72b6c0d2" }
+}
+```
+
+`data` contains the endpoint payload, including pagination fields.
+`meta.requestId` matches the `X-Request-Id` response header and the request log
+entry. The HTTP status remains authoritative. `HEAD` and `204 No Content`
+responses remain bodyless.
+
+### Errors
+
+Errors use `application/problem+json`. The HTTP status remains authoritative
+and is repeated in the body:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Validation failed",
+  "instance": "/api/v1/listings/drafts",
+  "requestId": "5c226e25-160e-43e4-943b-755ed4844373",
+  "errors": [{ "path": "price", "message": "Expected a positive integer" }]
+}
+```
+
+`detail` is a safe user-facing explanation. Unexpected server errors use a
+generic detail and do not expose exception messages or stack traces. `instance`
+is the request path without the query string. `requestId` matches the response
+header and is included in request logs. The optional `errors` array contains
+field-level validation issues; an empty path means the issue applies to the
+request as a whole. Clients should branch on the HTTP status or a documented
+application code and display `detail`, rather than parsing `title`. Unhandled
+5xx errors are logged with the request ID; client errors are logged without
+request bodies or sensitive values.
+
+## Typed API client
+
+`@repo/api-client` accepts a base URL, endpoint path and Zod payload schema. It
+validates the standard response envelope, returns the typed `data` payload,
+includes credentials by default for web session cookies, and throws
+`ApiClientError` with the HTTP status, parsed Problem Details and request ID
+for API errors.
+
+```ts
+import { createApiClient } from "@repo/api-client";
+import { sessionResponseSchema } from "@repo/contracts";
+
+const api = createApiClient({ baseUrl: "http://localhost:3001/api/v1" });
+const session = await api.request("/auth/login", sessionResponseSchema, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email, password }),
+});
+```
+
+Use `requestNoContent` for successful `204` endpoints. The client rejects
+malformed success envelopes instead of returning unvalidated data.
+
+## Authentication and profiles
+
+Regular user login establishes HTTP-only cookies. Use the same host for the
+web app and API while testing cookie-authenticated requests. Credentialed
+browser requests use the configured `WEB_ORIGIN`.
+
+Profile endpoints expose the current profile, public username profile, profile
+updates and capability enrollment. Authorization is enforced by each route.
+Authenticated responses containing private data use `Cache-Control: no-store`
+where applicable.
+
+### Phone verification
+
+Phone verification supports first-time verification through Meta's WhatsApp
+Cloud API; changing an already verified number is not supported. An OTP proves
+control of the receiving WhatsApp account, not legal identity or SIM ownership.
+Real-data processing remains subject to the PRD's legal, privacy and
+operational gates.
+
+Both routes require an authenticated session and return `Cache-Control:
+no-store`:
+
+- `POST /auth/otp/request` accepts
+  `{ "phone": "+919876543210", "whatsappOptIn": true }`. Phone numbers must
+  use canonical E.164 format. Before the request, show the user the opt-in:
+  "I agree to receive a WhatsApp verification code at this number." The
+  response contains `requestId` and `expiresAt`, not the code. The consent
+  timestamp and notice version are recorded.
+- `POST /auth/otp/verify` accepts
+  `{ "requestId": "<uuid>", "code": "123456" }`. Verification atomically saves
+  the phone and verified timestamp, consumes the code and writes an audit
+  record. A phone already owned by another account cannot be used.
+
+Codes contain six digits, expire after 10 minutes and allow five incorrect
+guesses. A new request invalidates earlier pending codes for the account.
+There is a 60-second cooldown for the account and target phone, a limit of five
+requests per account per hour and five per phone per 24 hours. Limits include
+failed deliveries and use PostgreSQL locks across API instances. Codes are
+HMACed with a separate key and cleared after use, lockout, expiry during
+verification or known delivery failure. Retain request records for at least 24
+hours to enforce phone limits; define a privacy-approved retention schedule.
+Per-IP limits remain process-local until shared limiting and trusted proxies
+are configured.
+
+Configure these values in `apps/.env` or the API process environment:
+
+- `PHONE_OTP_HMAC_KEY`: random 32-byte key encoded as 64 hex characters; use
+  the same key on every API instance. Coordinated rotation invalidates pending
+  codes.
+- `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`.
+- `WHATSAPP_GRAPH_API_VERSION`.
+- `WHATSAPP_AUTH_TEMPLATE_NAME` and
+  `WHATSAPP_AUTH_TEMPLATE_LANGUAGE`: an approved authentication template with
+  one code body parameter and a copy-code button; its stated validity must
+  match the 10-minute API expiry.
+
+Keep tokens and keys in a secrets manager. The API does not create templates,
+handle delivery webhooks or provide an alternative channel. Provider
+acceptance does not guarantee delivery; known provider failures are surfaced
+and invalidate the pending code. Automated tests mock Meta. Validate real
+delivery, template configuration and provider permissions from an authorized
+environment with a test recipient before deployment.
+
+### Admin authentication and permissions
+
+Admin login is separate from regular user login. `POST /auth/admin/login`
+accepts email, password and a six-digit TOTP code. It creates a 15-minute MFA
+session that cannot be refreshed. TOTP accepts the current or previous
+30-second time step; an accepted step cannot be reused. Signing out, changing
+or disabling the credential, changing account status or password, or changing
+the ADMIN role revokes the session. Password-only login, existing access
+tokens and regular refresh tokens cannot be used while the account has the
+ADMIN role. Admins must not also have seller roles.
+
+Admin login attempts are limited per normalized email to five per ten-minute
+fixed window, including successful attempts. Per-IP limits are process-local.
+Shared IP rate limiting and trusted-proxy configuration are still required
+before deployment.
+
+`GET /admin/access/me` returns the caller's current grants. This is
+informational, not an authorization decision for any resource. Admin routes
+check active session, permission, grant expiry and matching country/state/city
+within the actual database operation. A CITY grant does not authorize a
+GLOBAL-only operation. Sensitive reads and writes are audited where
+implemented. Scope is evaluated at the start of each database statement;
+coordinate concurrent grant revocations with sensitive operations if stricter
+serialization is required.
+
+#### Dashboard and user support
+
+`GET /admin/dashboard` requires an active admin MFA session. It returns
+permission- and location-scoped counts for verification queues and listings.
+A result is `null` if the caller lacks that permission; an authorized scope
+with no records returns zero counts. Listing counts are status counts, not the
+PRD's active inventory metric. Dashboard reads are audited; user totals,
+enquiry metrics and other analytics are not included.
+
+`GET /admin/users` lists non-deleted, non-admin users. `page` and `pageSize`
+default to 1 and 20; page size is at most 50. `PATCH /admin/users/:id/status`
+accepts `SUSPENDED` with a required reason or `ACTIVE` to reactivate. Both
+routes require a GLOBAL `USER_SUPPORT` grant. A status change increments the
+session version and revokes refresh tokens transactionally. Apply the
+session-version migration and deploy updated authentication code to every API
+instance before enabling status changes.
+
+#### Verification review
+
+`GET /admin/verifications` returns a paginated queue (`page` 1–10,000,
+default 1; `pageSize` 1–50, default 20). `POST
+/admin/verifications/:id/start-review` moves a pending record to under review.
+`POST /admin/verifications/:id/reject` rejects an under-review record with a
+reason. `POST /admin/verifications/:id/approve` always returns 503; approval
+must remain disabled until evidence review, phone verification and
+legal/privacy prerequisites are satisfied.
+
+These routes require an active admin MFA session and a `SELLER_VERIFICATION`
+grant scoped to the immutable submission location. Self-review is denied.
+Queue reads and successful transitions are audited transactionally. Existing
+records without a location snapshot are accessible only to global reviewers.
+
+#### Offline MFA bootstrap
+
+The first admin and MFA credential must be provisioned by a trusted operator
+offline; there is no password-only enrollment endpoint. Use
+`ADMIN_MFA_ENCRYPTION_KEY`, a random 32-byte key encoded as 64 hex characters,
+from a secrets manager. Keep it separate from database backups and consistent
+across API instances. Losing it requires re-enrollment; rotation requires
+coordinated re-encryption or re-enrollment.
+
+Build the API, select an active email-verified account without seller roles,
+and from `apps/api` run:
+
+```sh
+node scripts/provision-admin-mfa.mjs <user-uuid>
+```
+
+The output includes a secret authenticator URI. Import it in a private,
+trusted environment; never save, log or send it to a third-party QR service.
+Using a trusted database session and parameterized statements, transactionally
+grant the ADMIN role, create the MFA credential, add only required access
+scopes and record the bootstrap in the audit log. Verify the account and
+scopes before commit. Never store plaintext TOTP secrets or codes in the
+database or audit log.
+
+### Admin catalog
+
+These routes manage product-owned property types and localities, not the
+country/state/city catalog. All require an active admin MFA session and
+`CONFIGURATION` permission checked in the database. Property types require a
+GLOBAL grant. Localities require a GLOBAL grant or a CITY grant matching the
+canonical country, state and city. A city grant does not authorize property
+types. Lists are scoped; an inaccessible or nonexistent record returns 404 on
+update, while a create without permission returns 403.
+
+- `GET /admin/property-types` lists active and inactive types.
+- `POST /admin/property-types` creates a type.
+- `PATCH /admin/property-types/:id` updates a type.
+- `GET /admin/localities` lists accessible localities.
+- `POST /admin/localities` creates a locality.
+- `PATCH /admin/localities/:id` updates a locality.
+
+Lists accept `page` (1–10,000, default 1) and `pageSize` (1–50, default 20)
+and return `items`, `page`, `pageSize` and `hasMore` in `data`. A conflicting
+slug returns 409. Creation examples:
+
+```json
+{
+  "name": "Synthetic property type",
+  "slug": "synthetic-property-type",
+  "sortOrder": 10,
+  "isActive": true,
+  "purposes": ["SALE", "RENT"]
+}
+```
+
+```json
+{
+  "countryCode": "IN",
+  "stateCode": "PB",
+  "cityName": "Pathankot",
+  "name": "Synthetic locality",
+  "slug": "synthetic-locality",
+  "aliases": ["Synthetic area"],
+  "postalCode": null,
+  "isActive": true
+}
+```
+
+City values are resolved against `country-state-city` and stored canonically.
+Slugs use lowercase ASCII letters, numbers and single hyphens; names and
+aliases may use local languages. At most 30 aliases are accepted. Property
+types need at least one unique purpose from SALE, RENT, LEASE and PG. PATCH
+accepts a non-empty subset of mutable fields; `postalCode` can be cleared with
+`null`, and `aliases` and `purposes` replace their lists. Slugs and locality
+city identifiers cannot be edited after creation. Removing a purpose used by
+any listing returns 409. Deactivation hides a record from active public reads;
+records are not deleted. Successful writes are audited transactionally with
+the actor, record ID and updated field names, not values.
+
+## Verification documents
+
+This is a synthetic-data-only development foundation, not a production
+document workflow. It is disabled by default and refuses to operate unless
+`NODE_ENV` is `development` or `test`. Do not upload real identity or property
+documents before legal/privacy review and the remaining controls are complete.
+An environment flag does not establish that a file is synthetic.
+
+Authenticated routes return `Cache-Control: no-store`:
+
+- `POST /verifications/drafts` accepts `verificationType` of `IDENTITY`,
+  `DEALER_BUSINESS` or `RERA_AGENT_REGISTRATION` and creates a
+  `NOT_SUBMITTED` draft. Only one draft per type is allowed per account.
+- `POST /verifications/:id/documents` accepts multipart form data with
+  `documentType` and one file (maximum 5 MiB). Only the draft owner can upload.
+  A subsequent upload replaces the current document while retaining older
+  versions. Identity accepts `PAN`, `VOTER_ID`, `DRIVING_LICENCE` and
+  `PASSPORT`; the other types accept `BUSINESS_REGISTRATION` and
+  `RERA_CERTIFICATE`, respectively. Aadhaar and `OTHER` are not accepted.
+- `POST /verifications/:id/submit` moves the owner's draft to `PENDING`. It
+  requires an active, email-verified account, verified phone, exactly one
+  current matching document and a recognized profile location. The API checks
+  the S3 object exists with the recorded size and AES256 encryption, and
+  records a canonical immutable submission-location snapshot. The transition
+  and audit record commit together. Once submitted, a draft cannot be replaced
+  or submitted again.
+- `GET /admin/verifications/:id/documents` lists metadata for a pending or
+  under-review verification.
+- `POST /admin/verifications/:id/documents/:documentId/access` returns a
+  signed download URL valid for 60 seconds. Both admin routes require an
+  active admin MFA session and an applicable `SELLER_VERIFICATION` grant
+  against the immutable submission location; self-review is denied.
+
+PDF, PNG and JPEG files are checked for a matching file signature. This is not
+malware scanning, proof of document type or full file validation. Original
+filenames are not retained, and object keys are random. Prior versions remain
+in private storage and are not accessible through review URLs. Draft
+cancellation, owner download and deletion are not implemented. Synthetic
+submission does not collect legal consent. Approval remains disabled.
+
+Use a dedicated AWS S3 bucket containing only synthetic fixtures, with all
+four bucket-level Block Public Access settings enabled. Configure
+`VERIFICATION_DOCUMENTS_ENABLED=true`,
+`VERIFICATION_DOCUMENTS_BUCKET` and `VERIFICATION_DOCUMENTS_REGION`; provide
+AWS credentials through the SDK credential chain. Grant the API
+`s3:GetBucketPublicAccessBlock` on the bucket and `s3:PutObject`,
+`s3:GetObject` and `s3:DeleteObject` only on the
+`verification-documents/` prefix.
+
+The API checks bucket-level public-access blocking before upload or issuing a
+review URL, requests S3-managed AES256 encryption and does not set a public
+ACL. Enforce these settings through infrastructure policy and prevent later
+changes. Review bucket policies, access points and IAM for unintended access.
+Signed URLs are bearer credentials: do not log or share them. They remain
+usable until expiry even if an admin grant is revoked.
+
+The API audits uploads, replacements, submissions, document-list requests and
+review URL requests, but cannot tell whether or how often a URL was used.
+Enable and verify S3 object-level access logging or CloudTrail data events.
+S3 and PostgreSQL are not one transaction; failed uploads attempt cleanup, but
+network or commit ambiguity can leave orphan objects or records needing
+investigation. Monitor reconciliation messages and compare database references
+before removing objects. Do not configure lifecycle deletion of referenced
+objects. A tested reconciliation and retention/deletion process is required
+before real-data handling.
+
+## Listing catalogs and drafts
+
+### Catalog reads
+
+- `GET /property-types?purpose=SALE&page=1&pageSize=20` returns active
+  property types and supported purposes. `purpose` is optional and may be
+  SALE, RENT, LEASE or PG.
+- `GET /localities?countryCode=IN&stateCode=PB&cityName=Pathankot` returns
+  active localities for a recognized city, including configured aliases.
+
+Both routes accept `page` and `pageSize` (maximum 50). Country/state/city names
+and codes come from `country-state-city`. Localities and property types are
+product-managed and may return empty results until catalog data is configured.
+
+### Seller drafts
+
+An active, email-verified account with an OWNER or DEALER capability can create
+and manage only its own drafts. Admin accounts cannot use these routes.
+Verified phone and identity are not required merely to create a draft; they
+are prerequisites for submission.
+
+- `POST /listings/drafts` creates a draft.
+- `GET /listings/drafts` lists the caller's drafts; page size is at most 50.
+- `GET /listings/drafts/:id` reads one owned draft.
+- `PATCH /listings/drafts/:id` updates one owned draft.
+- `DELETE /listings/drafts/:id` soft deletes an owned draft and returns 204.
+  A nonexistent, deleted, non-owned or non-draft listing returns 404.
+- `GET /listings/drafts/:id/details` returns saved details or `null`.
+- `PATCH /listings/drafts/:id/details` creates or partially updates details.
+  Omitted fields are unchanged; nullable fields can be cleared with `null`.
+  At least one field is required.
+
+Draft routes require authentication and return `Cache-Control: no-store` on
+success. Seller ID, status and slug are controlled by the server; a draft slug
+is stable when its title changes. Creation, updates and soft deletion have
+transactional audit records without field values. Deleted records remain in
+the database and are excluded from draft reads and edits. Restore and permanent
+deletion are not implemented.
+
+Minimum create body:
+
+```json
+{
+  "title": "Synthetic plot",
+  "description": "",
+  "purpose": "SALE",
+  "propertyTypeId": "<property-type-uuid>",
+  "countryCode": "IN",
+  "stateCode": "PB",
+  "cityName": "Pathankot",
+  "priceType": "TOTAL"
+}
+```
+
+The selected type must be active and support the purpose. Optional
+`localityId` must be active and belong to the canonical city. The API derives
+country and state display names from the location catalog, not client-supplied
+names. If a referenced type or locality is later deactivated, an edit must
+replace or clear the inactive reference.
+
+Optional draft fields include `address`, `price`, `negotiable`, `areaValue`,
+`areaUnit`, `areaBasis`, `bedrooms`, `bathrooms` and `furnishing`. Send whole
+INR `price` as a decimal string, or `null` for price on request; `"0"` remains
+an explicit zero. Send `areaValue` as a positive decimal string with at most
+two fractional digits together with `areaUnit`, or clear both with `null`.
+Responses also use strings for price and area to avoid numeric precision loss.
+Area normalization is not performed; edits to area or location clear any
+previous normalized value.
+
+Property details accept `availabilityDate` (calendar date in `YYYY-MM-DD`),
+`depositAmountInr`, `maintenanceAmountInr`, `maintenanceIncluded`,
+`brokerageAmountInr`, `brokerageDisclosure`, `pgPriceBasis`,
+`pgSharingCapacity`, `pgMeals`, `reraRegistrationNumber`, `plotDimensions`,
+`facing`, `floorNumber`, `totalFloors`, `constructionYear`,
+`possessionStatus`, `parking` and `gatedCommunity`. Money amounts are
+non-negative whole-INR strings within the PostgreSQL BIGINT range; `null`
+means unknown or unset and `"0"` remains explicit zero. Negative floor
+numbers may represent a basement; sharing capacity must be positive. Seller
+provided RERA numbers are not verified.
+
+Drafts may be incomplete: the API validates individual field types and ranges
+but does not enforce category/purpose applicability, brokerage field
+combinations or publication completeness. Tenant preferences and guest/gender
+rules are not accepted pending policy/legal review. Road width is not accepted
+until its unit is specified. Additional attributes and mandatory PG charges
+are not implemented.
+
+## Listing authority evidence
+
+This is a synthetic-data-only development foundation for per-listing authority
+review, disabled unless `VERIFICATION_DOCUMENTS_ENABLED=true` in development
+or test. It records that evidence was reviewed for authority to advertise a
+specific listing; it does not verify ownership, title or legal rights.
+
+`POST /listings/drafts/:id/authority` uploads one PDF, JPEG or PNG document
+(maximum 5 MiB) for an owned draft. The seller must be active,
+email-verified, an OWNER or DEALER, with verified phone and identity. Evidence
+types are property tax record, utility bill, sale-deed excerpt or allotment
+letter for an OWNER, and owner authorization for an authorized representative
+or dealer. `GET /seller/listing-authorizations?listingId=:uuid` returns the
+caller's submission history and rejection reasons for an owned listing.
+Aadhaar and unsupported types are not accepted.
+
+Uploads use the configured private bucket. Listing, authorization, document
+metadata and audit event are committed together. Failed database writes
+attempt object cleanup; cleanup failure returns a service error and logs a
+reconciliation key without logging document data. Filenames are replaced by
+generated names.
+
+Admin routes require an active MFA session and a matching
+`LISTING_MODERATION` grant; city grants are checked against listing location:
+
+- `GET /admin/listing-authorizations` returns a paginated queue with optional
+  PENDING or UNDER_REVIEW status filter.
+- `GET /admin/listing-authorizations/:id/documents` lists current evidence
+  metadata without storage keys.
+- `POST /admin/listing-authorizations/:id/documents/:documentId/access`
+  creates a signed URL expiring after 60 seconds.
+- `POST /admin/listing-authorizations/:id/start-review` moves a pending
+  submission to UNDER_REVIEW.
+- `POST /admin/listing-authorizations/:id/approve` approves when current
+  evidence exists.
+- `POST /admin/listing-authorizations/:id/reject` records a rejection reason.
+
+Queue reads, evidence metadata reads, document-access requests and decisions
+are audited transactionally. Seller contact data and storage keys are not
+returned. Real consent wording/versioning, retention and deletion policy,
+malware scanning, review expiry/revocation, evidence replacement and owner
+confirmation remain future work.
+
+## Listing submission, moderation and discovery
+
+### Seller submission
+
+`POST /listings/drafts/:id/submit` requires an active, email-verified owner or
+dealer account with a verified phone. The listing needs a description of at
+least 20 characters, price, area and unit, area basis and locality. It must
+also have an unexpired verified identity record, approved unexpired
+listing-authority record submitted by that seller, and at least one listing
+image. Missing requirements are returned in the Problem Details `errors`
+array without changing the draft. Success changes DRAFT to `PENDING_REVIEW`
+and writes an audit record in the same transaction.
+
+The separate synthetic-only listing-authority submission and review flow is
+documented above. Listing image upload is not implemented; a photo record must
+be provisioned through an approved development fixture for a draft to pass the
+photo gate. Real authority documents remain disabled until privacy/legal
+approval. Admin approval cannot bypass seller verification, authority evidence
+or image requirements.
+
+### Administrator moderation
+
+`/admin/listings` routes require an active admin MFA session and an applicable
+`LISTING_MODERATION` grant. City grants apply only to listings in their city;
+global grants cover all cities.
+
+- `GET /admin/listings` returns a paginated queue; `status` optionally filters
+  to PENDING_REVIEW or UNDER_REVIEW.
+- `GET /admin/listings/:id` returns in-scope review fields, including address
+  and photo count, but not seller contact details or private evidence.
+- `POST /admin/listings/:id/start-review` moves a pending listing to
+  UNDER_REVIEW.
+- `POST /admin/listings/:id/approve` publishes a listing under review only
+  while phone, identity, authority and image requirements still pass.
+- `POST /admin/listings/:id/reject` moves a listing under review to REJECTED
+  and records the moderator's reason in the audit log.
+
+Queue and detail reads and decisions are audited. Queue responses contain
+summary fields; only the scoped review-detail route includes the exact address.
+Image upload and review access URLs are not implemented. Rejected listing
+editing and resubmission are not included.
+
+### Public discovery
+
+- `GET /listings` returns paginated, currently published listings and supports
+  purpose, property type, location, locality, bedrooms, price range, and
+  newest/price sorting filters.
+- `GET /listings/:slug` returns one currently published listing.
+
+Public reads omit seller contact information, exact address, location
+coordinates and private evidence. Listings that are not PUBLISHED, are
+deleted or expired, or belong to an inactive seller are excluded. Image
+delivery, richer listing details, saved search and enquiry workflows remain
+separate work.
+
+## Testing and release notes
+
+Build the workspace before running API tests; they resolve API imports against
+`dist`. Unit/HTTP tests mock external services. Opt-in PostgreSQL integration
+tests must use a disposable database with all migrations applied; follow the
+environment-variable instructions in the relevant test files before enabling
+them. Do not run these tests against production or shared data.
+
+Verification-document tests use `ADMIN_AUTH_INTEGRATION_DATABASE_URL` for
+database integration. Phone verification tests use
+`PHONE_OTP_INTEGRATION_DATABASE_URL`; listing-draft tests use
+`LISTING_DRAFT_INTEGRATION_DATABASE_URL`. Admin scope and session tests use
+`ADMIN_AUTH_INTEGRATION_DATABASE_URL`. Database fixtures and transaction
+behavior differ by suite; verify the test source before running against any
+non-disposable database.
+
+Before any real-data release, complete legal/privacy review, consent and
+retention policies, consent withdrawal, draft cancellation/deletion,
+malware/file-content controls, actual-download auditing, shared abuse limits,
+object/database reconciliation, and security and authorization testing.
