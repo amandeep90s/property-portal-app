@@ -36,7 +36,8 @@ identity, dealer-business and listing-authority review; property drafts,
 photos, moderation and duplicate review; public property search/detail pages;
 consented contact reveal and enquiry management; listing expiry and freshness;
 Pathankot locality/category data; responsive SEO-ready core journeys; privacy
-and operational launch gates.
+and operational launch gates. The P0 core journeys will support Punjabi,
+English and Hindi.
 
 See the feature requirements for acceptance outcomes:
 
@@ -72,8 +73,8 @@ and definitions are in [Services and growth](./features/services-and-growth.md).
 ## Product decisions and release gates
 
 The [Launch readiness](./launch-readiness.md) document is the single source for
-open decisions, privacy/legal gates, pilot-versus-enterprise targets and
-release readiness. In particular, real verification-document processing and
+decided scope, privacy/legal gates, pilot-versus-enterprise targets and release
+readiness. In particular, real verification-document processing and
 public launch with personal data require the specified legal/privacy approval.
 Use synthetic data until approved.
 
