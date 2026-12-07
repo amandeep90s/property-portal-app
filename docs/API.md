@@ -45,6 +45,9 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `GET /admin/dashboard`.
 - **Admin users:** `GET /admin/users`,
   `PATCH /admin/users/:id/status`.
+- **Privacy requests:** `POST /privacy-requests`,
+  `GET /privacy-requests/me`, `GET /admin/privacy-requests` and
+  `PATCH /admin/privacy-requests/:id`.
 - **Admin catalog:** `GET` and `POST /admin/property-types`,
   `PATCH /admin/property-types/:id`, `GET` and `POST /admin/localities`,
   `PATCH /admin/localities/:id`.
@@ -107,8 +110,8 @@ are not implemented API contracts yet.
 | Admin                  | Resolve duplicate candidates and seller appeals: `/admin/listing-duplicate-candidates` and `/admin/listing-duplicate-appeals`                                                                                                                     | Source implemented for existing candidates; candidate generation, migration and PostgreSQL/API validation remain outstanding                                                        |
 | Customer / visitor     | Report a suspected duplicate: `POST /listings/:id/duplicate-reports`                                                                                                                                                                              | Implemented; optional authentication, published-listing eligibility, and per-IP throttling apply                                                                                    |
 | Admin                  | Resolve safety/content reports: `GET /admin/reports`, `POST /admin/reports/:id/resolve`                                                                                                                                                           | Source implemented; PostgreSQL/API validation remains outstanding                                                                                                                   |
-| Customer / any account | Submit and track privacy requests: **proposed** `POST /privacy-requests`, `GET /privacy-requests/me`                                                                                                                                              | Not implemented; required before completing the PRD's privacy-request and consent-withdrawal workflows                                                                              |
-| Admin                  | Review and update privacy requests: **proposed** `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`                                                                                                                               | Not implemented                                                                                                                                                                     |
+| Customer / any account | Submit and track privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`                                                                                                                                                           | Implemented for authenticated accounts; tracks request type and status only                                                                                                         |
+| Admin                  | Review and update privacy requests: `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`                                                                                                                                            | Implemented; requires admin MFA and global `USER_SUPPORT`; every read and status change is audited                                                                                  |
 | Admin                  | Query/export audit history                                                                                                                                                                                                                        | Audit records are written for documented sensitive operations; an admin audit-log query API is not implemented or specified                                                         |
 | System / seller        | Persist and deliver enquiry notifications (email initially)                                                                                                                                                                                       | Implemented as a background workflow, not an HTTP endpoint                                                                                                                          |
 
@@ -236,8 +239,11 @@ failed deliveries and use PostgreSQL locks across API instances. Codes are
 HMACed with a separate key and cleared after use, lockout, expiry during
 verification or known delivery failure. Retain request records for at least 24
 hours to enforce phone limits; define a privacy-approved retention schedule.
-Per-IP limits remain process-local until shared limiting and trusted proxies
-are configured.
+Per-IP throttles use shared Redis storage outside local development and tests;
+`REDIS_URL` is required there and the API verifies the Redis connection during
+startup. Local development without Redis uses process-local storage. Configure
+`TRUSTED_PROXIES` as a comma-separated list of proxy IP addresses or CIDRs;
+when unset, forwarded headers are not trusted.
 
 Configure these values in `apps/.env` or the API process environment:
 
@@ -270,9 +276,10 @@ tokens and regular refresh tokens cannot be used while the account has the
 ADMIN role. Admins must not also have seller roles.
 
 Admin login attempts are limited per normalized email to five per ten-minute
-fixed window, including successful attempts. Per-IP limits are process-local.
-Shared IP rate limiting and trusted-proxy configuration are still required
-before deployment.
+fixed window, including successful attempts. Per-IP throttles use shared Redis
+storage outside local development and tests. Set `TRUSTED_PROXIES` to the
+explicit proxy IP/CIDR allowlist when deployed behind a proxy; otherwise the
+API uses the direct connection address.
 
 `GET /admin/access/me` returns the caller's current grants. This is
 informational, not an authorization decision for any resource. Admin routes
@@ -473,6 +480,27 @@ city identifiers cannot be edited after creation. Removing a purpose used by
 any listing returns 409. Deactivation hides a record from active public reads;
 records are not deleted. Successful writes are audited transactionally with
 the actor, record ID and updated field names, not values.
+
+## Privacy requests
+
+`POST /privacy-requests` requires an authenticated account and accepts only
+`requestType`: `ACCESS`, `CORRECTION`, `DELETION`, `CONSENT_WITHDRAWAL` or
+`GRIEVANCE`. `GET /privacy-requests/me` returns only that account's requests.
+Both routes return `Cache-Control: no-store`; submission and listing are
+audited transactionally. Lists accept `page` (1–10,000, default 1) and
+`pageSize` (1–50, default 20).
+
+`GET /admin/privacy-requests` and `PATCH /admin/privacy-requests/:id` require
+an active admin MFA session and a GLOBAL `USER_SUPPORT` grant. The list accepts
+the same pagination parameters and an optional `status`. Admin status updates
+require a reason and allow `OPEN` to move to `IN_REVIEW`, `COMPLETED` or
+`REJECTED`; `IN_REVIEW` can move to `COMPLETED` or `REJECTED`. Completed and
+rejected requests receive a `resolvedAt` timestamp and are terminal.
+
+These endpoints record and track requests; they do not execute data export,
+correction, deletion or consent changes. Such handling remains subject to the
+privacy, retention and legal launch gates. Requests are associated with the
+authenticated account, so anonymous submission is not supported.
 
 ## Verification documents
 
@@ -700,7 +728,8 @@ fields; the URL itself contains the opaque object key. Signed URLs are bearer
 credentials and remain usable until expiry even if access is revoked; do not
 log or share them. Image writes and reviewer gallery reads are audited.
 Account-level quotas, malware scanning, gallery UI and image reordering are not
-implemented. The existing per-IP throttle uses process-local memory.
+implemented. Per-IP throttles share Redis storage outside local development
+and tests.
 
 S3 and PostgreSQL are not one transaction. Failed writes attempt cleanup;
 ambiguous commits and cleanup failures are logged for reconciliation. A delete
@@ -799,9 +828,9 @@ separate work.
   returned before the enquiry and consent are stored. The listing must still be
   published and unexpired, and its seller must be active with a verified
   E.164 phone number. Customers cannot enquire about their own listing.
-- The route is throttled to five submissions per minute per IP using the
-  existing process-local throttle. This is not a substitute for shared
-  multi-instance rate limiting, phone-based abuse controls or CAPTCHA.
+- The route is throttled to five submissions per minute per IP. Per-IP
+  throttles share Redis storage outside local development and tests. This is
+  not a substitute for phone-based abuse controls or CAPTCHA.
 - `GET /seller/enquiries` returns the authenticated owner's/dealer's
   paginated enquiries and customer contact details. `PATCH
 /seller/enquiries/:id/status` lets that seller set `CONTACTED`,

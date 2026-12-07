@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "@/auth/auth.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
+import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.js";
 import { ListingCatalogController } from "@/listings/listing-catalog.controller.js";
 import { ListingDraftsController } from "@/listings/listing-drafts.controller.js";
 import { ListingPublicationController } from "@/listings/listing-publication.controller.js";
@@ -28,13 +28,7 @@ import { ListingReportsService } from "@/listings/listing-reports.service.js";
 import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-listing-reports.repository.js";
 
 @Module({
-  imports: [
-    AuthModule,
-    DatabaseModule,
-    VerificationsModule,
-    S3ObjectStorageModule,
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
-  ],
+  imports: [AuthModule, DatabaseModule, VerificationsModule, S3ObjectStorageModule, RateLimitModule],
   controllers: [
     ListingCatalogController,
     ListingDraftsController,
@@ -60,7 +54,6 @@ import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-l
     ListingDuplicatesService,
     ListingReportsService,
     PrismaListingReportsRepository,
-    ThrottlerGuard,
   ],
   exports: [ListingPublicationService, ListingAuthorizationsService, ListingImagesService, ListingDuplicatesService],
 })

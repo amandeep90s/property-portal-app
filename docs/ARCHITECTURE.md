@@ -67,9 +67,12 @@ mutations; the caller's grant-introspection endpoint is informational and is
 not itself an authorization decision. Writes and sensitive reads use
 transactional audit records where implemented.
 
-Per-IP limits currently use process-local memory. Shared rate-limit storage
-and trusted-proxy configuration are still required for multi-instance
-deployment. See [Admin authentication and permissions](./API.md#admin-authentication-and-permissions)
+Per-IP limits use Redis-backed shared storage outside local development and
+tests; startup requires `REDIS_URL` and verifies the connection. Local
+development and tests without Redis use Nest's process-local storage. The API
+trusts forwarded client addresses only from the explicit proxy allowlist in
+`TRUSTED_PROXIES`; when unset, forwarded headers are not trusted. See
+[Admin authentication and permissions](./API.md#admin-authentication-and-permissions)
 for session and permission details.
 
 ## Background processing
@@ -118,6 +121,18 @@ relationships; no new table is added. New enquiry email notifications use the
 existing `Notification` and `OutboxEvent` records; the worker requires the
 same `RESEND_API_KEY` and `EMAIL_FROM` configuration as API email delivery.
 Stronger multi-instance abuse controls remain future work.
+
+## Privacy requests
+
+Authenticated customers can submit and view requests through
+`POST /api/v1/privacy-requests` and `GET /api/v1/privacy-requests/me`.
+Administrators with an active MFA session and global `USER_SUPPORT` grant can
+list and update request status through `/api/v1/admin/privacy-requests`.
+Request creation, queue reads and status updates are audited transactionally.
+The existing `PrivacyRequest` model and `User` relationship are used; no
+database relationship or migration is added. These endpoints track request
+status only and do not execute data export, correction, deletion or consent
+changes; those actions remain gated by approved privacy and retention policy.
 
 ## Admin dashboard metrics
 
