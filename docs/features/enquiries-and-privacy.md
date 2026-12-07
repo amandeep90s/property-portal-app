@@ -1,0 +1,59 @@
+# Enquiries and privacy requirements
+
+Requirements for contact reveal, lead handling, consent and privacy requests.
+Current API implementation and known gaps are in the
+[API documentation](../API.md#enquiries-and-contact-reveal).
+
+## Contact reveal and enquiries
+
+- **ENQ-01 — Hidden contact:** Do not return seller phone details on public
+  listing reads.
+- **ENQ-02 — Consent:** Before reveal, collect customer name and phone,
+  optional email/message, and affirmative consent tied to the notice/version
+  shown. Marketing consent is separate and optional.
+- **ENQ-03 — Atomic reveal:** Validate and rate-limit the request, persist
+  enquiry and consent evidence, then return the active seller's verified phone
+  and WhatsApp link. Do not reveal contact if persistence fails.
+- **ENQ-04 — Seller leads:** Sellers can see and update only their own enquiries
+  and response status. Do not expose customer details to other sellers.
+- **ENQ-05 — Notification:** Notify the seller of new enquiries; delivery,
+  retry and failure behavior must be explicit. The API records email
+  notification work transactionally and the worker retries delivery through
+  Resend; customer contact details and messages are omitted from notification
+  emails. Current implementation status is tracked in the API documentation.
+- **ENQ-06 — Abuse controls:** Rate limit by IP and phone, suppress repeated
+  enquiries within a defined window, and use CAPTCHA/OTP escalation when
+  suspicious activity warrants it.
+- **ENQ-07 — Analytics:** Record contact-reveal events without unnecessary
+  personal data. Define a valid enquiry as an enquiry for a published listing
+  that is not identified as spam or duplicate.
+
+## Privacy and reports
+
+- Explain enquiry and verification data purpose, access, retention and support
+  contact before collection.
+- Support applicable access, correction, deletion, consent-withdrawal and
+  grievance requests. Define review/response ownership and retention exceptions.
+- Retain data only for a documented legal/operational purpose. Do not delete
+  audit or transactional records outside approved retention rules.
+- Let customers report listings and suspected duplicates. Moderators can
+  resolve reports; resolution does not automatically change the target unless
+  a separate moderation decision is recorded.
+- Treat consent copy, retention policy, deletion workflow and grievance
+  information as release gates for real personal-data processing.
+
+## P1 viewing requests
+
+Customers may request time windows; sellers must accept before a viewing is
+considered confirmed. A request is not a reservation or guarantee. Do not
+collect a deposit.
+
+## Acceptance outcomes
+
+- Contact is never exposed before valid consent and successful enquiry
+  persistence.
+- Sellers can retrieve only leads for listings they own.
+- Marketing opt-in is independent from contact consent.
+- Privacy and report requests have an auditable status and resolution path.
+- Retry or duplicate submissions do not create unintended repeated reveals or
+  notifications.

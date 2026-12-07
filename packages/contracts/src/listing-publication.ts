@@ -20,6 +20,22 @@ export const submitListingResponseSchema = z.strictObject({
   submittedAt: z.iso.datetime(),
 });
 
+export const listingLifecycleResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum([
+    "DRAFT",
+    "PUBLISHED",
+    "PAUSED",
+    "SOLD",
+    "RENTED",
+    "LEASED",
+    "EXPIRED",
+  ]),
+  expiresAt: z.iso.datetime().nullable(),
+  lastConfirmedAvailableAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+
 export const adminListingIdSchema = z.strictObject({ id: z.uuid() });
 export const adminListingQueueQuerySchema = z.strictObject({
   ...pagination,
@@ -192,6 +208,9 @@ export const publicListingResponseSchema = publicListingFieldsSchema.extend({
 });
 
 export type SubmitListingResponse = z.infer<typeof submitListingResponseSchema>;
+export type ListingLifecycleResponse = z.infer<
+  typeof listingLifecycleResponseSchema
+>;
 export type AdminListingId = z.infer<typeof adminListingIdSchema>;
 export type AdminListingQueueQuery = z.infer<
   typeof adminListingQueueQuerySchema

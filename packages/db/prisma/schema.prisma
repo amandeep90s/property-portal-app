@@ -237,6 +237,14 @@ enum DuplicateReviewStatus {
   @@map("duplicate_review_status")
 }
 
+enum DuplicateAppealStatus {
+  PENDING
+  UPHELD
+  OVERTURNED
+
+  @@map("duplicate_appeal_status")
+}
+
 enum EnquiryResponseStatus {
   NEW
   CONTACTED
@@ -501,6 +509,8 @@ model User {
   verifications                  UserVerification[]          @relation("VerificationSubject")
   verificationReviews            UserVerification[]          @relation("VerificationReviewer")
   reviewedDuplicateCandidates    ListingDuplicateCandidate[] @relation("DuplicateCandidateReviewer")
+  duplicateAppeals               ListingDuplicateAppeal[]    @relation("DuplicateAppealSeller")
+  reviewedDuplicateAppeals       ListingDuplicateAppeal[]    @relation("DuplicateAppealReviewer")
   submittedListingAuthorizations ListingAuthorization[]      @relation("AuthorizationSubmitter")
   reviewedListingAuthorizations  ListingAuthorization[]      @relation("AuthorizationReviewer")
   listings                       Listing[]                   @relation("ListingSeller")
@@ -820,6 +830,8 @@ model Listing {
   authorizations      ListingAuthorization[]
   duplicateCandidates ListingDuplicateCandidate[] @relation("DuplicateSource")
   candidateFor        ListingDuplicateCandidate[] @relation("DuplicateTarget")
+  rejectedDuplicates  ListingDuplicateCandidate[] @relation("DuplicateRejectedListing")
+  duplicateAppeals    ListingDuplicateAppeal[]
   featureValues       ListingFeatureValue[]
   enquiries           Enquiry[]
   views               ListingView[]
@@ -894,6 +906,7 @@ model ListingDuplicateCandidate {
   reviewStatus       DuplicateReviewStatus @default(PENDING) @map("review_status")
   reviewedById       String?               @map("reviewed_by") @db.Uuid
   reviewReason       String?               @map("review_reason") @db.Text
+  rejectedListingId  String?               @map("rejected_listing_id") @db.Uuid
   reviewedAt         DateTime?             @map("reviewed_at") @db.Timestamptz(6)
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
 
@@ -901,11 +914,36 @@ model ListingDuplicateCandidate {
   listing          Listing @relation("DuplicateSource", fields: [listingId], references: [id], onDelete: Cascade)
   candidateListing Listing @relation("DuplicateTarget", fields: [candidateListingId], references: [id], onDelete: Cascade)
   reviewer         User?   @relation("DuplicateCandidateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  rejectedListing  Listing? @relation("DuplicateRejectedListing", fields: [rejectedListingId], references: [id], onDelete: Restrict)
+  appeals          ListingDuplicateAppeal[]
 
   @@unique([listingId, candidateListingId])
   @@index([reviewStatus, createdAt])
   @@index([candidateListingId])
+  @@index([rejectedListingId])
   @@map("listing_duplicate_candidates")
+}
+
+model ListingDuplicateAppeal {
+  id          String                @id @default(uuid(7)) @db.Uuid
+  candidateId String                @map("candidate_id") @db.Uuid
+  listingId   String                @map("listing_id") @db.Uuid
+  sellerId    String                @map("seller_id") @db.Uuid
+  reason      String                @db.Text
+  status      DuplicateAppealStatus @default(PENDING)
+  reviewedById String?              @map("reviewed_by") @db.Uuid
+  reviewReason String?              @map("review_reason") @db.Text
+  reviewedAt  DateTime?             @map("reviewed_at") @db.Timestamptz(6)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  candidate ListingDuplicateCandidate @relation(fields: [candidateId], references: [id], onDelete: Restrict)
+  listing   Listing                   @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  seller    User                      @relation("DuplicateAppealSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  reviewer  User?                     @relation("DuplicateAppealReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([sellerId, createdAt])
+  @@map("listing_duplicate_appeals")
 }
 
 model ListingFeature {

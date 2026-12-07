@@ -114,7 +114,8 @@ localities with scoped configuration grants.
 
 ## Documentation
 
-- [Product requirements and development flow](docs/PRD.md)
+- [Product documentation index](docs/README.md)
+- [Product requirements overview](docs/PRD.md)
 - [Current architecture](docs/ARCHITECTURE.md)
 - [Database model and migrations](docs/DATABASE.md)
 - [API reference and conventions](docs/API.md)

@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import {
   adminLocalityResponseSchema,
   type AdminCatalogQuery,
@@ -10,6 +10,7 @@ import {
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
 import { randomUUID } from "node:crypto";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
@@ -73,9 +74,9 @@ export class PrismaAdminCatalogRepository {
         SELECT permission.allowed, inserted."id" FROM permission LEFT JOIN inserted ON true
       `);
       if (!result[0]?.allowed) {
-        throw new ForbiddenException("Global configuration permission is required");
+        throw new ApplicationError("FORBIDDEN", "Global configuration permission is required");
       }
-      if (!result[0].id) throw new ConflictException("Property type slug already exists");
+      if (!result[0].id) throw new ApplicationError("CONFLICT", "Property type slug already exists");
       await tx.propertyTypePurpose.createMany({
         data: input.purposes.map((purpose) => ({ propertyTypeId: id, purpose })),
       });
@@ -107,13 +108,13 @@ export class PrismaAdminCatalogRepository {
           AND ${adminPermissionPredicate(principal, "CONFIGURATION")}
         RETURNING property_type."id"
       `);
-      if (!updated[0]) throw new NotFoundException("Property type not found or unavailable");
+      if (!updated[0]) throw new ApplicationError("NOT_FOUND", "Property type not found or unavailable");
       if (patch.purposes) {
         const dependent = await tx.listing.findFirst({
           where: { propertyTypeId: id, purpose: { notIn: patch.purposes } },
           select: { id: true },
         });
-        if (dependent) throw new ConflictException("A listing uses a purpose being removed");
+        if (dependent) throw new ApplicationError("CONFLICT", "A listing uses a purpose being removed");
         await tx.propertyTypePurpose.deleteMany({
           where: { propertyTypeId: id, purpose: { notIn: patch.purposes } },
         });
@@ -127,7 +128,7 @@ export class PrismaAdminCatalogRepository {
         WHERE property_type."id" = ${id}::uuid
           AND ${adminPermissionPredicate(principal, "CONFIGURATION")}
       `);
-      if (!rows[0]) throw new NotFoundException("Property type not found or unavailable");
+      if (!rows[0]) throw new ApplicationError("NOT_FOUND", "Property type not found or unavailable");
       await tx.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -173,8 +174,10 @@ export class PrismaAdminCatalogRepository {
         )
         SELECT permission.allowed, inserted."id" FROM permission LEFT JOIN inserted ON true
       `);
-      if (!result[0]?.allowed) throw new ForbiddenException("Configuration permission for this city is required");
-      if (!result[0].id) throw new ConflictException("Locality slug already exists in this city");
+      if (!result[0]?.allowed) {
+        throw new ApplicationError("FORBIDDEN", "Configuration permission for this city is required");
+      }
+      if (!result[0].id) throw new ApplicationError("CONFLICT", "Locality slug already exists in this city");
       await tx.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -202,7 +205,7 @@ export class PrismaAdminCatalogRepository {
           AND ${adminPermissionPredicate(principal, "CONFIGURATION", localityCity)}
         RETURNING ${localityColumns}
       `);
-      if (!rows[0]) throw new NotFoundException("Locality not found or unavailable");
+      if (!rows[0]) throw new ApplicationError("NOT_FOUND", "Locality not found or unavailable");
       const result = adminLocalityResponseSchema.parse(rows[0]);
       await tx.auditLog.create({
         data: {

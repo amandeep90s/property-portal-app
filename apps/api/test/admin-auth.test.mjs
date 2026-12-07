@@ -189,7 +189,7 @@ test("admin session creation atomically guards replay and rolls back on reuse", 
       step,
       new Date(),
     ),
-  ).rejects.toBeInstanceOf(UnauthorizedException);
+  ).rejects.toMatchObject({ code: "SESSION_INVALID" });
   expect(transaction.adminMfaCredential.updateMany.mock.calls[0][0].where).toMatchObject({
     userId,
     secretCiphertext: "cipher",
@@ -209,7 +209,7 @@ test("admin session creation atomically guards replay and rolls back on reuse", 
       step,
       new Date(),
     ),
-  ).rejects.toBeInstanceOf(UnauthorizedException);
+  ).rejects.toMatchObject({ code: "SESSION_INVALID" });
   expect(transaction.adminMfaCredential.updateMany).toHaveBeenCalledTimes(1);
 });
 

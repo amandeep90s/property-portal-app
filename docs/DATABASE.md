@@ -18,7 +18,7 @@ The schema groups records around these areas:
   listing-specific authority evidence.
 - **Catalog and listings:** `Locality`, `PropertyType`,
   `PropertyTypePurpose`, `Listing`, `PropertyDetails`, listing images,
-  features and duplicate-review candidates.
+  features, duplicate-review candidates and seller appeals.
 - **Customer activity:** enquiries, listing views, saved listings/searches,
   viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
@@ -28,6 +28,11 @@ The schema groups records around these areas:
 - **Commercial models:** plans, subscriptions, promotions, payments and
   refunds are represented in the schema; their presence does not mean the
   corresponding customer-facing workflows are implemented.
+
+`ListingImage` holds listing-photo keys, display order, cover status and
+dimensions. Image bytes are stored in the configured private S3 bucket, not in
+PostgreSQL. See [Listing images](./API.md#listing-images) for access and
+reconciliation behavior.
 
 The Prisma schema also defines the status and category enums used by these
 models. Cross-field invariants that Prisma cannot express are enforced by SQL
@@ -42,6 +47,12 @@ owner; deletion is soft deletion. Publication and moderation use explicit
 listing status transitions. Verification and listing-authority review records
 are separate so that identity verification is not conflated with permission
 to advertise a particular property.
+
+Duplicate candidates identify the rejected member of the listing pair when
+human review confirms a duplicate. `ListingDuplicateAppeal` links the decision,
+affected listing, seller and reviewer; only one pending appeal per candidate
+is permitted. Existing candidate decisions without a rejected listing cannot
+be appealed through this workflow.
 
 Sensitive actions are audited. Outbox events are persisted in the same
 transaction as the domain write that emits them, then dispatched by the

@@ -1,5 +1,6 @@
-import { ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { createHmac } from "node:crypto";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { phoneOtpHash, phoneOtpMatches } from "@/auth/phone-otp.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
@@ -32,10 +33,10 @@ export class PrismaPhoneVerificationRepository {
       `;
       const user = users[0];
       if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
-        throw new UnauthorizedException("Access session is invalid or expired");
+        throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
       }
       if (user.phoneVerifiedAt) {
-        throw new ConflictException("This account already has a verified phone number");
+        throw new ApplicationError("CONFLICT", "This account already has a verified phone number");
       }
 
       const lockKey = createHmac("sha256", key).update(`phone-limit:${phone}`).digest("hex");
@@ -81,7 +82,7 @@ export class PrismaPhoneVerificationRepository {
         accountCount >= MAX_REQUESTS ||
         phoneCount >= MAX_REQUESTS
       ) {
-        throw new HttpException("Too many phone verification requests", HttpStatus.TOO_MANY_REQUESTS);
+        throw new ApplicationError("RATE_LIMITED", "Too many phone verification requests");
       }
 
       await transaction.otpRequest.updateMany({
@@ -127,10 +128,10 @@ export class PrismaPhoneVerificationRepository {
         `;
         const user = users[0];
         if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
-          throw new UnauthorizedException("Access session is invalid or expired");
+          throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
         }
         if (user.phoneVerifiedAt) {
-          throw new ConflictException("This account already has a verified phone number");
+          throw new ApplicationError("CONFLICT", "This account already has a verified phone number");
         }
 
         const rows = await transaction.$queryRaw<
@@ -210,7 +211,7 @@ export class PrismaPhoneVerificationRepository {
       });
     } catch (error: unknown) {
       if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-        throw new ConflictException("This phone number cannot be verified for this account");
+        throw new ApplicationError("CONFLICT", "This phone number cannot be verified for this account");
       }
       throw error;
     }

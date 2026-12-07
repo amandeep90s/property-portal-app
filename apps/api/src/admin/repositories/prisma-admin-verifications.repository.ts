@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma, type VerificationType } from "@repo/db";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
@@ -71,7 +72,7 @@ export class PrismaAdminVerificationsRepository {
       `);
       const result = rows[0];
       if (!result) {
-        throw new NotFoundException("Verification not found or not available for review");
+        throw new ApplicationError("NOT_FOUND", "Verification not found or not available for review");
       }
       await transaction.auditLog.create({
         data: {
@@ -101,7 +102,7 @@ export class PrismaAdminVerificationsRepository {
       `);
       const result = rows[0];
       if (!result) {
-        throw new NotFoundException("Verification not found or not available for review");
+        throw new ApplicationError("NOT_FOUND", "Verification not found or not available for review");
       }
       await transaction.auditLog.create({
         data: {

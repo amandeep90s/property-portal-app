@@ -1,5 +1,6 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@repo/db";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
@@ -35,7 +36,7 @@ async function lockActiveSessionUser(
       )
     FOR UPDATE
   `;
-  if (!rows[0]) throw new UnauthorizedException(INVALID_REFRESH_MESSAGE);
+  if (!rows[0]) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
 }
 
 @Injectable()
@@ -146,7 +147,7 @@ export class PrismaAuthRepository {
         FOR UPDATE
       `;
       if (users.length !== 1) {
-        throw new UnauthorizedException("Email, password or authentication code is incorrect");
+        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
       }
 
       const consumed = await transaction.adminMfaCredential.updateMany({
@@ -168,7 +169,7 @@ export class PrismaAuthRepository {
       });
 
       if (consumed.count !== 1) {
-        throw new UnauthorizedException("Email, password or authentication code is incorrect");
+        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
       }
 
       await transaction.refreshToken.create({
@@ -204,7 +205,7 @@ export class PrismaAuthRepository {
       });
 
       if (consumed.count !== 1) {
-        throw new UnauthorizedException(INVALID_TOKEN_MESSAGE);
+        throw new ApplicationError("SESSION_INVALID", INVALID_TOKEN_MESSAGE);
       }
 
       const activated = await transaction.user.updateMany({
@@ -213,7 +214,7 @@ export class PrismaAuthRepository {
       });
 
       if (activated.count !== 1) {
-        throw new UnauthorizedException(INVALID_TOKEN_MESSAGE);
+        throw new ApplicationError("SESSION_INVALID", INVALID_TOKEN_MESSAGE);
       }
 
       await transaction.authToken.updateMany({
@@ -239,7 +240,7 @@ export class PrismaAuthRepository {
       });
 
       if (revoked.count !== 1) {
-        throw new UnauthorizedException(INVALID_REFRESH_MESSAGE);
+        throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
       }
 
       await transaction.refreshToken.create({
@@ -263,7 +264,7 @@ export class PrismaAuthRepository {
       });
 
       if (consumed.count !== 1) {
-        throw new UnauthorizedException(INVALID_TOKEN_MESSAGE);
+        throw new ApplicationError("SESSION_INVALID", INVALID_TOKEN_MESSAGE);
       }
 
       await transaction.user.update({

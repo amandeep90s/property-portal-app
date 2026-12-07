@@ -1,7 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma } from "@repo/db";
 import type { AdminListingQueueQuery, PublicListingQuery } from "@repo/contracts";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 interface AdminListingQueueRow {
@@ -52,6 +53,17 @@ interface ListingDecisionRow {
   reviewedAt: Date;
 }
 
+export interface SellerListingLifecycleRow {
+  id: string;
+  status: "DRAFT" | "PUBLISHED" | "PAUSED" | "SOLD" | "RENTED" | "LEASED" | "EXPIRED";
+  expiresAt: Date | null;
+  lastConfirmedAvailableAt: Date | null;
+  updatedAt: Date;
+}
+
+type SellerListingLifecycleAction =
+  "renew" | "mark-sold" | "mark-rented" | "mark-leased" | "pause" | "confirm-availability";
+
 const listingCity = {
   countryCode: Prisma.sql`listing."country_code"`,
   stateCode: Prisma.sql`listing."state_code"`,
@@ -95,7 +107,7 @@ export class PrismaListingPublicationRepository {
           AND "phone_verified_at" IS NOT NULL FOR UPDATE
       `;
       if (!seller[0]) {
-        throw new BadRequestException("A verified phone number is required to submit a listing");
+        throw new ApplicationError("INVALID_INPUT", "A verified phone number is required to submit a listing");
       }
       const roles = await transaction.$queryRaw<{ role: string }[]>`
         SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
@@ -104,7 +116,7 @@ export class PrismaListingPublicationRepository {
         roles.some((role) => role.role === "ADMIN") ||
         !roles.some((role) => role.role === "OWNER" || role.role === "DEALER")
       ) {
-        throw new ForbiddenException("An owner or dealer capability is required");
+        throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
       }
 
       const rows = await transaction.$queryRaw<
@@ -131,7 +143,7 @@ export class PrismaListingPublicationRepository {
         FOR UPDATE
       `;
       const listing = rows[0];
-      if (!listing) throw new NotFoundException("Listing draft not found");
+      if (!listing) throw new ApplicationError("NOT_FOUND", "Listing draft not found");
 
       const missing: string[] = [];
       if (listing.description.trim().length < 20) missing.push("description");
@@ -171,13 +183,14 @@ export class PrismaListingPublicationRepository {
       if (!evidence[0]?.authorizationApproved) missing.push("approved listing authority");
       if (!evidence[0]?.hasImage) missing.push("at least one property photo");
       if (missing.length) {
-        throw new BadRequestException({
-          message: "Complete the listing requirements before submitting for review",
-          issues: missing.map((requirement) => ({
+        throw new ApplicationError(
+          "INVALID_INPUT",
+          "Complete the listing requirements before submitting for review",
+          missing.map((requirement) => ({
             path: requirement,
             message: "This requirement must be completed",
           })),
-        });
+        );
       }
 
       const updated = await transaction.listing.update({
@@ -284,7 +297,9 @@ export class PrismaListingPublicationRepository {
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing not found or unavailable for review");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing not found or unavailable for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -308,7 +323,9 @@ export class PrismaListingPublicationRepository {
         RETURNING listing."id", listing."status", listing."updated_at" AS "reviewedAt"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing not found or not available for review");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing not found or not available for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -322,11 +339,13 @@ export class PrismaListingPublicationRepository {
     });
   }
 
-  async approve(principal: AdminPrincipal, id: string): Promise<ListingDecisionRow> {
+  async approve(principal: AdminPrincipal, id: string, listingLifetimeDays: number): Promise<ListingDecisionRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ListingDecisionRow[]>(Prisma.sql`
         UPDATE "listings" AS listing
         SET "status" = 'PUBLISHED', "published_at" = statement_timestamp(),
+          "expires_at" = statement_timestamp() + (${listingLifetimeDays} * INTERVAL '1 day'),
+          "last_confirmed_available_at" = statement_timestamp(),
           "updated_at" = statement_timestamp()
         WHERE listing."id" = ${id}::uuid AND listing."status" = 'UNDER_REVIEW'
           AND listing."deleted_at" IS NULL
@@ -357,12 +376,24 @@ export class PrismaListingPublicationRepository {
               AND (authorization."expires_at" IS NULL OR authorization."expires_at" > statement_timestamp())
           )
           AND EXISTS (SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = listing."id")
+          AND NOT EXISTS (
+            SELECT 1 FROM "listing_duplicate_candidates" AS candidate
+            WHERE candidate."review_status" = 'PENDING'
+              AND listing."id" IN (candidate."listing_id", candidate."candidate_listing_id")
+              AND EXISTS (
+                SELECT 1 FROM "listings" AS other_listing
+                WHERE other_listing."id" = CASE
+                  WHEN candidate."listing_id" = listing."id" THEN candidate."candidate_listing_id"
+                  ELSE candidate."listing_id"
+                END AND other_listing."deleted_at" IS NULL
+              )
+          )
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
         RETURNING listing."id", listing."status", listing."published_at" AS "reviewedAt"
       `);
       const row = rows[0];
       if (!row) {
-        throw new NotFoundException("Listing not found or publication requirements are no longer met");
+        throw new ApplicationError("NOT_FOUND", "Listing not found or publication requirements are no longer met");
       }
       await transaction.auditLog.create({
         data: {
@@ -370,10 +401,170 @@ export class PrismaListingPublicationRepository {
           action: "ADMIN_LISTING_PUBLISHED",
           entityType: "LISTING",
           entityId: id,
-          metadata: { from: "UNDER_REVIEW", to: "PUBLISHED" },
+          metadata: {
+            from: "UNDER_REVIEW",
+            to: "PUBLISHED",
+            listingLifetimeDays,
+          },
         },
       });
       return row;
+    });
+  }
+
+  async renew(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "renew");
+  }
+
+  async markSold(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "mark-sold");
+  }
+
+  async markRented(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "mark-rented");
+  }
+
+  async markLeased(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "mark-leased");
+  }
+
+  async pause(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "pause");
+  }
+
+  async confirmAvailability(userId: string, id: string): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "confirm-availability");
+  }
+
+  private async updateSellerListing(
+    userId: string,
+    id: string,
+    action: SellerListingLifecycleAction,
+  ): Promise<SellerListingLifecycleRow> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const users = await transaction.$queryRaw<{ status: string; emailVerifiedAt: Date | null }[]>`
+        SELECT "status", "email_verified_at" AS "emailVerifiedAt"
+        FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
+      `;
+      if (!users[0] || users[0].status !== "ACTIVE" || !users[0].emailVerifiedAt) {
+        throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
+      }
+      const roles = await transaction.$queryRaw<{ role: string }[]>`
+        SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
+      `;
+      if (
+        roles.some((item) => item.role === "ADMIN") ||
+        !roles.some((item) => item.role === "OWNER" || item.role === "DEALER")
+      ) {
+        throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
+      }
+
+      const listings = await transaction.$queryRaw<
+        {
+          id: string;
+          status: string;
+          purpose: string;
+          expiresAt: Date | null;
+          isExpired: boolean;
+        }[]
+      >`
+        SELECT "id", "status", "purpose", "expires_at" AS "expiresAt",
+          ("expires_at" IS NOT NULL AND "expires_at" <= statement_timestamp()) AS "isExpired"
+        FROM "listings"
+        WHERE "id" = ${id}::uuid AND "seller_user_id" = ${userId}::uuid
+          AND "deleted_at" IS NULL
+        FOR UPDATE
+      `;
+      const listing = listings[0];
+      if (!listing) {
+        throw new ApplicationError("NOT_FOUND", "Listing not found or not owned by the current user");
+      }
+
+      let status: SellerListingLifecycleRow["status"];
+      let actionName: string;
+      let data: Prisma.ListingUpdateInput;
+      let transitionFrom = listing.status;
+      if (action === "renew") {
+        const timeExpired = listing.isExpired && (listing.status === "PUBLISHED" || listing.status === "PAUSED");
+        if (listing.status !== "EXPIRED" && !timeExpired) {
+          throw new ApplicationError("INVALID_INPUT", "Only an expired listing can be renewed");
+        }
+        if (timeExpired) transitionFrom = "EXPIRED";
+        status = "DRAFT";
+        actionName = "LISTING_RENEWED";
+        data = {
+          status,
+          publishedAt: null,
+          expiresAt: null,
+          lastConfirmedAvailableAt: null,
+          soldAt: null,
+        };
+      } else if (action === "pause") {
+        if (listing.status !== "PUBLISHED" || listing.isExpired) {
+          throw new ApplicationError("INVALID_INPUT", "Only a non-expired published listing can be paused");
+        }
+        status = "PAUSED";
+        actionName = "LISTING_PAUSED";
+        data = { status };
+      } else if (action === "confirm-availability") {
+        if (!["PUBLISHED", "PAUSED"].includes(listing.status) || listing.isExpired) {
+          throw new ApplicationError(
+            "INVALID_INPUT",
+            "Only a non-expired published or paused listing can be confirmed",
+          );
+        }
+        status = "PUBLISHED";
+        actionName = "LISTING_AVAILABILITY_CONFIRMED";
+        data = { status, lastConfirmedAvailableAt: new Date() };
+      } else {
+        if (!["PUBLISHED", "PAUSED"].includes(listing.status) || listing.isExpired) {
+          throw new ApplicationError("INVALID_INPUT", "Only a non-expired published or paused listing can be closed");
+        }
+        if (action === "mark-sold") {
+          if (listing.purpose !== "SALE") {
+            throw new ApplicationError("INVALID_INPUT", "Only a sale listing can be marked sold");
+          }
+          status = "SOLD";
+          actionName = "LISTING_MARKED_SOLD";
+          data = { status, soldAt: new Date() };
+        } else if (action === "mark-rented") {
+          if (listing.purpose !== "RENT" && listing.purpose !== "PG") {
+            throw new ApplicationError("INVALID_INPUT", "Only a rental or PG listing can be marked rented");
+          }
+          status = "RENTED";
+          actionName = "LISTING_MARKED_RENTED";
+          data = { status };
+        } else {
+          if (listing.purpose !== "LEASE") {
+            throw new ApplicationError("INVALID_INPUT", "Only a lease listing can be marked leased");
+          }
+          status = "LEASED";
+          actionName = "LISTING_MARKED_LEASED";
+          data = { status };
+        }
+      }
+
+      const updated = await transaction.listing.update({
+        where: { id },
+        data,
+        select: {
+          id: true,
+          status: true,
+          expiresAt: true,
+          lastConfirmedAvailableAt: true,
+          updatedAt: true,
+        },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: actionName,
+          entityType: "LISTING",
+          entityId: id,
+          metadata: { from: transitionFrom, to: status },
+        },
+      });
+      return { ...updated, status };
     });
   }
 
@@ -388,7 +579,9 @@ export class PrismaListingPublicationRepository {
         RETURNING listing."id", listing."status", listing."updated_at" AS "reviewedAt"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing not found or not available for review");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing not found or not available for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -450,7 +643,7 @@ export class PrismaListingPublicationRepository {
       },
       select: publicListingSelect,
     });
-    if (!row) throw new NotFoundException("Listing not found");
+    if (!row) throw new ApplicationError("NOT_FOUND", "Listing not found");
     return row;
   }
 }

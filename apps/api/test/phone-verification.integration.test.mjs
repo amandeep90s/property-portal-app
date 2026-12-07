@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { ConflictException, HttpException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
 import { PrismaPhoneVerificationRepository } from "@/auth/repositories/prisma-phone-verification.repository.js";
 
@@ -43,7 +42,7 @@ databaseTest(
           expect(stored.whatsappOptInVersion).toBe("whatsapp-phone-verification-v1");
           await expect(
             repository.createRequest(secondUser, randomUUID(), phone, "111111", key),
-          ).rejects.toBeInstanceOf(HttpException);
+          ).rejects.toMatchObject({ code: "CONFLICT" });
           await expect(
             repository.verifyRequest(secondUser, firstRequest, "123456", key),
           ).resolves.toBe("invalid");
@@ -76,10 +75,10 @@ databaseTest(
           expect(consumed.codeHash).toBeNull();
           await expect(
             repository.verifyRequest(firstUser, secondRequest, "654321", key),
-          ).rejects.toBeInstanceOf(ConflictException);
+          ).rejects.toMatchObject({ code: "CONFLICT" });
           await expect(
             repository.createRequest(firstUser, randomUUID(), secondPhone, "111111", key),
-          ).rejects.toBeInstanceOf(ConflictException);
+          ).rejects.toMatchObject({ code: "CONFLICT" });
           const audit = await tx.auditLog.findFirstOrThrow({
             where: { actorUserId: firstUser, action: "PHONE_VERIFIED" },
           });
@@ -131,10 +130,10 @@ databaseTest(
           }
           await expect(
             repository.createRequest(thirdUser, randomUUID(), "+919876543212", "444444", key),
-          ).rejects.toMatchObject({ status: 429 });
+          ).rejects.toMatchObject({ code: "RATE_LIMITED" });
           await expect(
             repository.createRequest(fourthUser, randomUUID(), "+919876543213", "444444", key),
-          ).rejects.toMatchObject({ status: 429 });
+          ).rejects.toMatchObject({ code: "RATE_LIMITED" });
           throw rollback;
         },
         { timeout: 30_000 },

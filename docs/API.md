@@ -29,10 +29,18 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 - **Listing drafts:** `POST /listings/drafts`; `GET /listings/drafts` and
   `/listings/drafts/:id`; `PATCH /listings/drafts/:id`; `DELETE
 /listings/drafts/:id`; `GET` and `PATCH /listings/drafts/:id/details`.
+- **Listing images:** `POST` and `GET /listings/drafts/:id/images`,
+  `DELETE /listings/drafts/:id/images/:imageId`,
+  `POST /listings/drafts/:id/images/:imageId/cover`,
+  `GET /listings/:slug/images`, `GET /admin/listings/:id/images`.
 - **Listing authority:** `POST /listings/drafts/:id/authority`,
   `GET /seller/listing-authorizations`.
 - **Public listings:** `GET /listings`, `GET /listings/:slug`;
   `POST /listings/drafts/:id/submit`.
+- **Seller listing lifecycle:** `POST /listings/:id/renew`,
+  `/listings/:id/mark-sold`, `/listings/:id/mark-rented`,
+  `/listings/:id/mark-leased`, `/listings/:id/pause` and
+  `/listings/:id/confirm-availability`.
 - **Admin access and dashboard:** `GET /admin/access/me`,
   `GET /admin/dashboard`.
 - **Admin users:** `GET /admin/users`,
@@ -52,6 +60,72 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 - **Admin listing moderation:** `GET /admin/listings`,
   `GET /admin/listings/:id`, `POST /admin/listings/:id/start-review`,
   `/approve` and `/reject`.
+- **Admin reports and reviews:** `GET /admin/reports`,
+  `POST /admin/reports/:id/resolve`, `GET /admin/reviews` and
+  `PATCH /admin/reviews/:id/status`.
+- **Customer duplicate reports:** `POST /listings/:id/duplicate-reports`.
+- **Duplicate review and appeals:** `GET /admin/listing-duplicate-candidates`,
+  `POST /admin/listing-duplicate-candidates/:id/start-review` and `/resolve`;
+  `GET /admin/listing-duplicate-appeals`, `POST /admin/listing-duplicate-appeals/:id/resolve`;
+  `GET /seller/listing-duplicate-decisions`, `GET /seller/listing-duplicate-appeals`
+  and `POST /listings/:id/duplicate-appeals`.
+
+## Required API implementation status by role
+
+This inventory covers the MVP/P0 requirements and API workflows that are
+launch-gated by the PRD. Status reflects implemented API behavior, not just
+database models or planned endpoint names. Paths are relative to `/api/v1`.
+Paths marked **proposed** are from the PRD's illustrative endpoint list and
+are not implemented API contracts yet.
+
+| Role                   | Required capability / endpoints                                                                                                                                                                                                                   | Status                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitor                | Browse listings: `GET /listings`, `GET /listings/:slug`                                                                                                                                                                                           | Implemented                                                                                                                                                                         |
+| Visitor                | Read catalogs and public seller profile: `GET /property-types`, `GET /localities`, `GET /profiles/:username`                                                                                                                                      | Implemented                                                                                                                                                                         |
+| Visitor                | View public listing gallery: `GET /listings/:slug/images`                                                                                                                                                                                         | Implemented; requires listing-image storage configuration                                                                                                                           |
+| Customer / any account | Register, verify/resend email, login, refresh/logout, reset/forgot password: `/auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | Implemented                                                                                                                                                                         |
+| Customer / any account | Read/update own profile and enable seller/provider capabilities: `GET /profiles/me`, `PUT/PATCH /profiles/me`, `POST /profiles/me/capabilities`                                                                                                   | Implemented                                                                                                                                                                         |
+| Customer               | Submit a consented enquiry and reveal seller contact: `POST /listings/:slug/enquiries`                                                                                                                                                            | Implemented                                                                                                                                                                         |
+| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                            | Implemented; WhatsApp provider configuration and launch gates apply                                                                                                                 |
+| Owner / dealer         | Create/read/update/soft-delete listing drafts and manage property details: `/listings/drafts` and `/listings/drafts/:id` (including `/details`)                                                                                                   | Implemented                                                                                                                                                                         |
+| Owner / dealer         | Upload, list, delete, choose cover, and view eligible listing images: `/listings/drafts/:id/images` and `/listings/:slug/images`                                                                                                                  | Implemented; S3 configuration required                                                                                                                                              |
+| Owner / dealer         | Submit verification drafts and documents, check status: `GET /verifications/me`, `POST /verifications/drafts`, `POST /verifications/:id/documents`, `POST /verifications/:id/submit`                                                              | Partially implemented; synthetic-data-only, disabled by default, and approval is gated                                                                                              |
+| Owner / dealer         | Submit listing-authority evidence and view own submissions: `POST /listings/drafts/:id/authority`, `GET /seller/listing-authorizations`                                                                                                           | Partially implemented; synthetic-data-only and production evidence controls remain gated                                                                                            |
+| Owner / dealer         | Submit a listing for moderation: `POST /listings/drafts/:id/submit`                                                                                                                                                                               | Implemented; requires verified phone/identity, approved authority evidence, and images                                                                                              |
+| Owner / dealer         | Pause, confirm availability, renew, or close a listing as sold/rented/leased: `/listings/:id/pause`, `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented`, `/mark-leased`                                                              | Implemented                                                                                                                                                                         |
+| Owner / dealer         | View and update enquiry response status: `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`                                                                                                                                            | Implemented                                                                                                                                                                         |
+| Owner / dealer         | Receive an email notification when an enquiry is submitted                                                                                                                                                                                        | Implemented through the transactional outbox and worker; Resend configuration is required                                                                                           |
+| Owner / dealer         | Appeal a duplicate-listing decision: `POST /listings/:id/duplicate-appeals` and seller decision/appeal lists                                                                                                                                      | Source implemented; migration, build and PostgreSQL/API validation required                                                                                                         |
+| Admin                  | MFA login and inspect own grants: `POST /auth/admin/login`, `GET /admin/access/me`                                                                                                                                                                | Implemented                                                                                                                                                                         |
+| Admin                  | Dashboard and basic marketplace metrics: `GET /admin/dashboard`                                                                                                                                                                                   | Partially implemented; scoped verification, listing and enquiry counts and global user totals are in source; valid-enquiry, active-inventory and other analytics remain outstanding |
+| Admin                  | List users and suspend/reactivate accounts: `GET /admin/users`, `PATCH /admin/users/:id/status`                                                                                                                                                   | Implemented; apply the documented session-version migration before enabling status changes                                                                                          |
+| Admin                  | Manage property types and localities: `GET/POST /admin/property-types`, `PATCH /admin/property-types/:id`, `GET/POST /admin/localities`, `PATCH /admin/localities/:id`                                                                            | Implemented                                                                                                                                                                         |
+| Admin                  | Review identity/business verification, access evidence, start/reject review: `/admin/verifications` and `/admin/verifications/:id/...`                                                                                                            | Partially implemented; evidence workflow is synthetic-only and gated                                                                                                                |
+| Admin                  | Approve seller verification: `POST /admin/verifications/:id/approve`                                                                                                                                                                              | Present but deliberately returns `503`; legal/privacy and evidence-review prerequisites remain unmet                                                                                |
+| Admin                  | Review listing-authority evidence: `/admin/listing-authorizations` and `/admin/listing-authorizations/:id/...`                                                                                                                                    | Partially implemented; production evidence workflow remains gated                                                                                                                   |
+| Admin                  | Review listing images and moderate listings: `/admin/listings` and `/admin/listings/:id/...`                                                                                                                                                      | Implemented                                                                                                                                                                         |
+| Admin                  | Resolve duplicate candidates and seller appeals: `/admin/listing-duplicate-candidates` and `/admin/listing-duplicate-appeals`                                                                                                                     | Source implemented for existing candidates; candidate generation, migration and PostgreSQL/API validation remain outstanding                                                        |
+| Customer / visitor     | Report a suspected duplicate: `POST /listings/:id/duplicate-reports`                                                                                                                                                                              | Implemented; optional authentication, published-listing eligibility, and per-IP throttling apply                                                                                    |
+| Admin                  | Resolve safety/content reports: `GET /admin/reports`, `POST /admin/reports/:id/resolve`                                                                                                                                                           | Source implemented; PostgreSQL/API validation remains outstanding                                                                                                                   |
+| Customer / any account | Submit and track privacy requests: **proposed** `POST /privacy-requests`, `GET /privacy-requests/me`                                                                                                                                              | Not implemented; required before completing the PRD's privacy-request and consent-withdrawal workflows                                                                              |
+| Admin                  | Review and update privacy requests: **proposed** `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`                                                                                                                               | Not implemented                                                                                                                                                                     |
+| Admin                  | Query/export audit history                                                                                                                                                                                                                        | Audit records are written for documented sensitive operations; an admin audit-log query API is not implemented or specified                                                         |
+| System / seller        | Persist and deliver enquiry notifications (email initially)                                                                                                                                                                                       | Implemented as a background workflow, not an HTTP endpoint                                                                                                                          |
+
+### Planned APIs outside MVP/P0
+
+The PRD marks these as P1 or Phase 2, so they are not MVP completion blockers.
+They are listed here for visibility; none are implemented as API routes today.
+
+| Role                        | Planned endpoints                                                                                                                                           | Status                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Customer                    | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                             | Not implemented (P1)                                                                        |
+| Customer                    | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                        | Not implemented (P1)                                                                        |
+| Customer / owner / dealer   | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`                               | Not implemented (P1)                                                                        |
+| Customer                    | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                 | Not implemented (P1)                                                                        |
+| Admin                       | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                  | Source implemented (P1); review submission and PostgreSQL/API validation remain outstanding |
+| Service provider / customer | Provider services: `GET /services`, `GET /services/:slug`, `POST /services`, `PATCH /services/:id`, `DELETE /services/:id`                                  | Not implemented (P1)                                                                        |
+| Seller / admin              | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund` | Not implemented (Phase 2; subject to founder approval)                                      |
 
 ## Response conventions
 
@@ -212,11 +286,17 @@ serialization is required.
 #### Dashboard and user support
 
 `GET /admin/dashboard` requires an active admin MFA session. It returns
-permission- and location-scoped counts for verification queues and listings.
-A result is `null` if the caller lacks that permission; an authorized scope
-with no records returns zero counts. Listing counts are status counts, not the
-PRD's active inventory metric. Dashboard reads are audited; user totals,
-enquiry metrics and other analytics are not included.
+permission- and location-scoped counts for verification queues, listings and
+enquiries. `users.total` counts non-deleted, non-admin users and requires a
+GLOBAL `USER_SUPPORT` grant. `enquiries.total`, `enquiries.spam` and
+`enquiries.contactRevealed` require `LISTING_MODERATION` and are scoped by the
+associated listing's city, including enquiries on deleted listings. These are
+all-time counts; spam is the current seller response status, and counts are not
+deduplicated or filtered by publication status. They do not measure the PRD's
+valid enquiries. A result is `null` if the caller lacks that permission; an
+authorized scope with no records returns zero counts. Listing counts are
+status counts, not the PRD's active inventory metric. Dashboard reads are
+audited. Other analytics remain outstanding.
 
 `GET /admin/users` lists non-deleted, non-admin users. `page` and `pageSize`
 default to 1 and 20; page size is at most 50. `PATCH /admin/users/:id/status`
@@ -225,6 +305,80 @@ routes require a GLOBAL `USER_SUPPORT` grant. A status change increments the
 session version and revokes refresh tokens transactionally. Apply the
 session-version migration and deploy updated authentication code to every API
 instance before enabling status changes.
+
+#### Reports and review moderation
+
+`GET /admin/reports` and `GET /admin/reviews` accept an optional `status`,
+`page` (1–10,000, default 1) and `pageSize` (1–50, default 20). Both return
+paginated records and require an active admin MFA session. An active
+`LISTING_MODERATION` grant is evaluated against the associated listing's
+city for listing reports and listing-context reviews, including reports of
+those reviews. User/service targets, missing targets and non-listing reviews
+require a GLOBAL grant. Reports filed by the caller or concerning the caller,
+and reviews authored by or about the caller, are excluded. Queue reads with
+no applicable grant return an empty list. Reads are audited.
+
+`POST /admin/reports/:id/resolve` accepts `status` (`RESOLVED` or
+`DISMISSED`) and a non-empty `reason` (maximum 500 characters). An `OPEN` or
+`UNDER_REVIEW` report is closed with reviewer and timestamp; its target is not
+automatically changed. `PATCH /admin/reviews/:id/status` accepts `status`
+(`APPROVED`, `REJECTED` or `HIDDEN`) and the same required reason. Allowed
+transitions are pending to approved/rejected, approved to hidden, hidden to
+approved/rejected, and rejected to approved. Changes and reasons are audited
+transactionally. Missing, out-of-scope, conflicting, already-finalized or
+invalid-transition records return 404.
+
+`POST /listings/:id/duplicate-reports` accepts an optional trimmed description
+(up to 2,000 characters) and does not require authentication. When a valid
+access token is supplied, the report is associated with that user. The route
+only accepts currently published, unexpired listings with active sellers,
+rejects reports by the listing owner, and is throttled to five submissions per
+minute per IP. It creates an open `DUPLICATE_LISTING` report and a corresponding
+audit record in one transaction. The response contains the report ID, `OPEN`
+status and creation time. Review submission and public review reads remain
+unimplemented.
+
+#### Duplicate review and seller appeals
+
+The routes below require the duplicate-appeals database migration and a
+regenerated Prisma client. They review **existing** candidate rows; no
+candidate detection or generation is implemented. Scores never cause
+automatic rejection. `GET /admin/listing-duplicate-candidates` returns the
+matched-signal summaries and accepts `page`, `pageSize` and optional `status`;
+both listings must fall within the moderator's active `LISTING_MODERATION`
+grants. An active admin MFA session is required. Candidates involving the
+moderator's own listings are excluded. Soft-deleted counterparts remain
+visible to authorized reviewers so existing appeals can be handled, but
+cannot be used to start review or confirm a duplicate.
+
+`POST /admin/listing-duplicate-candidates/:id/start-review` accepts
+`listingId` and a required `reason` and moves a published listing in a pending
+pair to `PENDING_REVIEW`. `POST /admin/listing-duplicate-candidates/:id/resolve`
+accepts `status` and `reason`; `DUPLICATE` also requires the pair's
+`listingId`, which must already be `PENDING_REVIEW` or `UNDER_REVIEW` and is
+then rejected. `NOT_DUPLICATE` and `AUTHORIZED_CO_LISTING` leave listing
+statuses unchanged. Publication approval rejects listings with any unresolved
+candidate whose other listing is not deleted, regardless of score. Rejected listings, enquiries and audit history
+are preserved.
+
+An active owner/dealer can use `GET /seller/listing-duplicate-decisions` to
+find candidate IDs for their own rejected listings and submit
+`POST /listings/:id/duplicate-appeals` with `candidateId` and `reason`. Only
+one appeal per candidate can be pending. `GET /seller/listing-duplicate-appeals`
+shows the seller's appeals and outcomes. Seller responses contain a generic
+duplicate reason; private moderator notes and the other seller's information
+are not returned.
+
+Moderators can use `GET /admin/listing-duplicate-appeals` and
+`POST /admin/listing-duplicate-appeals/:id/resolve`. The latter accepts
+`status` (`UPHELD` or `OVERTURNED`) and `reason`; an overturn additionally
+requires `outcome` (`NOT_DUPLICATE` or `AUTHORIZED_CO_LISTING`). An upheld
+decision leaves the listing rejected; an overturned one returns it to
+`PENDING_REVIEW` for normal approval, not automatic publication. Lists use
+page 1–10,000 and page size 1–50, defaulting to 1 and 20. Reasons are trimmed
+and limited to 500 characters. Missing, out-of-scope, ineligible or already
+resolved resources return 404. Reads and changes are transactionally audited.
+Automatic duplicate-candidate creation remains outstanding.
 
 #### Verification review
 
@@ -518,6 +672,44 @@ confirmation remain future work.
 
 ## Listing submission, moderation and discovery
 
+### Listing images
+
+Image storage is disabled by default. Configure `LISTING_IMAGES_ENABLED=true`,
+`LISTING_IMAGES_BUCKET` and `LISTING_IMAGES_REGION` and provide AWS credentials
+through the SDK credential chain. Use a dedicated S3 bucket with all four
+bucket-level Block Public Access settings enabled; do not share it with private
+verification documents. Grant `s3:GetBucketPublicAccessBlock` on the bucket
+and `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` only on the
+`listing-images/` prefix. Enforce private access and encryption in bucket and
+IAM policies as well; the API cannot rule out every access-point or IAM policy.
+Keep the configured bucket stable while referenced images exist.
+
+An authenticated, email-verified owner or dealer can upload, list and delete
+images or select a cover on an owned, non-deleted draft. Uploads accept one
+JPEG, PNG or WebP of at most 5 MiB, with a maximum of 20 images per listing.
+The API decodes and re-encodes the image as JPEG, strips metadata, and scales it
+to at most 2048 pixels per side. These bounded uploads pass through the API;
+large direct-to-S3 uploads and additional image variants are not implemented.
+The first image becomes the cover; deleting it selects the next image.
+
+Reviewers with the applicable listing-moderation grant can list images of
+pending or under-review listings. The public gallery is available only for
+currently published, unexpired listings owned by an active seller. Gallery
+responses contain 60-second signed URLs rather than separate storage-key
+fields; the URL itself contains the opaque object key. Signed URLs are bearer
+credentials and remain usable until expiry even if access is revoked; do not
+log or share them. Image writes and reviewer gallery reads are audited.
+Account-level quotas, malware scanning, gallery UI and image reordering are not
+implemented. The existing per-IP throttle uses process-local memory.
+
+S3 and PostgreSQL are not one transaction. Failed writes attempt cleanup;
+ambiguous commits and cleanup failures are logged for reconciliation. A delete
+commits the database change before object cleanup; a cleanup failure returns
+503 and requires operator reconciliation. Soft-deleting a draft does not
+delete its image objects. Do not configure lifecycle deletion of referenced
+objects. Validate access policies and these workflows on a configured
+environment before using real images.
+
 ### Seller submission
 
 `POST /listings/drafts/:id/submit` requires an active, email-verified owner or
@@ -530,9 +722,7 @@ array without changing the draft. Success changes DRAFT to `PENDING_REVIEW`
 and writes an audit record in the same transaction.
 
 The separate synthetic-only listing-authority submission and review flow is
-documented above. Listing image upload is not implemented; a photo record must
-be provisioned through an approved development fixture for a draft to pass the
-photo gate. Real authority documents remain disabled until privacy/legal
+documented above. Real authority documents remain disabled until privacy/legal
 approval. Admin approval cannot bypass seller verification, authority evidence
 or image requirements.
 
@@ -555,8 +745,33 @@ global grants cover all cities.
 
 Queue and detail reads and decisions are audited. Queue responses contain
 summary fields; only the scoped review-detail route includes the exact address.
-Image upload and review access URLs are not implemented. Rejected listing
-editing and resubmission are not included.
+Rejected listing editing and resubmission are not included.
+
+### Seller listing lifecycle
+
+The seller lifecycle routes require an active, email-verified owner or dealer
+session and the listing owner. Each successful transition and availability
+confirmation is recorded in the same transaction as the listing update.
+
+- `POST /listings/:id/mark-sold` closes a non-expired sale listing.
+- `POST /listings/:id/mark-rented` closes a non-expired rental or PG listing.
+- `POST /listings/:id/mark-leased` closes a non-expired lease listing.
+- `POST /listings/:id/pause` moves a published listing to `PAUSED`.
+- `POST /listings/:id/confirm-availability` updates
+  `lastConfirmedAvailableAt`; it also resumes a paused listing to `PUBLISHED`.
+- `POST /listings/:id/renew` moves an expired listing to `DRAFT`, clears its
+  previous publication/expiry/availability dates and requires it to be
+  submitted and moderated again. A listing whose expiry timestamp has passed
+  can be renewed before the background expiry scan runs.
+
+The API reads `LISTING_LIFETIME_DAYS` from `apps/.env` or its process
+environment. It must be an integer from 60 through 90; the default is 90 days.
+Admin approval sets the listing expiry and initial availability confirmation
+timestamps. The worker changes expired `PUBLISHED` or `PAUSED` listings to
+`EXPIRED` and records an audit event. It scans every 60 seconds by default;
+`LISTING_EXPIRY_POLL_INTERVAL_MS` adjusts the interval (minimum 1 second).
+Pre-expiry reminders and configurable availability-reconfirmation cadence
+remain unimplemented.
 
 ### Public discovery
 
@@ -567,9 +782,44 @@ editing and resubmission are not included.
 
 Public reads omit seller contact information, exact address, location
 coordinates and private evidence. Listings that are not PUBLISHED, are
-deleted or expired, or belong to an inactive seller are excluded. Image
-delivery, richer listing details, saved search and enquiry workflows remain
+deleted or expired, or belong to an inactive seller are excluded. The
+customer-facing discovery UI, saved search and viewing-request workflows remain
 separate work.
+
+### Enquiries and contact reveal
+
+- `POST /listings/:slug/enquiries` accepts a customer's name, E.164 phone,
+  optional email/message, `consent: true`, and the version identifier of the
+  contact-consent notice shown to them. `marketingOptIn` is separate and
+  defaults to `false`. Authentication is optional; authenticated customers are
+  associated with their account.
+- The API records the enquiry, consent timestamp/version, marketing choice and
+  contact-reveal timestamp in one transaction, then returns the seller's
+  verified phone number, display name and WhatsApp link. Contact data is not
+  returned before the enquiry and consent are stored. The listing must still be
+  published and unexpired, and its seller must be active with a verified
+  E.164 phone number. Customers cannot enquire about their own listing.
+- The route is throttled to five submissions per minute per IP using the
+  existing process-local throttle. This is not a substitute for shared
+  multi-instance rate limiting, phone-based abuse controls or CAPTCHA.
+- `GET /seller/enquiries` returns the authenticated owner's/dealer's
+  paginated enquiries and customer contact details. `PATCH
+/seller/enquiries/:id/status` lets that seller set `CONTACTED`,
+  `VIEWING_ARRANGED`, `CLOSED` or `SPAM`. Both endpoints are scoped to the
+  current seller; viewing lead details and status changes are audited.
+- Enquiry creation also persists an `ENQUIRY_RECEIVED` email notification and
+  its outbox event in the same database transaction. The worker sends a
+  minimal email containing the public listing title only; customer contact
+  details and message text are not included. Failed deliveries are retried by
+  the outbox/pg-boss workflow. Resend uses the notification ID as an
+  idempotency key, and notification status is recorded as `SENT` or `FAILED`.
+- Enquiry and seller lead responses use `Cache-Control: no-store`; audit
+  metadata does not contain customer contact details or message text.
+
+Duplicate-enquiry suppression, phone-based throttling, CAPTCHA, saved
+enquiries and customer-facing UI are not implemented. Consent copy/version
+approval, retention and deletion policy, and real-data launch gates still
+require legal/privacy review.
 
 ## Testing and release notes
 
@@ -582,7 +832,9 @@ them. Do not run these tests against production or shared data.
 Verification-document tests use `ADMIN_AUTH_INTEGRATION_DATABASE_URL` for
 database integration. Phone verification tests use
 `PHONE_OTP_INTEGRATION_DATABASE_URL`; listing-draft tests use
-`LISTING_DRAFT_INTEGRATION_DATABASE_URL`. Admin scope and session tests use
+`LISTING_DRAFT_INTEGRATION_DATABASE_URL`; listing-lifecycle tests use
+`LISTING_LIFECYCLE_INTEGRATION_DATABASE_URL`; enquiry tests use
+`ENQUIRY_INTEGRATION_DATABASE_URL`. Admin scope and session tests use
 `ADMIN_AUTH_INTEGRATION_DATABASE_URL`. Database fixtures and transaction
 behavior differ by suite; verify the test source before running against any
 non-disposable database.

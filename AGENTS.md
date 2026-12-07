@@ -38,10 +38,12 @@ commands to install or update dependencies in this repository.
 - Add or update focused API tests for changed behavior, including authorization
   and validation cases when relevant. Update `docs/API.md` when public behavior
   or contracts change.
-- After implementing a new feature, add a corresponding completion to
-  `docs/ARCHITECTURE.md` describing the feature's domain behavior, API endpoints,
-  and any new database tables or relationships. Also update the `docs/PRD.md` with
-  a status describes the feature's business value and user-facing behavior.
+- After implementing a new feature, update the relevant
+  `docs/features/*.md` file with its business value and user-facing
+  requirements/status. Keep `docs/PRD.md` as a concise scope index. Update
+  `docs/ARCHITECTURE.md` with implemented domain behavior, endpoints and new
+  database relationships; update `docs/API.md` and `docs/DATABASE.md` when
+  their contracts or models change.
 
 ### Web app
 

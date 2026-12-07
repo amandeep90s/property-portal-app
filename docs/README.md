@@ -1,0 +1,29 @@
+# Product documentation
+
+Start with the [PRD](./PRD.md) for product goals, scope, priorities and links to
+feature requirements.
+
+## Feature requirements
+
+- [Accounts and trust](./features/accounts-and-trust.md) — roles, onboarding,
+  verification and access controls.
+- [Listings and discovery](./features/listings-and-discovery.md) — listing
+  lifecycle, property details, moderation, search and freshness.
+- [Enquiries and privacy](./features/enquiries-and-privacy.md) — contact reveal,
+  seller leads, consent and privacy requests.
+- [Services and growth](./features/services-and-growth.md) — provider directory,
+  reviews and pilot measures.
+- [Payments and subscriptions](./features/payments-and-subscriptions.md) —
+  post-pilot plans, promotions, checkout, refunds and payment controls.
+- [Launch readiness](./launch-readiness.md) — release gates, open decisions and
+  pilot/enterprise operational targets.
+
+## Current implementation references
+
+- [Architecture](./ARCHITECTURE.md) — current system boundaries and workflows.
+- [API](./API.md) — implemented API contracts and implementation status.
+- [Database](./DATABASE.md) — current data model and migration guidance.
+
+Feature documents define product intent; implementation references describe
+what exists today. A schema model or planned endpoint is not proof that a
+user-facing workflow is complete.

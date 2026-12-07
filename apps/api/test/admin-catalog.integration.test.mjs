@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { ConflictException, ForbiddenException, NotFoundException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminCatalogRepository } from "@/admin/repositories/prisma-admin-catalog.repository.js";
 
@@ -69,9 +68,9 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
         }
         throw new Error("Catalog exceeded pagination limit");
       };
-      await expect(repository.createPropertyType(principal, propertyType)).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(repository.createPropertyType(principal, propertyType)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(repository.createLocality(principal, { ...locality, cityName: "Amritsar" }))
-        .rejects.toBeInstanceOf(ForbiddenException);
+        .rejects.toMatchObject({ code: "FORBIDDEN" });
       const createdLocality = await repository.createLocality(principal, locality);
       const otherCityId = randomUUID();
       await tx.locality.create({
@@ -82,12 +81,12 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
           slug: `test-${randomUUID()}`,
         },
       });
-      await expect(repository.createLocality(principal, locality)).rejects.toBeInstanceOf(ConflictException);
+      await expect(repository.createLocality(principal, locality)).rejects.toMatchObject({ code: "CONFLICT" });
       const visibleLocalities = await allPages((query) => repository.listLocalities(principal, query));
       expect(visibleLocalities.map((row) => row.id)).toContain(createdLocality.id);
       expect(visibleLocalities.map((row) => row.id)).not.toContain(otherCityId);
       await expect(repository.updateLocality(principal, otherCityId, { name: "Out of scope" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       const editedLocality = await repository.updateLocality(principal, createdLocality.id, {
         aliases: ["Revised"], postalCode: "145001", isActive: false,
       });
@@ -124,7 +123,7 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
       await expect(failingRepository.createPropertyType(principal, { ...propertyType, slug: failedSlug }))
         .rejects.toBe(auditError);
       expect(await tx.propertyType.findUnique({ where: { slug: failedSlug } })).toBeNull();
-      await expect(repository.createPropertyType(principal, propertyType)).rejects.toBeInstanceOf(ConflictException);
+      await expect(repository.createPropertyType(principal, propertyType)).rejects.toMatchObject({ code: "CONFLICT" });
       expect((await allPages((query) => repository.listPropertyTypes(principal, query)))
         .map((row) => row.id)).toContain(createdType.id);
       await tx.$executeRaw`
@@ -137,7 +136,7 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
       await expect(repository.updatePropertyType(principal, createdType.id, {
         name: "Must roll back", purposes: ["RENT"],
       }))
-        .rejects.toBeInstanceOf(ConflictException);
+        .rejects.toMatchObject({ code: "CONFLICT" });
       expect((await tx.propertyType.findUniqueOrThrow({ where: { id: createdType.id } })).name)
         .toBe("Synthetic");
       expect((await tx.propertyTypePurpose.findMany({ where: { propertyTypeId: createdType.id } })))
@@ -157,9 +156,9 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
         WHERE "user_id" = ${adminId}::uuid AND "permission" = 'CONFIGURATION'
       `;
       await expect(repository.updateLocality(principal, createdLocality.id, { name: "No access" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       await expect(repository.updatePropertyType(principal, createdType.id, { isActive: true }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(await repository.listPropertyTypes(principal, { page: 1, pageSize: 50 })).toEqual([]);
       await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = NULL WHERE "id" = ${cityGrantId}::uuid
@@ -168,7 +167,7 @@ databaseTest("enforces scoped catalog permissions and transactional updates", as
         UPDATE "refresh_tokens" SET "revoked_at" = statement_timestamp() WHERE "id" = ${sessionId}::uuid
       `;
       await expect(repository.createLocality(principal, { ...locality, slug: `test-${randomUUID()}` }))
-        .rejects.toBeInstanceOf(ForbiddenException);
+        .rejects.toMatchObject({ code: "FORBIDDEN" });
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

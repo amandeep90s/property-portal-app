@@ -1,12 +1,6 @@
-import {
-  ConflictException,
-  Injectable,
-  Logger,
-  NotFoundException,
-  ServiceUnavailableException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Prisma, type VerificationDocumentType, type VerificationType } from "@repo/db";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
@@ -52,14 +46,14 @@ export class PrismaVerificationDocumentsRepository {
         FOR UPDATE
       `;
       if (!users[0]) {
-        throw new UnauthorizedException("Access session is invalid or expired");
+        throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
       }
       const existing = await transaction.userVerification.findFirst({
         where: { userId, verificationType, status: "NOT_SUBMITTED" },
         select: { id: true },
       });
       if (existing) {
-        throw new ConflictException("A draft already exists for this verification type");
+        throw new ApplicationError("CONFLICT", "A draft already exists for this verification type");
       }
       return transaction.userVerification.create({
         data: { userId, verificationType, status: "NOT_SUBMITTED" },
@@ -98,10 +92,10 @@ export class PrismaVerificationDocumentsRepository {
         `;
           const verification = rows[0];
           if (!verification) {
-            throw new NotFoundException("Verification draft not found");
+            throw new ApplicationError("NOT_FOUND", "Verification draft not found");
           }
           if (!allowedDocumentTypes[verification.verificationType].includes(document.documentType)) {
-            throw new ConflictException("Document type does not match the verification type");
+            throw new ApplicationError("CONFLICT", "Document type does not match the verification type");
           }
           const existing = await transaction.verificationDocument.findMany({
             where: { verificationId, supersededAt: null },
@@ -143,7 +137,7 @@ export class PrismaVerificationDocumentsRepository {
               await cleanup();
             } catch {
               this.logger.error(`Document upload cleanup failed for storage key ${document.key}`);
-              throw new ServiceUnavailableException("Document upload cleanup requires operator attention");
+              throw new ApplicationError("SERVICE_UNAVAILABLE", "Document upload cleanup requires operator attention");
             }
             throw error;
           }
@@ -180,7 +174,7 @@ export class PrismaVerificationDocumentsRepository {
       `;
         const user = users[0];
         if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
-          throw new UnauthorizedException("Access session is invalid or expired");
+          throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
         }
 
         const verifications = await transaction.$queryRaw<
@@ -200,13 +194,13 @@ export class PrismaVerificationDocumentsRepository {
       `;
         const verification = verifications[0];
         if (!verification) {
-          throw new NotFoundException("Verification draft not found");
+          throw new ApplicationError("NOT_FOUND", "Verification draft not found");
         }
         if (verification.countryCode || verification.stateCode || verification.cityName) {
-          throw new ConflictException("This draft already has a submission location");
+          throw new ApplicationError("CONFLICT", "This draft already has a submission location");
         }
         if (!user.phone || !user.phoneVerifiedAt) {
-          throw new ConflictException("Verify your phone number before submitting");
+          throw new ApplicationError("CONFLICT", "Verify your phone number before submitting");
         }
 
         const profiles = await transaction.$queryRaw<{ countryCode: string; stateCode: string; cityName: string }[]>`
@@ -215,11 +209,11 @@ export class PrismaVerificationDocumentsRepository {
       `;
         const profile = profiles[0];
         if (!profile) {
-          throw new ConflictException("Create a profile with a valid location before submitting");
+          throw new ApplicationError("CONFLICT", "Create a profile with a valid location before submitting");
         }
         const location = resolveCatalogLocation(profile.countryCode, profile.stateCode, profile.cityName);
         if (!location) {
-          throw new ConflictException("Select a valid profile country, state and city before submitting");
+          throw new ApplicationError("CONFLICT", "Select a valid profile country, state and city before submitting");
         }
 
         const documents = await transaction.verificationDocument.findMany({
@@ -237,7 +231,7 @@ export class PrismaVerificationDocumentsRepository {
           documents[0].listingAuthorizationId !== null ||
           !allowedDocumentTypes[verification.verificationType].includes(documents[0].documentType)
         ) {
-          throw new ConflictException("Add one matching document before submitting");
+          throw new ApplicationError("CONFLICT", "Add one matching document before submitting");
         }
         const fileSize = Number(documents[0].fileSize);
         if (!Number.isSafeInteger(fileSize) || fileSize <= 0) {
@@ -302,7 +296,7 @@ export class PrismaVerificationDocumentsRepository {
         ORDER BY document."uploaded_at" ASC
       `);
       if (!rows[0]) {
-        throw new NotFoundException("Verification not found or not available for review");
+        throw new ApplicationError("NOT_FOUND", "Verification not found or not available for review");
       }
       const documents: DocumentRow[] = rows.flatMap((row) => {
         if (row.id === null) return [];
@@ -347,7 +341,7 @@ export class PrismaVerificationDocumentsRepository {
           AND ${adminPermissionPredicate(principal, "SELLER_VERIFICATION", verificationCity)}
       `);
       if (!rows[0]) {
-        throw new NotFoundException("Document not found or not available for review");
+        throw new ApplicationError("NOT_FOUND", "Document not found or not available for review");
       }
       await transaction.auditLog.create({
         data: {

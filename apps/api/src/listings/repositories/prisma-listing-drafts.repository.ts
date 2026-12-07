@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import {
   listingDraftInputSchema,
   type ListingDraftInput,
@@ -16,7 +10,7 @@ import {
 import { Prisma } from "@repo/db";
 import { randomUUID } from "node:crypto";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
-import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const draftSelect = {
@@ -71,7 +65,6 @@ const detailsSelect = {
 export type ListingDraftRow = Prisma.ListingGetPayload<{ select: typeof draftSelect }>;
 export type ListingDetailsRow = Prisma.PropertyDetailsGetPayload<{ select: typeof detailsSelect }>;
 type Transaction = Prisma.TransactionClient;
-const validateDraft = new ZodValidationPipe(listingDraftInputSchema);
 
 function draftInput(row: ListingDraftRow): ListingDraftInput {
   return {
@@ -102,7 +95,7 @@ async function lockSeller(transaction: Transaction, userId: string): Promise<voi
     FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
   `;
   if (!users[0] || users[0].status !== "ACTIVE" || !users[0].emailVerifiedAt) {
-    throw new UnauthorizedException("Access session is invalid or expired");
+    throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
   }
   const roles = await transaction.$queryRaw<{ role: string }[]>`
     SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
@@ -111,7 +104,7 @@ async function lockSeller(transaction: Transaction, userId: string): Promise<voi
     roles.some((item) => item.role === "ADMIN") ||
     !roles.some((item) => item.role === "OWNER" || item.role === "DEALER")
   ) {
-    throw new ForbiddenException("An owner or dealer capability is required");
+    throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
   }
 }
 
@@ -121,13 +114,13 @@ async function lockDraft(transaction: Transaction, userId: string, id: string): 
       AND "seller_user_id" = ${userId}::uuid AND "status" = 'DRAFT'
       AND "deleted_at" IS NULL FOR UPDATE
   `;
-  if (!rows[0]) throw new NotFoundException("Listing draft not found");
+  if (!rows[0]) throw new ApplicationError("NOT_FOUND", "Listing draft not found");
 }
 
 async function validateReferences(transaction: Transaction, input: ListingDraftInput) {
   const location = resolveCatalogLocation(input.countryCode, input.stateCode, input.cityName);
   if (!location) {
-    throw new BadRequestException("Select a valid country, state and city");
+    throw new ApplicationError("INVALID_INPUT", "Select a valid country, state and city");
   }
   const types = await transaction.$queryRaw<{ id: string }[]>`
     SELECT "id" FROM "property_types"
@@ -139,7 +132,7 @@ async function validateReferences(transaction: Transaction, input: ListingDraftI
       AND "purpose" = ${input.purpose}::property_purpose FOR SHARE
   `;
   if (!types[0] || !purposes[0]) {
-    throw new BadRequestException("Property type is inactive or does not support this purpose");
+    throw new ApplicationError("INVALID_INPUT", "Property type is inactive or does not support this purpose");
   }
   if (input.localityId) {
     const localities = await transaction.$queryRaw<{ id: string }[]>`
@@ -150,7 +143,7 @@ async function validateReferences(transaction: Transaction, input: ListingDraftI
       FOR SHARE
     `;
     if (!localities[0]) {
-      throw new BadRequestException("Locality is inactive or does not match the selected city");
+      throw new ApplicationError("INVALID_INPUT", "Locality is inactive or does not match the selected city");
     }
   }
   return location;
@@ -201,7 +194,7 @@ export class PrismaListingDraftsRepository {
 
   async listLocalities(query: LocalityQuery) {
     const location = resolveCatalogLocation(query.countryCode, query.stateCode, query.cityName);
-    if (!location) throw new BadRequestException("Select a valid country, state and city");
+    if (!location) throw new ApplicationError("INVALID_INPUT", "Select a valid country, state and city");
     return this.prisma.client.locality.findMany({
       where: {
         countryCode: location.countryCode,
@@ -271,7 +264,7 @@ export class PrismaListingDraftsRepository {
         where: { id, sellerUserId: userId, status: "DRAFT", deletedAt: null },
         select: draftSelect,
       });
-      if (!row) throw new NotFoundException("Listing draft not found");
+      if (!row) throw new ApplicationError("NOT_FOUND", "Listing draft not found");
       return row;
     });
   }
@@ -284,7 +277,18 @@ export class PrismaListingDraftsRepository {
         where: { id },
         select: draftSelect,
       });
-      const input = validateDraft.transform({ ...draftInput(current), ...patch });
+      const parsedInput = listingDraftInputSchema.safeParse({ ...draftInput(current), ...patch });
+      if (!parsedInput.success) {
+        throw new ApplicationError(
+          "INVALID_INPUT",
+          "Validation failed",
+          parsedInput.error.issues.map(({ path, message }) => ({
+            path: path.map(String).join("."),
+            message,
+          })),
+        );
+      }
+      const input = parsedInput.data;
       const location = await validateReferences(transaction, input);
       const row = await transaction.listing.update({
         where: { id },
@@ -345,7 +349,7 @@ export class PrismaListingDraftsRepository {
         where: { id, sellerUserId: userId, status: "DRAFT", deletedAt: null },
         select: { details: { select: detailsSelect } },
       });
-      if (!listing) throw new NotFoundException("Listing draft not found");
+      if (!listing) throw new ApplicationError("NOT_FOUND", "Listing draft not found");
       return listing.details;
     });
   }

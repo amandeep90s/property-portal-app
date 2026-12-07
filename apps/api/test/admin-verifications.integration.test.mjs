@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { NotFoundException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 
@@ -61,18 +60,10 @@ databaseTest(
 
           const queue = await repository.listQueue(principal, 1, 20);
           expect(queue.map((row) => row.id)).toEqual([localId]);
-          await expect(repository.startReview(principal, otherCityId)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
-          await expect(repository.startReview(principal, legacyId)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
-          await expect(repository.startReview(principal, ownId)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
-          await expect(repository.reject(principal, localId, "reason")).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.startReview(principal, otherCityId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.startReview(principal, legacyId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.startReview(principal, ownId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.reject(principal, localId, "reason")).rejects.toMatchObject({ code: "NOT_FOUND" });
 
           await tx.$executeRaw`SAVEPOINT snapshot_change`;
           await expect(tx.$executeRaw`
@@ -81,15 +72,11 @@ databaseTest(
           await tx.$executeRaw`ROLLBACK TO SAVEPOINT snapshot_change`;
 
           expect((await repository.startReview(principal, localId)).status).toBe("UNDER_REVIEW");
-          await expect(repository.startReview(principal, localId)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.startReview(principal, localId)).rejects.toMatchObject({ code: "NOT_FOUND" });
           const rejected = await repository.reject(principal, localId, "Please resubmit");
           expect(rejected.status).toBe("REJECTED");
           expect(rejected.reviewedAt).toBeInstanceOf(Date);
-          await expect(repository.reject(principal, localId, "duplicate")).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.reject(principal, localId, "duplicate")).rejects.toMatchObject({ code: "NOT_FOUND" });
           const stored = await tx.userVerification.findUniqueOrThrow({ where: { id: localId } });
           expect(stored.reviewedById).toBe(adminId);
           expect(stored.rejectionReason).toBe("Please resubmit");
@@ -117,9 +104,7 @@ databaseTest(
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "user_id" = ${adminId}::uuid AND "permission" = 'SELLER_VERIFICATION'
       `;
-          await expect(repository.startReview(principal, otherCityId)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.startReview(principal, otherCityId)).rejects.toMatchObject({ code: "NOT_FOUND" });
           expect(await repository.listQueue(principal, 1, 20)).toEqual([]);
           throw rollback;
         },

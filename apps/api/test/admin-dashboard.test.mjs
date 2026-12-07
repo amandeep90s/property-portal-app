@@ -28,6 +28,10 @@ describe("admin dashboard API", () => {
         verificationUnderReview: 1n,
         listingPendingReview: null,
         listingPublished: null,
+        userTotal: 7n,
+        enquiryTotal: null,
+        enquirySpam: null,
+        enquiryContactRevealed: null,
       }),
     };
     const module = await Test.createTestingModule({
@@ -66,6 +70,8 @@ describe("admin dashboard API", () => {
     expect(response.body).toEqual({
       verificationQueue: { pending: 2, underReview: 1 },
       listings: null,
+      users: { total: 7 },
+      enquiries: null,
     });
   });
 
@@ -75,23 +81,22 @@ describe("admin dashboard API", () => {
       verificationUnderReview: 0n,
       listingPendingReview: null,
       listingPublished: null,
+      userTotal: null,
+      enquiryTotal: null,
+      enquirySpam: null,
+      enquiryContactRevealed: null,
     });
-
-    test("returns available listing counts separately from unavailable verification counts", async () => {
-      repository.getDashboard.mockResolvedValueOnce({
-        verificationPending: null,
-        verificationUnderReview: null,
-        listingPendingReview: 0n,
-        listingPublished: 3n,
-      });
-      const response = await request(app.getHttpServer())
-        .get("/admin/dashboard")
-        .set("Cookie", "property_access=admin")
-        .expect(200);
-      expect(response.body).toEqual({
-        verificationQueue: null,
-        listings: { pendingReview: 0, published: 3 },
-      });
+    await expect(new AdminDashboardService(repository).getDashboard(principal))
+      .rejects.toThrow("Invalid dashboard count");
+    repository.getDashboard.mockResolvedValueOnce({
+      verificationPending: null,
+      verificationUnderReview: null,
+      listingPendingReview: null,
+      listingPublished: null,
+      userTotal: null,
+      enquiryTotal: 1n,
+      enquirySpam: null,
+      enquiryContactRevealed: 1n,
     });
     await expect(new AdminDashboardService(repository).getDashboard(principal))
       .rejects.toThrow("Invalid dashboard count");
@@ -100,9 +105,37 @@ describe("admin dashboard API", () => {
       verificationUnderReview: null,
       listingPendingReview: null,
       listingPublished: null,
+      userTotal: null,
+      enquiryTotal: null,
+      enquirySpam: null,
+      enquiryContactRevealed: null,
     });
     await expect(new AdminDashboardService(repository).getDashboard(principal))
       .rejects.toThrow("Invalid dashboard count");
+  });
+
+  test("returns listing and enquiry metrics independently of user and verification metrics", async () => {
+    repository.getDashboard.mockResolvedValueOnce({
+      verificationPending: null,
+      verificationUnderReview: null,
+      listingPendingReview: 0n,
+      listingPublished: 3n,
+      userTotal: null,
+      enquiryTotal: 4n,
+      enquirySpam: 1n,
+      enquiryContactRevealed: 3n,
+    });
+    const response = await request(app.getHttpServer())
+      .get("/admin/dashboard")
+      .set("Cookie", "property_access=admin")
+      .expect(200);
+    expect(adminDashboardResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(response.body).toEqual({
+      verificationQueue: null,
+      listings: { pendingReview: 0, published: 3 },
+      users: null,
+      enquiries: { total: 4, spam: 1, contactRevealed: 3 },
+    });
   });
 });
 
@@ -114,6 +147,10 @@ test("surfaces dashboard audit failures", async () => {
       verificationUnderReview: 0n,
       listingPendingReview: null,
       listingPublished: null,
+      userTotal: null,
+      enquiryTotal: null,
+      enquirySpam: null,
+      enquiryContactRevealed: null,
     }]),
     auditLog: { create: jest.fn().mockRejectedValue(auditError) },
   };

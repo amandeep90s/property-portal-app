@@ -1,7 +1,8 @@
 # Architecture
 
-This document describes the current implementation. Product goals and planned
-scope are in the [PRD](./PRD.md); the current database model and HTTP contract
+This document describes the current implementation. Product goals and scope
+are summarized in the [PRD](./PRD.md), with detailed requirements in the
+[feature documents](./README.md). The current database model and HTTP contract
 are described in [Database](./DATABASE.md) and [API](./API.md).
 
 ## System overview
@@ -31,7 +32,9 @@ pg-boss queues and invokes registered event handlers. Domain writes can append
 outbox events using the same Prisma transaction, avoiding a split commit
 between a database write and event creation. Delivery is at least once; event
 handlers must be idempotent. Retries use backoff and eventually move jobs to a
-dead-letter queue.
+dead-letter queue. Enquiry creation records a seller email notification and
+outbox event transactionally; the worker sends it through Resend without
+including customer contact details or message text.
 
 ## API composition
 
@@ -41,6 +44,9 @@ uses:
 
 - The global `/api/v1` prefix.
 - A success-envelope interceptor and a Problem Details exception filter.
+- Repositories use typed, transport-neutral application errors for expected
+  domain failures; the global filter maps their codes to HTTP statuses and the
+  existing error response contract.
 - Zod request validation and shared response schemas.
 - Structured request logging with generated request IDs and sensitive-header
   redaction.
@@ -69,9 +75,88 @@ for session and permission details.
 ## Background processing
 
 The worker requires `DATABASE_URL`, polls pending outbox rows and dispatches
-events to pg-boss. Add a handler in `apps/worker/src/handlers.ts` before
-producing a new event type. A missing handler is treated as a failed event and
-is retried; it is not silently discarded.
+events to pg-boss. It also scans published and paused listings for expired
+lifetimes and records each expiry with an audit event. Add a handler in
+`apps/worker/src/handlers.ts` before producing a new event type. A missing
+handler is treated as a failed event and is retried; it is not silently
+discarded.
+
+## Listing images
+
+Listing drafts support bounded image uploads to a private S3 bucket through a
+reusable S3 storage service. The API decodes, resizes and re-encodes images
+before storing them; `ListingImage` retains the object key, dimensions, order
+and cover selection. Only the draft owner can manage images. Scoped moderators
+can inspect review galleries, and public gallery access is restricted to
+currently eligible published listings. Gallery endpoints issue short-lived S3
+read URLs; no new database table is introduced. See
+[Listing images](./API.md#listing-images) for endpoints, configuration and
+remaining operational safeguards. Verification evidence retains its separate,
+synthetic-only workflow.
+
+## Listing lifecycle
+
+Admin approval starts the configured listing lifetime and records the initial
+availability confirmation. Sellers can pause a published listing, confirm
+availability to resume it, close it as sold/rented/leased according to its
+purpose, or renew an expired listing back to draft for resubmission and
+moderation. Seller changes and background expiry transitions are audited
+transactionally. `LISTING_LIFETIME_DAYS` defaults to 90 and accepts 60–90 days;
+the worker expiry scan defaults to once per minute.
+
+## Enquiries and contact reveal
+
+Customers can submit a consented enquiry against a currently published listing
+through `POST /api/v1/listings/:slug/enquiries`; authentication is optional.
+The API stores the enquiry, consent and contact-reveal timestamps, then returns
+the active seller's verified phone and WhatsApp link. Seller lead listing and
+response-status updates are available through `GET /api/v1/seller/enquiries`
+and `PATCH /api/v1/seller/enquiries/:id/status`, scoped to the authenticated
+owner/dealer. Enquiry reads and mutations are audited transactionally. This
+uses the existing `Enquiry` to `Listing` and seller/customer `User`
+relationships; no new table is added. New enquiry email notifications use the
+existing `Notification` and `OutboxEvent` records; the worker requires the
+same `RESEND_API_KEY` and `EMAIL_FROM` configuration as API email delivery.
+Stronger multi-instance abuse controls remain future work.
+
+## Admin dashboard metrics
+
+`GET /api/v1/admin/dashboard` includes global non-admin user totals for
+`USER_SUPPORT` and listing-city-scoped enquiry, spam and contact-reveal counts
+for `LISTING_MODERATION`, alongside existing verification and listing counts.
+Reads are audited. These use existing `User`, `Listing` and `Enquiry` records;
+no table or relationship is added. Counts do not establish valid, unique
+enquiries or active inventory. See [Dashboard and user support](./API.md#dashboard-and-user-support).
+
+## Reports and review moderation
+
+MFA-protected moderators can list and resolve reports through
+`GET /api/v1/admin/reports` and `POST /api/v1/admin/reports/:id/resolve`, and
+list or change review status through `GET /api/v1/admin/reviews` and
+`PATCH /api/v1/admin/reviews/:id/status`. Listing-linked records use city
+scope; other targets require a global moderation grant. Decisions and queue
+reads are audited, and report resolution does not automatically alter its
+target. Visitors and customers can submit duplicate-listing reports through
+`POST /api/v1/listings/:id/duplicate-reports`; the report and audit entry are
+created transactionally. The existing `Report`, `Review` and `Listing`
+relationships are used; no table is added. Review submission remains
+unimplemented.
+
+## Duplicate review and appeals
+
+Existing duplicate candidates can be reviewed by moderators through
+`/api/v1/admin/listing-duplicate-candidates`, and the selected duplicate
+listing is rejected only after human review. Published listings first return
+to pending moderation; listing approval blocks unresolved candidates. Sellers
+can inspect their own decisions and submit appeals through
+`POST /api/v1/listings/:id/duplicate-appeals`; moderators manage appeals under
+`/api/v1/admin/listing-duplicate-appeals`. An overturned appeal returns the
+listing to moderation, not publication. Both listings must be within the
+moderator's grant scope; reads and writes are audited. `ListingDuplicateAppeal`
+references the candidate, listing, seller and reviewer, and
+`ListingDuplicateCandidate.rejectedListingId` identifies the affected member
+of its canonical pair. Apply the migration before using these routes.
+Candidate generation and customer duplicate reporting remain unimplemented.
 
 ## Development topology
 

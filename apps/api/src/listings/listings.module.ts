@@ -13,14 +13,37 @@ import { ListingAuthorizationsController } from "@/listings/listing-authorizatio
 import { ListingAuthorizationsService } from "@/listings/listing-authorizations.service.js";
 import { PrismaListingAuthorizationsRepository } from "@/listings/repositories/prisma-listing-authorizations.repository.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
+import { S3ObjectStorageModule } from "@/infrastructure/storage/s3-object-storage.module.js";
+import { ListingImagesController } from "@/listings/listing-images.controller.js";
+import { ListingImagesService } from "@/listings/listing-images.service.js";
+import { PrismaListingImagesRepository } from "@/listings/repositories/prisma-listing-images.repository.js";
+import { ListingEnquiriesController } from "@/listings/listing-enquiries.controller.js";
+import { ListingEnquiriesService } from "@/listings/listing-enquiries.service.js";
+import { PrismaListingEnquiriesRepository } from "@/listings/repositories/prisma-listing-enquiries.repository.js";
+import { ListingDuplicatesController } from "@/listings/listing-duplicates.controller.js";
+import { ListingDuplicatesService } from "@/listings/listing-duplicates.service.js";
+import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prisma-listing-duplicates.repository.js";
+import { ListingReportsController } from "@/listings/listing-reports.controller.js";
+import { ListingReportsService } from "@/listings/listing-reports.service.js";
+import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-listing-reports.repository.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, VerificationsModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
+  imports: [
+    AuthModule,
+    DatabaseModule,
+    VerificationsModule,
+    S3ObjectStorageModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
+  ],
   controllers: [
     ListingCatalogController,
     ListingDraftsController,
     ListingAuthorizationsController,
     ListingPublicationController,
+    ListingImagesController,
+    ListingEnquiriesController,
+    ListingDuplicatesController,
+    ListingReportsController,
   ],
   providers: [
     ListingDraftsService,
@@ -29,8 +52,16 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     PrismaListingDraftsRepository,
     PrismaListingPublicationRepository,
     PrismaListingAuthorizationsRepository,
+    PrismaListingImagesRepository,
+    ListingImagesService,
+    ListingEnquiriesService,
+    PrismaListingEnquiriesRepository,
+    PrismaListingDuplicatesRepository,
+    ListingDuplicatesService,
+    ListingReportsService,
+    PrismaListingReportsRepository,
     ThrottlerGuard,
   ],
-  exports: [ListingPublicationService, ListingAuthorizationsService],
+  exports: [ListingPublicationService, ListingAuthorizationsService, ListingImagesService, ListingDuplicatesService],
 })
 export class ListingsModule {}
