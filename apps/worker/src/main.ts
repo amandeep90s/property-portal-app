@@ -5,6 +5,7 @@ import pino from "pino";
 import { createPrismaClient } from "@repo/db";
 import { createOutboxEventHandlers } from "./handlers.ts";
 import { expireListings } from "./listing-expiry.ts";
+import { dispatchDueSavedSearchAlerts } from "./saved-search-alerts.ts";
 import {
   dispatchPendingOutboxEvents,
   getOutboxJobEventId,
@@ -29,6 +30,7 @@ if (!Number.isInteger(pollIntervalMs) || pollIntervalMs < 100) {
 const listingExpiryPollIntervalMs = Number(
   process.env.LISTING_EXPIRY_POLL_INTERVAL_MS ?? 60_000,
 );
+const savedSearchAlertPollIntervalMs = 60_000;
 if (
   !Number.isInteger(listingExpiryPollIntervalMs) ||
   listingExpiryPollIntervalMs < 1_000
@@ -52,6 +54,7 @@ const boss = new PgBoss({
 });
 const abortController = new AbortController();
 let lastListingExpiryRunAt = 0;
+let lastSavedSearchAlertRunAt = 0;
 
 boss.on("error", (error) => logger.error({ err: error }, "pg-boss error"));
 boss.on("warning", (warning) => logger.warn({ warning }, "pg-boss warning"));
@@ -77,6 +80,23 @@ async function runDispatcher(): Promise<void> {
         if (expired > 0) logger.info({ expired }, "Expired listings");
       } catch (error) {
         logger.error({ err: error }, "Listing expiry cycle failed");
+      }
+    }
+
+    if (
+      Date.now() - lastSavedSearchAlertRunAt >=
+      savedSearchAlertPollIntervalMs
+    ) {
+      lastSavedSearchAlertRunAt = Date.now();
+      try {
+        const queued = await dispatchDueSavedSearchAlerts(prisma);
+        if (queued > 0)
+          logger.info({ queued }, "Queued saved-search alert digests");
+      } catch (error) {
+        logger.error(
+          { err: error },
+          "Saved-search alert dispatch cycle failed",
+        );
       }
     }
 

@@ -4,7 +4,11 @@ import { BadRequestException, ServiceUnavailableException } from "@nestjs/common
 import { GetPublicAccessBlockCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { listingImageListResponseSchema } from "@repo/contracts";
 import sharp from "sharp";
-import { ListingImagesService, MAX_LISTING_IMAGE_BYTES } from "@/listings/listing-images.service.js";
+import {
+  computePerceptualHash,
+  ListingImagesService,
+  MAX_LISTING_IMAGE_BYTES,
+} from "@/listings/listing-images.service.js";
 import { S3ObjectStorageService } from "@/infrastructure/storage/s3-object-storage.service.js";
 import { PrismaListingImagesRepository } from "@/listings/repositories/prisma-listing-images.repository.js";
 
@@ -34,12 +38,26 @@ test("normalizes valid images before saving them under server-generated keys", a
   expect(result.id).toBeTruthy();
   expect(repository.add).toHaveBeenCalledWith(
     userId, listingId,
-    expect.objectContaining({ id: result.id, key: expect.stringMatching(/^listing-images\/.+\.jpg$/), width: 2048 }),
+    expect.objectContaining({
+      id: result.id,
+      key: expect.stringMatching(/^listing-images\/.+\.jpg$/),
+      width: 2048,
+      perceptualHash: expect.stringMatching(/^[\da-f]{16}$/),
+    }),
     expect.any(Function), expect.any(Function),
   );
   const [, , bytes, type] = storage.put.mock.calls[0];
   expect(type).toBe("image/jpeg");
   expect((await sharp(bytes).metadata()).format).toBe("jpeg");
+});
+
+test("computes stable 64-bit perceptual hashes from normalized image bytes", async () => {
+  const image = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: "#ffffff" },
+  }).jpeg().toBuffer();
+  const firstHash = await computePerceptualHash(image);
+  expect(firstHash).toMatch(/^[\da-f]{16}$/);
+  await expect(computePerceptualHash(image)).resolves.toBe(firstHash);
 });
 
 test("rejects oversized, mismatched and malformed images without saving", async () => {

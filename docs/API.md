@@ -13,7 +13,8 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 
 ## Route overview
 
-- **Health:** `GET /health/live`, `GET /health/ready`.
+- **Service status and health:** `GET /`, `GET /health/live`,
+  `GET /health/ready`.
 - **Authentication:** `POST /auth/register`, `/auth/verify-email`,
   `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login`,
   `/auth/refresh`, `/auth/logout`, `/auth/forgot-password` and
@@ -37,6 +38,13 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `GET /seller/listing-authorizations`.
 - **Public listings:** `GET /listings`, `GET /listings/:slug`;
   `POST /listings/drafts/:id/submit`.
+- **Saved listings:** `GET/POST /saved-listings`,
+  `DELETE /saved-listings/:listingId`.
+- **Saved searches:** `GET/POST /saved-searches`,
+  `PATCH/DELETE /saved-searches/:id`.
+- **Viewing requests:** `POST /listings/:id/viewing-requests`,
+  `GET /viewing-requests/me`, `GET /seller/viewing-requests` and
+  `PATCH /seller/viewing-requests/:id`.
 - **Seller listing lifecycle:** `POST /listings/:id/renew`,
   `/listings/:id/mark-sold`, `/listings/:id/mark-rented`,
   `/listings/:id/mark-leased`, `/listings/:id/pause` and
@@ -73,16 +81,19 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `GET /seller/listing-duplicate-decisions`, `GET /seller/listing-duplicate-appeals`
   and `POST /listings/:id/duplicate-appeals`.
 
-## Required API implementation status by role
+## Complete API implementation status by role
 
-This inventory covers the MVP/P0 requirements and API workflows that are
-launch-gated by the PRD. Status reflects implemented API behavior, not just
-database models or planned endpoint names. Paths are relative to `/api/v1`.
-Paths marked **proposed** are from the PRD's illustrative endpoint list and
-are not implemented API contracts yet.
+This inventory covers the service/health routes, all implemented API
+capabilities listed above, and planned P1/Phase 2 APIs. Status reflects
+checked-in API behavior, not just database models or planned endpoint names.
+Configuration, migration, legal and validation gates are called out separately;
+an implemented route is not by itself approval for production use. Paths are
+relative to `/api/v1`. Paths marked **proposed** are illustrative only and are
+not implemented API contracts.
 
 | Role                   | Required capability / endpoints                                                                                                                                                                                                                   | Status                                                                                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any caller             | Service and health status: `GET /`, `GET /health/live`, `GET /health/ready`                                                                                                                                                                       | Implemented                                                                                                                                                                         |
 | Visitor                | Browse listings: `GET /listings`, `GET /listings/:slug`                                                                                                                                                                                           | Implemented                                                                                                                                                                         |
 | Visitor                | Read catalogs and public seller profile: `GET /property-types`, `GET /localities`, `GET /profiles/:username`                                                                                                                                      | Implemented                                                                                                                                                                         |
 | Visitor                | View public listing gallery: `GET /listings/:slug/images`                                                                                                                                                                                         | Implemented; requires listing-image storage configuration                                                                                                                           |
@@ -107,7 +118,7 @@ are not implemented API contracts yet.
 | Admin                  | Approve seller verification: `POST /admin/verifications/:id/approve`                                                                                                                                                                              | Present but deliberately returns `503`; legal/privacy and evidence-review prerequisites remain unmet                                                                                |
 | Admin                  | Review listing-authority evidence: `/admin/listing-authorizations` and `/admin/listing-authorizations/:id/...`                                                                                                                                    | Partially implemented; production evidence workflow remains gated                                                                                                                   |
 | Admin                  | Review listing images and moderate listings: `/admin/listings` and `/admin/listings/:id/...`                                                                                                                                                      | Implemented                                                                                                                                                                         |
-| Admin                  | Resolve duplicate candidates and seller appeals: `/admin/listing-duplicate-candidates` and `/admin/listing-duplicate-appeals`                                                                                                                     | Source implemented for existing candidates; candidate generation, migration and PostgreSQL/API validation remain outstanding                                                        |
+| Admin                  | Resolve duplicate candidates and seller appeals: `/admin/listing-duplicate-candidates` and `/admin/listing-duplicate-appeals`                                                                                                                     | Candidate generation now runs transactionally when a listing is submitted; migration and PostgreSQL/API validation remain outstanding                                               |
 | Customer / visitor     | Report a suspected duplicate: `POST /listings/:id/duplicate-reports`                                                                                                                                                                              | Implemented; optional authentication, published-listing eligibility, and per-IP throttling apply                                                                                    |
 | Admin                  | Resolve safety/content reports: `GET /admin/reports`, `POST /admin/reports/:id/resolve`                                                                                                                                                           | Source implemented; PostgreSQL/API validation remains outstanding                                                                                                                   |
 | Customer / any account | Submit and track privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`                                                                                                                                                           | Implemented for authenticated accounts; tracks request type and status only                                                                                                         |
@@ -118,17 +129,18 @@ are not implemented API contracts yet.
 ### Planned APIs outside MVP/P0
 
 The PRD marks these as P1 or Phase 2, so they are not MVP completion blockers.
-They are listed here for visibility; none are implemented as API routes today.
+The table tracks their implementation status for visibility.
 
-| Role                        | Planned endpoints                                                                                                                                           | Status                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Customer                    | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                             | Not implemented (P1)                                                                        |
-| Customer                    | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                        | Not implemented (P1)                                                                        |
-| Customer / owner / dealer   | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`                               | Not implemented (P1)                                                                        |
-| Customer                    | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                 | Not implemented (P1)                                                                        |
-| Admin                       | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                  | Source implemented (P1); review submission and PostgreSQL/API validation remain outstanding |
-| Service provider / customer | Provider services: `GET /services`, `GET /services/:slug`, `POST /services`, `PATCH /services/:id`, `DELETE /services/:id`                                  | Not implemented (P1)                                                                        |
-| Seller / admin              | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund` | Not implemented (Phase 2; subject to founder approval)                                      |
+| Role                        | Planned endpoints                                                                                                                                           | Status                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Customer                    | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                             | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned |
+| Customer                    | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                        | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                       |
+| Customer / owner / dealer   | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`   | Implemented; authentication required, max 3 future windows within 30 days, seller confirm/decline only             |
+| Customer                    | Approximate map discovery                                                                                                                                   | Not implemented; no endpoint or response contract is defined                                                       |
+| Customer                    | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                 | Not implemented (P1)                                                                                               |
+| Admin                       | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                  | Source implemented (P1); review submission and PostgreSQL/API validation remain outstanding                        |
+| Service provider / customer | Provider services: `GET /services`, `GET /services/:slug`, `POST /services`, `PATCH /services/:id`, `DELETE /services/:id`                                  | Not implemented (P1)                                                                                               |
+| Seller / admin              | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund` | Not implemented (Phase 2; subject to founder approval)                                                             |
 
 ## Response conventions
 
@@ -812,8 +824,62 @@ remain unimplemented.
 Public reads omit seller contact information, exact address, location
 coordinates and private evidence. Listings that are not PUBLISHED, are
 deleted or expired, or belong to an inactive seller are excluded. The
-customer-facing discovery UI, saved search and viewing-request workflows remain
+customer-facing discovery, alert delivery and viewing-request UI remain
 separate work.
+
+### Saved listings
+
+- `GET /saved-listings` returns the authenticated user's saved listings,
+  paginated newest-save-first. Listing data uses the public summary contract;
+  unpublished, deleted, expired and inactive-seller listings are omitted.
+- `POST /saved-listings` accepts `{ "listingId": "<uuid>" }` and saves a
+  currently public listing. Repeating the request does not create duplicates
+  or change the original saved timestamp.
+- `DELETE /saved-listings/:listingId` removes only the current user's saved
+  record and returns `204`; removing an absent record is also successful.
+- These routes do not implement saved-search alerts or the customer-facing UI.
+
+### Saved searches
+
+- `GET /saved-searches` returns the authenticated user's searches, newest
+  first, with `page` (default `1`) and `pageSize` (default `20`, maximum `50`).
+- `POST /saved-searches` accepts `{ "criteria": { ...filters } }`.
+  Criteria use the public listing filters for purpose, property type, country,
+  state, city, locality, minimum/maximum price, bedrooms and sorting. At least
+  one filter other than sorting is required; price ranges are validated.
+  `alertFrequency` may be `OFF`, `DAILY` or `WEEKLY`; it defaults to `OFF`.
+- `PATCH /saved-searches/:id` accepts `criteria`, `alertFrequency`, or both for
+  a search owned by the current user. A search owned by another user is
+  returned as not found. Changing criteria or frequency restarts the alert
+  interval; at least one field is required.
+- `DELETE /saved-searches/:id` removes only a matching search owned by the
+  current user and returns `204`; removing an absent or unowned search is also
+  successful.
+- Reads and writes are audited transactionally. The worker sends email digests
+  only to active accounts with verified email, every rolling 24 hours for
+  `DAILY` or 7 days for `WEEKLY`. Digests include up to 10 newly published,
+  currently public listings; no historical matches are sent when a frequency
+  is enabled. Delivery uses the transactional outbox and requires the worker's
+  `RESEND_API_KEY` and `EMAIL_FROM` configuration. The customer-facing UI is
+  not implemented. Apply the saved-search-alerts database migration before
+  deploying the updated API and worker.
+
+### Viewing requests
+
+- `POST /listings/:id/viewing-requests` requires an authenticated customer and
+  accepts 1–3 ISO timestamp intervals. Each interval must start in the future
+  and end within 30 days of submission. The listing must be currently
+  published and available; sellers cannot request a viewing for their own
+  listing.
+- The API stores the request and its audit record transactionally. A request
+  starts as `REQUESTED`; it is not a reservation or guarantee, and the API
+  does not accept a deposit.
+- `GET /viewing-requests/me` lists only the authenticated customer's requests.
+  `GET /seller/viewing-requests` lists only the current owner's/dealer's
+  requests. Both routes are paginated and omit customer contact details.
+- `PATCH /seller/viewing-requests/:id` lets the listing owner confirm or
+  decline a `REQUESTED` item. Decisions are owner-scoped, audited, and cannot
+  change a request that has already been decided.
 
 ### Enquiries and contact reveal
 

@@ -123,32 +123,44 @@ export const adminListingDecisionResponseSchema = z.strictObject({
   reviewedAt: z.iso.datetime().nullable(),
 });
 
-export const publicListingQuerySchema = z
-  .strictObject({
-    ...pagination,
-    purpose: purposeSchema.optional(),
-    propertyTypeId: z.uuid().optional(),
-    countryCode: z.string().trim().length(2).toUpperCase().optional(),
-    stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),
-    cityName: z.string().trim().min(1).max(120).optional(),
-    localityId: z.uuid().optional(),
-    minPrice: z.string().refine(isWholeInrAmount).optional(),
-    maxPrice: z.string().refine(isWholeInrAmount).optional(),
-    bedrooms: z.coerce.number().int().min(0).max(50).optional(),
-    sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
-  })
-  .refine(
-    (query) =>
-      query.minPrice === undefined ||
-      query.maxPrice === undefined ||
-      !isWholeInrAmount(query.minPrice) ||
-      !isWholeInrAmount(query.maxPrice) ||
-      BigInt(query.minPrice) <= BigInt(query.maxPrice),
-    {
-      message: "Minimum price must not exceed maximum price",
-      path: ["minPrice"],
-    },
+const publicListingCriteriaFields = {
+  purpose: purposeSchema.optional(),
+  propertyTypeId: z.uuid().optional(),
+  countryCode: z.string().trim().length(2).toUpperCase().optional(),
+  stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),
+  cityName: z.string().trim().min(1).max(120).optional(),
+  localityId: z.uuid().optional(),
+  minPrice: z.string().refine(isWholeInrAmount).optional(),
+  maxPrice: z.string().refine(isWholeInrAmount).optional(),
+  bedrooms: z.coerce.number().int().min(0).max(50).optional(),
+  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+};
+
+function isValidPublicListingPriceRange(query: {
+  minPrice?: string;
+  maxPrice?: string;
+}): boolean {
+  return (
+    query.minPrice === undefined ||
+    query.maxPrice === undefined ||
+    !isWholeInrAmount(query.minPrice) ||
+    !isWholeInrAmount(query.maxPrice) ||
+    BigInt(query.minPrice) <= BigInt(query.maxPrice)
   );
+}
+
+const publicListingPriceRangeIssue = {
+  message: "Minimum price must not exceed maximum price",
+  path: ["minPrice"],
+};
+
+export const publicListingCriteriaSchema = z
+  .strictObject(publicListingCriteriaFields)
+  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue);
+
+export const publicListingQuerySchema = z
+  .strictObject({ ...pagination, ...publicListingCriteriaFields })
+  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue);
 export const publicListingSlugSchema = z
   .string()
   .trim()
@@ -156,7 +168,7 @@ export const publicListingSlugSchema = z
   .max(240)
   .regex(/^[a-z0-9-]+$/);
 
-const publicListingFieldsSchema = z.strictObject({
+export const publicListingSummarySchema = z.strictObject({
   id: z.uuid(),
   slug: z.string(),
   title: z.string(),
@@ -195,12 +207,12 @@ const publicListingFieldsSchema = z.strictObject({
 });
 
 export const publicListingListResponseSchema = z.strictObject({
-  items: z.array(publicListingFieldsSchema),
+  items: z.array(publicListingSummarySchema),
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
 });
-export const publicListingResponseSchema = publicListingFieldsSchema.extend({
+export const publicListingResponseSchema = publicListingSummarySchema.extend({
   description: z.string(),
   furnishing: z
     .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
@@ -226,7 +238,9 @@ export type AdminListingDecisionResponse = z.infer<
   typeof adminListingDecisionResponseSchema
 >;
 export type PublicListingQuery = z.infer<typeof publicListingQuerySchema>;
+export type PublicListingCriteria = z.infer<typeof publicListingCriteriaSchema>;
 export type PublicListingSlug = z.infer<typeof publicListingSlugSchema>;
+export type PublicListingSummary = z.infer<typeof publicListingSummarySchema>;
 export type PublicListingListResponse = z.infer<
   typeof publicListingListResponseSchema
 >;

@@ -4,6 +4,7 @@ import type { AdminListingQueueQuery, PublicListingQuery } from "@repo/contracts
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+import { scoreDuplicateCandidate, type DuplicateMatchListing } from "@/listings/duplicate-matching.js";
 
 interface AdminListingQueueRow {
   id: string;
@@ -70,7 +71,7 @@ const listingCity = {
   cityName: Prisma.sql`listing."city_name"`,
 };
 
-const publicListingSelect = {
+export const publicListingSelect = {
   id: true,
   slug: true,
   title: true,
@@ -94,6 +95,15 @@ const publicListingSelect = {
   furnishing: true,
   publishedAt: true,
 } as const;
+
+export function publicListingWhere(now: Date): Prisma.ListingWhereInput {
+  return {
+    status: "PUBLISHED",
+    deletedAt: null,
+    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    seller: { is: { status: "ACTIVE", deletedAt: null } },
+  };
+}
 
 @Injectable()
 export class PrismaListingPublicationRepository {
@@ -198,6 +208,7 @@ export class PrismaListingPublicationRepository {
         data: { status: "PENDING_REVIEW" },
         select: { id: true, status: true, updatedAt: true },
       });
+      await this.generateDuplicateCandidates(transaction, id);
       await transaction.auditLog.create({
         data: {
           actorUserId: userId,
@@ -209,6 +220,72 @@ export class PrismaListingPublicationRepository {
       });
       return updated;
     });
+  }
+
+  private async generateDuplicateCandidates(transaction: Prisma.TransactionClient, listingId: string): Promise<void> {
+    const currentRows = await transaction.$queryRaw<DuplicateMatchListing[]>`
+      SELECT listing."id", listing."seller_user_id" AS "sellerUserId",
+        listing."title", listing."description", listing."purpose"::text AS "purpose",
+        listing."property_type_id" AS "propertyTypeId", listing."country_code" AS "countryCode",
+        listing."state_code" AS "stateCode", listing."city_name" AS "cityName",
+        listing."locality_id" AS "localityId", listing."area_value"::text AS "areaValue",
+        listing."area_sqm_normalized"::text AS "areaSqmNormalized",
+        listing."area_unit"::text AS "areaUnit", listing."area_basis"::text AS "areaBasis",
+        ARRAY(
+          SELECT image."perceptual_hash" FROM "listing_images" AS image
+          WHERE image."listing_id" = listing."id" AND image."perceptual_hash" IS NOT NULL
+        ) AS "imageHashes"
+      FROM "listings" AS listing
+      WHERE listing."id" = ${listingId}::uuid AND listing."deleted_at" IS NULL
+    `;
+    const submitted = currentRows[0];
+    if (!submitted) throw new Error("Submitted listing disappeared before duplicate matching");
+
+    const candidates = await transaction.$queryRaw<DuplicateMatchListing[]>`
+      SELECT listing."id", listing."seller_user_id" AS "sellerUserId",
+        listing."title", listing."description", listing."purpose"::text AS "purpose",
+        listing."property_type_id" AS "propertyTypeId", listing."country_code" AS "countryCode",
+        listing."state_code" AS "stateCode", listing."city_name" AS "cityName",
+        listing."locality_id" AS "localityId", listing."area_value"::text AS "areaValue",
+        listing."area_sqm_normalized"::text AS "areaSqmNormalized",
+        listing."area_unit"::text AS "areaUnit", listing."area_basis"::text AS "areaBasis",
+        ARRAY(
+          SELECT image."perceptual_hash" FROM "listing_images" AS image
+          WHERE image."listing_id" = listing."id" AND image."perceptual_hash" IS NOT NULL
+        ) AS "imageHashes"
+      FROM "listings" AS listing
+      WHERE listing."id" <> ${listingId}::uuid
+        AND listing."country_code" = ${submitted.countryCode}
+        AND listing."state_code" = ${submitted.stateCode}
+        AND listing."city_name" = ${submitted.cityName}
+        AND listing."purpose" = ${submitted.purpose}::property_purpose
+        AND listing."property_type_id" = ${submitted.propertyTypeId}::uuid
+        AND listing."status" IN ('PUBLISHED', 'PENDING_REVIEW', 'UNDER_REVIEW')
+        AND listing."deleted_at" IS NULL
+      ORDER BY listing."created_at" DESC, listing."id" DESC
+      LIMIT 500
+    `;
+
+    const rows = candidates.flatMap((candidate) => {
+      const match = scoreDuplicateCandidate(submitted, candidate);
+      if (!match) return [];
+      const [firstId, secondId] = [submitted.id, candidate.id].sort();
+      return [
+        {
+          listingId: firstId,
+          candidateListingId: secondId,
+          similarityScore: match.similarityScore,
+          matchedSignals: match.matchedSignals,
+        },
+      ];
+    });
+
+    if (rows.length) {
+      await transaction.listingDuplicateCandidate.createMany({
+        data: rows,
+        skipDuplicates: true,
+      });
+    }
   }
 
   async listQueue(
@@ -597,10 +674,7 @@ export class PrismaListingPublicationRepository {
 
   async listPublic(query: PublicListingQuery) {
     const where: Prisma.ListingWhereInput = {
-      status: "PUBLISHED",
-      deletedAt: null,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      seller: { is: { status: "ACTIVE", deletedAt: null } },
+      ...publicListingWhere(new Date()),
       ...(query.purpose ? { purpose: query.purpose } : {}),
       ...(query.propertyTypeId ? { propertyTypeId: query.propertyTypeId } : {}),
       ...(query.countryCode ? { countryCode: query.countryCode } : {}),
@@ -636,10 +710,7 @@ export class PrismaListingPublicationRepository {
     const row = await this.prisma.client.listing.findFirst({
       where: {
         slug,
-        status: "PUBLISHED",
-        deletedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-        seller: { is: { status: "ACTIVE", deletedAt: null } },
+        ...publicListingWhere(new Date()),
       },
       select: publicListingSelect,
     });

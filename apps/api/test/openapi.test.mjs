@@ -73,6 +73,17 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["post", "/api/v1/listings/{slug}/enquiries"],
       ["get", "/api/v1/seller/enquiries"],
       ["patch", "/api/v1/seller/enquiries/{id}/status"],
+      ["get", "/api/v1/saved-listings"],
+      ["post", "/api/v1/saved-listings"],
+      ["delete", "/api/v1/saved-listings/{listingId}"],
+      ["get", "/api/v1/saved-searches"],
+      ["post", "/api/v1/saved-searches"],
+      ["patch", "/api/v1/saved-searches/{id}"],
+      ["delete", "/api/v1/saved-searches/{id}"],
+      ["post", "/api/v1/listings/{id}/viewing-requests"],
+      ["get", "/api/v1/viewing-requests/me"],
+      ["get", "/api/v1/seller/viewing-requests"],
+      ["patch", "/api/v1/seller/viewing-requests/{id}"],
     ];
     for (const [method, path] of routes) {
       const operation = (document.paths[path] ?? document.paths[`${path}/`])?.[method];
@@ -101,6 +112,27 @@ test("serves documented routes, contracts, authentication and problem responses"
     expect(document.paths["/api/v1/seller/enquiries"].get.security).toEqual(expect.arrayContaining([
       { "access-token": [] }, { "access-bearer": [] },
     ]));
+    for (const [path, method] of [
+      ["/api/v1/saved-listings", "get"],
+      ["/api/v1/saved-listings", "post"],
+      ["/api/v1/saved-listings/{listingId}", "delete"],
+      ["/api/v1/saved-searches", "get"],
+      ["/api/v1/saved-searches", "post"],
+      ["/api/v1/saved-searches/{id}", "patch"],
+      ["/api/v1/saved-searches/{id}", "delete"],
+      ["/api/v1/listings/{id}/viewing-requests", "post"],
+      ["/api/v1/viewing-requests/me", "get"],
+      ["/api/v1/seller/viewing-requests", "get"],
+      ["/api/v1/seller/viewing-requests/{id}", "patch"],
+    ]) {
+      expect(document.paths[path][method].security).toEqual(expect.arrayContaining([
+        { "access-token": [] }, { "access-bearer": [] },
+      ]));
+    }
+    expect(document.paths["/api/v1/saved-listings/{listingId}"].delete.responses["204"].content)
+      .toBeUndefined();
+    expect(document.paths["/api/v1/saved-searches/{id}"].delete.responses["204"].content)
+      .toBeUndefined();
     expect(document.paths["/api/v1/privacy-requests"].post.security).toEqual(expect.arrayContaining([
       { "access-token": [] }, { "access-bearer": [] },
     ]));

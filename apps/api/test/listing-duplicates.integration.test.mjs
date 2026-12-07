@@ -125,6 +125,65 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       await publication.approve(principal, listing.id, 90);
       expect((await tx.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe("PUBLISHED");
       expect(await tx.auditLog.count({ where: { actorUserId: adminId, action: "ADMIN_DUPLICATE_APPEAL_RESOLVED" } })).toBe(2);
+
+      const locality = await tx.locality.create({
+        data: {
+          countryCode: "IN",
+          stateCode: "PB",
+          cityName: city,
+          name: "Synthetic Locality",
+          slug: `test-${randomUUID()}`,
+        },
+      });
+      const comparableFields = {
+        title: "Synthetic property",
+        description: "Synthetic property submitted to exercise duplicate matching.",
+        localityId: locality.id,
+        price: 1000000n,
+        areaValue: "100",
+        areaUnit: "MARLA",
+        areaBasis: "PLOT",
+      };
+      await tx.listing.updateMany({
+        where: { id: { in: [listing.id, other.id] } },
+        data: comparableFields,
+      });
+      const submitted = await tx.listing.create({
+        data: {
+          ...common,
+          ...comparableFields,
+          sellerUserId: sellerId,
+          slug: `test-${randomUUID()}`,
+          status: "DRAFT",
+        },
+      });
+      await tx.listingAuthorization.create({
+        data: {
+          listingId: submitted.id,
+          submitterUserId: sellerId,
+          authorityType: "OWNER",
+          status: "APPROVED",
+        },
+      });
+      await tx.listingImage.create({
+        data: {
+          listingId: submitted.id,
+          storageKey: `synthetic-${randomUUID()}`,
+          sortOrder: 0,
+          perceptualHash: "ffffffffffffffff",
+        },
+      });
+      const submission = await publication.submit(sellerId, submitted.id);
+      expect(submission.status).toBe("PENDING_REVIEW");
+      const generatedCandidates = await tx.listingDuplicateCandidate.findMany({
+        where: {
+          OR: [{ listingId: submitted.id }, { candidateListingId: submitted.id }],
+        },
+      });
+      expect(generatedCandidates).toHaveLength(2);
+      expect(generatedCandidates.every((candidate) => candidate.reviewStatus === "PENDING")).toBe(true);
+      expect(JSON.stringify(generatedCandidates.map((candidate) => candidate.matchedSignals)))
+        .not.toContain("storageKey");
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");
