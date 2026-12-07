@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type {
   AdminListingDecisionResponse,
   AdminListingReviewResponse,
   AdminListingQueueQuery,
   AdminListingQueueResponse,
+  ListingLifecycleResponse,
   PublicListingListResponse,
   PublicListingQuery,
   PublicListingResponse,
@@ -13,9 +15,23 @@ import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 
+export function resolveListingLifetimeDays(raw: string | undefined): number {
+  if (raw !== undefined && !/^\d+$/.test(raw)) {
+    throw new Error("LISTING_LIFETIME_DAYS must be an integer from 60 through 90");
+  }
+  const days = Number(raw ?? "90");
+  if (!Number.isInteger(days) || days < 60 || days > 90) {
+    throw new Error("LISTING_LIFETIME_DAYS must be an integer from 60 through 90");
+  }
+  return days;
+}
+
 @Injectable()
 export class ListingPublicationService {
-  constructor(private readonly repository: PrismaListingPublicationRepository) {}
+  constructor(
+    private readonly repository: PrismaListingPublicationRepository,
+    private readonly config: ConfigService,
+  ) {}
 
   async submit(userId: string, id: string): Promise<SubmitListingResponse> {
     const row = await this.repository.submit(userId, id);
@@ -63,13 +79,37 @@ export class ListingPublicationService {
   }
 
   async approve(principal: AuthPrincipal, id: string): Promise<AdminListingDecisionResponse> {
-    const row = await this.repository.approve(requireAdminPrincipal(principal), id);
+    const row = await this.repository.approve(requireAdminPrincipal(principal), id, this.listingLifetimeDays());
     return { ...row, reviewedAt: row.reviewedAt.toISOString() };
   }
 
   async reject(principal: AuthPrincipal, id: string, reason: string): Promise<AdminListingDecisionResponse> {
     const row = await this.repository.reject(requireAdminPrincipal(principal), id, reason);
     return { ...row, reviewedAt: row.reviewedAt.toISOString() };
+  }
+
+  async renew(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.renew(userId, id));
+  }
+
+  async markSold(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.markSold(userId, id));
+  }
+
+  async markRented(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.markRented(userId, id));
+  }
+
+  async markLeased(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.markLeased(userId, id));
+  }
+
+  async pause(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.pause(userId, id));
+  }
+
+  async confirmAvailability(userId: string, id: string): Promise<ListingLifecycleResponse> {
+    return this.toLifecycleResponse(await this.repository.confirmAvailability(userId, id));
   }
 
   async listPublic(query: PublicListingQuery): Promise<PublicListingListResponse> {
@@ -115,5 +155,21 @@ export class ListingPublicationService {
       bathrooms: row.bathrooms,
       publishedAt: row.publishedAt.toISOString(),
     };
+  }
+
+  private toLifecycleResponse(
+    row: Awaited<ReturnType<PrismaListingPublicationRepository["renew"]>>,
+  ): ListingLifecycleResponse {
+    return {
+      id: row.id,
+      status: row.status,
+      expiresAt: row.expiresAt?.toISOString() ?? null,
+      lastConfirmedAvailableAt: row.lastConfirmedAvailableAt?.toISOString() ?? null,
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  private listingLifetimeDays(): number {
+    return resolveListingLifetimeDays(this.config.get<string>("LISTING_LIFETIME_DAYS"));
   }
 }

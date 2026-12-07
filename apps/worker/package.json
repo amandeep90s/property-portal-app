@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "dev": "node --watch --experimental-strip-types src/main.ts",
     "start": "node dist/main.js",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
     "lint": "oxlint .",
     "check-types": "tsc --noEmit -p tsconfig.json",
     "format": "prettier --write . --ignore-path ../../.prettierignore",

@@ -33,6 +33,18 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["get", "/api/v1/admin/dashboard"],
       ["get", "/api/v1/admin/users"],
       ["patch", "/api/v1/admin/users/{id}/status"],
+      ["get", "/api/v1/admin/reports"],
+      ["post", "/api/v1/admin/reports/{id}/resolve"],
+      ["get", "/api/v1/admin/reviews"],
+      ["patch", "/api/v1/admin/reviews/{id}/status"],
+      ["get", "/api/v1/admin/listing-duplicate-candidates"],
+      ["post", "/api/v1/admin/listing-duplicate-candidates/{id}/start-review"],
+      ["post", "/api/v1/admin/listing-duplicate-candidates/{id}/resolve"],
+      ["get", "/api/v1/admin/listing-duplicate-appeals"],
+      ["post", "/api/v1/admin/listing-duplicate-appeals/{id}/resolve"],
+      ["get", "/api/v1/seller/listing-duplicate-decisions"],
+      ["get", "/api/v1/seller/listing-duplicate-appeals"],
+      ["post", "/api/v1/listings/{id}/duplicate-appeals"],
       ["get", "/api/v1/admin/property-types"],
       ["post", "/api/v1/admin/property-types"],
       ["patch", "/api/v1/admin/property-types/{id}"],
@@ -53,6 +65,9 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["delete", "/api/v1/listings/drafts/{id}"],
       ["get", "/api/v1/listings/drafts/{id}/details"],
       ["patch", "/api/v1/listings/drafts/{id}/details"],
+      ["post", "/api/v1/listings/{slug}/enquiries"],
+      ["get", "/api/v1/seller/enquiries"],
+      ["patch", "/api/v1/seller/enquiries/{id}/status"],
     ];
     for (const [method, path] of routes) {
       const operation = (document.paths[path] ?? document.paths[`${path}/`])?.[method];
@@ -77,6 +92,10 @@ test("serves documented routes, contracts, authentication and problem responses"
     expect(document.paths["/api/v1/auth/logout"].post.security).toBeUndefined();
     expect(document.paths["/api/v1/auth/refresh"].post.security)
       .toEqual([{ "refresh-token": [] }]);
+    expect(document.paths["/api/v1/listings/{slug}/enquiries"].post.security).toBeUndefined();
+    expect(document.paths["/api/v1/seller/enquiries"].get.security).toEqual(expect.arrayContaining([
+      { "access-token": [] }, { "access-bearer": [] },
+    ]));
 
     const upload = document.paths["/api/v1/verifications/{id}/documents"].post;
     const multipart = upload.requestBody.content["multipart/form-data"].schema;

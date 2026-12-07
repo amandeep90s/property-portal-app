@@ -1,5 +1,6 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma, type AdminPermission } from "@repo/db";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import {
   adminPermissionPredicate,
   validAdminSession,
@@ -13,6 +14,10 @@ export interface AdminDashboardRow {
   verificationUnderReview: bigint | null;
   listingPendingReview: bigint | null;
   listingPublished: bigint | null;
+  userTotal: bigint | null;
+  enquiryTotal: bigint | null;
+  enquirySpam: bigint | null;
+  enquiryContactRevealed: bigint | null;
 }
 
 function hasPermission(principal: AdminPrincipal, permission: AdminPermission): Prisma.Sql {
@@ -51,7 +56,15 @@ export class PrismaAdminDashboardRepository {
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
             THEN listing_counts.pending_review ELSE NULL END AS "listingPendingReview",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
-            THEN listing_counts.published ELSE NULL END AS "listingPublished"
+            THEN listing_counts.published ELSE NULL END AS "listingPublished",
+          CASE WHEN ${adminPermissionPredicate(principal, "USER_SUPPORT")}
+            THEN user_counts.total ELSE NULL END AS "userTotal",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN enquiry_counts.total ELSE NULL END AS "enquiryTotal",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN enquiry_counts.spam ELSE NULL END AS "enquirySpam",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN enquiry_counts.contact_revealed ELSE NULL END AS "enquiryContactRevealed"
         FROM LATERAL (
           SELECT count(*) FILTER (WHERE verification."status" = 'PENDING') AS pending,
             count(*) FILTER (WHERE verification."status" = 'UNDER_REVIEW') AS under_review
@@ -68,10 +81,28 @@ export class PrismaAdminDashboardRepository {
             AND listing."deleted_at" IS NULL
             AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
         ) AS listing_counts
+        CROSS JOIN LATERAL (
+          SELECT count(*) AS total
+          FROM "users" AS target
+          WHERE target."deleted_at" IS NULL AND target."status" <> 'DELETED'
+            AND NOT EXISTS (
+              SELECT 1 FROM "user_roles" AS role
+              WHERE role."user_id" = target."id" AND role."role" = 'ADMIN'
+            )
+            AND ${adminPermissionPredicate(principal, "USER_SUPPORT")}
+        ) AS user_counts
+        CROSS JOIN LATERAL (
+          SELECT count(*) AS total,
+            count(*) FILTER (WHERE enquiry."seller_response_status" = 'SPAM') AS spam,
+            count(*) FILTER (WHERE enquiry."contact_revealed_at" IS NOT NULL) AS contact_revealed
+          FROM "enquiries" AS enquiry
+          JOIN "listings" AS listing ON listing."id" = enquiry."listing_id"
+          WHERE ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+        ) AS enquiry_counts
         WHERE ${validAdminSession(principal)}
       `);
       const row = rows[0];
-      if (!row) throw new UnauthorizedException("Access session is invalid or expired");
+      if (!row) throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,

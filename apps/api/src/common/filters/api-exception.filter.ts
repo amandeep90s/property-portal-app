@@ -1,6 +1,7 @@
 import { Catch, HttpException, HttpStatus, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
 import type { ApiErrorIssue, ApiErrorResponse } from "@repo/contracts";
 import type { Request, Response } from "express";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { v7 as uuidv7 } from "uuid";
 
 @Catch()
@@ -9,7 +10,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    const status =
+      exception instanceof ApplicationError
+        ? applicationErrorStatus(exception.code)
+        : exception instanceof HttpException
+          ? exception.getStatus()
+          : HttpStatus.INTERNAL_SERVER_ERROR;
     const requestId = typeof request.id === "string" ? request.id : uuidv7();
     const problem = toApiError(exception, status, request.path, requestId);
 
@@ -38,11 +44,17 @@ function toApiError(exception: unknown, status: number, path: string, requestId:
     ...(path ? { instance: path } : {}),
   };
 
-  if (!(exception instanceof HttpException)) {
+  if (!(exception instanceof HttpException) && !(exception instanceof ApplicationError)) {
     return { ...result, detail: "An unexpected error occurred." };
   }
 
-  const body = exception.getResponse();
+  const body =
+    exception instanceof ApplicationError
+      ? {
+          message: exception.message,
+          ...(exception.issues ? { issues: exception.issues } : {}),
+        }
+      : exception.getResponse();
   if (typeof body === "string") {
     return { ...result, detail: body };
   }
@@ -57,6 +69,28 @@ function toApiError(exception: unknown, status: number, path: string, requestId:
     detail: detail ?? (issues.length > 0 ? "Validation failed" : title),
     ...(issues.length > 0 ? { errors: issues } : {}),
   };
+}
+
+function applicationErrorStatus(code: ApplicationError["code"]): number {
+  switch (code) {
+    case "SESSION_INVALID":
+      return HttpStatus.UNAUTHORIZED;
+    case "CAPABILITY_REQUIRED":
+    case "FORBIDDEN":
+      return HttpStatus.FORBIDDEN;
+    case "NOT_FOUND":
+      return HttpStatus.NOT_FOUND;
+    case "INVALID_INPUT":
+      return HttpStatus.BAD_REQUEST;
+    case "CONFLICT":
+      return HttpStatus.CONFLICT;
+    case "RATE_LIMITED":
+      return HttpStatus.TOO_MANY_REQUESTS;
+    case "SERVICE_UNAVAILABLE":
+      return HttpStatus.SERVICE_UNAVAILABLE;
+    default:
+      return HttpStatus.INTERNAL_SERVER_ERROR;
+  }
 }
 
 function normalizeIssues(value: unknown): ApiErrorIssue[] {

@@ -3,7 +3,8 @@ import { resolve } from "node:path";
 import { PgBoss, type Job } from "pg-boss";
 import pino from "pino";
 import { createPrismaClient } from "@repo/db";
-import { outboxEventHandlers } from "./handlers.ts";
+import { createOutboxEventHandlers } from "./handlers.ts";
+import { expireListings } from "./listing-expiry.ts";
 import {
   dispatchPendingOutboxEvents,
   getOutboxJobEventId,
@@ -25,6 +26,17 @@ const pollIntervalMs = Number(process.env.OUTBOX_POLL_INTERVAL_MS ?? 1000);
 if (!Number.isInteger(pollIntervalMs) || pollIntervalMs < 100) {
   throw new Error("OUTBOX_POLL_INTERVAL_MS must be an integer of at least 100");
 }
+const listingExpiryPollIntervalMs = Number(
+  process.env.LISTING_EXPIRY_POLL_INTERVAL_MS ?? 60_000,
+);
+if (
+  !Number.isInteger(listingExpiryPollIntervalMs) ||
+  listingExpiryPollIntervalMs < 1_000
+) {
+  throw new Error(
+    "LISTING_EXPIRY_POLL_INTERVAL_MS must be an integer of at least 1000",
+  );
+}
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -32,12 +44,14 @@ if (!connectionString) {
 }
 
 const prisma = createPrismaClient(connectionString);
+const outboxEventHandlers = createOutboxEventHandlers();
 const boss = new PgBoss({
   connectionString,
   application_name: "property-portal-worker",
   supervise: true,
 });
 const abortController = new AbortController();
+let lastListingExpiryRunAt = 0;
 
 boss.on("error", (error) => logger.error({ err: error }, "pg-boss error"));
 boss.on("warning", (warning) => logger.warn({ warning }, "pg-boss warning"));
@@ -54,6 +68,16 @@ async function runDispatcher(): Promise<void> {
         logger.debug({ dispatched }, "Dispatched pending outbox events");
     } catch (error) {
       logger.error({ err: error }, "Outbox dispatch cycle failed");
+    }
+
+    if (Date.now() - lastListingExpiryRunAt >= listingExpiryPollIntervalMs) {
+      lastListingExpiryRunAt = Date.now();
+      try {
+        const expired = await expireListings(prisma);
+        if (expired > 0) logger.info({ expired }, "Expired listings");
+      } catch (error) {
+        logger.error({ err: error }, "Listing expiry cycle failed");
+      }
     }
 
     await new Promise<void>((resolveDelay) => {

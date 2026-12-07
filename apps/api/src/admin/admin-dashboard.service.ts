@@ -32,6 +32,15 @@ export class AdminDashboardService {
               pendingReview: count(row.listingPendingReview),
               published: count(row.listingPublished),
             },
+      users: row.userTotal === null ? null : { total: count(row.userTotal) },
+      enquiries:
+        row.enquiryTotal === null && row.enquirySpam === null && row.enquiryContactRevealed === null
+          ? null
+          : {
+              total: count(row.enquiryTotal),
+              spam: count(row.enquirySpam),
+              contactRevealed: count(row.enquiryContactRevealed),
+            },
     };
   }
 }

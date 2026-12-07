@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { ConflictException, NotFoundException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 import { PrismaVerificationDocumentsRepository } from "@/verifications/repositories/prisma-verification-documents.repository.js";
@@ -58,38 +57,26 @@ databaseTest(
             client: { $transaction: (callback) => callback(tx) },
           });
           const draft = await repository.createDraft(ownerId, "IDENTITY");
-          await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toBeInstanceOf(
-            ConflictException,
-          );
-          await expect(repository.submit(otherId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            ConflictException,
-          );
+          await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toMatchObject({ code: "CONFLICT" });
+          await expect(repository.submit(otherId, draft.id, checkDocument)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           const phone = `+919${(BigInt(`0x${ownerId.replaceAll("-", "")}`) % 10000000000n).toString().padStart(10, "0")}`;
           await tx.$executeRaw`
         UPDATE "users" SET "phone" = ${phone}, "phone_verified_at" = statement_timestamp()
         WHERE "id" = ${ownerId}::uuid
       `;
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            ConflictException,
-          );
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           await tx.$executeRaw`
         INSERT INTO "user_profiles" ("user_id", "username", "full_name", "country_code",
           "country_name", "state_code", "state_name", "city_name", "updated_at")
         VALUES (${ownerId}::uuid, ${ownerId}, 'Synthetic User', 'IN', 'India', 'PB', 'Punjab',
           'Invalid Test City', statement_timestamp())
       `;
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            ConflictException,
-          );
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           await tx.$executeRaw`
         UPDATE "user_profiles" SET "city_name" = 'Pathankot' WHERE "user_id" = ${ownerId}::uuid
       `;
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            ConflictException,
-          );
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           let saves = 0;
           let cleanups = 0;
           const save = async () => {
@@ -100,7 +87,7 @@ databaseTest(
           };
           await expect(
             repository.addDocument(otherId, draft.id, document, save, cleanup),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.addDocument(
               ownerId,
@@ -109,7 +96,7 @@ databaseTest(
               save,
               cleanup,
             ),
-          ).rejects.toBeInstanceOf(ConflictException);
+          ).rejects.toMatchObject({ code: "CONFLICT" });
           expect(saves).toBe(0);
           await expect(
             repository.addDocument(
@@ -154,9 +141,7 @@ databaseTest(
             (await tx.verificationDocument.findUniqueOrThrow({ where: { id: replacementId } }))
               .supersededAt,
           ).toBeNull();
-          await expect(repository.listForReview(principal, draft.id)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.submit(ownerId, draft.id, async () => {
               throw new Error("storage unavailable");
@@ -182,9 +167,7 @@ databaseTest(
           expect(
             (await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).cityName,
           ).toBe("Pathankot");
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.addDocument(
               ownerId,
@@ -193,7 +176,7 @@ databaseTest(
               save,
               cleanup,
             ),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           const queueRepository = new PrismaAdminVerificationsRepository({
             client: { $transaction: (callback) => callback(tx) },
           });
@@ -208,17 +191,15 @@ databaseTest(
           );
           await expect(
             repository.authorizeReview(principal, draft.id, documentId),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.authorizeReview(principal, draft.id, randomUUID()),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "city_name" = 'Amritsar' WHERE "id" = ${grantId}::uuid`;
-          await expect(repository.listForReview(principal, draft.id)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.authorizeReview(principal, draft.id, replacementId),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "city_name" = 'Pathankot' WHERE "id" = ${grantId}::uuid`;
           const selfVerificationId = randomUUID();
           await tx.$executeRaw`
@@ -229,7 +210,7 @@ databaseTest(
       `;
           await expect(
             repository.listForReview(principal, selfVerificationId),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           const audits = await tx.auditLog.findMany({
             where: { entityId: { in: [documentId, replacementId, draft.id] } },
           });
@@ -246,12 +227,10 @@ databaseTest(
             audits.find((entry) => entry.action === "VERIFICATION_DOCUMENT_REPLACED").metadata,
           ).toEqual({ verificationId: draft.id, supersededDocumentIds: [documentId] });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second' WHERE "id" = ${grantId}::uuid`;
-          await expect(repository.listForReview(principal, draft.id)).rejects.toBeInstanceOf(
-            NotFoundException,
-          );
+          await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
             repository.authorizeReview(principal, draft.id, replacementId),
-          ).rejects.toBeInstanceOf(NotFoundException);
+          ).rejects.toMatchObject({ code: "NOT_FOUND" });
           throw rollback;
         },
         { timeout: 30_000 },

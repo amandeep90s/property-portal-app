@@ -1,16 +1,9 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-  NotFoundException,
-  ServiceUnavailableException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Prisma, type ListingAuthorityType, type VerificationDocumentType } from "@repo/db";
 import { randomUUID } from "node:crypto";
 import type { ListingAuthorityDocumentType } from "@repo/contracts";
 import { adminPermissionPredicate } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 export interface ListingAuthorizationDocumentInput {
@@ -81,9 +74,11 @@ export class PrismaListingAuthorizationsRepository {
               AND "email_verified_at" IS NOT NULL
             FOR UPDATE
           `;
-          if (!users[0]) throw new UnauthorizedException("Access session is invalid or expired");
+          if (!users[0]) {
+            throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
+          }
           if (!users[0].phoneVerifiedAt) {
-            throw new ConflictException("Verify your phone number before submitting listing authority");
+            throw new ApplicationError("CONFLICT", "Verify your phone number before submitting listing authority");
           }
           const roles = await transaction.$queryRaw<{ role: string }[]>`
             SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
@@ -92,7 +87,7 @@ export class PrismaListingAuthorizationsRepository {
             roles.some((role) => role.role === "ADMIN") ||
             !roles.some((role) => role.role === "OWNER" || role.role === "DEALER")
           ) {
-            throw new ForbiddenException("An owner or dealer capability is required");
+            throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
           }
           const identity = await transaction.$queryRaw<{ verified: boolean }[]>`
             SELECT EXISTS (
@@ -103,7 +98,7 @@ export class PrismaListingAuthorizationsRepository {
             ) AS "verified"
           `;
           if (!identity[0]?.verified) {
-            throw new ConflictException("Verified identity is required before submitting listing authority");
+            throw new ApplicationError("CONFLICT", "Verified identity is required before submitting listing authority");
           }
           const listings = await transaction.$queryRaw<{ id: string }[]>`
             SELECT "id" FROM "listings"
@@ -111,9 +106,9 @@ export class PrismaListingAuthorizationsRepository {
               AND "status" = 'DRAFT' AND "deleted_at" IS NULL
             FOR UPDATE
           `;
-          if (!listings[0]) throw new NotFoundException("Listing draft not found");
+          if (!listings[0]) throw new ApplicationError("NOT_FOUND", "Listing draft not found");
           if (!authorityDocumentTypes[document.authorityType].includes(document.documentType)) {
-            throw new ConflictException("The evidence type does not match the authority type");
+            throw new ApplicationError("CONFLICT", "The evidence type does not match the authority type");
           }
 
           const previous = await transaction.listingAuthorization.findFirst({
@@ -121,7 +116,7 @@ export class PrismaListingAuthorizationsRepository {
             select: { id: true },
           });
           if (previous) {
-            throw new ConflictException("A listing-authority submission is already active");
+            throw new ApplicationError("CONFLICT", "A listing-authority submission is already active");
           }
 
           const authorizationId = randomUUID();
@@ -173,7 +168,7 @@ export class PrismaListingAuthorizationsRepository {
               await cleanup();
             } catch {
               this.logger.error(`Listing authority upload cleanup failed for storage key ${document.key}`);
-              throw new ServiceUnavailableException("Document upload cleanup requires operator attention");
+              throw new ApplicationError("SERVICE_UNAVAILABLE", "Document upload cleanup requires operator attention");
             }
             throw error;
           }
@@ -194,7 +189,7 @@ export class PrismaListingAuthorizationsRepository {
         where: { id: listingId, sellerUserId: userId, deletedAt: null },
         select: { id: true },
       });
-      if (!listing) throw new NotFoundException("Listing not found");
+      if (!listing) throw new ApplicationError("NOT_FOUND", "Listing not found");
       return transaction.listingAuthorization.findMany({
         where: { listingId, submitterUserId: userId },
         select: {
@@ -243,7 +238,9 @@ export class PrismaListingAuthorizationsRepository {
           })}
         ORDER BY document."uploaded_at" ASC
       `);
-      if (!rows[0]) throw new NotFoundException("Listing authority not found or unavailable for review");
+      if (!rows[0]) {
+        throw new ApplicationError("NOT_FOUND", "Listing authority not found or unavailable for review");
+      }
       const documents = rows.flatMap((row) => {
         if (row.id === null) return [];
         if (!row.documentType || !row.mimeType || row.fileSize === null || !row.uploadedAt) {
@@ -337,7 +334,9 @@ export class PrismaListingAuthorizationsRepository {
         RETURNING authorization."id", authorization."status", authorization."updated_at" AS "reviewedAt"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing authority not found or unavailable for review");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing authority not found or unavailable for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -385,7 +384,9 @@ export class PrismaListingAuthorizationsRepository {
         RETURNING authorization."id", authorization."status", authorization."reviewed_at" AS "reviewedAt"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing authority not found or approval requirements are unmet");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing authority not found or approval requirements are unmet");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -425,7 +426,9 @@ export class PrismaListingAuthorizationsRepository {
         })}
       ORDER BY document."uploaded_at" DESC LIMIT 1
     `);
-    if (!rows[0]) throw new NotFoundException("Listing authority evidence is unavailable for approval");
+    if (!rows[0]) {
+      throw new ApplicationError("NOT_FOUND", "Listing authority evidence is unavailable for approval");
+    }
     return rows[0];
   }
 
@@ -453,7 +456,9 @@ export class PrismaListingAuthorizationsRepository {
         RETURNING authorization."id", authorization."status", authorization."reviewed_at" AS "reviewedAt"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("Listing authority not found or unavailable for review");
+      if (!row) {
+        throw new ApplicationError("NOT_FOUND", "Listing authority not found or unavailable for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -500,7 +505,9 @@ export class PrismaListingAuthorizationsRepository {
             cityName: Prisma.sql`listing."city_name"`,
           })}
       `);
-      if (!rows[0]) throw new NotFoundException("Document not found or unavailable for review");
+      if (!rows[0]) {
+        throw new ApplicationError("NOT_FOUND", "Document not found or unavailable for review");
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,

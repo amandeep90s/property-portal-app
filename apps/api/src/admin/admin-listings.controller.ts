@@ -14,6 +14,7 @@ import {
   adminListingQueueResponseSchema,
   adminListingRejectSchema,
   adminListingReviewResponseSchema,
+  listingImageListResponseSchema,
   type AdminListingId,
   type AdminListingQueueQuery,
   type AdminListingReject,
@@ -29,6 +30,7 @@ import {
 } from "@/common/swagger/schema-decorators.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import { ListingPublicationService } from "@/listings/listing-publication.service.js";
+import { ListingImagesService } from "@/listings/listing-images.service.js";
 
 @Controller("admin/listings")
 @UseGuards(AccessTokenGuard)
@@ -38,7 +40,10 @@ import { ListingPublicationService } from "@/listings/listing-publication.servic
   description: "An administrator MFA session and applicable LISTING_MODERATION grant are required.",
 })
 export class AdminListingsController {
-  constructor(private readonly publication: ListingPublicationService) {}
+  constructor(
+    private readonly publication: ListingPublicationService,
+    private readonly images: ListingImagesService,
+  ) {}
 
   @Get()
   @Header("Cache-Control", "no-store")
@@ -64,6 +69,19 @@ export class AdminListingsController {
     @Param(new ZodValidationPipe(adminListingIdSchema)) params: AdminListingId,
   ) {
     return this.publication.findForReview(principal, params.id);
+  }
+
+  @Get(":id/images")
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "Get images for an authorized listing review" })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiZodResponse(listingImageListResponseSchema)
+  imagesForReview(
+    @CurrentUser() principal: AuthPrincipal,
+    @Param(new ZodValidationPipe(adminListingIdSchema)) params: AdminListingId,
+  ) {
+    return this.images.review(principal, params.id);
   }
 
   @Post(":id/start-review")

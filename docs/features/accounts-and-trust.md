@@ -1,0 +1,69 @@
+# Accounts and trust requirements
+
+Product requirements for account capabilities, seller onboarding and
+verification. Current implementation status is in the [API documentation](../API.md).
+
+## Accounts and roles
+
+- **ACC-01 — One account:** A customer may add owner, dealer or service-provider
+  capabilities without creating another account. Customer browsing, saving and
+  enquiries remain available.
+- **ACC-02 — Privileged access:** ADMIN is invitation/seed-only, cannot be
+  self-assigned, and cannot coexist with seller/provider capabilities.
+- **ACC-03 — Ownership:** Enforce ownership and role checks on the server for
+  every mutation. Capability changes and sensitive admin reads/writes are
+  auditable.
+- **ACC-04 — Admin scope:** Admin access follows least privilege and may be
+  limited to a city/region. Enforce scope in resource queries and mutations,
+  not only in the interface.
+- **ACC-05 — Profiles:** Seller profiles have unique public usernames. Collect
+  only information needed to display and operate a profile.
+- **ACC-06 — Sign-in:** Verify email and protect sessions with secure,
+  HTTP-only cookies, short-lived access credentials, refresh rotation and
+  revocation. Require MFA for admin access.
+- **ACC-07 — Mobile verification:** Sellers must verify a phone before
+  publishing. Meta WhatsApp is the selected delivery channel; see
+  [open decisions](../launch-readiness.md) for the unresolved fallback.
+
+## Seller onboarding
+
+1. Register and verify email; create profile and choose seller capability.
+2. Verify phone and submit permitted identity evidence.
+3. Dealers additionally submit business credentials and any applicable agent
+   registration.
+4. For each listing, submit evidence that supports authority to advertise it.
+5. Complete listing details and photos; submit for moderation.
+6. Publish only after all required seller, authority, content and moderation
+   checks pass.
+
+Service-provider onboarding is a P1 follow-on; requirements are in
+[Services and growth](./services-and-growth.md).
+
+## Verification policy
+
+- Do not accept Aadhaar. Accept only configured document types approved by the
+  applicable policy.
+- Keep identity, dealer-business and listing-authority checks separate.
+  Dealer-business approval does not authorize every listing.
+- Use only precise labels: **Identity Verified**, **Dealer Business Checked**,
+  and **Listing Authority Reviewed**. Never imply verification proves title,
+  ownership or legality.
+- Evidence is private. Restrict reviewer access, use short-lived access links,
+  audit views/downloads, and never expose documents publicly.
+- Record check type, evidence type, reviewer, result, decision date, expiry and
+  rejection reason. Rejections need a reason and resubmission path.
+- Re-review listing authority when the advertiser or property materially
+  changes. Permit evidence to be redacted where appropriate.
+- Define consent, retention, deletion and grievance handling before processing
+  real verification documents. Use synthetic data until required approvals.
+
+## Acceptance outcomes
+
+- A user cannot grant themselves privileged roles or mutate another seller's
+  resources.
+- An unverified seller cannot publish; an approved identity check alone cannot
+  satisfy listing-specific authority.
+- Public labels accurately describe the check and its date; expired/revoked
+  evidence is not presented as current.
+- Unauthorized users cannot obtain verification files or signed access links.
+- Admin actions and sensitive evidence access have auditable records.

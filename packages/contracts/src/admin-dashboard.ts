@@ -9,6 +9,10 @@ export const adminDashboardResponseSchema = z.strictObject({
   listings: z
     .strictObject({ pendingReview: count, published: count })
     .nullable(),
+  users: z.strictObject({ total: count }).nullable(),
+  enquiries: z
+    .strictObject({ total: count, spam: count, contactRevealed: count })
+    .nullable(),
 });
 
 export type AdminDashboardResponse = z.infer<

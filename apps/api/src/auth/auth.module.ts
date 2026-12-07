@@ -3,6 +3,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
+import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
 import { AuthController } from "@/auth/auth.controller.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { EmailService } from "@/auth/email.service.js";
@@ -17,6 +18,7 @@ import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
   controllers: [AuthController, PhoneVerificationController],
   providers: [
     AccessTokenGuard,
+    OptionalAccessTokenGuard,
     AuthService,
     EmailService,
     PrismaAuthRepository,
@@ -25,6 +27,6 @@ import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
     WhatsappCloudService,
     ThrottlerGuard,
   ],
-  exports: [AccessTokenGuard, AuthService],
+  exports: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService],
 })
 export class AuthModule {}

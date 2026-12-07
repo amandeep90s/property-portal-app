@@ -19,6 +19,7 @@ import { ListingDraftsService } from "@/listings/listing-drafts.service.js";
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const { ListingDraftsController } = await import("@/listings/listing-drafts.controller.js");
 const { ListingCatalogController } = await import("@/listings/listing-catalog.controller.js");
+const { ApplicationError } = await import("@/common/errors/application-error.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";
@@ -199,6 +200,48 @@ test("returns only valid locality aliases", async () => {
     },
   ]);
   await expect(service.localities(query)).rejects.toThrow("Stored locality aliases are invalid");
+});
+
+test("preserves typed repository draft failures and rethrows unknown errors", async () => {
+  const cases = [
+    "SESSION_INVALID",
+    "CAPABILITY_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "INVALID_INPUT",
+    "CONFLICT",
+    "RATE_LIMITED",
+    "SERVICE_UNAVAILABLE",
+  ];
+
+  for (const code of cases) {
+    const repository = {
+      find: jest.fn().mockRejectedValue(new ApplicationError(code, "Draft operation failed")),
+    };
+    const service = new ListingDraftsService(repository);
+
+    await expect(service.find(userId, listingId)).rejects.toMatchObject({ code });
+  }
+
+  const validationIssues = [{ path: "price", message: "Expected a positive integer" }];
+  const validationRepository = {
+    update: jest
+      .fn()
+      .mockRejectedValue(
+        new ApplicationError("INVALID_INPUT", "Validation failed", validationIssues),
+      ),
+  };
+  const validationService = new ListingDraftsService(validationRepository);
+  await expect(validationService.update(userId, listingId, { price: "invalid" })).rejects.toMatchObject({
+    code: "INVALID_INPUT",
+    message: "Validation failed",
+    issues: validationIssues,
+  });
+
+  const unexpected = new Error("database unavailable");
+  const repository = { find: jest.fn().mockRejectedValue(unexpected) };
+  const service = new ListingDraftsService(repository);
+  await expect(service.find(userId, listingId)).rejects.toBe(unexpected);
 });
 
 describe("listing draft HTTP boundaries", () => {

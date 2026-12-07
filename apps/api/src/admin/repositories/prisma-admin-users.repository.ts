@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { AdminUserQuery, AdminUserStatusPatch, AdminUserStatusResponse } from "@repo/contracts";
 import { Prisma } from "@repo/db";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
@@ -67,7 +68,7 @@ export class PrismaAdminUsersRepository {
         RETURNING target."id", target."status"
       `);
       const row = rows[0];
-      if (!row) throw new NotFoundException("User not found or status change unavailable");
+      if (!row) throw new ApplicationError("NOT_FOUND", "User not found or status change unavailable");
       await transaction.refreshToken.updateMany({
         where: { userId: id, revokedAt: null },
         data: { revokedAt: new Date() },

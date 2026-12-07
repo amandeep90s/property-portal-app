@@ -1,6 +1,5 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { UnauthorizedException } from "@nestjs/common";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";
 
@@ -15,6 +14,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
   const typeId = randomUUID();
   const verificationGrantId = randomUUID();
   const listingGrantId = randomUUID();
+  const supportGrantId = randomUUID();
   const city = `Test-${randomUUID()}`;
   const otherCity = `Test-${randomUUID()}`;
   const principal = { userId: adminId, adminSessionId: sessionId };
@@ -46,6 +46,10 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: null,
         listingPendingReview: null,
         listingPublished: null,
+        userTotal: null,
+        enquiryTotal: null,
+        enquirySpam: null,
+        enquiryContactRevealed: null,
       });
       await tx.$executeRaw`
         INSERT INTO "admin_access_scopes"
@@ -53,6 +57,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         VALUES
           (${verificationGrantId}::uuid, ${adminId}::uuid, 'SELLER_VERIFICATION', 'CITY', 'IN', 'PB', ${city}, ${adminId}::uuid),
           (${listingGrantId}::uuid, ${adminId}::uuid, 'LISTING_MODERATION', 'CITY', 'IN', 'PB', ${city}, ${adminId}::uuid),
+          (${supportGrantId}::uuid, ${adminId}::uuid, 'USER_SUPPORT', 'CITY', 'IN', 'PB', ${city}, ${adminId}::uuid),
           (${randomUUID()}::uuid, ${adminId}::uuid, 'LISTING_MODERATION', 'CITY', 'IN', 'PB', ${city}, ${adminId}::uuid)
       `;
       expect(await repository.getDashboard(principal)).toEqual({
@@ -60,6 +65,10 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: 0n,
         listingPendingReview: 0n,
         listingPublished: 0n,
+        userTotal: null,
+        enquiryTotal: 0n,
+        enquirySpam: 0n,
+        enquiryContactRevealed: 0n,
       });
       await tx.$executeRaw`
         INSERT INTO "user_verifications"
@@ -87,6 +96,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         cityName: city,
         priceType: "TOTAL",
       };
+      const listingIds = [];
       for (const data of [
         { status: "PENDING_REVIEW" },
         { status: "PUBLISHED" },
@@ -94,8 +104,29 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         { status: "PUBLISHED", deletedAt: new Date() },
         { status: "DRAFT" },
       ]) {
-        await tx.listing.create({
+        const created = await tx.listing.create({
           data: { ...listing, ...data, slug: `test-${randomUUID()}` },
+        });
+        listingIds.push(created.id);
+      }
+      for (const [index, status, revealed] of [
+        [1, "NEW", true],
+        [3, "SPAM", false],
+        [2, "SPAM", true],
+      ]) {
+        await tx.enquiry.create({
+          data: {
+            listingId: listingIds[index],
+            sellerUserId: sellerId,
+            customerName: "Synthetic",
+            customerPhone: "0000000000",
+            consent: true,
+            consentAt: new Date(),
+            consentNoticeVersion: "test",
+            source: "test",
+            sellerResponseStatus: status,
+            contactRevealedAt: revealed ? new Date() : null,
+          },
         });
       }
       expect(await repository.getDashboard(principal)).toEqual({
@@ -103,6 +134,10 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: 1n,
         listingPendingReview: 1n,
         listingPublished: 1n,
+        userTotal: null,
+        enquiryTotal: 2n,
+        enquirySpam: 1n,
+        enquiryContactRevealed: 1n,
       });
       await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
@@ -113,12 +148,17 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: null,
         listingPendingReview: 1n,
         listingPublished: 1n,
+        userTotal: null,
+        enquiryTotal: 2n,
+        enquirySpam: 1n,
+        enquiryContactRevealed: 1n,
       });
       await tx.$executeRaw`
         INSERT INTO "admin_access_scopes" ("id", "user_id", "permission", "scope_type", "granted_by")
         VALUES
           (${randomUUID()}::uuid, ${adminId}::uuid, 'SELLER_VERIFICATION', 'GLOBAL', ${adminId}::uuid),
-          (${randomUUID()}::uuid, ${adminId}::uuid, 'LISTING_MODERATION', 'GLOBAL', ${adminId}::uuid)
+          (${randomUUID()}::uuid, ${adminId}::uuid, 'LISTING_MODERATION', 'GLOBAL', ${adminId}::uuid),
+          (${randomUUID()}::uuid, ${adminId}::uuid, 'USER_SUPPORT', 'GLOBAL', ${adminId}::uuid)
       `;
       const global = await repository.getDashboard(principal);
       expect(global).toEqual({
@@ -134,14 +174,29 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         listingPublished: BigInt(await tx.listing.count({
           where: { status: "PUBLISHED", deletedAt: null },
         })),
+        userTotal: BigInt(await tx.user.count({
+          where: { deletedAt: null, status: { not: "DELETED" }, roles: { none: { role: "ADMIN" } } },
+        })),
+        enquiryTotal: BigInt(await tx.enquiry.count()),
+        enquirySpam: BigInt(await tx.enquiry.count({ where: { sellerResponseStatus: "SPAM" } })),
+        enquiryContactRevealed: BigInt(await tx.enquiry.count({ where: { contactRevealedAt: { not: null } } })),
       });
+      await tx.$executeRaw`
+        UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
+        WHERE "user_id" = ${adminId}::uuid AND "permission" IN ('USER_SUPPORT', 'LISTING_MODERATION')
+      `;
+      const expired = await repository.getDashboard(principal);
+      expect(expired.userTotal).toBeNull();
+      expect(expired.enquiryTotal).toBeNull();
+      expect(expired.enquirySpam).toBeNull();
+      expect(expired.enquiryContactRevealed).toBeNull();
       await tx.$executeRaw`
         UPDATE "refresh_tokens" SET "revoked_at" = statement_timestamp() WHERE "id" = ${sessionId}::uuid
       `;
-      await expect(repository.getDashboard(principal)).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(repository.getDashboard(principal)).rejects.toMatchObject({ code: "SESSION_INVALID" });
       expect(await tx.auditLog.count({
         where: { actorUserId: adminId, action: "ADMIN_DASHBOARD_VIEWED" },
-      })).toBe(5);
+      })).toBe(6);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

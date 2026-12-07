@@ -18,7 +18,7 @@ export class AdminDashboardController {
   @ApiOperation({
     summary: "Get scoped admin dashboard counts",
     description:
-      "Returns null for metrics without the relevant permission. Published is a status count, not active inventory.",
+      "Returns null for metrics without the relevant permission. Published is a status count, not active inventory; enquiry counts are not deduplicated.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(adminDashboardResponseSchema)

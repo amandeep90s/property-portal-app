@@ -220,9 +220,9 @@ describe("session and capability rules", () => {
       client: { $transaction: (callback) => callback(transaction) },
     });
     await expect(repository.createRefreshToken("user-1", "hash", new Date(), 0))
-      .rejects.toBeInstanceOf(UnauthorizedException);
+      .rejects.toMatchObject({ code: "SESSION_INVALID" });
     await expect(repository.rotateRefreshToken("token-1", "user-1", "hash", new Date(), new Date(), 0))
-      .rejects.toBeInstanceOf(UnauthorizedException);
+      .rejects.toMatchObject({ code: "SESSION_INVALID" });
     expect(transaction.refreshToken.create).not.toHaveBeenCalled();
     expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
   });

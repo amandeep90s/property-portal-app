@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";
@@ -57,7 +57,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       await expect(auth.verifyAccessToken(oldToken)).resolves.toEqual({ userId });
       expect(await repository.list(principal, { page: 1, pageSize: 50 })).toEqual([]);
       await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "scope_type" = 'GLOBAL',
           "country_code" = NULL, "state_code" = NULL, "city_name" = NULL
@@ -66,10 +66,10 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       expect((await repository.list(principal, { page: 1, pageSize: 50 })).map((row) => row.id))
         .toContain(userId);
       await expect(repository.changeStatus(principal, adminId, { status: "SUSPENDED", reason: "test" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       await repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" });
       await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       expect((await tx.user.findUniqueOrThrow({ where: { id: userId } })).sessionVersion).toBe(1);
       expect((await tx.refreshToken.findUniqueOrThrow({ where: { id: userTokenId } })).revokedAt)
         .not.toBeNull();
@@ -90,7 +90,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
         WHERE "id" = ${grantId}::uuid
       `;
       await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
-        .rejects.toBeInstanceOf(NotFoundException);
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
       expect((await tx.auditLog.findMany({ where: { actorUserId: adminId, entityId: userId } }))
         .map((row) => row.action).sort()).toEqual(["ADMIN_USER_REACTIVATED", "ADMIN_USER_SUSPENDED"]);
       throw rollback;

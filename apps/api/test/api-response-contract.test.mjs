@@ -10,6 +10,7 @@ import { firstValueFrom, of } from "rxjs";
 
 const { ApiExceptionFilter } = await import("@/common/filters/api-exception.filter.js");
 const { ApiSuccessInterceptor } = await import("@/common/interceptors/api-success.interceptor.js");
+const { ApplicationError } = await import("@/common/errors/application-error.js");
 
 const requestId = "01953d32-62b9-7a52-97df-d76a72b6c0d2";
 
@@ -73,6 +74,40 @@ test("normalizes validation errors to Problem Details", () => {
     requestId,
     errors: [{ path: "email", message: "Invalid email" }],
   });
+});
+
+test("maps typed application errors to Problem Details statuses and validation issues", () => {
+  const cases = [
+    ["SESSION_INVALID", 401],
+    ["CAPABILITY_REQUIRED", 403],
+    ["FORBIDDEN", 403],
+    ["NOT_FOUND", 404],
+    ["INVALID_INPUT", 400],
+    ["CONFLICT", 409],
+    ["RATE_LIMITED", 429],
+    ["SERVICE_UNAVAILABLE", 503],
+  ];
+
+  for (const [code, status] of cases) {
+    const filter = new ApiExceptionFilter();
+    const response = responseMock();
+    const request = { id: requestId, path: "/api/v1/test", log: { error: jest.fn() } };
+    const issues = code === "INVALID_INPUT" ? [{ path: "price", message: "Invalid amount" }] : undefined;
+
+    filter.catch(
+      new ApplicationError(code, "Request failed", issues),
+      httpContext(request, response),
+    );
+
+    const body = response.json.mock.calls[0][0];
+    expect(response.status).toHaveBeenCalledWith(status);
+    expect(apiErrorResponseSchema.safeParse(body).success).toBe(true);
+    expect(body).toMatchObject({
+      status,
+      detail: "Request failed",
+      ...(issues ? { errors: issues } : {}),
+    });
+  }
 });
 
 test("does not expose unexpected server error details", () => {
