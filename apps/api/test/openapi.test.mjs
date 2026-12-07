@@ -34,6 +34,10 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["get", "/api/v1/admin/dashboard"],
       ["get", "/api/v1/admin/users"],
       ["patch", "/api/v1/admin/users/{id}/status"],
+      ["post", "/api/v1/privacy-requests"],
+      ["get", "/api/v1/privacy-requests/me"],
+      ["get", "/api/v1/admin/privacy-requests"],
+      ["patch", "/api/v1/admin/privacy-requests/{id}"],
       ["get", "/api/v1/admin/reports"],
       ["post", "/api/v1/admin/reports/{id}/resolve"],
       ["get", "/api/v1/admin/reviews"],
@@ -95,6 +99,12 @@ test("serves documented routes, contracts, authentication and problem responses"
       .toEqual([{ "refresh-token": [] }]);
     expect(document.paths["/api/v1/listings/{slug}/enquiries"].post.security).toBeUndefined();
     expect(document.paths["/api/v1/seller/enquiries"].get.security).toEqual(expect.arrayContaining([
+      { "access-token": [] }, { "access-bearer": [] },
+    ]));
+    expect(document.paths["/api/v1/privacy-requests"].post.security).toEqual(expect.arrayContaining([
+      { "access-token": [] }, { "access-bearer": [] },
+    ]));
+    expect(document.paths["/api/v1/admin/privacy-requests"].get.security).toEqual(expect.arrayContaining([
       { "access-token": [] }, { "access-bearer": [] },
     ]));
 

@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "@/auth/auth.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
+import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.js";
 import { PrismaVerificationsRepository } from "@/verifications/repositories/prisma-verifications.repository.js";
 import { VerificationsController } from "@/verifications/verifications.controller.js";
 import { VerificationsService } from "@/verifications/verifications.service.js";
@@ -11,7 +11,7 @@ import { VerificationDocumentsService } from "@/verifications/verification-docum
 import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
+  imports: [AuthModule, DatabaseModule, RateLimitModule],
   controllers: [VerificationsController, VerificationDocumentsController],
   providers: [
     VerificationsService,
@@ -19,7 +19,6 @@ import { VerificationDocumentStorageService } from "@/verifications/verification
     PrismaVerificationDocumentsRepository,
     VerificationDocumentsService,
     VerificationDocumentStorageService,
-    ThrottlerGuard,
   ],
   exports: [VerificationDocumentsService, VerificationDocumentStorageService],
 })

@@ -17,5 +17,6 @@ export * from "./admin-verifications.js";
 export * from "./profiles.js";
 export * from "./verifications.js";
 export * from "./enquiries.js";
+export * from "./privacy-requests.js";
 export * from "./api-error.js";
 export * from "./api-success.js";

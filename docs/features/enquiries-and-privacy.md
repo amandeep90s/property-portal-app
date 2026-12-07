@@ -42,6 +42,12 @@ Current API implementation and known gaps are in the
 - Treat consent copy, retention policy, deletion workflow and grievance
   information as release gates for real personal-data processing.
 
+The API now supports authenticated privacy-request submission and personal
+request tracking, plus an MFA- and `USER_SUPPORT`-protected admin queue. It
+records request types and workflow status only; it does not execute data
+access, correction, deletion or consent changes. Those operations remain
+blocked on approved privacy, retention and legal policies.
+
 ## P1 viewing requests
 
 Customers may request time windows; sellers must accept before a viewing is
