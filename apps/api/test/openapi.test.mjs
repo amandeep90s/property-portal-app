@@ -1,8 +1,9 @@
 import "reflect-metadata";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { AppModule } from "@/app.module.js";
-import { setupApiDocs } from "@/common/swagger/setup-api-docs.js";
+
+const { AppModule } = await import("@/app.module.js");
+const { setupApiDocs } = await import("@/common/swagger/setup-api-docs.js");
 
 test("serves documented routes, contracts, authentication and problem responses", async () => {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();

@@ -76,7 +76,7 @@ export class VerificationDocumentsController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor("file", {
-      limits: { fileSize: MAX_DOCUMENT_BYTES + 1, files: 1, fields: 1, fieldSize: 256, parts: 3 },
+      limits: { fileSize: MAX_DOCUMENT_BYTES, files: 1, fields: 1, fieldSize: 256, parts: 3 },
     }),
   )
   upload(

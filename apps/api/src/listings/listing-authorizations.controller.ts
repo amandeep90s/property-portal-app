@@ -45,7 +45,7 @@ export class ListingAuthorizationsController {
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor("file", {
-      limits: { fileSize: MAX_DOCUMENT_BYTES + 1, files: 1, fields: 2, fieldSize: 256, parts: 4 },
+      limits: { fileSize: MAX_DOCUMENT_BYTES, files: 1, fields: 2, fieldSize: 256, parts: 4 },
     }),
   )
   create(
