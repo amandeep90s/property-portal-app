@@ -1,14 +1,15 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { AdminListingDuplicatesController } from "@/admin/admin-listing-duplicates.controller.js";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { AuthService } from "@/auth/auth.service.js";
-import { ListingDuplicatesController } from "@/listings/listing-duplicates.controller.js";
-import { ListingDuplicatesService } from "@/listings/listing-duplicates.service.js";
+
+const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
+const { AdminListingDuplicatesController } = await import("@/admin/admin-listing-duplicates.controller.js");
+const { AccessTokenGuard } = await import("@/auth/access-token.guard.js");
+const { AuthService } = await import("@/auth/auth.service.js");
+const { ListingDuplicatesController } = await import("@/listings/listing-duplicates.controller.js");
+const { ListingDuplicatesService } = await import("@/listings/listing-duplicates.service.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";

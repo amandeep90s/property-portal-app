@@ -42,7 +42,7 @@ export class ListingImagesController {
   @UseGuards(ThrottlerGuard, AccessTokenGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseInterceptors(
-    FileInterceptor("file", { limits: { fileSize: MAX_LISTING_IMAGE_BYTES + 1, files: 1, fields: 0, parts: 2 } }),
+    FileInterceptor("file", { limits: { fileSize: MAX_LISTING_IMAGE_BYTES, files: 1, fields: 0, parts: 2 } }),
   )
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Upload an image to an owned listing draft" })
