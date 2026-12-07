@@ -27,7 +27,12 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
-import { ApiValidatedBody, ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
+import {
+  ApiAccessAuth,
+  ApiValidatedBody,
+  ApiValidatedQuery,
+  ApiZodResponse,
+} from "@/common/swagger/schema-decorators.js";
 import { PrivacyRequestsService } from "@/privacy/privacy-requests.service.js";
 
 @Controller("privacy-requests")
@@ -40,6 +45,7 @@ export class PrivacyRequestsController {
   @Post()
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Submit a privacy request for the authenticated account" })
+  @ApiAccessAuth()
   @ApiZodResponse(privacyRequestResponseSchema, HttpStatus.CREATED)
   create(
     @CurrentUser() user: AuthPrincipal,
@@ -51,6 +57,7 @@ export class PrivacyRequestsController {
   @Get("me")
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "List privacy requests for the authenticated account" })
+  @ApiAccessAuth()
   @ApiZodResponse(privacyRequestListResponseSchema)
   listMine(
     @CurrentUser() user: AuthPrincipal,
@@ -73,6 +80,7 @@ export class AdminPrivacyRequestsController {
   @Get()
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "List privacy requests for authorized support administrators" })
+  @ApiAccessAuth()
   @ApiZodResponse(adminPrivacyRequestListResponseSchema)
   list(
     @CurrentUser() user: AuthPrincipal,
@@ -84,6 +92,7 @@ export class AdminPrivacyRequestsController {
   @Patch(":id")
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Update the status of a privacy request" })
+  @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })
   @ApiZodResponse(adminPrivacyRequestPatchResponseSchema)
   @ApiNotFoundResponse({ description: "Privacy request not found or status change unavailable." })
