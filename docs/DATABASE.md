@@ -29,10 +29,12 @@ The schema groups records around these areas:
   refunds are represented in the schema; their presence does not mean the
   corresponding customer-facing workflows are implemented.
 
-`ListingImage` holds listing-photo keys, display order, cover status and
-dimensions. Image bytes are stored in the configured private S3 bucket, not in
-PostgreSQL. See [Listing images](./API.md#listing-images) for access and
-reconciliation behavior.
+`ListingImage` holds listing-photo keys, display order, cover status,
+dimensions and a perceptual hash used for duplicate-candidate matching. Image
+bytes are stored in the configured private S3 bucket, not in PostgreSQL; hashes
+are internal matching data and are not exposed by gallery responses. See
+[Listing images](./API.md#listing-images) for access and reconciliation
+behavior.
 
 The Prisma schema also defines the status and category enums used by these
 models. Cross-field invariants that Prisma cannot express are enforced by SQL
@@ -53,6 +55,13 @@ human review confirms a duplicate. `ListingDuplicateAppeal` links the decision,
 affected listing, seller and reviewer; only one pending appeal per candidate
 is permitted. Existing candidate decisions without a rejected listing cannot
 be appealed through this workflow.
+
+`SavedSearch` stores a user's validated public-listing criteria as JSONB, with
+an `AlertFrequency` that defaults to `OFF`, a digest-window checkpoint and an
+optional last-notified timestamp. The worker advances the checkpoint even
+when no listings match, and updates the last-notified timestamp only after
+successful email delivery. Apply the saved-search-alerts migration before
+deploying the updated API and worker.
 
 Sensitive actions are audited. Outbox events are persisted in the same
 transaction as the domain write that emits them, then dispatched by the

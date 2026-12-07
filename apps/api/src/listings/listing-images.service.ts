@@ -23,6 +23,29 @@ interface StoredListingImage {
   height: number | null;
 }
 
+export async function computePerceptualHash(image: Buffer): Promise<string> {
+  const { data, info } = await sharp(image)
+    .greyscale()
+    .resize(9, 8, { fit: "fill" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (info.channels !== 1 || data.length !== 72) {
+    throw new Error("Unable to compute listing image perceptual hash");
+  }
+
+  let bits = "";
+  for (let y = 0; y < 8; y += 1) {
+    for (let x = 0; x < 8; x += 1) {
+      bits += data[y * 9 + x] > data[y * 9 + x + 1] ? "1" : "0";
+    }
+  }
+  let hash = "";
+  for (let index = 0; index < bits.length; index += 4) {
+    hash += Number.parseInt(bits.slice(index, index + 4), 2).toString(16);
+  }
+  return hash;
+}
+
 @Injectable()
 export class ListingImagesService {
   private readonly logger = new Logger(ListingImagesService.name);
@@ -79,12 +102,13 @@ export class ListingImagesService {
       throw new BadRequestException("The image could not be decoded");
     }
 
+    const perceptualHash = await computePerceptualHash(output.data);
     const id = randomUUID();
     const key = `listing-images/${randomUUID()}.jpg`;
     await this.repository.add(
       userId,
       listingId,
-      { id, key, width: output.info.width, height: output.info.height },
+      { id, key, width: output.info.width, height: output.info.height, perceptualHash },
       () => this.storage.put(location, key, output.data, "image/jpeg", "inline"),
       () => this.storage.remove(location, key),
     );

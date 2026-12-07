@@ -10,11 +10,90 @@ const { AccessTokenGuard } = await import("@/auth/access-token.guard.js");
 const { AuthService } = await import("@/auth/auth.service.js");
 const { ListingDuplicatesController } = await import("@/listings/listing-duplicates.controller.js");
 const { ListingDuplicatesService } = await import("@/listings/listing-duplicates.service.js");
+const { scoreDuplicateCandidate } = await import("@/listings/duplicate-matching.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";
 const candidateId = "018f0000-0000-7000-8000-000000000003";
 const admin = { userId, adminSessionId: "018f0000-0000-7000-8000-000000000004" };
+
+function matchingListing(overrides = {}) {
+  return {
+    id: listingId,
+    sellerUserId: userId,
+    title: "Sunny plot near market",
+    description: "Residential plot with road access",
+    purpose: "SALE",
+    propertyTypeId: "018f0000-0000-7000-8000-000000000005",
+    countryCode: "IN",
+    stateCode: "PB",
+    cityName: "Pathankot",
+    localityId: "018f0000-0000-7000-8000-000000000006",
+    areaValue: "100",
+    areaSqmNormalized: null,
+    areaUnit: "MARLA",
+    areaBasis: "PLOT",
+    imageHashes: [],
+    ...overrides,
+  };
+}
+
+describe("duplicate candidate matching", () => {
+  test("scores normalized same-locality matches as review candidates only", () => {
+    const submitted = matchingListing();
+    const candidate = matchingListing({
+      id: candidateId,
+      sellerUserId: "018f0000-0000-7000-8000-000000000007",
+      title: "Sunny plot, near market",
+      description: "Residential plot with road access!",
+    });
+
+    expect(scoreDuplicateCandidate(submitted, candidate)).toMatchObject({
+      similarityScore: expect.any(Number),
+      matchedSignals: {
+        sameSeller: false,
+        sameLocality: true,
+        titleSimilarity: 1,
+        descriptionSimilarity: 1,
+      },
+    });
+  });
+
+  test("requires a strong text or image signal and a location or area anchor", () => {
+    const submitted = matchingListing();
+    expect(scoreDuplicateCandidate(
+      submitted,
+      matchingListing({
+        id: candidateId,
+        localityId: "018f0000-0000-7000-8000-000000000008",
+        title: "Different apartment",
+        description: "Completely unrelated description",
+        areaValue: "500",
+        areaUnit: "SQFT",
+        areaBasis: "BUILT_UP",
+      }),
+    )).toBeNull();
+  });
+
+  test("does not compare different purpose or property categories", () => {
+    const submitted = matchingListing();
+    expect(scoreDuplicateCandidate(submitted, matchingListing({
+      id: candidateId,
+      purpose: "RENT",
+    }))).toBeNull();
+    expect(scoreDuplicateCandidate(submitted, matchingListing({
+      id: candidateId,
+      propertyTypeId: "018f0000-0000-7000-8000-000000000009",
+    }))).toBeNull();
+  });
+
+  test("rejects malformed stored image hashes rather than silently ignoring them", () => {
+    expect(() => scoreDuplicateCandidate(
+      matchingListing({ imageHashes: ["bad-hash"] }),
+      matchingListing({ id: candidateId, imageHashes: ["0000000000000000"] }),
+    )).toThrow("Stored listing image perceptual hash is invalid");
+  });
+});
 
 describe("duplicate review and appeal HTTP boundaries", () => {
   let app;

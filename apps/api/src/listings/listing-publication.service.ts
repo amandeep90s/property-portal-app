@@ -9,6 +9,7 @@ import type {
   PublicListingListResponse,
   PublicListingQuery,
   PublicListingResponse,
+  PublicListingSummary,
   SubmitListingResponse,
 } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
@@ -24,6 +25,34 @@ export function resolveListingLifetimeDays(raw: string | undefined): number {
     throw new Error("LISTING_LIFETIME_DAYS must be an integer from 60 through 90");
   }
   return days;
+}
+
+export function toPublicListingSummary(
+  row: Awaited<ReturnType<PrismaListingPublicationRepository["findPublic"]>>,
+): PublicListingSummary {
+  if (!row.publishedAt) throw new Error("Published listing is missing its publication timestamp");
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    purpose: row.purpose,
+    propertyType: row.propertyType.name,
+    countryCode: row.countryCode,
+    countryName: row.countryName,
+    stateCode: row.stateCode,
+    stateName: row.stateName,
+    cityName: row.cityName,
+    locality: row.locality?.name ?? null,
+    price: row.price?.toString() ?? null,
+    priceType: row.priceType,
+    negotiable: row.negotiable,
+    areaValue: row.areaValue?.toString() ?? null,
+    areaUnit: row.areaUnit,
+    areaBasis: row.areaBasis,
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    publishedAt: row.publishedAt.toISOString(),
+  };
 }
 
 @Injectable()
@@ -115,7 +144,7 @@ export class ListingPublicationService {
   async listPublic(query: PublicListingQuery): Promise<PublicListingListResponse> {
     const rows = await this.repository.listPublic(query);
     return {
-      items: rows.slice(0, query.pageSize).map((row) => this.toPublicSummary(row)),
+      items: rows.slice(0, query.pageSize).map(toPublicListingSummary),
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
@@ -125,35 +154,9 @@ export class ListingPublicationService {
   async findPublic(slug: string): Promise<PublicListingResponse> {
     const row = await this.repository.findPublic(slug);
     return {
-      ...this.toPublicSummary(row),
+      ...toPublicListingSummary(row),
       description: row.description,
       furnishing: row.furnishing,
-    };
-  }
-
-  private toPublicSummary(row: Awaited<ReturnType<PrismaListingPublicationRepository["findPublic"]>>) {
-    if (!row.publishedAt) throw new Error("Published listing is missing its publication timestamp");
-    return {
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      purpose: row.purpose,
-      propertyType: row.propertyType.name,
-      countryCode: row.countryCode,
-      countryName: row.countryName,
-      stateCode: row.stateCode,
-      stateName: row.stateName,
-      cityName: row.cityName,
-      locality: row.locality?.name ?? null,
-      price: row.price?.toString() ?? null,
-      priceType: row.priceType,
-      negotiable: row.negotiable,
-      areaValue: row.areaValue?.toString() ?? null,
-      areaUnit: row.areaUnit,
-      areaBasis: row.areaBasis,
-      bedrooms: row.bedrooms,
-      bathrooms: row.bathrooms,
-      publishedAt: row.publishedAt.toISOString(),
     };
   }
 

@@ -57,7 +57,11 @@ Valid statuses include `DRAFT`, `PENDING_REVIEW`, `PUBLISHED`, `REJECTED`,
 
 The API accepts customer and visitor duplicate reports at
 `POST /listings/:id/duplicate-reports`; reports enter the existing moderator
-queue. Automatic duplicate-candidate generation remains unimplemented.
+queue. Listing submission now generates bounded candidates from matching
+location/category, normalized text, area and image hashes, but does not
+automatically reject or merge listings. Matching thresholds still require
+calibration against reviewed local inventory, and regeneration after material
+edits is not yet implemented.
 
 ## Discovery
 
@@ -69,6 +73,16 @@ authority. Support common locality spellings and transliterations.
 P1: approximate map search, saved listings, saved searches/alerts, and
 seller-confirmed viewing requests. Viewing requests are not reservations and
 must not accept deposits.
+
+Saved-listing API support is implemented for authenticated users: users can
+save, list and remove their own currently public listings. Listings that are no
+longer publicly eligible are omitted from saved-list responses. Saved-search
+CRUD is implemented for authenticated users using validated public listing
+filters; saved criteria are account-scoped and alerts default to `OFF`.
+Customers may opt into daily or weekly email digests of newly published,
+currently public matching listings. Alert delivery requires the saved-search
+migration and worker email configuration. Approximate map discovery and
+customer-facing saved listing/search UIs remain unimplemented.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,

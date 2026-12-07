@@ -26,6 +26,15 @@ import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prism
 import { ListingReportsController } from "@/listings/listing-reports.controller.js";
 import { ListingReportsService } from "@/listings/listing-reports.service.js";
 import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-listing-reports.repository.js";
+import { SavedListingsController } from "@/listings/saved-listings.controller.js";
+import { SavedListingsService } from "@/listings/saved-listings.service.js";
+import { PrismaSavedListingsRepository } from "@/listings/repositories/prisma-saved-listings.repository.js";
+import { ViewingRequestsController } from "@/listings/viewing-requests.controller.js";
+import { ViewingRequestsService } from "@/listings/viewing-requests.service.js";
+import { PrismaViewingRequestsRepository } from "@/listings/repositories/prisma-viewing-requests.repository.js";
+import { SavedSearchesController } from "@/listings/saved-searches.controller.js";
+import { SavedSearchesService } from "@/listings/saved-searches.service.js";
+import { PrismaSavedSearchesRepository } from "@/listings/repositories/prisma-saved-searches.repository.js";
 
 @Module({
   imports: [AuthModule, DatabaseModule, VerificationsModule, S3ObjectStorageModule, RateLimitModule],
@@ -38,6 +47,9 @@ import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-l
     ListingEnquiriesController,
     ListingDuplicatesController,
     ListingReportsController,
+    SavedListingsController,
+    ViewingRequestsController,
+    SavedSearchesController,
   ],
   providers: [
     ListingDraftsService,
@@ -54,6 +66,12 @@ import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-l
     ListingDuplicatesService,
     ListingReportsService,
     PrismaListingReportsRepository,
+    SavedListingsService,
+    PrismaSavedListingsRepository,
+    ViewingRequestsService,
+    PrismaViewingRequestsRepository,
+    SavedSearchesService,
+    PrismaSavedSearchesRepository,
   ],
   exports: [ListingPublicationService, ListingAuthorizationsService, ListingImagesService, ListingDuplicatesService],
 })

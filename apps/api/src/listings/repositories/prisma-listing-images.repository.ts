@@ -67,7 +67,7 @@ export class PrismaListingImagesRepository {
   async add(
     userId: string,
     listingId: string,
-    image: { id: string; key: string; width: number; height: number },
+    image: { id: string; key: string; width: number; height: number; perceptualHash: string },
     save: () => Promise<void>,
     cleanup: () => Promise<void>,
   ): Promise<void> {
@@ -92,6 +92,7 @@ export class PrismaListingImagesRepository {
                 storageKey: image.key,
                 width: image.width,
                 height: image.height,
+                perceptualHash: image.perceptualHash,
                 sortOrder: current.reduce((max, row) => Math.max(max, row.sortOrder), -1) + 1,
                 isCover: !current.some((row) => row.isCover),
               },

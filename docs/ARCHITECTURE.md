@@ -34,7 +34,9 @@ between a database write and event creation. Delivery is at least once; event
 handlers must be idempotent. Retries use backoff and eventually move jobs to a
 dead-letter queue. Enquiry creation records a seller email notification and
 outbox event transactionally; the worker sends it through Resend without
-including customer contact details or message text.
+including customer contact details or message text. The worker also checks
+opted-in saved searches every minute, queues digests for newly published
+public listings, and sends them through the same email/outbox pipeline.
 
 ## API composition
 
@@ -107,6 +109,39 @@ moderation. Seller changes and background expiry transitions are audited
 transactionally. `LISTING_LIFETIME_DAYS` defaults to 90 and accepts 60–90 days;
 the worker expiry scan defaults to once per minute.
 
+## Saved listings
+
+Authenticated users can save, list and remove their own listings through
+`POST /api/v1/saved-listings`, `GET /api/v1/saved-listings` and
+`DELETE /api/v1/saved-listings/:listingId`. Saving is idempotent. Saved-list
+responses reuse the public listing summary and exclude listings that are no
+longer published, unexpired and owned by an active seller. The existing
+`SavedListing` model is used; no schema change is required.
+
+## Saved searches
+
+Authenticated users can create, list, update and delete their own saved search
+criteria through `GET/POST /api/v1/saved-searches` and
+`PATCH/DELETE /api/v1/saved-searches/:id`. Criteria reuse the public listing
+search contract and require at least one filter. Reads and writes are audited
+transactionally. Alerts default to `OFF`; users may opt into daily or weekly
+email digests. The worker processes only newly published listings that remain
+public and eligible, and queues delivery with the transactional outbox.
+Changing search criteria or alert frequency resets its digest window. Apply
+the saved-search-alerts migration before deploying the updated API and worker.
+
+## Viewing requests
+
+Authenticated customers can request up to three future viewing windows within
+30 days through `POST /api/v1/listings/:id/viewing-requests` and track their
+requests through `GET /api/v1/viewing-requests/me`. Owners and dealers can list
+requests for their listings and confirm or decline a pending request through
+`GET /api/v1/seller/viewing-requests` and
+`PATCH /api/v1/seller/viewing-requests/:id`. Creation and status changes are
+audited transactionally. Requests are not reservations; no deposits or
+customer contact details are exposed. The existing `ViewingRequest` model and
+its listing, customer and seller relationships are used without a migration.
+
 ## Enquiries and contact reveal
 
 Customers can submit a consented enquiry against a currently published listing
@@ -171,7 +206,12 @@ moderator's grant scope; reads and writes are audited. `ListingDuplicateAppeal`
 references the candidate, listing, seller and reviewer, and
 `ListingDuplicateCandidate.rejectedListingId` identifies the affected member
 of its canonical pair. Apply the migration before using these routes.
-Candidate generation and customer duplicate reporting remain unimplemented.
+Listing submission generates bounded duplicate candidates transactionally
+using location, property type and purpose, normalized title/description,
+area and listing-image perceptual hashes. The score and matched signals only
+prioritize moderator review; they never make a listing decision. Material-edit
+regeneration and threshold calibration against reviewed local inventory remain
+outstanding. Customer duplicate reporting is implemented separately.
 
 ## Development topology
 

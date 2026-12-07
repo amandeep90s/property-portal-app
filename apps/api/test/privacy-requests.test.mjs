@@ -70,14 +70,14 @@ describe("privacy request API", () => {
       .set("Cookie", "property_access=user")
       .set("X-User-Id", "018f0000-0000-7000-8000-000000000099")
       .send({ requestType: "DELETION" }).expect("Cache-Control", "no-store").expect(201);
-    expect(repository.create).toHaveBeenCalledWith(principal, { requestType: "DELETION" });
+    expect(repository.create).toHaveBeenCalledWith(userId, { requestType: "DELETION" });
 
     await request(app.getHttpServer()).get("/privacy-requests/me?pageSize=51")
       .set("Cookie", "property_access=user").expect(400);
     const response = await request(app.getHttpServer()).get("/privacy-requests/me")
       .set("Cookie", "property_access=user").expect("Cache-Control", "no-store").expect(200);
     expect(privacyRequestListResponseSchema.safeParse(response.body).success).toBe(true);
-    expect(repository.listMine).toHaveBeenCalledWith(principal, { page: 1, pageSize: 20 });
+    expect(repository.listMine).toHaveBeenCalledWith(userId, { page: 1, pageSize: 20 });
   });
 
   test("requires an admin MFA session and validates the support queue and transitions", async () => {

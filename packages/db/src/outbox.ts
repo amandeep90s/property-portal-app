@@ -2,6 +2,8 @@ import type { Prisma } from "./generated/prisma/client.js";
 
 export const ENQUIRY_NOTIFICATION_REQUESTED_EVENT =
   "ENQUIRY_NOTIFICATION_REQUESTED";
+export const SAVED_SEARCH_ALERT_REQUESTED_EVENT =
+  "SAVED_SEARCH_ALERT_REQUESTED";
 
 export interface OutboxEventInput {
   aggregateType: string;

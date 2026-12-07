@@ -1,13 +1,16 @@
-export interface EnquiryNotificationEmail {
+export interface NotificationEmail {
   to: string;
   subject: string;
   text: string;
   idempotencyKey: string;
 }
 
-export type EnquiryNotificationEmailSender = (
-  email: EnquiryNotificationEmail,
+export type NotificationEmailSender = (
+  email: NotificationEmail,
 ) => Promise<void>;
+
+export type EnquiryNotificationEmail = NotificationEmail;
+export type EnquiryNotificationEmailSender = NotificationEmailSender;
 
 export interface ResendEmailConfig {
   apiKey?: string;
@@ -17,7 +20,7 @@ export interface ResendEmailConfig {
 export function createResendEmailSender(
   config: ResendEmailConfig,
   request: typeof fetch = fetch,
-): EnquiryNotificationEmailSender {
+): NotificationEmailSender {
   return async ({ to, subject, text, idempotencyKey }) => {
     if (!config.apiKey || !config.from) {
       throw new Error(

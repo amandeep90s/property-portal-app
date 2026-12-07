@@ -50,9 +50,16 @@ blocked on approved privacy, retention and legal policies.
 
 ## P1 viewing requests
 
-Customers may request time windows; sellers must accept before a viewing is
-considered confirmed. A request is not a reservation or guarantee. Do not
-collect a deposit.
+Authenticated customers may request 1–3 future time windows ending within the
+next 30 days. Sellers can view requests for their own listings and confirm or
+decline requests; only confirmation marks a viewing as confirmed. A request is
+not a reservation or guarantee. Do not expose customer contact details or
+collect a deposit through this workflow.
+
+The API supports request creation, customer status tracking, seller queue
+access and seller decisions using the existing `ViewingRequest` model. Email
+notifications, customer cancellation/completion actions and the customer UI
+remain unimplemented.
 
 ## Acceptance outcomes
 
