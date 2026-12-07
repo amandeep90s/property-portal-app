@@ -17,17 +17,20 @@
   cost, security and launch-date effects before changing the approved baseline.
   Founder approval does not replace legal, security or operations approval.
 
-## Open decisions
+## Decided scope
 
-Resolve these through change control before treating them as acceptance
-criteria:
+The following decisions were approved on 2026-12-07:
 
-| Topic             | Decision required                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Language scope    | MVP scope lists English, Hindi and Punjabi; P0 lists Punjabi/English core journeys. Confirm Hindi's release priority. |
-| OTP fallback      | Meta WhatsApp is selected; decide what happens when WhatsApp is unavailable or the user cannot receive it.            |
-| Pilot data        | State whether the pilot is private/synthetic-only or may process real personal data, and record approval evidence.    |
-| Readiness profile | Define pilot performance/recovery targets separately from enterprise SLO targets.                                     |
+| Topic             | Decision                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language scope    | The initial P0 pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                                                                                    |
+| OTP fallback      | Meta WhatsApp is the primary delivery channel, with AWS SNS SMS as the fallback when WhatsApp delivery is unavailable or the user cannot receive it. AWS credentials, India SMS configuration and operational controls remain implementation work.                                                                 |
+| Pilot data        | The pilot may process real personal data. This does not replace the legal/privacy release gate: required consent, retention, deletion and grievance evidence must be reviewed and recorded before real-data processing or public launch.                                                                            |
+| Readiness profile | The pilot will not publish a public availability or performance SLA. Operators must measure and document actual availability, latency and recovery behavior during the small pilot. Enterprise targets remain the future profile once evidence supports them.                                                   |
+
+Until SMS fallback is implemented and the real-data approval evidence is recorded,
+this table is a product decision, not approval to enable the corresponding
+production behavior.
 
 ## Non-functional targets
 

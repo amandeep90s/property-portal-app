@@ -15,7 +15,7 @@ feature requirements.
   reviews and pilot measures.
 - [Payments and subscriptions](./features/payments-and-subscriptions.md) —
   post-pilot plans, promotions, checkout, refunds and payment controls.
-- [Launch readiness](./launch-readiness.md) — release gates, open decisions and
+- [Launch readiness](./launch-readiness.md) — release gates, decided scope and
   pilot/enterprise operational targets.
 
 ## Current implementation references

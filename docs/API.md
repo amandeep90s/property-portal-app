@@ -100,7 +100,7 @@ not implemented API contracts.
 | Customer / any account | Register, verify/resend email, login, refresh/logout, reset/forgot password: `/auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | Implemented                                                                                                                                                                         |
 | Customer / any account | Read/update own profile and enable seller/provider capabilities: `GET /profiles/me`, `PUT/PATCH /profiles/me`, `POST /profiles/me/capabilities`                                                                                                   | Implemented                                                                                                                                                                         |
 | Customer               | Submit a consented enquiry and reveal seller contact: `POST /listings/:slug/enquiries`                                                                                                                                                            | Implemented                                                                                                                                                                         |
-| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                            | Implemented; WhatsApp provider configuration and launch gates apply                                                                                                                 |
+| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                            | WhatsApp delivery is implemented; AWS SNS SMS fallback is an approved launch requirement and remains to be implemented                                                                |
 | Owner / dealer         | Create/read/update/soft-delete listing drafts and manage property details: `/listings/drafts` and `/listings/drafts/:id` (including `/details`)                                                                                                   | Implemented                                                                                                                                                                         |
 | Owner / dealer         | Upload, list, delete, choose cover, and view eligible listing images: `/listings/drafts/:id/images` and `/listings/:slug/images`                                                                                                                  | Implemented; S3 configuration required                                                                                                                                              |
 | Owner / dealer         | Submit verification drafts and documents, check status: `GET /verifications/me`, `POST /verifications/drafts`, `POST /verifications/:id/documents`, `POST /verifications/:id/submit`                                                              | Partially implemented; synthetic-data-only, disabled by default, and approval is gated                                                                                              |
@@ -226,8 +226,10 @@ where applicable.
 Phone verification supports first-time verification through Meta's WhatsApp
 Cloud API; changing an already verified number is not supported. An OTP proves
 control of the receiving WhatsApp account, not legal identity or SIM ownership.
-Real-data processing remains subject to the PRD's legal, privacy and
-operational gates.
+The 2026-12-07 product decision specifies AWS SNS SMS as the fallback when
+WhatsApp delivery is unavailable or the user cannot receive it. SMS fallback
+is not yet implemented in the API. Real-data processing remains subject to the
+PRD's legal, privacy and operational gates.
 
 Both routes require an authenticated session and return `Cache-Control:
 no-store`:
@@ -270,7 +272,7 @@ Configure these values in `apps/.env` or the API process environment:
   match the 10-minute API expiry.
 
 Keep tokens and keys in a secrets manager. The API does not create templates,
-handle delivery webhooks or provide an alternative channel. Provider
+handle delivery webhooks or implement the approved SMS fallback. Provider
 acceptance does not guarantee delivery; known provider failures are surfaced
 and invalidate the pending code. Automated tests mock Meta. Validate real
 delivery, template configuration and provider permissions from an authorized
