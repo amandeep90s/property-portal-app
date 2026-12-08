@@ -11,39 +11,15 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 ## Application development rules
 
-Before changing a feature, check `docs/ARCHITECTURE.md`, `docs/API.md` and
-`docs/DATABASE.md` for current behavior and contracts. Treat the implementation
-and these current-state docs as authoritative; the PRD may describe planned
-work that is not implemented yet. Don't use any pnpm or npm commands to install
-or update dependenices due to security concerns. After feature implementation,
-I will test the feature in some other machine and if some issues are found I
-will update the code and commit the changes. I will not use any package manager
-commands to install or update dependencies in this repository.
-
-### API
-
-- Keep endpoints under `/api/v1` and preserve the success envelope,
-  Problem Details error format, and documented HTTP status behavior.
-- Define or update request and response schemas in `packages/contracts`, and
-  export them from its `src/index.ts`. Use these schemas for API validation and
-  response documentation, and in web requests; do not duplicate wire types.
-- Follow the NestJS module boundaries: controllers handle HTTP concerns,
-  services implement domain behavior, and repositories encapsulate persistence.
-  Keep authorization and ownership checks on the server and scoped to the
-  affected resource; never rely on web-side checks as access control.
-- Validate all external input, document endpoints with the existing Swagger
-  decorators, and preserve explicit error behavior. Use database transactions
-  when a domain write and its audit or outbox record must succeed together.
-  Outbox event handlers must be idempotent.
-- Add or update focused API tests for changed behavior, including authorization
-  and validation cases when relevant. Update `docs/API.md` when public behavior
-  or contracts change.
-- After implementing a new feature, update the relevant
-  `docs/features/*.md` file with its business value and user-facing
-  requirements/status. Keep `docs/PRD.md` as a concise scope index. Update
-  `docs/ARCHITECTURE.md` with implemented domain behavior, endpoints and new
-  database relationships; update `docs/API.md` and `docs/DATABASE.md` when
-  their contracts or models change.
+Before changing a feature, check `docs/ARCHITECTURE.md` and the relevant
+`docs/features/*.md` file for current behavior and requirements. Treat the
+implementation and current-state documentation as authoritative; the PRD may
+describe planned work that is not implemented yet. After implementing a
+feature, update its relevant feature document; keep `docs/PRD.md` as a concise
+scope index. Don't use any pnpm or npm commands to install or update
+dependencies in this repository. After feature implementation, I will test the
+feature in some other machine and if some issues are found I will update the
+code and commit the changes.
 
 ### Web app
 
@@ -51,14 +27,25 @@ commands to install or update dependencies in this repository.
   `apps/web/src/features`. Reuse the shared contracts and
   `@repo/api-client` for API calls rather than duplicating endpoint types or
   response-envelope handling.
+- Use Tailwind CSS and the installed shadcn/ui components for styling and
+  interface primitives. Follow a premium, modern visual direction inspired by
+  Gumroad's clean, approachable presentation; use it as inspiration, not as a
+  page-by-page template or brand to copy.
+- Use React Hook Form for interactive forms and TanStack React Query for API
+  data fetching and mutations. Keep server state in React Query rather than
+  duplicating it in local component state.
+- Use `nuqs` to read and update URL query state for search-related forms on
+  public-facing pages, so filters and sorting are shareable and survive
+  navigation or refresh.
 - Prefer Server Components and server-side data loading where appropriate.
   Use Client Components for interaction that requires browser state or event
   handlers. UI visibility or client-side validation is not authorization;
   enforce permissions and business rules in the API.
-- Use `next-intl` and the existing message files for user-facing text. Build
-  accessible, responsive UI with clear loading, success, empty and error
-  states; forms should validate input and prevent duplicate submissions while
-  requests are pending.
+- Use `next-intl` and the existing message files for all user-facing text;
+  support the product's Punjabi, English and Hindi core journeys. Build
+  accessible, mobile-first responsive UI with clear loading, success, empty
+  and error states. Forms should validate input and prevent duplicate
+  submissions while requests are pending.
 - Add or update focused tests for changed user-visible behavior where a
   relevant test setup exists. Do not expose secrets through `NEXT_PUBLIC_*`
   variables or put sensitive data in client-side state or logs.

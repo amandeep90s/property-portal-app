@@ -27,6 +27,19 @@ freshness, privacy and useful enquiries over feature parity with larger portals.
 4. Generate measurable leads for owners and dealers.
 5. Add services and monetization only after local demand is validated.
 
+## User experience and visual direction
+
+- Use a premium, modern, approachable visual direction, with Gumroad's clean
+  presentation as inspiration rather than copying its branding or page
+  layouts.
+- Keep core journeys mobile-first, accessible and easy to scan, with clear
+  navigation, property details, trust labels and next steps.
+- Public discovery should make search filters and sorting clear and
+  shareable. Search state should remain available in the URL when users refresh
+  or share a result page.
+- Localize the P0 core journeys in Punjabi, English and Hindi; user-facing
+  copy must use the selected language consistently.
+
 ## Release scope
 
 ### P0 — Initial pilot
