@@ -690,6 +690,14 @@ export class PrismaListingPublicationRepository {
             },
           }
         : {}),
+      ...(query.minAreaSqm || query.maxAreaSqm
+        ? {
+            areaSqmNormalized: {
+              ...(query.minAreaSqm ? { gte: new Prisma.Decimal(query.minAreaSqm) } : {}),
+              ...(query.maxAreaSqm ? { lte: new Prisma.Decimal(query.maxAreaSqm) } : {}),
+            },
+          }
+        : {}),
     };
     const orderBy: Prisma.ListingOrderByWithRelationInput[] =
       query.sort === "price_asc"
@@ -712,7 +720,10 @@ export class PrismaListingPublicationRepository {
         slug,
         ...publicListingWhere(new Date()),
       },
-      select: publicListingSelect,
+      select: {
+        ...publicListingSelect,
+        seller: { select: { profile: { select: { username: true, fullName: true } } } },
+      },
     });
     if (!row) throw new ApplicationError("NOT_FOUND", "Listing not found");
     return row;

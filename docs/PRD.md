@@ -29,9 +29,9 @@ freshness, privacy and useful enquiries over feature parity with larger portals.
 
 ## User experience and visual direction
 
-- Use a premium, modern, approachable visual direction, with Gumroad's clean
-  presentation as inspiration rather than copying its branding or page
-  layouts.
+- Use the installed shadcn/ui default neutral theme and Tailwind CSS
+  consistently across all web pages. Reuse existing components and semantic
+  theme tokens rather than introducing brand-inspired or per-page themes.
 - Keep core journeys mobile-first, accessible and easy to scan, with clear
   navigation, property details, trust labels and next steps.
 - Public discovery should make search filters and sorting clear and

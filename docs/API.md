@@ -233,6 +233,14 @@ includes credentials by default for web session cookies, and throws
 `ApiClientError` with the HTTP status, parsed Problem Details and request ID
 for API errors.
 
+In the web app, use it only from server-only feature methods or Next.js server
+actions. Browser components call those server methods; they must not construct
+an API URL or import an API client instance. Configure `API_BASE_URL` as the
+API origin in the web server environment; an existing value ending in
+`/api/v1` is accepted and normalized. The web integration adds `/api/v1`,
+forwards only the API's HttpOnly session cookies, and copies refreshed or
+cleared API cookies back onto the web origin.
+
 ```ts
 import { createApiClient } from "@repo/api-client";
 import { sessionResponseSchema } from "@repo/contracts";
@@ -295,7 +303,15 @@ Per-IP throttles use shared Redis storage outside local development and tests;
 `REDIS_URL` is required there and the API verifies the Redis connection during
 startup. Local development without Redis uses process-local storage. Configure
 `TRUSTED_PROXIES` as a comma-separated list of proxy IP addresses or CIDRs;
-when unset, forwarded headers are not trusted.
+when unset, forwarded headers are not trusted. The web server signs its
+validated client IP and timestamp using `AUTH_PROXY_SECRET`; the API verifies
+the HMAC and a 30-second timestamp window before using that address for rate
+limits. Set the same independently generated value, at least 32 bytes, in
+`apps/web/.env.local` and `apps/.env`. Requests without signed proxy headers
+continue to use the API connection address.
+In production, the ingress in front of Next.js must overwrite
+`X-Forwarded-For` with one validated client IP and remove client-supplied
+forwarding headers.
 
 Configure these values in `apps/.env` or the API process environment:
 
@@ -779,7 +795,8 @@ responses contain 60-second signed URLs rather than separate storage-key
 fields; the URL itself contains the opaque object key. Signed URLs are bearer
 credentials and remain usable until expiry even if access is revoked; do not
 log or share them. Image writes and reviewer gallery reads are audited.
-Account-level quotas, malware scanning, gallery UI and image reordering are not
+The public web gallery consumes this endpoint; owner/reviewer gallery UI,
+account-level quotas, malware scanning and image reordering are not
 implemented. Per-IP throttles share Redis storage outside local development
 and tests.
 
@@ -859,13 +876,24 @@ remain unimplemented.
 - `GET /listings` returns paginated, currently published listings and supports
   purpose, property type, location, locality, bedrooms, price range, and
   newest/price sorting filters.
-- `GET /listings/:slug` returns one currently published listing.
+- `GET /listings/:slug` returns one currently published listing, including a
+  nullable `seller` reference with only the public profile's `username` and
+  `fullName`. A missing profile produces `seller: null`; seller IDs, contacts,
+  storage keys and verification evidence are not included. The list-summary
+  contract is unchanged. This additive detail-contract change requires the
+  updated API and shared contracts to be deployed with the web client; no
+  database migration is needed.
 
 Public reads omit seller contact information, exact address, location
 coordinates and private evidence. Listings that are not PUBLISHED, are
 deleted or expired, or belong to an inactive seller are excluded. The
 customer-facing discovery, alert delivery and viewing-request UI remain
 separate work.
+
+The web app now has public detail and seller-profile routes, with server-side
+metadata and a client gallery. Public detail does not yet expose the
+additional draft-only property-details fields or current verification statuses;
+the web app does not infer them from publication.
 
 ### Saved listings
 

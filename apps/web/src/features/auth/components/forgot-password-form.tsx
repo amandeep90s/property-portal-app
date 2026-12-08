@@ -11,7 +11,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
+import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue } from "@/features/auth/lib/validation";
 
 type EmailFormValues = { email: string };
@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
         </FieldGroup>
         {mutation.isSuccess && <AuthMessage variant="success">{t("success.forgot")}</AuthMessage>}
         {mutation.isError && <AuthMessage variant="error">{t("requestFailed")}</AuthMessage>}
-        <Button type="submit" size="lg" className={authSubmitButtonClass} disabled={mutation.isPending}>
+        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? t("submitting") : t("submit.forgot")}
         </Button>
       </form>

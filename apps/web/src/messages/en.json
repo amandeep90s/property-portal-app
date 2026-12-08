@@ -12,6 +12,7 @@
     "title": "Find a property",
     "description": "Search available properties in Pathankot by location, budget, and property type.",
     "filtersTitle": "Refine your search",
+    "noFilterOptions": "No options found.",
     "savedListingsLink": "Saved listings",
     "savedSearchesLink": "Saved searches",
     "purposeLabel": "Purpose",
@@ -29,6 +30,8 @@
     "anyLocality": "Any locality",
     "minPriceLabel": "Minimum price (INR)",
     "maxPriceLabel": "Maximum price (INR)",
+    "minAreaLabel": "Minimum area (sq m)",
+    "maxAreaLabel": "Maximum area (sq m)",
     "bedroomsLabel": "Bedrooms",
     "sortLabel": "Sort by",
     "sort": {
@@ -43,7 +46,7 @@
     "loading": "Loading...",
     "loadMore": "Load more",
     "empty": "No available listings match these filters.",
-    "invalidFilters": "Check the price range and try again.",
+    "invalidFilters": "Check the price and area ranges and try again.",
     "filterOptionsFailed": "Could not load filter options. Please try again.",
     "requestFailed": "Could not complete the request. Please try again.",
     "retry": "Retry",
@@ -71,6 +74,73 @@
       "PER_UNIT": "per unit",
       "PER_BED_MONTH": "per bed/month",
       "PER_ROOM_MONTH": "per room/month"
+    }
+  },
+  "ListingDetail": {
+    "browse": "Browse properties",
+    "published": "Published {date}",
+    "overview": "Property details",
+    "propertyType": "Property type",
+    "purpose": "Purpose",
+    "area": "Area",
+    "areaBasis": "Area basis",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "furnishing": "Furnishing",
+    "notProvided": "Not provided",
+    "description": "Description",
+    "askingPrice": "Asking price",
+    "negotiable": "Negotiable",
+    "seller": "Seller",
+    "viewSeller": "View public profile",
+    "sellerUnavailable": "No public seller profile is available.",
+    "contactPrivacy": "Seller contact details are not public. Contact sharing requires a separate consented enquiry.",
+    "trustNotice": "Publication is not proof of ownership or legal title. Verification information is not available on this page.",
+    "photos": "Property photos",
+    "refreshPhotos": "Reload photos",
+    "loadingPhotos": "Loading property photos",
+    "noPhotos": "No property photos are available.",
+    "photosFailed": "Photos could not be loaded. Use Reload photos to try again.",
+    "photosUnavailable": "Photos are no longer available for this listing.",
+    "photoFailed": "This photo could not be loaded. Use Reload photos to try again.",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "galleryRole": "photo gallery",
+    "photoRole": "photo",
+    "photoLabel": "{title}: photo {index} of {count}",
+    "loading": "Loading public page",
+    "notFoundTitle": "Page unavailable",
+    "notFoundDescription": "This listing or profile could not be found. It may have been removed or is no longer public.",
+    "errorTitle": "Could not load this page",
+    "errorDescription": "The request failed. Please try again.",
+    "retry": "Retry",
+    "areaBases": {
+      "CARPET": "Carpet area",
+      "BUILT_UP": "Built-up area",
+      "SUPER_BUILT_UP": "Super built-up area",
+      "PLOT": "Plot area",
+      "UNSPECIFIED": "Not specified"
+    },
+    "furnishings": {
+      "UNFURNISHED": "Unfurnished",
+      "SEMI_FURNISHED": "Semi-furnished",
+      "FURNISHED": "Furnished",
+      "NOT_APPLICABLE": "Not applicable"
+    }
+  },
+  "SellerProfile": {
+    "eyebrow": "Public profile",
+    "pageTitle": "{name} - Public profile",
+    "about": "About",
+    "noBio": "No biography has been provided.",
+    "business": "Business information",
+    "businessName": "Business name",
+    "businessType": "Business type",
+    "capabilityNotice": "Account roles are not identity, business or property-ownership verification.",
+    "capabilities": {
+      "OWNER": "Owner",
+      "DEALER": "Dealer",
+      "SERVICE_PROVIDER": "Service provider"
     }
   },
   "SavedListings": {
@@ -216,7 +286,8 @@
       "login": "Sign in",
       "register": "Create an account",
       "forgot": "Forgot password?",
-      "verifyEmail": "Verify your email"
+      "verifyEmail": "Verify your email",
+      "logout": "Sign out"
     },
     "footer": {
       "newHere": "New to Property Portal?",

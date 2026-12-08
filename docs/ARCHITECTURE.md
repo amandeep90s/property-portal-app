@@ -22,10 +22,13 @@ apps/api and apps/web share:
 ```
 
 The API owns authentication, authorization, validation and domain operations.
-The web app calls it through the typed API client. Shared Zod contracts in
-`packages/contracts` define request and response shapes used by both the API and
-client. `packages/db` owns the Prisma schema, generated client, migrations and
-database helpers.
+The web app reaches it through server-only feature methods and Next.js server
+actions; browser components never receive the API origin or call the API
+directly. Those methods use the typed `@repo/api-client` and shared Zod
+contracts. The server integration forwards HttpOnly session cookies and keeps
+API responses and credentials on the server boundary. `packages/contracts`
+defines request and response shapes used by both applications. `packages/db`
+owns the Prisma schema, generated client, migrations and database helpers.
 
 The worker dispatches committed `OutboxEvent` records into PostgreSQL-backed
 pg-boss queues and invokes registered event handlers. Domain writes can append
@@ -37,6 +40,39 @@ outbox event transactionally; the worker sends it through Resend without
 including customer contact details or message text. The worker also checks
 opted-in saved searches every minute, queues digests for newly published
 public listings, and sends them through the same email/outbox pipeline.
+
+## Web UI foundation
+
+The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
+components backed by Base UI. Shared light/dark neutral theme tokens live in
+`apps/web/src/app/globals.css`; pages use these semantic tokens and existing
+component variants without feature-specific palettes or decorative themes.
+Authentication uses a shared centered Card shell and Alert feedback. Public
+discovery uses the same theme with standard cards, badges and state components.
+Public listing-detail and seller-profile pages load HTML and metadata on the
+server through `@repo/api-client` with non-cached, unauthenticated reads.
+The public image gallery uses React Query to refresh its 60-second signed URLs
+while mounted, without persistent caching or image-optimizer caching.
+Interactive public search and authentication requests call feature-owned
+server actions, which invoke the same server-only API client. `API_BASE_URL` is
+configured only in the web server environment and identifies the API origin;
+the integration appends `/api/v1`. Browser session refresh, login and logout
+share a Web Locks session lock to prevent tabs from rotating the same refresh
+cookie concurrently. The web server signs the forwarded client IP with
+`AUTH_PROXY_SECRET`; the API validates that signature before using the address
+for rate limiting. Configure the same independently generated 32+ byte secret
+in the web and API server environments.
+Shared primitives and React Hook Form controls remain under
+`apps/web/src/components`; domain-specific composition stays under
+`apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
+Public and account routes are grouped under `apps/web/src/app/(site)`; future
+role-specific areas should use matching route groups such as `(owner)`,
+`(service-provider)` or `(admin)` rather than placing role logic into shared
+feature folders.
+The shared site header and public surfaces use compact neutral shadcn/Card
+patterns: bordered containers, restrained shadows, muted backgrounds and
+consistent spacing. Feature screens should retain the same shell and avoid
+feature-specific palettes or decorative surfaces.
 
 ## API composition
 

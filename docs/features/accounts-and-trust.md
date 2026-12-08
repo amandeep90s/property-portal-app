@@ -33,11 +33,22 @@ resend option, sign-in, forgot-password and reset-password pages. These pages
 use shared React Hook Form controls, auth contracts and the API client.
 Registration and password-reset requests show non-enumerating confirmations;
 session credentials remain in HTTP-only cookies and are not stored in browser
-state. Administrator MFA login uses its separate API flow and is not part of
-these pages. Registration collects email and password; profile details and
-seller capabilities are collected later. Authentication pages use a shared,
-Gumroad-inspired visual theme, offer password visibility and requirements
-controls, and link to verification resend from sign-in.
+state. Feature server actions call the API through the server-only proxy
+client; the browser does not receive the API origin or session tokens. The
+proxy forwards API session cookies to the API and stores returned cookies as
+HttpOnly application cookies. It signs the forwarded client IP with the shared
+`AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator MFA login uses its separate API
+flow and is not part of these pages. Registration collects email and password;
+profile details and seller capabilities are collected later. Authentication
+pages use a shared responsive Card layout with refined hierarchy, generous
+spacing, neutral theme tokens, standard Button and form controls, and Alert
+feedback. They offer password visibility and requirements controls, and link
+to verification resend from sign-in. The shared site header shows
+sign-in/register actions for visitors and a sign-out action for an active
+regular session. Login updates the shared React Query session cache from the
+typed login response so the header changes immediately without a page refresh;
+sign-out clears that cache. Verification resend is shown on the login page
+only after a sign-in request fails, rather than as an unconditional link.
 
 ## Seller onboarding
 

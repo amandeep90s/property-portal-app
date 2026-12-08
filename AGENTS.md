@@ -34,6 +34,25 @@ code and commit the changes.
   `apps/web/src/features`. Reuse the shared contracts and
   `@repo/api-client` for API calls rather than duplicating endpoint types or
   response-envelope handling.
+- Keep the Web-to-API boundary on the server. Client Components call
+  feature-owned Next.js server actions; Server Components call server-only
+  feature methods. Both use the server-only client in
+  `apps/web/src/lib/server-api-client.ts`, shared contracts and
+  `@repo/api-client`. Do not call the API host with browser `fetch`, or import
+  the server API client into client modules.
+- Keep `API_BASE_URL` and `AUTH_PROXY_SECRET` server-only. Configure
+  `API_BASE_URL` as the API origin; the integration adds `/api/v1`. Use the
+  same cryptographically secure `AUTH_PROXY_SECRET` of at least 32 bytes in
+  the web and API environments. The web signs the forwarded client IP and the
+  API verifies it for rate limiting. Never return the secret, API cookies or
+  tokens through client state or server-action results; return typed data and
+  serializable errors, not raw `Response` objects. Validate server-action
+  inputs with shared contracts.
+- In production, the trusted ingress in front of Next.js must overwrite
+  `X-Forwarded-For` with exactly one validated client IP and remove
+  client-supplied forwarding headers. Pass required server variables through
+  the web package's Turborepo task configuration; do not rename them to
+  `NEXT_PUBLIC_*`.
 - Keep each feature cohesive and isolated: feature-specific UI, state, and
   helpers belong in that feature; share code only when it is genuinely
   cross-feature, and avoid depending on another feature's internal files.
@@ -43,9 +62,25 @@ code and commit the changes.
   Prefer straightforward, clearly named code and explicit types that junior
   developers can follow; avoid unnecessary abstractions.
 - Use Tailwind CSS and the installed shadcn/ui components for styling and
-  interface primitives. Follow a premium, modern visual direction inspired by
-  Gumroad's clean, approachable presentation; use it as inspiration, not as a
-  page-by-page template or brand to copy.
+  interface primitives. Use the existing default shadcn neutral theme
+  (`base-nova`, Base UI) consistently across all pages. Reuse semantic theme
+  tokens from `src/app/globals.css`, installed component variants and shared
+  form controls; use Tailwind utilities for layout and responsiveness. Do not
+  introduce brand-inspired styles, page-specific color palettes, decorative
+  shadows or theme overrides unless explicitly requested. Preserve the
+  existing light/dark tokens rather than forcing a separate theme per feature.
+- Design every implemented page to feel professional, elegant and premium
+  through clear hierarchy, deliberate spacing, readable typography, careful
+  alignment, consistent component shapes, and complete responsive states.
+  Review all implemented routes together so shared navigation, page shells,
+  forms, cards and feedback states feel cohesive. Keep this visual polish
+  within the existing neutral theme and semantic tokens; do not use decorative
+  imagery, invented listing data, or unapproved brand palettes to create it.
+- Keep authenticated UI reactive after sign-in and sign-out. When a mutation
+  changes session state, update or invalidate the shared React Query session
+  cache immediately so the header reflects the new state without a page
+  refresh. Keep session data typed and limited to the existing session
+  contract; credentials remain in HTTP-only cookies.
 - Use React Hook Form for interactive forms and TanStack React Query for API
   data fetching and mutations. Keep server state in React Query rather than
   duplicating it in local component state.

@@ -12,7 +12,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
+import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 type ResetFormValues = { password: string; confirmPassword: string };
@@ -99,12 +99,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
           </FieldGroup>
           {mutation.isSuccess && <AuthMessage variant="success">{t("success.reset")}</AuthMessage>}
           {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-          <Button
-            type="submit"
-            size="lg"
-            className={authSubmitButtonClass}
-            disabled={mutation.isPending || mutation.isSuccess}
-          >
+          <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || mutation.isSuccess}>
             {mutation.isPending ? t("submitting") : t("submit.reset")}
           </Button>
         </form>

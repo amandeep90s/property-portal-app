@@ -12,7 +12,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
+import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue } from "@/features/auth/lib/validation";
 
 type EmailFormValues = { email: string };
@@ -68,7 +68,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
             <Button
               type="button"
               size="lg"
-              className={authSubmitButtonClass}
+              className="w-full"
               disabled={verifyMutation.isPending || verifyMutation.isSuccess}
               onClick={() => verifyMutation.mutate(parsedToken.data)}
             >
@@ -95,12 +95,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
             </FieldGroup>
             {resendMutation.isSuccess && <AuthMessage variant="success">{t("success.resendVerification")}</AuthMessage>}
             {resendMutation.isError && <AuthMessage variant="error">{t("requestFailed")}</AuthMessage>}
-            <Button
-              type="submit"
-              variant="outline"
-              className="min-h-12 w-full border-2 border-auth-ink bg-auth-surface text-auth-ink hover:bg-auth-accent"
-              disabled={resendMutation.isPending}
-            >
+            <Button type="submit" variant="outline" size="lg" className="w-full" disabled={resendMutation.isPending}>
               {resendMutation.isPending ? t("submitting") : t("submit.resendVerification")}
             </Button>
           </form>

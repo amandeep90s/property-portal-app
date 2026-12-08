@@ -1,0 +1,17 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["API_BASE_URL"],
+      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+    },
+    "dev": {
+      "env": ["API_BASE_URL"],
+      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+    },
+    "start": {
+      "env": ["API_BASE_URL"],
+      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+    }
+  }
+}

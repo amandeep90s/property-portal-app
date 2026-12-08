@@ -47,6 +47,7 @@ import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interce
           "req.headers.set-cookie",
           "req.headers.x-api-key",
           "req.headers.x-auth-token",
+          "req.headers.x-auth-client-signature",
           "res.headers.set-cookie",
         ],
         ...(process.env.NODE_ENV === "development"

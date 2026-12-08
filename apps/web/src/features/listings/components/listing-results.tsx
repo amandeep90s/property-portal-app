@@ -1,13 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownUp, House, MapPin, TriangleAlert } from "lucide-react";
 import type { PublicListingListResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { validSort } from "../lib/search-state";
+import { formatListingPrice } from "../lib/format-price";
 
 type ListingResult = PublicListingListResponse["items"][number];
 
@@ -41,20 +45,14 @@ export function ListingResults({
   const resultCount = new Intl.NumberFormat(locale).format(items.length);
 
   function formatPrice(price: string | null) {
-    return price === null
-      ? t("priceOnRequest")
-      : new Intl.NumberFormat(locale, {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 0,
-        }).format(BigInt(price));
+    return formatListingPrice(price, locale, t("priceOnRequest"));
   }
 
   return (
-    <section aria-labelledby="listing-results-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section aria-labelledby="listing-results-title" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/70 pb-5">
         <div className="space-y-1">
-          <h2 id="listing-results-title" className="text-2xl font-semibold">
+          <h2 id="listing-results-title" className="text-2xl font-semibold tracking-tight">
             {t("resultsTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("resultsCount", { count: resultCount })}</p>
@@ -73,10 +71,10 @@ export function ListingResults({
       )}
 
       {isLoading && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <Card key={index}>
-              <CardContent className="space-y-4 pt-4">
+              <CardContent className="space-y-4">
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-8 w-1/3" />
@@ -104,11 +102,15 @@ export function ListingResults({
 
       {isSuccess && items.length === 0 && (
         <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-              <House className="size-5 text-muted-foreground" aria-hidden="true" />
-            </span>
-            <p className="max-w-md text-sm leading-6 text-muted-foreground">{t("empty")}</p>
+          <CardContent>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <House aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyDescription>{t("empty")}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           </CardContent>
         </Card>
       )}
@@ -142,36 +144,52 @@ function ListingCard({
   const t = useTranslations("Listings");
 
   return (
-    <Card className="h-full transition-shadow hover:shadow-md">
-      <CardHeader className="gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {t(`purposes.${listing.purpose}`)}
-          </span>
-          <span className="text-xs text-muted-foreground">{listing.propertyType}</span>
+    <Link
+      href={`/listings/${encodeURIComponent(listing.slug)}`}
+      aria-labelledby={`listing-${listing.id}-title`}
+      className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+    >
+      <Card className="h-full gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-md">
+        <div className="relative flex h-40 items-center justify-center border-b border-border/70 bg-gradient-to-br from-muted/80 via-muted/40 to-background sm:h-44">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-8 bottom-0 h-2/3 rounded-t-[3rem] border border-border/70 bg-background/35"
+          />
+          <div className="relative flex size-14 items-center justify-center rounded-2xl border border-border/80 bg-background/90 text-muted-foreground shadow-sm">
+            <House className="size-6" aria-hidden="true" />
+          </div>
         </div>
-        <h3 className="text-lg leading-snug font-semibold">{listing.title}</h3>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
-          <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
-        </p>
-      </CardHeader>
-      <CardContent className="mt-auto space-y-4">
-        <p className="text-xl font-semibold tracking-tight">{formatPrice(listing.price)}</p>
-        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-          {listing.areaValue && listing.areaUnit && (
-            <span className="rounded-full border px-3 py-1.5">
-              {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
-            </span>
-          )}
-          {listing.bedrooms !== null && (
-            <span className="rounded-full border px-3 py-1.5">{t("bedrooms", { count: listing.bedrooms })}</span>
-          )}
-          {listing.bathrooms !== null && (
-            <span className="rounded-full border px-3 py-1.5">{t("bathrooms", { count: listing.bathrooms })}</span>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        <CardHeader className="gap-3 py-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
+            <span className="text-xs text-muted-foreground">{listing.propertyType}</span>
+          </div>
+          <h3
+            id={`listing-${listing.id}-title`}
+            className="text-lg leading-snug font-semibold tracking-tight group-hover:underline"
+          >
+            {listing.title}
+          </h3>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
+            <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
+          </p>
+        </CardHeader>
+        <CardContent className="mt-auto space-y-4 border-t border-border/70 bg-muted/15 py-5">
+          <p className="text-xl font-semibold tracking-tight">{formatPrice(listing.price)}</p>
+          <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+            {listing.areaValue && listing.areaUnit && (
+              <Badge variant="outline">
+                {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
+              </Badge>
+            )}
+            {listing.bedrooms !== null && <Badge variant="outline">{t("bedrooms", { count: listing.bedrooms })}</Badge>}
+            {listing.bathrooms !== null && (
+              <Badge variant="outline">{t("bathrooms", { count: listing.bathrooms })}</Badge>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }

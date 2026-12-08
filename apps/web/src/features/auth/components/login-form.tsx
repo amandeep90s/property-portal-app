@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { loginSchema, type LoginInput } from "@repo/contracts";
@@ -14,18 +14,20 @@ import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
+import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 export function LoginForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const form = useForm<LoginInput>({
     defaultValues: { email: "", password: "" },
   });
   const mutation = useMutation({
     mutationFn: authApi.login,
-    onSuccess: () => {
+    onSuccess: (session) => {
+      queryClient.setQueryData(["auth-session"], session);
       router.replace("/");
       router.refresh();
     },
@@ -112,14 +114,16 @@ export function LoginForm() {
           />
         </FieldGroup>
         {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-        <Button type="submit" size="lg" className={authSubmitButtonClass} disabled={mutation.isPending}>
+        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? t("submitting") : t("submit.login")}
         </Button>
-        <p className="text-center text-sm">
-          <Link className={authLinkClass} href="/verify-email">
-            {t("submit.resendVerification")}
-          </Link>
-        </p>
+        {mutation.isError && (
+          <p className="text-center text-sm">
+            <Link className={authLinkClass} href="/verify-email">
+              {t("submit.resendVerification")}
+            </Link>
+          </p>
+        )}
       </form>
     </AuthPageShell>
   );

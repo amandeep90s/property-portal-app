@@ -1,7 +1,10 @@
 import { Global, Logger, Module } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
+import type { Request } from "express";
 import { Redis } from "ioredis";
 import { RateLimitStorage } from "@/infrastructure/rate-limit/rate-limit-storage.js";
+import { getTrustedClientIp } from "@/common/trusted-client-ip.js";
 
 @Global()
 @Module({
@@ -40,11 +43,20 @@ export class RateLimitStorageModule {}
   imports: [
     ThrottlerModule.forRootAsync({
       imports: [RateLimitStorageModule],
-      inject: [RateLimitStorage],
-      useFactory: (storage: RateLimitStorage) => ({
-        throttlers: [{ ttl: 60_000, limit: 30 }],
-        storage: storage.isShared ? storage : undefined,
-      }),
+      inject: [RateLimitStorage, ConfigService],
+      useFactory: (storage: RateLimitStorage, config: ConfigService) => {
+        const proxySecret = config.get<string>("AUTH_PROXY_SECRET");
+        return {
+          throttlers: [
+            {
+              ttl: 60_000,
+              limit: 30,
+              getTracker: (request) => getTrustedClientIp(request as unknown as Request, proxySecret),
+            },
+          ],
+          storage: storage.isShared ? storage : undefined,
+        };
+      },
     }),
   ],
   exports: [ThrottlerModule],
