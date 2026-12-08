@@ -40,6 +40,9 @@ centered shadcn Card layout with the default neutral theme, standard Button
 and form controls, and Alert feedback. They offer password visibility and
 requirements controls, and link to verification resend from sign-in. There
 is no separate authentication color palette or decorative marketing panel.
+The shared site header shows sign-in/register actions for visitors and a sign-out
+action for an active regular session. Verification resend is shown on the login
+page only after a sign-in request fails, rather than as an unconditional link.
 
 ## Seller onboarding
 

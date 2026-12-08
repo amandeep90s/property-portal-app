@@ -50,7 +50,7 @@ export function ListingResults({
 
   return (
     <section aria-labelledby="listing-results-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
         <div className="space-y-1">
           <h2 id="listing-results-title" className="text-xl font-semibold">
             {t("resultsTitle")}
@@ -149,8 +149,13 @@ function ListingCard({
       aria-labelledby={`listing-${listing.id}-title`}
       className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >
-      <Card className="h-full">
-        <CardHeader className="gap-3">
+      <Card className="h-full gap-0 overflow-hidden py-0 transition-[border-color,box-shadow] duration-200 group-hover:border-foreground/20 group-hover:shadow-sm">
+        <div className="flex h-32 items-center justify-center border-b border-border/70 bg-muted/50">
+          <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
+            <House className="size-5" aria-hidden="true" />
+          </div>
+        </div>
+        <CardHeader className="gap-3 py-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
             <span className="text-xs text-muted-foreground">{listing.propertyType}</span>
@@ -163,7 +168,7 @@ function ListingCard({
             <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
           </p>
         </CardHeader>
-        <CardContent className="mt-auto space-y-4">
+        <CardContent className="mt-auto space-y-4 border-t border-border/70 py-5">
           <p className="text-xl font-semibold tracking-tight">{formatPrice(listing.price)}</p>
           <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
             {listing.areaValue && listing.areaUnit && (

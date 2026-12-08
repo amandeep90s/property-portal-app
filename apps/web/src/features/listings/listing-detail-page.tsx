@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { PublicPageLayout } from "./components/public-page-layout";
 import { ListingGallery } from "./components/listing-gallery";
@@ -113,13 +113,12 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               {listing.seller ? (
                 <>
                   <p className="font-medium wrap-anywhere">{listing.seller.fullName}</p>
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<Link href={`/sellers/${encodeURIComponent(listing.seller.username)}`} />}
+                  <Link
+                    href={`/sellers/${encodeURIComponent(listing.seller.username)}`}
+                    className={buttonVariants({ variant: "outline" })}
                   >
                     {t("viewSeller")}
-                  </Button>
+                  </Link>
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">{t("sellerUnavailable")}</p>

@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
-import { House, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
-import { cn } from "cn";
-import { Button } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
 import { defaultFilters, isPurpose, searchParsers, toListingQueryInput, type SearchFilters } from "./lib/search-state";
 import { ListingResults } from "./components/listing-results";
@@ -27,7 +24,6 @@ interface ListingsPageContentProps {
 
 function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentProps) {
   const t = useTranslations("Listings");
-  const authT = useTranslations("Auth");
   const [filters, setFilters] = useState<SearchFilters>(() => ({
     ...urlFilters,
   }));
@@ -111,45 +107,19 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   }
 
   return (
-    <main className="min-h-svh bg-background">
-      <header className="border-b bg-background">
-        <div
-          className={cn(
-            "mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4",
-            "sm:px-6 lg:px-8",
-          )}
-        >
-          <Link
-            href="/"
-            className={cn(
-              "inline-flex items-center gap-2 rounded-md font-medium",
-              "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
-            )}
-          >
-            <House className="size-5" aria-hidden="true" />
-            <span>{authT("brand")}</span>
-          </Link>
-          <nav aria-label={authT("brand")} className="flex items-center gap-2">
-            <Button nativeButton={false} render={<Link href="/login" />} variant="ghost">
-              {authT("links.login")}
-            </Button>
-            <Button nativeButton={false} render={<Link href="/register" />}>
-              {authT("links.register")}
-            </Button>
-          </nav>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-3xl space-y-2">
-            <p className="text-sm text-muted-foreground">{t("eyebrow")}</p>
-            <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="size-4" aria-hidden="true" />
-            <span>{urlFilters.cityName || defaultFilters.cityName}</span>
+    <main className="min-h-svh bg-muted/20">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <section className="mb-6 rounded-xl border border-border/70 bg-card px-5 py-6 sm:px-7 sm:py-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-3xl space-y-2">
+              <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
+              <MapPin className="size-4" aria-hidden="true" />
+              <span>{urlFilters.cityName || defaultFilters.cityName}</span>
+            </div>
           </div>
         </section>
 

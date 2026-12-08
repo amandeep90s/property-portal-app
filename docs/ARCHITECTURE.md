@@ -57,6 +57,10 @@ Public and account routes are grouped under `apps/web/src/app/(site)`; future
 role-specific areas should use matching route groups such as `(owner)`,
 `(service-provider)` or `(admin)` rather than placing role logic into shared
 feature folders.
+The shared site header and public surfaces use compact neutral shadcn/Card
+patterns: bordered containers, restrained shadows, muted backgrounds and
+consistent spacing. Feature screens should retain the same shell and avoid
+feature-specific palettes or decorative surfaces.
 
 ## API composition
 

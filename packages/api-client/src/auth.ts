@@ -52,6 +52,16 @@ export function createAuthApi(client: ApiClient) {
         postJson(loginSchema.parse(input)),
       );
     },
+    getSession() {
+      return client.request("/auth/refresh", sessionResponseSchema, {
+        method: "POST",
+      });
+    },
+    logout() {
+      return client.request("/auth/logout", messageResponseSchema, {
+        method: "POST",
+      });
+    },
     requestPasswordReset(input: EmailInput) {
       return client.request(
         "/auth/forgot-password",

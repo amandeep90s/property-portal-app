@@ -81,7 +81,7 @@ filters; saved criteria are account-scoped and alerts default to `OFF`.
 Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
 migration and worker email configuration. The initial public discovery web
-implementation is in progress:
+implementation is complete:
 normalized area-range, search and sorting filters are URL-backed, public listing
 results are shown with loading, empty and error states, and property-type/locality
 options come from the API catalog. Saved-listing,

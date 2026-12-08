@@ -17,17 +17,19 @@ export function AuthPageShell({ title, description, children, footer }: AuthPage
   const t = useTranslations("Auth");
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-background px-4 py-8 sm:px-6">
-      <div className="flex w-full max-w-md flex-col gap-6">
+    <main className="flex min-h-[calc(100svh-4rem)] items-center justify-center bg-muted/40 px-4 py-10 sm:px-6">
+      <div className="flex w-full max-w-md flex-col gap-5">
         <Link
           href="/"
           className="inline-flex items-center gap-2 self-center rounded-md font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
-          <House className="size-5" aria-hidden="true" />
-          <span>{t("brand")}</span>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <House className="size-4" aria-hidden="true" />
+          </span>
+          <span className="font-semibold tracking-tight">{t("brand")}</span>
         </Link>
-        <Card>
-          <CardHeader>
+        <Card className="border-border/70 py-0 shadow-sm">
+          <CardHeader className="px-6 pt-6">
             <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             <CardDescription>{description}</CardDescription>
           </CardHeader>

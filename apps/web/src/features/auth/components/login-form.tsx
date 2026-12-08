@@ -115,11 +115,13 @@ export function LoginForm() {
         <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? t("submitting") : t("submit.login")}
         </Button>
-        <p className="text-center text-sm">
-          <Link className={authLinkClass} href="/verify-email">
-            {t("submit.resendVerification")}
-          </Link>
-        </p>
+        {mutation.isError && (
+          <p className="text-center text-sm">
+            <Link className={authLinkClass} href="/verify-email">
+              {t("submit.resendVerification")}
+            </Link>
+          </p>
+        )}
       </form>
     </AuthPageShell>
   );

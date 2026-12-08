@@ -286,7 +286,8 @@
       "login": "Sign in",
       "register": "Create an account",
       "forgot": "Forgot password?",
-      "verifyEmail": "Verify your email"
+      "verifyEmail": "Verify your email",
+      "logout": "Sign out"
     },
     "footer": {
       "newHere": "New to Property Portal?",

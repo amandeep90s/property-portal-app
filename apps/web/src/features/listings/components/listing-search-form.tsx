@@ -94,8 +94,8 @@ export function ListingSearchForm({
   const hasPathankotLocalities = filters.cityName.trim().toLowerCase() === "pathankot";
 
   return (
-    <Card className="mb-8">
-      <CardHeader>
+    <Card className="mb-8 gap-0 py-0">
+      <CardHeader className="border-b border-border/70 py-4">
         <CardTitle className="flex items-center gap-2">
           <Search className="size-4" aria-hidden="true" />
           {t("filtersTitle")}
