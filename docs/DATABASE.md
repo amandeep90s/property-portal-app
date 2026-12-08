@@ -104,7 +104,17 @@ pnpm db:studio      # open Prisma Studio
 ```
 
 `pnpm db:setup` and `pnpm db:seed` are restricted to loopback database URLs.
-The seed is development data, not a production catalog. `pnpm db:reset` is
+The seed is development data, not a production catalog. It creates 24
+synthetic, publicly visible listings and seller profiles by default. Set
+`DEMO_LISTING_COUNT` to a whole number from 1 to 500 before `pnpm db:seed` to
+choose the number of demo listings; sellers are generated as needed, with up
+to three listings each. Re-running the seed updates its reserved demo records.
+Reducing the count does not remove previously created records. Demo users use
+`example.test` email addresses and have no login credentials. Demo listings
+have no photos because image bytes live in private object storage; public
+galleries therefore use their normal empty state until images are explicitly
+configured. Do not treat synthetic listings as reviewed or production
+inventory. `pnpm db:reset` is
 destructive, requires `CONFIRM_LOCAL_DB_RESET=1`, and also refuses
 non-loopback database URLs. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared

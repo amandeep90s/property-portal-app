@@ -34,11 +34,12 @@ export function assertLocalDatabase({ destructive = false } = {}) {
   }
 }
 
-export function runPrisma(args) {
+export function runPrisma(args, { input } = {}) {
   const result = spawnSync("pnpm", ["exec", "prisma", ...args], {
     cwd: databaseRoot,
     env: process.env,
-    stdio: "inherit",
+    stdio: input === undefined ? "inherit" : ["pipe", "inherit", "inherit"],
+    ...(input === undefined ? {} : { input }),
   });
 
   if (result.error) throw result.error;

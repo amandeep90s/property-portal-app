@@ -149,6 +149,12 @@ Search filters and sorting should be reflected in the URL so a result page can
 be refreshed or shared without losing its criteria. Discovery user-facing
 copy is part of the Punjabi, English and Hindi P0 localization scope.
 
+The loopback-only database seed creates synthetic, published listings and
+seller profiles for public-page previews. These records are clearly labeled
+as demo data, have no seller login credentials or photos, and are not reviewed
+or production inventory. See [Database](../DATABASE.md#migrations-and-local-database-commands)
+for the configurable count and safety limits.
+
 ## Acceptance outcomes
 
 - Invalid or incomplete submissions remain private drafts and return actionable
