@@ -1,10 +1,17 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@repo/db";
-import type { ViewingRequestCreateInput, ViewingRequestListQuery, ViewingRequestStatusInput } from "@repo/contracts";
+import { appendOutboxEvent, Prisma, VIEWING_REQUEST_NOTIFICATION_REQUESTED_EVENT } from "@repo/db";
+import type {
+  ViewingRequestCreateInput,
+  ViewingRequestCustomerStatusInput,
+  ViewingRequestListQuery,
+  ViewingRequestStatusInput,
+} from "@repo/contracts";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type Transaction = Prisma.TransactionClient;
+
+type ViewingRequestNotificationStatus = "REQUESTED" | "CONFIRMED" | "DECLINED" | "CANCELLED" | "COMPLETED";
 
 const MAX_VIEWING_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -67,6 +74,7 @@ export class PrismaViewingRequestsRepository {
           metadata: { listingId: listing.id, status: "REQUESTED" },
         },
       });
+      await queueViewingRequestNotification(transaction, listing.sellerUserId, viewingRequest.id, "REQUESTED");
 
       return viewingRequest;
     });
@@ -83,8 +91,14 @@ export class PrismaViewingRequestsRepository {
   async updateStatus(sellerUserId: string, id: string, input: ViewingRequestStatusInput) {
     return this.prisma.client.$transaction(async (transaction) => {
       await this.assertSeller(transaction, sellerUserId);
-      const rows = await transaction.$queryRaw<{ id: string; status: string }[]>`
-        SELECT "id", "status"
+      const rows = await transaction.$queryRaw<
+        {
+          id: string;
+          status: string;
+          customerUserId: string | null;
+        }[]
+      >`
+        SELECT "id", "status", "customer_user_id" AS "customerUserId"
         FROM "viewing_requests"
         WHERE "id" = ${id}::uuid AND "seller_user_id" = ${sellerUserId}::uuid
         FOR UPDATE
@@ -111,6 +125,51 @@ export class PrismaViewingRequestsRepository {
           metadata: { from: viewingRequest.status, to: input.status },
         },
       });
+      if (viewingRequest.customerUserId) {
+        await queueViewingRequestNotification(transaction, viewingRequest.customerUserId, id, input.status);
+      }
+      return updated;
+    });
+  }
+
+  async updateCustomerStatus(customerUserId: string, id: string, input: ViewingRequestCustomerStatusInput) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<{ id: string; status: string; sellerUserId: string }[]>`
+        SELECT "id", "status", "seller_user_id" AS "sellerUserId"
+        FROM "viewing_requests"
+        WHERE "id" = ${id}::uuid AND "customer_user_id" = ${customerUserId}::uuid
+        FOR UPDATE
+      `;
+      const viewingRequest = rows[0];
+      if (!viewingRequest) {
+        throw new ApplicationError("NOT_FOUND", "Viewing request not found");
+      }
+      const canCancel = viewingRequest.status === "REQUESTED" || viewingRequest.status === "CONFIRMED";
+      const canComplete = viewingRequest.status === "CONFIRMED";
+      if ((input.status === "CANCELLED" && !canCancel) || (input.status === "COMPLETED" && !canComplete)) {
+        throw new ApplicationError(
+          "CONFLICT",
+          input.status === "CANCELLED"
+            ? "Only requested or confirmed viewings can be cancelled"
+            : "Only confirmed viewings can be marked completed",
+        );
+      }
+
+      const updated = await transaction.viewingRequest.update({
+        where: { id },
+        data: { status: input.status },
+        select: { id: true, status: true, updatedAt: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: customerUserId,
+          action: "CUSTOMER_VIEWING_REQUEST_STATUS_CHANGED",
+          entityType: "VIEWING_REQUEST",
+          entityId: id,
+          metadata: { from: viewingRequest.status, to: input.status },
+        },
+      });
+      await queueViewingRequestNotification(transaction, viewingRequest.sellerUserId, id, input.status);
       return updated;
     });
   }
@@ -173,6 +232,29 @@ export class PrismaViewingRequestsRepository {
       throw new ApplicationError("CAPABILITY_REQUIRED", "An active owner or dealer capability is required");
     }
   }
+}
+
+async function queueViewingRequestNotification(
+  transaction: Transaction,
+  userId: string,
+  viewingRequestId: string,
+  status: ViewingRequestNotificationStatus,
+): Promise<void> {
+  const notification = await transaction.notification.create({
+    data: {
+      userId,
+      channel: "EMAIL",
+      type: "VIEWING_REQUEST_STATUS_CHANGED",
+      payload: { viewingRequestId, status },
+    },
+    select: { id: true },
+  });
+  await appendOutboxEvent(transaction, {
+    aggregateType: "VIEWING_REQUEST",
+    aggregateId: viewingRequestId,
+    eventType: VIEWING_REQUEST_NOTIFICATION_REQUESTED_EVENT,
+    payload: { notificationId: notification.id },
+  });
 }
 
 function normalizeTimeWindows(

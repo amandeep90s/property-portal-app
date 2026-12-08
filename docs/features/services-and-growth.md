@@ -4,7 +4,7 @@ P1 and post-pilot requirements for service providers, reviews and
 monetization. These are planned capabilities, not commitments to implement
 before the P0 property marketplace pilot.
 
-## Service providers (P1)
+## Service providers (P1; API core implemented)
 
 - Providers create a profile, select service categories, define service areas,
   describe offerings and optionally provide starting prices and photos.
@@ -13,13 +13,33 @@ before the P0 property marketplace pilot.
 - Customers can discover providers by category and locality.
 - Providers can manage only their own profiles and services.
 
-## Reviews (P1)
+The API core now supports provider-owned service drafts, category/locality
+discovery, provider submission and scoped admin moderation. Submission and
+public visibility require a current verified identity; identity verification
+approval remains subject to the existing legal/privacy gate. Service categories
+are managed by administrators with global `CONFIGURATION` permission.
+Authenticated customers can submit service enquiries after consenting to share
+their profile name when available and verified contact details with the
+provider. Providers can read their own consented leads, and a minimal email
+notification is delivered through the outbox worker. Customer-facing service
+discovery/enquiry UI, provider-service UI, service photos and review screens
+remain outstanding.
+
+## Reviews (P1; API implemented, UI pending)
 
 - Rating is 1–5; written text is optional.
+- Support `USER`, `LISTING` and `SERVICE` review contexts.
+- Require a recorded enquiry matching the customer and review target; service
+  reviews use the service-enquiry workflow above.
+- Enforce one review per target per customer and prevent users from reviewing
+  themselves.
 - Moderate reviews and audit hide/reject decisions.
-- Users cannot review themselves. Define eligible interaction and one-review
-  per context before public submission is enabled.
 - Maintain aggregate ratings consistently with approved reviews only.
+
+The API now implements authenticated submission for all three contexts and
+public, paginated profile reads. Submission requires a matching recorded
+enquiry and starts in moderation; public reads and rating aggregates include
+approved reviews only. Customer-facing review screens remain outstanding.
 
 ## Monetization (post-pilot)
 

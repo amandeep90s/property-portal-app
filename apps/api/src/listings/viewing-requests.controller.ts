@@ -12,6 +12,8 @@ import {
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
   viewingRequestCreateSchema,
+  viewingRequestCustomerStatusInputSchema,
+  viewingRequestCustomerStatusResponseSchema,
   viewingRequestIdSchema,
   viewingRequestListQuerySchema,
   viewingRequestListResponseSchema,
@@ -19,6 +21,7 @@ import {
   viewingRequestStatusInputSchema,
   viewingRequestStatusResponseSchema,
   type ViewingRequestCreateInput,
+  type ViewingRequestCustomerStatusInput,
   type ViewingRequestListQuery,
   type ViewingRequestStatusInput,
 } from "@repo/contracts";
@@ -76,6 +79,26 @@ export class ViewingRequestsController {
     @ApiValidatedQuery(viewingRequestListQuerySchema) query: ViewingRequestListQuery,
   ) {
     return this.viewingRequests.listForCustomer(principal.userId, query);
+  }
+
+  @Patch("viewing-requests/:id/status")
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "Cancel a request or mark a confirmed viewing as completed" })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiZodResponse(viewingRequestCustomerStatusResponseSchema)
+  @ApiConflictResponse({
+    description: "Only a requested or confirmed viewing can be cancelled; completion requires confirmation.",
+  })
+  @ApiNotFoundResponse({ description: "Viewing request not found or not owned by the current customer." })
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  updateCustomerStatus(
+    @CurrentUser() principal: AuthPrincipal,
+    @Param(new ZodValidationPipe(viewingRequestIdSchema)) params: { id: string },
+    @ApiValidatedBody(viewingRequestCustomerStatusInputSchema) body: ViewingRequestCustomerStatusInput,
+  ) {
+    return this.viewingRequests.updateCustomerStatus(principal.userId, params.id, body);
   }
 
   @Get("seller/viewing-requests")

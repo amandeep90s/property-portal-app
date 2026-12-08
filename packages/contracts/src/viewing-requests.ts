@@ -73,6 +73,16 @@ export const viewingRequestStatusResponseSchema = z.strictObject({
   updatedAt: z.iso.datetime(),
 });
 
+export const viewingRequestCustomerStatusInputSchema = z.strictObject({
+  status: z.enum(["CANCELLED", "COMPLETED"]),
+});
+
+export const viewingRequestCustomerStatusResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(["CANCELLED", "COMPLETED"]),
+  updatedAt: z.iso.datetime(),
+});
+
 export type ViewingRequestCreateInput = z.infer<
   typeof viewingRequestCreateSchema
 >;
@@ -90,4 +100,10 @@ export type ViewingRequestStatusInput = z.infer<
 >;
 export type ViewingRequestStatusResponse = z.infer<
   typeof viewingRequestStatusResponseSchema
+>;
+export type ViewingRequestCustomerStatusInput = z.infer<
+  typeof viewingRequestCustomerStatusInputSchema
+>;
+export type ViewingRequestCustomerStatusResponse = z.infer<
+  typeof viewingRequestCustomerStatusResponseSchema
 >;

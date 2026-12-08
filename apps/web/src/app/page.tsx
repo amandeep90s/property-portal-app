@@ -12,6 +12,9 @@ export default async function HomePage() {
       <p>{t("description")}</p>
       <LanguageSelector />
       <nav className="flex gap-4 text-sm">
+        <Link className="underline underline-offset-4" href="/properties">
+          {t("browse")}
+        </Link>
         <Link className="underline underline-offset-4" href="/dashboard">
           Workspace
         </Link>

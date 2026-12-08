@@ -65,6 +65,7 @@ export class PrismaAdminModerationRepository {
         SELECT review."id", review."reviewer_user_id" AS "reviewerUserId",
           review."reviewed_user_id" AS "reviewedUserId", review."context_type" AS "contextType",
           review."context_id" AS "contextId", review."listing_id" AS "listingId",
+          review."service_id" AS "serviceId",
           review."rating", review."review", review."status", review."created_at" AS "createdAt"
         FROM "reviews" AS review ${reviewJoins}
         WHERE ${reviewAccess(principal)}

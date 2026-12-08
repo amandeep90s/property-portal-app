@@ -48,6 +48,11 @@ records request types and workflow status only; it does not execute data
 access, correction, deletion or consent changes. Those operations remain
 blocked on approved privacy, retention and legal policies.
 
+Enquiry abuse controls now include a five-per-phone rolling 24-hour limit and
+24-hour suppression of repeated enquiries for the same listing and phone.
+Suppressed repeats reuse the prior response without creating another lead or
+seller notification. CAPTCHA escalation remains unimplemented.
+
 ## P1 viewing requests
 
 Authenticated customers may request 1–3 future time windows ending within the
@@ -57,9 +62,11 @@ not a reservation or guarantee. Do not expose customer contact details or
 collect a deposit through this workflow.
 
 The API supports request creation, customer status tracking, seller queue
-access and seller decisions using the existing `ViewingRequest` model. Email
-notifications, customer cancellation/completion actions and the customer UI
-remain unimplemented.
+access and seller decisions using the existing `ViewingRequest` model.
+Customers can cancel requested or confirmed requests and mark confirmed
+viewings completed. Request, decision, cancellation and completion emails use
+the transactional outbox and omit customer contact details. The customer UI
+remains unimplemented.
 
 ## Acceptance outcomes
 

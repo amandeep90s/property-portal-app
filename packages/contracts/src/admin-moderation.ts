@@ -40,6 +40,7 @@ export const adminReviewListResponseSchema = z.strictObject({
       contextType: z.enum(["USER", "LISTING", "SERVICE"]),
       contextId: z.uuid(),
       listingId: z.uuid().nullable(),
+      serviceId: z.uuid().nullable(),
       rating: z.number().int().min(1).max(5),
       review: z.string().nullable(),
       status: reviewStatus,

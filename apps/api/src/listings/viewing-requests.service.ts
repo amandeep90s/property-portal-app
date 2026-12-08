@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import {
   viewingRequestTimeWindowsSchema,
   type ViewingRequestCreateInput,
+  type ViewingRequestCustomerStatusInput,
+  type ViewingRequestCustomerStatusResponse,
   type ViewingRequestListQuery,
   type ViewingRequestListResponse,
   type ViewingRequestResponse,
@@ -45,6 +47,15 @@ export class ViewingRequestsService {
     input: ViewingRequestStatusInput,
   ): Promise<ViewingRequestStatusResponse> {
     const row = await this.repository.updateStatus(sellerUserId, id, input);
+    return { id: row.id, status: input.status, updatedAt: row.updatedAt.toISOString() };
+  }
+
+  async updateCustomerStatus(
+    customerUserId: string,
+    id: string,
+    input: ViewingRequestCustomerStatusInput,
+  ): Promise<ViewingRequestCustomerStatusResponse> {
+    const row = await this.repository.updateCustomerStatus(customerUserId, id, input);
     return { id: row.id, status: input.status, updatedAt: row.updatedAt.toISOString() };
   }
 

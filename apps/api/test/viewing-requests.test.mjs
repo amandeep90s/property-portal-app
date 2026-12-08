@@ -3,6 +3,8 @@ import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import {
   viewingRequestCreateSchema,
+  viewingRequestCustomerStatusInputSchema,
+  viewingRequestCustomerStatusResponseSchema,
   viewingRequestListResponseSchema,
   viewingRequestResponseSchema,
   viewingRequestStatusInputSchema,
@@ -20,6 +22,7 @@ const customerId = "018f0000-0000-7000-8000-000000000001";
 const sellerId = "018f0000-0000-7000-8000-000000000002";
 const listingId = "018f0000-0000-7000-8000-000000000003";
 const viewingRequestId = "018f0000-0000-7000-8000-000000000004";
+const notificationId = "018f0000-0000-7000-8000-000000000005";
 const listing = { id: listingId, slug: "available-listing", title: "Available listing" };
 const makeWindow = (startOffsetHours = 2, endOffsetHours = 3) => ({
   startAt: new Date(Date.now() + startOffsetHours * 60 * 60 * 1000).toISOString(),
@@ -59,6 +62,16 @@ test("validates viewing windows and seller decisions", () => {
   expect(viewingRequestCreateSchema.safeParse({ ...createInput, unsupported: true }).success).toBe(false);
   expect(viewingRequestStatusInputSchema.safeParse({ status: "CONFIRMED" }).success).toBe(true);
   expect(viewingRequestStatusInputSchema.safeParse({ status: "COMPLETED" }).success).toBe(false);
+  expect(viewingRequestCustomerStatusInputSchema.safeParse({ status: "CANCELLED" }).success).toBe(true);
+  expect(viewingRequestCustomerStatusInputSchema.safeParse({ status: "COMPLETED" }).success).toBe(true);
+  expect(viewingRequestCustomerStatusInputSchema.safeParse({ status: "CONFIRMED" }).success).toBe(false);
+  expect(
+    viewingRequestCustomerStatusResponseSchema.safeParse({
+      id: viewingRequestId,
+      status: "CANCELLED",
+      updatedAt: updatedAt.toISOString(),
+    }).success,
+  ).toBe(true);
 });
 
 test("serializes request records and paginates without exposing customer contact data", async () => {
@@ -105,6 +118,8 @@ describe("viewing request repository", () => {
         }),
       },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
+      notification: { create: jest.fn().mockResolvedValue({ id: notificationId }) },
+      outboxEvent: { create: jest.fn().mockResolvedValue({}) },
       ...overrides,
     };
     const client = {
@@ -143,6 +158,23 @@ describe("viewing request repository", () => {
         metadata: { listingId, status: "REQUESTED" },
       },
     });
+    expect(transaction.notification.create).toHaveBeenCalledWith({
+      data: {
+        userId: sellerId,
+        channel: "EMAIL",
+        type: "VIEWING_REQUEST_STATUS_CHANGED",
+        payload: { viewingRequestId, status: "REQUESTED" },
+      },
+      select: { id: true },
+    });
+    expect(transaction.outboxEvent.create).toHaveBeenCalledWith({
+      data: {
+        aggregateType: "VIEWING_REQUEST",
+        aggregateId: viewingRequestId,
+        eventType: "VIEWING_REQUEST_NOTIFICATION_REQUESTED",
+        payload: { notificationId },
+      },
+    });
   });
 
   test("rejects unavailable listings, self-requests, and windows outside the 30-day horizon", async () => {
@@ -176,7 +208,7 @@ describe("viewing request repository", () => {
     transaction.$queryRaw
       .mockResolvedValueOnce([{ status: "ACTIVE", emailVerifiedAt: createdAt }])
       .mockResolvedValueOnce([{ role: "OWNER" }])
-      .mockResolvedValueOnce([{ id: viewingRequestId, status: "REQUESTED" }]);
+      .mockResolvedValueOnce([{ id: viewingRequestId, status: "REQUESTED", customerUserId: customerId }]);
 
     await expect(
       repository.updateStatus(sellerId, viewingRequestId, { status: "CONFIRMED" }),
@@ -195,16 +227,99 @@ describe("viewing request repository", () => {
         metadata: { from: "REQUESTED", to: "CONFIRMED" },
       },
     });
+    expect(transaction.notification.create).toHaveBeenCalledWith({
+      data: {
+        userId: customerId,
+        channel: "EMAIL",
+        type: "VIEWING_REQUEST_STATUS_CHANGED",
+        payload: { viewingRequestId, status: "CONFIRMED" },
+      },
+      select: { id: true },
+    });
 
     const alreadyDecided = makeTransaction();
     alreadyDecided.transaction.$queryRaw
       .mockResolvedValueOnce([{ status: "ACTIVE", emailVerifiedAt: createdAt }])
       .mockResolvedValueOnce([{ role: "DEALER" }])
-      .mockResolvedValueOnce([{ id: viewingRequestId, status: "CONFIRMED" }]);
+      .mockResolvedValueOnce([{ id: viewingRequestId, status: "CONFIRMED", customerUserId: customerId }]);
     await expect(
       alreadyDecided.repository.updateStatus(sellerId, viewingRequestId, { status: "DECLINED" }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
     expect(alreadyDecided.transaction.viewingRequest.update).not.toHaveBeenCalled();
+  });
+
+  test("customers can cancel requested viewings and complete confirmed ones", async () => {
+    const notOwned = makeTransaction();
+    notOwned.transaction.$queryRaw.mockResolvedValueOnce([]);
+    await expect(
+      notOwned.repository.updateCustomerStatus(customerId, viewingRequestId, { status: "CANCELLED" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(notOwned.transaction.viewingRequest.update).not.toHaveBeenCalled();
+
+    const { repository, transaction } = makeTransaction();
+    transaction.viewingRequest.update.mockResolvedValue({
+      id: viewingRequestId,
+      status: "CANCELLED",
+      updatedAt,
+    });
+    transaction.$queryRaw.mockResolvedValueOnce([{
+      id: viewingRequestId,
+      status: "REQUESTED",
+      sellerUserId: sellerId,
+    }]);
+
+    await expect(
+      repository.updateCustomerStatus(customerId, viewingRequestId, { status: "CANCELLED" }),
+    ).resolves.toMatchObject({ status: "CANCELLED" });
+    expect(transaction.viewingRequest.update).toHaveBeenCalledWith({
+      where: { id: viewingRequestId },
+      data: { status: "CANCELLED" },
+      select: { id: true, status: true, updatedAt: true },
+    });
+    expect(transaction.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        actorUserId: customerId,
+        action: "CUSTOMER_VIEWING_REQUEST_STATUS_CHANGED",
+        entityType: "VIEWING_REQUEST",
+        entityId: viewingRequestId,
+        metadata: { from: "REQUESTED", to: "CANCELLED" },
+      },
+    });
+    expect(transaction.notification.create).toHaveBeenCalledWith({
+      data: {
+        userId: sellerId,
+        channel: "EMAIL",
+        type: "VIEWING_REQUEST_STATUS_CHANGED",
+        payload: { viewingRequestId, status: "CANCELLED" },
+      },
+      select: { id: true },
+    });
+
+    const cannotComplete = makeTransaction();
+    cannotComplete.transaction.$queryRaw.mockResolvedValueOnce([{
+      id: viewingRequestId,
+      status: "REQUESTED",
+      sellerUserId: sellerId,
+    }]);
+    await expect(
+      cannotComplete.repository.updateCustomerStatus(customerId, viewingRequestId, { status: "COMPLETED" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(cannotComplete.transaction.viewingRequest.update).not.toHaveBeenCalled();
+
+    const completeConfirmed = makeTransaction();
+    completeConfirmed.transaction.$queryRaw.mockResolvedValueOnce([{
+      id: viewingRequestId,
+      status: "CONFIRMED",
+      sellerUserId: sellerId,
+    }]);
+    completeConfirmed.transaction.viewingRequest.update.mockResolvedValue({
+      id: viewingRequestId,
+      status: "COMPLETED",
+      updatedAt,
+    });
+    await expect(
+      completeConfirmed.repository.updateCustomerStatus(customerId, viewingRequestId, { status: "COMPLETED" }),
+    ).resolves.toMatchObject({ status: "COMPLETED" });
   });
 
   test("scopes customer and seller lists and requires an owner or dealer for seller access", async () => {
@@ -264,6 +379,11 @@ describe("viewing request HTTP boundaries", () => {
       updateStatus: jest.fn().mockResolvedValue({
         id: viewingRequestId,
         status: "CONFIRMED",
+        updatedAt: updatedAt.toISOString(),
+      }),
+      updateCustomerStatus: jest.fn().mockResolvedValue({
+        id: viewingRequestId,
+        status: "CANCELLED",
         updatedAt: updatedAt.toISOString(),
       }),
     };
@@ -327,6 +447,16 @@ describe("viewing request HTTP boundaries", () => {
     expect(viewingRequests.updateStatus).toHaveBeenCalledWith(customerId, viewingRequestId, {
       status: "CONFIRMED",
     });
+
+    await request(app.getHttpServer())
+      .patch(`/viewing-requests/${viewingRequestId}/status`)
+      .set("Cookie", "property_access=valid")
+      .send({ status: "CANCELLED" })
+      .expect("Cache-Control", "no-store")
+      .expect(200);
+    expect(viewingRequests.updateCustomerStatus).toHaveBeenCalledWith(customerId, viewingRequestId, {
+      status: "CANCELLED",
+    });
   });
 
   test("rejects invalid time windows, status values, and identifiers before service calls", async () => {
@@ -345,7 +475,13 @@ describe("viewing request HTTP boundaries", () => {
       .set("Cookie", "property_access=valid")
       .send({ status: "COMPLETED" })
       .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/viewing-requests/${viewingRequestId}/status`)
+      .set("Cookie", "property_access=valid")
+      .send({ status: "CONFIRMED" })
+      .expect(400);
     expect(viewingRequests.create).not.toHaveBeenCalled();
     expect(viewingRequests.updateStatus).not.toHaveBeenCalled();
+    expect(viewingRequests.updateCustomerStatus).not.toHaveBeenCalled();
   });
 });
