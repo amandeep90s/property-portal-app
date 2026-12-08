@@ -34,6 +34,25 @@ code and commit the changes.
   `apps/web/src/features`. Reuse the shared contracts and
   `@repo/api-client` for API calls rather than duplicating endpoint types or
   response-envelope handling.
+- Keep the Web-to-API boundary on the server. Client Components call
+  feature-owned Next.js server actions; Server Components call server-only
+  feature methods. Both use the server-only client in
+  `apps/web/src/lib/server-api-client.ts`, shared contracts and
+  `@repo/api-client`. Do not call the API host with browser `fetch`, or import
+  the server API client into client modules.
+- Keep `API_BASE_URL` and `AUTH_PROXY_SECRET` server-only. Configure
+  `API_BASE_URL` as the API origin; the integration adds `/api/v1`. Use the
+  same cryptographically secure `AUTH_PROXY_SECRET` of at least 32 bytes in
+  the web and API environments. The web signs the forwarded client IP and the
+  API verifies it for rate limiting. Never return the secret, API cookies or
+  tokens through client state or server-action results; return typed data and
+  serializable errors, not raw `Response` objects. Validate server-action
+  inputs with shared contracts.
+- In production, the trusted ingress in front of Next.js must overwrite
+  `X-Forwarded-For` with exactly one validated client IP and remove
+  client-supplied forwarding headers. Pass required server variables through
+  the web package's Turborepo task configuration; do not rename them to
+  `NEXT_PUBLIC_*`.
 - Keep each feature cohesive and isolated: feature-specific UI, state, and
   helpers belong in that feature; share code only when it is genuinely
   cross-feature, and avoid depending on another feature's internal files.

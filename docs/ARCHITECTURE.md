@@ -58,7 +58,10 @@ server actions, which invoke the same server-only API client. `API_BASE_URL` is
 configured only in the web server environment and identifies the API origin;
 the integration appends `/api/v1`. Browser session refresh, login and logout
 share a Web Locks session lock to prevent tabs from rotating the same refresh
-cookie concurrently.
+cookie concurrently. The web server signs the forwarded client IP with
+`AUTH_PROXY_SECRET`; the API validates that signature before using the address
+for rate limiting. Configure the same independently generated 32+ byte secret
+in the web and API server environments.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.

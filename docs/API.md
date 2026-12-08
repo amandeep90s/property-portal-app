@@ -236,7 +236,8 @@ for API errors.
 In the web app, use it only from server-only feature methods or Next.js server
 actions. Browser components call those server methods; they must not construct
 an API URL or import an API client instance. Configure `API_BASE_URL` as the
-API origin in the web server environment. The web integration adds `/api/v1`,
+API origin in the web server environment; an existing value ending in
+`/api/v1` is accepted and normalized. The web integration adds `/api/v1`,
 forwards only the API's HttpOnly session cookies, and copies refreshed or
 cleared API cookies back onto the web origin.
 
@@ -302,7 +303,15 @@ Per-IP throttles use shared Redis storage outside local development and tests;
 `REDIS_URL` is required there and the API verifies the Redis connection during
 startup. Local development without Redis uses process-local storage. Configure
 `TRUSTED_PROXIES` as a comma-separated list of proxy IP addresses or CIDRs;
-when unset, forwarded headers are not trusted.
+when unset, forwarded headers are not trusted. The web server signs its
+validated client IP and timestamp using `AUTH_PROXY_SECRET`; the API verifies
+the HMAC and a 30-second timestamp window before using that address for rate
+limits. Set the same independently generated value, at least 32 bytes, in
+`apps/web/.env.local` and `apps/.env`. Requests without signed proxy headers
+continue to use the API connection address.
+In production, the ingress in front of Next.js must overwrite
+`X-Forwarded-For` with one validated client IP and remove client-supplied
+forwarding headers.
 
 Configure these values in `apps/.env` or the API process environment:
 

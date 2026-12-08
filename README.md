@@ -57,8 +57,15 @@ The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
 The web server calls the API through its server-side integration layer. Set
 `API_BASE_URL` in `apps/web/.env.local` to the API origin; the local default is
-`http://127.0.0.1:3001` (see `apps/web/.env.example`). This value is never sent
-to the browser.
+`http://127.0.0.1:3001` (see `apps/web/.env.example`). An existing versioned
+base ending in `/api/v1` is also accepted and normalized. This value is never
+sent to the browser. Set `AUTH_PROXY_SECRET` in both `apps/web/.env.local` and
+`apps/.env` to the same cryptographically secure value of at least 32 bytes.
+The web server signs the forwarded client IP and the API validates it before
+using it for IP-based rate limits.
+In production, configure the ingress in front of Next.js to overwrite
+`X-Forwarded-For` with exactly one validated client IP and remove
+client-supplied forwarding headers.
 Interactive API documentation is available at
 `http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
 `http://localhost:3001/api/v1/docs-json`.

@@ -36,7 +36,8 @@ session credentials remain in HTTP-only cookies and are not stored in browser
 state. Feature server actions call the API through the server-only proxy
 client; the browser does not receive the API origin or session tokens. The
 proxy forwards API session cookies to the API and stores returned cookies as
-HttpOnly application cookies. Administrator MFA login uses its separate API
+HttpOnly application cookies. It signs the forwarded client IP with the shared
+`AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator MFA login uses its separate API
 flow and is not part of these pages. Registration collects email and password; profile details and
 seller capabilities are collected later. Authentication pages use a shared
 centered shadcn Card layout with the default neutral theme, standard Button

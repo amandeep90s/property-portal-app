@@ -1,8 +1,7 @@
 import { ApiClientError } from "@repo/api-client";
 
 export type ApiActionResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { status: number; message: string; requestId?: string } };
+  { ok: true; data: T } | { ok: false; error: { status: number; message: string; requestId?: string } };
 
 export async function runApiAction<T>(request: () => Promise<T>): Promise<ApiActionResult<T>> {
   try {

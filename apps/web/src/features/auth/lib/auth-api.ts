@@ -16,8 +16,7 @@ function withSessionLock<T>(operation: () => Promise<T>) {
 }
 
 export const authApi = {
-  register: async (input: Parameters<typeof registerAction>[0]) =>
-    unwrapApiAction(await registerAction(input)),
+  register: async (input: Parameters<typeof registerAction>[0]) => unwrapApiAction(await registerAction(input)),
   verifyEmail: async (input: Parameters<typeof verifyEmailAction>[0]) =>
     unwrapApiAction(await verifyEmailAction(input)),
   resendVerificationEmail: async (input: Parameters<typeof resendVerificationEmailAction>[0]) =>

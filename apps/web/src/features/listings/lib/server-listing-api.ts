@@ -44,11 +44,10 @@ export async function getPublicListing(slug: string) {
 
 export async function getPublicListingImages(slug: string) {
   const parsedSlug = publicListingSlugSchema.parse(slug);
-  return apiClient.request(
-    `listings/${encodeURIComponent(parsedSlug)}/images`,
-    listingImageListResponseSchema,
-    { credentials: "omit", cache: "no-store" },
-  );
+  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}/images`, listingImageListResponseSchema, {
+    credentials: "omit",
+    cache: "no-store",
+  });
 }
 
 export async function getPublicSellerProfile(username: string) {

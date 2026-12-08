@@ -3,13 +3,7 @@
 import { createAuthApi } from "@repo/api-client";
 import { apiClient } from "@/lib/server-api-client";
 import { runApiAction } from "@/lib/api-action-result";
-import type {
-  EmailInput,
-  LoginInput,
-  RegisterInput,
-  ResetPasswordInput,
-  TokenInput,
-} from "@repo/contracts";
+import type { EmailInput, LoginInput, RegisterInput, ResetPasswordInput, TokenInput } from "@repo/contracts";
 
 const authApi = createAuthApi(apiClient);
 
@@ -44,4 +38,3 @@ export async function requestPasswordResetAction(input: EmailInput) {
 export async function resetPasswordAction(input: ResetPasswordInput) {
   return runApiAction(() => authApi.resetPassword(input));
 }
-

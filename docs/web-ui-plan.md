@@ -120,8 +120,10 @@ support ownership and launch controls are approved in
   shadows or brand-inspired themes.
 - Match the API contract and the relevant feature requirement; an available
   endpoint alone is not sufficient.
-- Use the shared contracts and `@repo/api-client`; keep route files thin and
-  feature behavior under `apps/web/src/features`.
+- Keep browser-to-API communication server-side: client initiated calls use
+  feature-owned server actions, and Server Components use server-only feature
+  methods. Both use shared contracts and `@repo/api-client`; keep route files
+  thin and feature behavior under `apps/web/src/features`.
 - Use `next-intl` message files for Punjabi, English and Hindi user-facing
   content, and provide accessible mobile layouts plus loading, empty, success
   and error states.
@@ -132,6 +134,26 @@ support ownership and launch controls are approved in
 - Update this table's feature status in the same change. A completion requires
   its acceptance criteria, documentation and relevant tests to be addressed.
 
+## Web-to-API integration
+
+- The API origin is configured with server-only `API_BASE_URL`; the Web
+  integration appends `/api/v1`. Browser code must not construct API URLs or
+  send requests directly to the API host.
+- Client initiated API work uses feature-owned Next.js server actions. Server
+  rendered pages use server-only feature methods. Both paths use the typed
+  `@repo/api-client` and shared contracts.
+- The Web server forwards only the API session cookies and keeps them HttpOnly.
+  Server actions return serializable data or errors, never API `Response`
+  objects or session tokens.
+- `AUTH_PROXY_SECRET` is shared by the Web and API servers. The Web signs one
+  validated client IP and timestamp; the API verifies the signature before
+  using that IP for rate limiting. The production ingress must overwrite
+  `X-Forwarded-For` with exactly one validated IP and strip client-provided
+  forwarding headers.
+- `apps/web/turbo.json` passes `AUTH_PROXY_SECRET` to the Web server tasks and
+  accounts for `API_BASE_URL`; neither value belongs in a `NEXT_PUBLIC_*`
+  variable.
+
 ## Shared design baseline
 
 Existing authentication and public discovery screens now use the installed
@@ -139,9 +161,10 @@ default shadcn neutral theme. Authentication uses a centered Card shell,
 standard buttons and inputs, and Alert feedback; discovery uses standard
 cards, badges, skeletons and an Empty state. The custom authentication palette,
 heavy borders, offset shadows and decorative marketing panel have been removed.
-Browser verification of the redesigned desktop/mobile pages remains outstanding.
-This visual update does not complete the outstanding functional acceptance
-items for WEB-01 or WEB-02; their statuses remain **In progress**.
+This visual update is a design baseline change and does not alter WEB-01 or
+WEB-02 functional scope or status. See the feature table above for the current
+statuses; desktop/mobile browser verification of the visual update remains
+outstanding.
 
 WEB-02 purpose, property-type, locality and sorting controls use searchable
 shadcn comboboxes with localized no-match states. Optional "Any" choices,
@@ -156,14 +179,14 @@ been removed. Keyboard/mobile browser verification remains outstanding.
 - API reads keep addresses, coordinates, contact details and evidence private.
   Public seller roles are labeled as capabilities, never verification checks.
 - Web requests cross the server-only API integration boundary through typed
-  feature methods or server actions; `API_BASE_URL` stays in server
-  configuration and session cookies remain HttpOnly.
+  feature methods or server actions; `API_BASE_URL` and `AUTH_PROXY_SECRET`
+  stay in server configuration and session cookies remain HttpOnly.
 - Gallery access requires listing-image storage configuration. Signed URLs
   refresh while active and on focus; empty, failed-image and request-error
   states include a reload path.
-- Build/type checks, the focused seller-reference API tests, and desktop/mobile
-  browser checks remain unverified because local dependencies are absent and
-  the pnpm launcher is broken. WEB-03 is not marked complete.
+- Build/type checks, focused API tests and desktop/mobile browser checks have
+  not been run for the current checkout. WEB-03 remains in progress pending
+  coordinated API/contract deployment, storage configuration and validation.
 
 ## Source references
 

@@ -1,6 +1,8 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
+import { cookies, headers as requestHeaders } from "next/headers";
 import { createApiClient } from "@repo/api-client";
 
 const defaultApiOrigin = "http://127.0.0.1:3001";
@@ -9,15 +11,16 @@ const apiV1Prefix = "/api/v1";
 function getApiBaseUrl() {
   const value = process.env.API_BASE_URL ?? defaultApiOrigin;
   const url = new URL(value);
+  const configuredPath = url.pathname.replace(/\/+$/, "") || "/";
   if (
     !["http:", "https:"].includes(url.protocol) ||
     url.username ||
     url.password ||
-    url.pathname !== "/" ||
+    (configuredPath !== "/" && configuredPath !== apiV1Prefix) ||
     url.search ||
     url.hash
   ) {
-    throw new Error("API_BASE_URL must be an HTTP(S) origin without credentials or a path");
+    throw new Error("API_BASE_URL must be an HTTP(S) origin, optionally ending in /api/v1");
   }
   if (
     process.env.NODE_ENV === "production" &&
@@ -40,6 +43,26 @@ async function forwardCookies() {
       .map(({ name, value }) => [name, value]),
   );
   return [...values].map(([name, value]) => `${name}=${value}`).join("; ");
+}
+
+async function createTrustedClientHeaders(headers: Headers) {
+  const secret = process.env.AUTH_PROXY_SECRET;
+  if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
+    throw new Error("AUTH_PROXY_SECRET must contain at least 32 bytes");
+  }
+
+  const incomingHeaders = await requestHeaders();
+  const forwardedIp = incomingHeaders.get("x-forwarded-for");
+  const ip = forwardedIp || (process.env.NODE_ENV === "production" ? "" : "127.0.0.1");
+  if (!isIP(ip)) {
+    throw new Error("The trusted proxy must supply exactly one client IP");
+  }
+
+  const timestamp = Date.now().toString();
+  const signature = createHmac("sha256", secret).update(`${timestamp}:${ip}`).digest("hex");
+  headers.set("x-auth-client-ip", ip);
+  headers.set("x-auth-client-time", timestamp);
+  headers.set("x-auth-client-signature", signature);
 }
 
 async function applyApiCookies(response: Response) {
@@ -87,6 +110,7 @@ const apiClient = createApiClient({
   baseUrl: getApiBaseUrl(),
   fetcher: async (input, init) => {
     const headers = new Headers(init?.headers);
+    await createTrustedClientHeaders(headers);
     if (init?.credentials !== "omit") {
       const cookieHeader = await forwardCookies();
       if (cookieHeader) headers.set("Cookie", cookieHeader);
