@@ -38,15 +38,17 @@ client; the browser does not receive the API origin or session tokens. The
 proxy forwards API session cookies to the API and stores returned cookies as
 HttpOnly application cookies. It signs the forwarded client IP with the shared
 `AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator MFA login uses its separate API
-flow and is not part of these pages. Registration collects email and password; profile details and
-seller capabilities are collected later. Authentication pages use a shared
-centered shadcn Card layout with the default neutral theme, standard Button
-and form controls, and Alert feedback. They offer password visibility and
-requirements controls, and link to verification resend from sign-in. There
-is no separate authentication color palette or decorative marketing panel.
-The shared site header shows sign-in/register actions for visitors and a sign-out
-action for an active regular session. Verification resend is shown on the login
-page only after a sign-in request fails, rather than as an unconditional link.
+flow and is not part of these pages. Registration collects email and password;
+profile details and seller capabilities are collected later. Authentication
+pages use a shared responsive Card layout with refined hierarchy, generous
+spacing, neutral theme tokens, standard Button and form controls, and Alert
+feedback. They offer password visibility and requirements controls, and link
+to verification resend from sign-in. The shared site header shows
+sign-in/register actions for visitors and a sign-out action for an active
+regular session. Login updates the shared React Query session cache from the
+typed login response so the header changes immediately without a page refresh;
+sign-out clears that cache. Verification resend is shown on the login page
+only after a sign-in request fails, rather than as an unconditional link.
 
 ## Seller onboarding
 

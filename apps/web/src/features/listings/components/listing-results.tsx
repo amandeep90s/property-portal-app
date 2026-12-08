@@ -49,10 +49,10 @@ export function ListingResults({
   }
 
   return (
-    <section aria-labelledby="listing-results-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+    <section aria-labelledby="listing-results-title" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/70 pb-5">
         <div className="space-y-1">
-          <h2 id="listing-results-title" className="text-xl font-semibold">
+          <h2 id="listing-results-title" className="text-2xl font-semibold tracking-tight">
             {t("resultsTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">{t("resultsCount", { count: resultCount })}</p>
@@ -71,7 +71,7 @@ export function ListingResults({
       )}
 
       {isLoading && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <Card key={index}>
               <CardContent className="space-y-4">
@@ -149,10 +149,14 @@ function ListingCard({
       aria-labelledby={`listing-${listing.id}-title`}
       className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >
-      <Card className="h-full gap-0 overflow-hidden py-0 transition-[border-color,box-shadow] duration-200 group-hover:border-foreground/20 group-hover:shadow-sm">
-        <div className="flex h-32 items-center justify-center border-b border-border/70 bg-muted/50">
-          <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
-            <House className="size-5" aria-hidden="true" />
+      <Card className="h-full gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-md">
+        <div className="relative flex h-40 items-center justify-center border-b border-border/70 bg-gradient-to-br from-muted/80 via-muted/40 to-background sm:h-44">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-8 bottom-0 h-2/3 rounded-t-[3rem] border border-border/70 bg-background/35"
+          />
+          <div className="relative flex size-14 items-center justify-center rounded-2xl border border-border/80 bg-background/90 text-muted-foreground shadow-sm">
+            <House className="size-6" aria-hidden="true" />
           </div>
         </div>
         <CardHeader className="gap-3 py-5">
@@ -160,7 +164,10 @@ function ListingCard({
             <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
             <span className="text-xs text-muted-foreground">{listing.propertyType}</span>
           </div>
-          <h3 id={`listing-${listing.id}-title`} className="text-lg leading-snug font-semibold group-hover:underline">
+          <h3
+            id={`listing-${listing.id}-title`}
+            className="text-lg leading-snug font-semibold tracking-tight group-hover:underline"
+          >
             {listing.title}
           </h3>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -168,7 +175,7 @@ function ListingCard({
             <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
           </p>
         </CardHeader>
-        <CardContent className="mt-auto space-y-4 border-t border-border/70 py-5">
+        <CardContent className="mt-auto space-y-4 border-t border-border/70 bg-muted/15 py-5">
           <p className="text-xl font-semibold tracking-tight">{formatPrice(listing.price)}</p>
           <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
             {listing.areaValue && listing.areaUnit && (

@@ -94,16 +94,18 @@ export function ListingSearchForm({
   const hasPathankotLocalities = filters.cityName.trim().toLowerCase() === "pathankot";
 
   return (
-    <Card className="mb-8 gap-0 py-0">
-      <CardHeader className="border-b border-border/70 py-4">
-        <CardTitle className="flex items-center gap-2">
-          <Search className="size-4" aria-hidden="true" />
+    <Card className="mb-10 gap-0 overflow-hidden rounded-2xl border-border/70 bg-card shadow-sm py-0">
+      <CardHeader className="border-b border-border/70 bg-muted/25 px-5 py-4 sm:px-7">
+        <CardTitle className="flex items-center gap-2.5 text-base">
+          <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+            <Search className="size-4" aria-hidden="true" />
+          </span>
           {t("filtersTitle")}
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-5 py-6 sm:px-7 sm:py-7">
         <form onSubmit={onSubmit} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             <FilterCombobox
               label={t("purposeLabel")}
               value={filters.purpose}

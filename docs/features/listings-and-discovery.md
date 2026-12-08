@@ -87,6 +87,13 @@ results are shown with loading, empty and error states, and property-type/locali
 options come from the API catalog. Saved-listing,
 saved-search and contact/enquiry screens remain unimplemented.
 
+Implemented public pages share a cohesive responsive visual system: a spacious
+discovery introduction and filter panel, clearly grouped result cards, and
+consistent listing-detail and seller-profile surfaces. Styling uses the
+existing neutral shadcn theme and semantic tokens. Listing cards do not invent
+property photography or other data that the public listing summary does not
+provide.
+
 ### Public listing and seller pages
 
 Search result cards link to `/listings/:slug`. Listing detail and
@@ -136,7 +143,8 @@ coordinates, seller contact or evidence before authorization.
 The public discovery experience uses the installed shadcn/ui default neutral
 theme and Tailwind CSS, with standard Card, Badge, Alert, Empty and Skeleton
 components rather than page-specific themes or decorative surfaces. Keep
-filters and sorting usable on mobile.
+filters and sorting usable on mobile. Keep page hierarchy, spacing and card
+treatment consistent across search, detail and seller profile pages.
 Search filters and sorting should be reflected in the URL so a result page can
 be refreshed or shared without losing its criteria. Discovery user-facing
 copy is part of the Punjabi, English and Hindi P0 localization scope.

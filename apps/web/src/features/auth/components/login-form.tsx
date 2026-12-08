@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { loginSchema, type LoginInput } from "@repo/contracts";
@@ -20,12 +20,14 @@ import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/
 export function LoginForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const form = useForm<LoginInput>({
     defaultValues: { email: "", password: "" },
   });
   const mutation = useMutation({
     mutationFn: authApi.login,
-    onSuccess: () => {
+    onSuccess: (session) => {
+      queryClient.setQueryData(["auth-session"], session);
       router.replace("/");
       router.refresh();
     },

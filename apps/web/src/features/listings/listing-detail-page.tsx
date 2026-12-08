@@ -41,12 +41,12 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
 
   return (
     <PublicPageLayout>
-      <header className="space-y-3">
+      <header className="space-y-4 rounded-3xl border border-border/70 bg-card px-6 py-7 shadow-sm sm:px-9 sm:py-9">
         <div className="flex flex-wrap gap-2">
           <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
           <Badge variant="outline">{listing.propertyType}</Badge>
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{listing.title}</h1>
+        <h1 className="max-w-4xl text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{listing.title}</h1>
         <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">
           <MapPin className="size-4 shrink-0" aria-hidden="true" />
           {location}
@@ -60,11 +60,11 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
         </p>
       </header>
 
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid min-w-0 items-start gap-7 lg:grid-cols-[minmax(0,1.8fr)_minmax(18rem,0.8fr)]">
+        <div className="flex min-w-0 flex-col gap-7">
           <ListingGallery slug={listing.slug} title={listing.title} />
-          <Card>
-            <CardHeader>
+          <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+            <CardHeader className="border-b border-border/70 bg-muted/20">
               <h2 className="text-lg font-semibold">{t("overview")}</h2>
             </CardHeader>
             <CardContent>
@@ -78,8 +78,8 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               </dl>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
+          <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+            <CardHeader className="border-b border-border/70 bg-muted/20">
               <h2 className="text-lg font-semibold">{t("description")}</h2>
             </CardHeader>
             <CardContent>
@@ -89,9 +89,9 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
             </CardContent>
           </Card>
         </div>
-        <aside className="flex min-w-0 flex-col gap-6">
-          <Card>
-            <CardHeader>
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
+          <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+            <CardHeader className="border-b border-border/70 bg-muted/20">
               <h2 className="text-lg font-semibold">{t("askingPrice")}</h2>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -104,8 +104,8 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               {listing.negotiable && <Badge variant="secondary">{t("negotiable")}</Badge>}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
+          <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+            <CardHeader className="border-b border-border/70 bg-muted/20">
               <h2 className="text-lg font-semibold">{t("seller")}</h2>
               <CardDescription>{t("contactPrivacy")}</CardDescription>
             </CardHeader>

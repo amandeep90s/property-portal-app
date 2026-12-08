@@ -69,6 +69,18 @@ code and commit the changes.
   introduce brand-inspired styles, page-specific color palettes, decorative
   shadows or theme overrides unless explicitly requested. Preserve the
   existing light/dark tokens rather than forcing a separate theme per feature.
+- Design every implemented page to feel professional, elegant and premium
+  through clear hierarchy, deliberate spacing, readable typography, careful
+  alignment, consistent component shapes, and complete responsive states.
+  Review all implemented routes together so shared navigation, page shells,
+  forms, cards and feedback states feel cohesive. Keep this visual polish
+  within the existing neutral theme and semantic tokens; do not use decorative
+  imagery, invented listing data, or unapproved brand palettes to create it.
+- Keep authenticated UI reactive after sign-in and sign-out. When a mutation
+  changes session state, update or invalidate the shared React Query session
+  cache immediately so the header reflects the new state without a page
+  refresh. Keep session data typed and limited to the existing session
+  contract; credentials remain in HTTP-only cookies.
 - Use React Hook Form for interactive forms and TanStack React Query for API
   data fetching and mutations. Keep server state in React Query rather than
   duplicating it in local component state.
