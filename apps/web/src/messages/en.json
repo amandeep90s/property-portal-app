@@ -138,10 +138,13 @@
     "brand": "Property Portal",
     "email": "Email address",
     "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "Use 12 to 128 characters.",
     "submitting": "Please wait...",
     "requestFailed": "The request could not be completed. Please try again.",
     "missingToken": "This link is incomplete or invalid. Request a new email and try again.",
     "validationFailed": "Please check your details and try again.",
+    "resendDescription": "Need another verification email? Enter your email address below.",
     "title": {
       "login": "Welcome back",
       "register": "Create your account",
@@ -161,19 +164,38 @@
       "register": "Create account",
       "forgot": "Send reset instructions",
       "reset": "Update password",
-      "verify": "Verify email"
+      "verify": "Verify email",
+      "resendVerification": "Resend verification email"
     },
     "success": {
       "login": "Signed in.",
       "register": "If this email can be registered, a verification message will be sent.",
       "forgot": "If the account can be recovered, password reset instructions will be sent.",
       "reset": "Password updated. Please sign in again.",
-      "verify": "Email verified. You can now sign in."
+      "verify": "Email verified. You can now sign in.",
+      "resendVerification": "If this email has an unverified account, a verification message will be sent."
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect, or the email has not been verified.",
+      "invalidToken": "This link is invalid or has expired. Request a new email and try again."
+    },
+    "validation": {
+      "invalidEmail": "Enter a valid email address.",
+      "emailTooLong": "Email address must be 320 characters or fewer.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Password must be at least 12 characters.",
+      "passwordTooLong": "Password must be 128 characters or fewer.",
+      "passwordMismatch": "Passwords do not match."
     },
     "links": {
       "login": "Sign in",
       "register": "Create an account",
-      "forgot": "Forgot password?"
+      "forgot": "Forgot password?",
+      "verifyEmail": "Verify your email"
+    },
+    "footer": {
+      "newHere": "New to Property Portal?",
+      "haveAccount": "Already have an account?"
     }
   }
 }

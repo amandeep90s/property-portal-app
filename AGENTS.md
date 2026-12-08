@@ -23,10 +23,25 @@ code and commit the changes.
 
 ### Web app
 
+- Use [rozgar-local-app](https://github.com/amandeep90s/rozgar-local-app) as a
+  reference for the web app's feature-oriented folder organization. Keep this
+  repository's existing `apps/web/src` prefix: route entrypoints belong in
+  `src/app`, domain-specific screens and behavior in `src/features`, and shared
+  UI, hooks, localization, and utilities in their respective `src` directories.
+  Adapt the reference structure to this repository; do not copy its files or
+  move this app's existing directories.
 - Keep `apps/web/src/app` route files thin; put feature screens and behavior in
   `apps/web/src/features`. Reuse the shared contracts and
   `@repo/api-client` for API calls rather than duplicating endpoint types or
   response-envelope handling.
+- Keep each feature cohesive and isolated: feature-specific UI, state, and
+  helpers belong in that feature; share code only when it is genuinely
+  cross-feature, and avoid depending on another feature's internal files.
+- Apply SOLID principles where they improve clarity and maintainability.
+  Keep files and components focused on a clear responsibility; split code
+  along meaningful boundaries rather than enforcing arbitrary line limits.
+  Prefer straightforward, clearly named code and explicit types that junior
+  developers can follow; avoid unnecessary abstractions.
 - Use Tailwind CSS and the installed shadcn/ui components for styling and
   interface primitives. Follow a premium, modern visual direction inspired by
   Gumroad's clean, approachable presentation; use it as inspiration, not as a
