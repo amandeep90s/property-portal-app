@@ -112,7 +112,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
         <section className="relative mb-8 overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-8 shadow-sm sm:px-10 sm:py-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 bg-gradient-to-l from-muted/70 to-transparent lg:block"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 bg-linear-to-l from-muted/70 to-transparent lg:block"
           />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="relative max-w-3xl space-y-3">

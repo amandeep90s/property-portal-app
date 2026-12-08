@@ -150,7 +150,7 @@ function ListingCard({
       className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >
       <Card className="h-full gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-md">
-        <div className="relative flex h-40 items-center justify-center border-b border-border/70 bg-gradient-to-br from-muted/80 via-muted/40 to-background sm:h-44">
+        <div className="relative flex h-40 items-center justify-center border-b border-border/70 bg-linear-to-br from-muted/80 via-muted/40 to-background sm:h-44">
           <div
             aria-hidden="true"
             className="absolute inset-x-8 bottom-0 h-2/3 rounded-t-[3rem] border border-border/70 bg-background/35"

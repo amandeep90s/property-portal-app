@@ -69,6 +69,10 @@ Public and account routes are grouped under `apps/web/src/app/(site)`; future
 role-specific areas should use matching route groups such as `(owner)`,
 `(service-provider)` or `(admin)` rather than placing role logic into shared
 feature folders.
+The account feature owns `/account`, profile actions and capability selection.
+It validates mutations with shared profile contracts and calls the profile API
+through the server-only client; the browser never sends profile requests to the
+API host directly.
 The shared site header and public surfaces use compact neutral shadcn/Card
 patterns: bordered containers, restrained shadows, muted backgrounds and
 consistent spacing. Feature screens should retain the same shell and avoid

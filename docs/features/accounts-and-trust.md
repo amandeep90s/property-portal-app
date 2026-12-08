@@ -50,6 +50,26 @@ typed login response so the header changes immediately without a page refresh;
 sign-out clears that cache. Verification resend is shown on the login page
 only after a sign-in request fails, rather than as an unconditional link.
 
+## Web account profile and capabilities
+
+The `/account` page reads and updates only the signed-in user's profile through
+`GET /profiles/me`, `PUT /profiles/me` and `PATCH /profiles/me`. It supports
+first-time profile creation, public username and display details, location,
+optional business details, biography and preferred language. The preferred
+language is saved to the profile API and applied to the web locale cookie after
+a successful save. The signed-in header links to this page.
+
+The page can activate OWNER, DEALER and SERVICE_PROVIDER capabilities through
+`POST /profiles/me/capabilities`. Existing capabilities are displayed as
+enabled and cannot be removed in the web UI because the current API exposes
+activation only. The customer account remains the same while capabilities are
+added. The API owns authorization and rejects invalid or unauthorized changes;
+the UI does not represent capability activation as identity, business or
+listing-authority verification. First-time profile and capability workflows
+use the shared contracts, server-only API client and account-owned server
+actions. User-facing account content is localized in English, Punjabi and
+Hindi. Authenticated browser validation remains outstanding.
+
 ## Seller onboarding
 
 1. Register and verify email; create profile and choose seller capability.
