@@ -42,7 +42,13 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 `pnpm db:seed` can be rerun safely. Both commands accept only loopback database
 URLs. The seed includes the approved property categories and a clearly named
 synthetic Pathankot locality for development; replace it with an approved local
-catalog before public launch. `pnpm db:reset` is destructive, requires
+catalog before public launch. It also creates 24 synthetic published listings
+and seller profiles by default, using reserved `.test` email addresses. Set
+`DEMO_LISTING_COUNT` to a whole number from 1 to 500 to change the number of
+demo listings. Rerunning the seed updates the generated demo records; reducing
+the count does not delete records created by an earlier run. Demo listing
+photos are not created because image files are stored separately in private
+object storage. `pnpm db:reset` is destructive, requires
 `CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
 
 The worker starts with `pnpm dev` and polls pending outbox records into the

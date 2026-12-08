@@ -1,0 +1,257 @@
+BEGIN;
+
+-- DEMO_LISTING_COUNT
+
+INSERT INTO localities (
+    id, country_code, state_code, city_name, name, slug, aliases,
+    is_active, created_at, updated_at
+)
+SELECT
+    gen_random_uuid(), 'IN', 'PB', 'Pathankot',
+    'Demo Locality ' || lpad(locality_number::text, 2, '0'),
+    'demo-locality-' || lpad(locality_number::text, 2, '0'),
+    jsonb_build_array('Demo Area ' || lpad(locality_number::text, 2, '0')),
+    true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM generate_series(1, 12) AS locality_number
+ON CONFLICT (country_code, state_code, city_name, slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    aliases = EXCLUDED.aliases,
+    is_active = true,
+    updated_at = CURRENT_TIMESTAMP;
+
+INSERT INTO users (
+    id, email, status, email_verified_at, created_at, updated_at
+)
+SELECT
+    gen_random_uuid(),
+    'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test',
+    'ACTIVE',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
+FROM generate_series(
+    1,
+    ceil(current_setting('app.demo_listing_count')::numeric / 3)::integer
+) AS seller_number
+ON CONFLICT (email) DO UPDATE SET
+    status = 'ACTIVE',
+    email_verified_at = COALESCE(users.email_verified_at, CURRENT_TIMESTAMP),
+    deleted_at = NULL,
+    updated_at = CURRENT_TIMESTAMP;
+
+DELETE FROM user_roles AS existing_role
+USING users AS demo_user
+WHERE existing_role.user_id = demo_user.id
+  AND demo_user.email LIKE 'demo-seller-%@example.test'
+  AND existing_role.role IN ('OWNER', 'DEALER');
+
+INSERT INTO user_roles (user_id, role)
+SELECT
+    demo_user.id,
+    CASE
+        WHEN seller_number % 4 = 0 THEN 'DEALER'::user_role
+        ELSE 'OWNER'::user_role
+    END
+FROM generate_series(
+    1,
+    ceil(current_setting('app.demo_listing_count')::numeric / 3)::integer
+) AS seller_number
+JOIN users AS demo_user
+  ON demo_user.email =
+      'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test'
+ON CONFLICT (user_id, role) DO NOTHING;
+
+INSERT INTO user_profiles (
+    user_id, username, full_name, country_code, country_name,
+    state_code, state_name, city_name, locality_id, business_name,
+    business_type, preferred_language, created_at, updated_at
+)
+SELECT
+    demo_user.id,
+    'demo-seller-' || lpad(seller_number::text, 3, '0'),
+    'Demo Seller ' || lpad(seller_number::text, 3, '0'),
+    'IN',
+    'India',
+    'PB',
+    'Punjab',
+    'Pathankot',
+    locality.id,
+    CASE WHEN seller_number % 4 = 0
+        THEN 'Demo Realty Group ' || lpad(seller_number::text, 3, '0')
+        ELSE NULL
+    END,
+    CASE WHEN seller_number % 4 = 0 THEN 'REAL_ESTATE_AGENCY' ELSE NULL END,
+    'EN',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP
+FROM generate_series(
+    1,
+    ceil(current_setting('app.demo_listing_count')::numeric / 3)::integer
+) AS seller_number
+JOIN users AS demo_user
+  ON demo_user.email =
+      'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test'
+JOIN localities AS locality
+  ON locality.country_code = 'IN'
+ AND locality.state_code = 'PB'
+ AND locality.city_name = 'Pathankot'
+ AND locality.slug =
+      'demo-locality-' || lpad(((seller_number - 1) % 12 + 1)::text, 2, '0')
+ON CONFLICT (user_id) DO UPDATE SET
+    username = EXCLUDED.username,
+    full_name = EXCLUDED.full_name,
+    country_code = EXCLUDED.country_code,
+    country_name = EXCLUDED.country_name,
+    state_code = EXCLUDED.state_code,
+    state_name = EXCLUDED.state_name,
+    city_name = EXCLUDED.city_name,
+    locality_id = EXCLUDED.locality_id,
+    business_name = EXCLUDED.business_name,
+    business_type = EXCLUDED.business_type,
+    preferred_language = EXCLUDED.preferred_language,
+    updated_at = CURRENT_TIMESTAMP;
+
+WITH demo_listing_rows AS (
+    SELECT
+        listing_number,
+        ceil(listing_number::numeric / 3)::integer AS seller_number,
+        CASE (listing_number - 1) % 4
+            WHEN 0 THEN 'SALE'
+            WHEN 1 THEN 'RENT'
+            WHEN 2 THEN 'LEASE'
+            ELSE 'PG'
+        END AS purpose,
+        CASE (listing_number - 1) % 4
+            WHEN 0 THEN (ARRAY['house', 'apartment-flat', 'villa', 'plot-land', 'builder-floor', 'farmhouse'])[((listing_number - 1) % 6) + 1]
+            WHEN 1 THEN (ARRAY['house', 'apartment-flat', 'builder-floor', 'studio', 'farmhouse', 'pg'])[((listing_number - 1) % 6) + 1]
+            WHEN 2 THEN (ARRAY['plot-land', 'house', 'apartment-flat', 'shop-showroom', 'office'])[((listing_number - 1) % 5) + 1]
+            ELSE (ARRAY['pg', 'apartment-flat', 'house', 'studio'])[((listing_number - 1) % 4) + 1]
+        END AS property_type_slug
+    FROM generate_series(
+        1,
+        current_setting('app.demo_listing_count')::integer
+    ) AS listing_number
+),
+resolved_demo_rows AS (
+    SELECT
+        demo_listing_rows.*,
+        demo_user.id AS seller_user_id,
+        property_type.id AS property_type_id,
+        locality.id AS locality_id,
+        locality.name AS locality_name,
+        property_type.name AS property_type_name
+    FROM demo_listing_rows
+    JOIN users AS demo_user
+      ON demo_user.email =
+          'demo-seller-' || lpad(demo_listing_rows.seller_number::text, 3, '0') || '@example.test'
+    JOIN property_types AS property_type
+      ON property_type.slug = demo_listing_rows.property_type_slug
+     AND property_type.is_active
+    JOIN property_type_purposes AS supported_purpose
+      ON supported_purpose.property_type_id = property_type.id
+     AND supported_purpose.purpose = demo_listing_rows.purpose::property_purpose
+    JOIN localities AS locality
+      ON locality.country_code = 'IN'
+     AND locality.state_code = 'PB'
+     AND locality.city_name = 'Pathankot'
+     AND locality.slug =
+          'demo-locality-' || lpad(((demo_listing_rows.listing_number - 1) % 12 + 1)::text, 2, '0')
+)
+INSERT INTO listings (
+    id, seller_user_id, title, slug, description, purpose,
+    property_type_id, country_code, country_name, state_code,
+    state_name, city_name, locality_id, price, price_type,
+    negotiable, area_value, area_unit, area_basis, area_sqm_normalized,
+    bedrooms, bathrooms, furnishing, status, published_at,
+    expires_at, last_confirmed_available_at, created_at, updated_at
+)
+SELECT
+    gen_random_uuid(),
+    seller_user_id,
+    'Demo ' || lower(purpose) || ' listing ' || lpad(listing_number::text, 4, '0'),
+    'demo-listing-' || lpad(listing_number::text, 6, '0'),
+    'Synthetic development listing for ' || property_type_name || ' in ' ||
+        locality_name || '. This record is seeded for public UI previews only.',
+    purpose::property_purpose,
+    property_type_id,
+    'IN',
+    'India',
+    'PB',
+    'Punjab',
+    'Pathankot',
+    locality_id,
+    CASE purpose
+        WHEN 'SALE' THEN (3500000 + listing_number * 125000)::bigint
+        WHEN 'RENT' THEN (12000 + listing_number * 500)::bigint
+        WHEN 'LEASE' THEN (180000 + listing_number * 10000)::bigint
+        ELSE (7000 + listing_number * 250)::bigint
+    END,
+    CASE purpose
+        WHEN 'SALE' THEN 'TOTAL'::price_type
+        WHEN 'RENT' THEN 'MONTHLY'::price_type
+        WHEN 'LEASE' THEN 'YEARLY'::price_type
+        ELSE 'PER_BED_MONTH'::price_type
+    END,
+    listing_number % 2 = 0,
+    (800 + listing_number * 35)::numeric,
+    'SQFT'::area_unit,
+    CASE WHEN property_type_slug = 'plot-land'
+        THEN 'PLOT'::area_basis
+        ELSE 'BUILT_UP'::area_basis
+    END,
+    ((800 + listing_number * 35) * 0.092903)::numeric,
+    CASE
+        WHEN property_type_slug IN ('house', 'apartment-flat', 'villa', 'builder-floor', 'studio', 'pg')
+            THEN ((listing_number - 1) % 4 + 1)::integer
+        ELSE NULL
+    END,
+    CASE
+        WHEN property_type_slug IN ('house', 'apartment-flat', 'villa', 'builder-floor', 'studio', 'pg')
+            THEN ((listing_number - 1) % 3 + 1)::integer
+        ELSE NULL
+    END,
+    CASE
+        WHEN property_type_slug IN ('house', 'apartment-flat', 'villa', 'builder-floor', 'studio')
+            THEN CASE WHEN listing_number % 2 = 0
+                THEN 'SEMI_FURNISHED'::furnishing
+                ELSE 'FURNISHED'::furnishing
+            END
+        ELSE 'NOT_APPLICABLE'::furnishing
+    END,
+    'PUBLISHED'::listing_status,
+    CURRENT_TIMESTAMP - (listing_number % 30) * INTERVAL '1 day',
+    CURRENT_TIMESTAMP + INTERVAL '90 days',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP - (listing_number % 30) * INTERVAL '1 day',
+    CURRENT_TIMESTAMP
+FROM resolved_demo_rows
+ON CONFLICT (slug) DO UPDATE SET
+    seller_user_id = EXCLUDED.seller_user_id,
+    title = EXCLUDED.title,
+    description = EXCLUDED.description,
+    purpose = EXCLUDED.purpose,
+    property_type_id = EXCLUDED.property_type_id,
+    country_code = EXCLUDED.country_code,
+    country_name = EXCLUDED.country_name,
+    state_code = EXCLUDED.state_code,
+    state_name = EXCLUDED.state_name,
+    city_name = EXCLUDED.city_name,
+    locality_id = EXCLUDED.locality_id,
+    price = EXCLUDED.price,
+    price_type = EXCLUDED.price_type,
+    negotiable = EXCLUDED.negotiable,
+    area_value = EXCLUDED.area_value,
+    area_unit = EXCLUDED.area_unit,
+    area_basis = EXCLUDED.area_basis,
+    area_sqm_normalized = EXCLUDED.area_sqm_normalized,
+    bedrooms = EXCLUDED.bedrooms,
+    bathrooms = EXCLUDED.bathrooms,
+    furnishing = EXCLUDED.furnishing,
+    status = 'PUBLISHED',
+    published_at = EXCLUDED.published_at,
+    expires_at = EXCLUDED.expires_at,
+    last_confirmed_available_at = EXCLUDED.last_confirmed_available_at,
+    deleted_at = NULL,
+    updated_at = CURRENT_TIMESTAMP;
+
+COMMIT;
