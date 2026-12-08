@@ -17,13 +17,7 @@ import { ListingSearchForm } from "./components/listing-search-form";
 export function ListingsPage() {
   const [urlFilters, setUrlFilters] = useQueryStates(searchParsers);
 
-  return (
-    <ListingsPageContent
-      key={JSON.stringify(urlFilters)}
-      urlFilters={urlFilters}
-      setUrlFilters={setUrlFilters}
-    />
-  );
+  return <ListingsPageContent key={JSON.stringify(urlFilters)} urlFilters={urlFilters} setUrlFilters={setUrlFilters} />;
 }
 
 interface ListingsPageContentProps {
@@ -115,19 +109,22 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   }
 
   return (
-    <main className="min-h-screen bg-muted/40">
+    <main className="min-h-svh bg-background">
       <header className="border-b bg-background">
-        <div className={cn("mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4", "sm:px-6 lg:px-8")}>
+        <div
+          className={cn(
+            "mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4",
+            "sm:px-6 lg:px-8",
+          )}
+        >
           <Link
             href="/"
             className={cn(
-              "inline-flex items-center gap-3 rounded-md font-semibold tracking-tight",
-              "focus-visible:outline-2 focus-visible:outline-offset-4",
+              "inline-flex items-center gap-2 rounded-md font-medium",
+              "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
             )}
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <House className="size-5" aria-hidden="true" />
-            </span>
+            <House className="size-5" aria-hidden="true" />
             <span>{authT("brand")}</span>
           </Link>
           <nav aria-label={authT("brand")} className="flex items-center gap-2">
@@ -142,16 +139,11 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section
-          className={cn(
-            "mb-8 grid gap-6 rounded-3xl bg-card p-6 ring-1 ring-foreground/10",
-            "sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end",
-          )}
-        >
-          <div className="max-w-3xl space-y-4">
-            <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">{t("eyebrow")}</p>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
+        <section className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl space-y-2">
+            <p className="text-sm text-muted-foreground">{t("eyebrow")}</p>
+            <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="size-4" aria-hidden="true" />

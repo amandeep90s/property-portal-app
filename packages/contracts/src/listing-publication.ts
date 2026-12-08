@@ -214,6 +214,12 @@ export const publicListingListResponseSchema = z.strictObject({
 });
 export const publicListingResponseSchema = publicListingSummarySchema.extend({
   description: z.string(),
+  seller: z
+    .strictObject({
+      username: z.string(),
+      fullName: z.string(),
+    })
+    .nullable(),
   furnishing: z
     .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
     .nullable(),

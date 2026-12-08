@@ -712,7 +712,10 @@ export class PrismaListingPublicationRepository {
         slug,
         ...publicListingWhere(new Date()),
       },
-      select: publicListingSelect,
+      select: {
+        ...publicListingSelect,
+        seller: { select: { profile: { select: { username: true, fullName: true } } } },
+      },
     });
     if (!row) throw new ApplicationError("NOT_FOUND", "Listing not found");
     return row;

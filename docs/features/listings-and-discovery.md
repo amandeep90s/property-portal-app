@@ -86,14 +86,53 @@ search filters and sorting are URL-backed, public listing results are shown
 with loading, empty and error states, and property-type/locality options come
 from the API catalog. The current public listing API does not support area
 range filters, so that acceptance item remains outstanding. Saved-listing,
-saved-search, listing-detail and contact/enquiry screens remain unimplemented.
+saved-search and contact/enquiry screens remain unimplemented.
+
+### Public listing and seller pages
+
+Search result cards link to `/listings/:slug`. Listing detail and
+`/sellers/:username` public profile pages use server-side, non-cached API reads
+for their HTML and metadata. Invalid identifiers and API 404 responses use
+localized unavailable pages; other failures use an error boundary with retry.
+Loading states, responsive layouts and Punjabi, English and Hindi copy are
+included. Only fields supplied by the public contracts are shown: listing
+price and basis, negotiability, area and basis, bedrooms, bathrooms,
+furnishing, description, coarse location and publication date. Unknown
+amounts are not rendered as zero. Additional draft-only amenities, rental/PG
+charges and availability fields are not yet exposed by the public API.
+
+The detail API now includes a nullable public seller reference containing only
+username and display name. Public profiles show the existing public name,
+biography, city/state/country, business information and capability labels;
+storage keys and contact details are not rendered. Capability labels are not
+verification badges. Public APIs do not expose current verification statuses,
+so pages do not infer identity, business or listing-authority checks from
+publication or roles.
+
+The client gallery uses the public image endpoint, orders the cover first,
+supports swipe and keyboard navigation, and provides empty, unavailable,
+failed-image and retry states. Signed image URLs are fetched with `no-store`,
+are not passed through the Next.js image optimizer, are refreshed every
+40 seconds while the page is active and on window focus, and are removed
+from the React Query cache when unused. The gallery requires the existing
+listing-image storage configuration. No contact-reveal action is enabled;
+that consented workflow remains WEB-06. Full type/build, API test and browser
+verification remain outstanding in the dependency-free local checkout.
+
+Purpose, property type, locality and sort use searchable shadcn comboboxes
+instead of native selects. Optional filters retain their "Any" choice;
+clearing sort restores newest-first order. Catalog loading and locality
+availability still disable the corresponding controls, and no-match feedback
+is localized in Punjabi, English and Hindi.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,
 coordinates, seller contact or evidence before authorization.
 
-The public discovery experience should follow the product's premium,
-approachable visual direction and make filters and sorting usable on mobile.
+The public discovery experience uses the installed shadcn/ui default neutral
+theme and Tailwind CSS, with standard Card, Badge, Alert, Empty and Skeleton
+components rather than page-specific themes or decorative surfaces. Keep
+filters and sorting usable on mobile.
 Search filters and sorting should be reflected in the URL so a result page can
 be refreshed or shared without losing its criteria. Discovery user-facing
 copy is part of the Punjabi, English and Hindi P0 localization scope.

@@ -6,6 +6,11 @@ import {
   propertyTypeQuerySchema,
   publicListingListResponseSchema,
   publicListingQuerySchema,
+  publicListingResponseSchema,
+  publicListingSlugSchema,
+  listingImageListResponseSchema,
+  profileResponseSchema,
+  profileUsernameSchema,
   type LocalityListResponse,
   type PropertyTypeListResponse,
   type PublicListingQuery,
@@ -26,6 +31,30 @@ function toQueryString(values: Record<string, string | number | undefined>): str
 export async function searchPublicListings(query: PublicListingQuery) {
   const parsedQuery = publicListingQuerySchema.parse(query);
   return apiClient.request(`listings?${toQueryString(parsedQuery)}`, publicListingListResponseSchema);
+}
+
+export async function getPublicListing(slug: string) {
+  const parsedSlug = publicListingSlugSchema.parse(slug);
+  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}`, publicListingResponseSchema, {
+    cache: "no-store",
+    credentials: "omit",
+  });
+}
+
+export async function getPublicListingImages(slug: string) {
+  const parsedSlug = publicListingSlugSchema.parse(slug);
+  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}/images`, listingImageListResponseSchema, {
+    cache: "no-store",
+    credentials: "omit",
+  });
+}
+
+export async function getPublicSellerProfile(username: string) {
+  const parsedUsername = profileUsernameSchema.parse(username);
+  return apiClient.request(`profiles/${encodeURIComponent(parsedUsername)}`, profileResponseSchema, {
+    cache: "no-store",
+    credentials: "omit",
+  });
 }
 
 export async function getPropertyTypes(purpose?: string) {

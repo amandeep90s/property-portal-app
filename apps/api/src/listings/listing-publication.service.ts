@@ -28,7 +28,7 @@ export function resolveListingLifetimeDays(raw: string | undefined): number {
 }
 
 export function toPublicListingSummary(
-  row: Awaited<ReturnType<PrismaListingPublicationRepository["findPublic"]>>,
+  row: Awaited<ReturnType<PrismaListingPublicationRepository["listPublic"]>>[number],
 ): PublicListingSummary {
   if (!row.publishedAt) throw new Error("Published listing is missing its publication timestamp");
   return {
@@ -157,6 +157,9 @@ export class ListingPublicationService {
       ...toPublicListingSummary(row),
       description: row.description,
       furnishing: row.furnishing,
+      seller: row.seller.profile
+        ? { username: row.seller.profile.username, fullName: row.seller.profile.fullName }
+        : null,
     };
   }
 

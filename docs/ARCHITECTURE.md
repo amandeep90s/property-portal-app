@@ -38,6 +38,22 @@ including customer contact details or message text. The worker also checks
 opted-in saved searches every minute, queues digests for newly published
 public listings, and sends them through the same email/outbox pipeline.
 
+## Web UI foundation
+
+The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
+components backed by Base UI. Shared light/dark neutral theme tokens live in
+`apps/web/src/app/globals.css`; pages use these semantic tokens and existing
+component variants without feature-specific palettes or decorative themes.
+Authentication uses a shared centered Card shell and Alert feedback. Public
+discovery uses the same theme with standard cards, badges and state components.
+Public listing-detail and seller-profile pages load HTML and metadata on the
+server through `@repo/api-client` with non-cached, unauthenticated reads.
+The public image gallery uses React Query to refresh its 60-second signed URLs
+while mounted, without persistent caching or image-optimizer caching.
+Shared primitives and React Hook Form controls remain under
+`apps/web/src/components`; domain-specific composition stays under
+`apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
+
 ## API composition
 
 `apps/api/src/app.module.ts` composes the authentication, admin, profile,

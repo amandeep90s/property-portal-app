@@ -779,7 +779,8 @@ responses contain 60-second signed URLs rather than separate storage-key
 fields; the URL itself contains the opaque object key. Signed URLs are bearer
 credentials and remain usable until expiry even if access is revoked; do not
 log or share them. Image writes and reviewer gallery reads are audited.
-Account-level quotas, malware scanning, gallery UI and image reordering are not
+The public web gallery consumes this endpoint; owner/reviewer gallery UI,
+account-level quotas, malware scanning and image reordering are not
 implemented. Per-IP throttles share Redis storage outside local development
 and tests.
 
@@ -859,13 +860,24 @@ remain unimplemented.
 - `GET /listings` returns paginated, currently published listings and supports
   purpose, property type, location, locality, bedrooms, price range, and
   newest/price sorting filters.
-- `GET /listings/:slug` returns one currently published listing.
+- `GET /listings/:slug` returns one currently published listing, including a
+  nullable `seller` reference with only the public profile's `username` and
+  `fullName`. A missing profile produces `seller: null`; seller IDs, contacts,
+  storage keys and verification evidence are not included. The list-summary
+  contract is unchanged. This additive detail-contract change requires the
+  updated API and shared contracts to be deployed with the web client; no
+  database migration is needed.
 
 Public reads omit seller contact information, exact address, location
 coordinates and private evidence. Listings that are not PUBLISHED, are
 deleted or expired, or belong to an inactive seller are excluded. The
 customer-facing discovery, alert delivery and viewing-request UI remain
 separate work.
+
+The web app now has public detail and seller-profile routes, with server-side
+metadata and a client gallery. Public detail does not yet expose the
+additional draft-only property-details fields or current verification statuses;
+the web app does not infer them from publication.
 
 ### Saved listings
 

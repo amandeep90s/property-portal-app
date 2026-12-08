@@ -1,24 +1,29 @@
 import type { ReactNode } from "react";
+import { CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type AuthMessageProps = {
   children: ReactNode;
   variant?: "error" | "success" | "info";
 };
 
-const messageStyles = {
-  error: "border-auth-error bg-auth-error-surface text-auth-error",
-  success: "border-auth-success bg-auth-success-surface text-auth-success",
-  info: "border-auth-ink/20 bg-auth-canvas text-auth-muted",
+const messageIcons = {
+  error: TriangleAlert,
+  success: CircleCheck,
+  info: Info,
 };
 
 export function AuthMessage({ children, variant = "info" }: AuthMessageProps) {
+  const Icon = messageIcons[variant];
+
   return (
-    <div
+    <Alert
+      variant={variant === "error" ? "destructive" : "default"}
       role={variant === "error" ? "alert" : "status"}
       aria-live={variant === "error" ? "assertive" : "polite"}
-      className={`rounded-lg border px-3 py-2.5 text-sm leading-5 ${messageStyles[variant]}`}
     >
-      {children}
-    </div>
+      <Icon aria-hidden="true" />
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
   );
 }

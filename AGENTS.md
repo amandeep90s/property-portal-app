@@ -43,9 +43,13 @@ code and commit the changes.
   Prefer straightforward, clearly named code and explicit types that junior
   developers can follow; avoid unnecessary abstractions.
 - Use Tailwind CSS and the installed shadcn/ui components for styling and
-  interface primitives. Follow a premium, modern visual direction inspired by
-  Gumroad's clean, approachable presentation; use it as inspiration, not as a
-  page-by-page template or brand to copy.
+  interface primitives. Use the existing default shadcn neutral theme
+  (`base-nova`, Base UI) consistently across all pages. Reuse semantic theme
+  tokens from `src/app/globals.css`, installed component variants and shared
+  form controls; use Tailwind utilities for layout and responsiveness. Do not
+  introduce brand-inspired styles, page-specific color palettes, decorative
+  shadows or theme overrides unless explicitly requested. Preserve the
+  existing light/dark tokens rather than forcing a separate theme per feature.
 - Use React Hook Form for interactive forms and TanStack React Query for API
   data fetching and mutations. Keep server state in React Query rather than
   duplicating it in local component state.

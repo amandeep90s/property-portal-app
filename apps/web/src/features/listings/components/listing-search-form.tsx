@@ -1,15 +1,67 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Search, TriangleAlert } from "lucide-react";
 import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { purposes, sortOptions, type SearchFilters } from "../lib/search-state";
+import { Label } from "@/components/ui/label";
+import { defaultFilters, purposes, sortOptions, type SearchFilters } from "../lib/search-state";
+
+type FilterOption = {
+  value: string;
+  label: string;
+};
+
+type FilterComboboxProps = {
+  label: string;
+  options: FilterOption[];
+  value: string;
+  onValueChange: (value: string) => void;
+  disabled?: boolean;
+};
+
+function FilterCombobox({ label, options, value, onValueChange, disabled = false }: FilterComboboxProps) {
+  const id = useId();
+  const t = useTranslations("Listings");
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Combobox<FilterOption>
+        items={options}
+        value={options.find((option) => option.value === value) ?? null}
+        onValueChange={(option) => onValueChange(option?.value ?? "")}
+        itemToStringLabel={(option) => option.label}
+        isItemEqualToValue={(left, right) => left.value === right.value}
+        disabled={disabled}
+      >
+        <ComboboxInput id={id} className="w-full" disabled={disabled} />
+        <ComboboxContent>
+          <ComboboxEmpty>{t("noFilterOptions")}</ComboboxEmpty>
+          <ComboboxList>
+            {(option: FilterOption) => (
+              <ComboboxItem key={option.value} value={option}>
+                {option.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
 
 type ListingSearchFormProps = {
   filters: SearchFilters;
@@ -44,44 +96,34 @@ export function ListingSearchForm({
   return (
     <Card className="mb-8">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Search className="size-5 text-primary" aria-hidden="true" />
+        <CardTitle className="flex items-center gap-2">
+          <Search className="size-4" aria-hidden="true" />
           {t("filtersTitle")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="grid gap-2 text-sm font-medium">
-              {t("purposeLabel")}
-              <NativeSelect
-                value={filters.purpose}
-                onChange={(event) => onChange("purpose", event.currentTarget.value)}
-              >
-                <NativeSelectOption value="">{t("anyPurpose")}</NativeSelectOption>
-                {purposes.map((purpose) => (
-                  <NativeSelectOption key={purpose} value={purpose}>
-                    {t(`purposes.${purpose}`)}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
+            <FilterCombobox
+              label={t("purposeLabel")}
+              value={filters.purpose}
+              onValueChange={(value) => onChange("purpose", value)}
+              options={[
+                { value: "", label: t("anyPurpose") },
+                ...purposes.map((purpose) => ({ value: purpose, label: t(`purposes.${purpose}`) })),
+              ]}
+            />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("propertyTypeLabel")}
-              <NativeSelect
-                value={filters.propertyTypeId}
-                onChange={(event) => onChange("propertyTypeId", event.currentTarget.value)}
-                disabled={propertyTypesLoading}
-              >
-                <NativeSelectOption value="">{t("anyPropertyType")}</NativeSelectOption>
-                {propertyTypes?.map((propertyType) => (
-                  <NativeSelectOption key={propertyType.id} value={propertyType.id}>
-                    {propertyType.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
+            <FilterCombobox
+              label={t("propertyTypeLabel")}
+              value={filters.propertyTypeId}
+              onValueChange={(value) => onChange("propertyTypeId", value)}
+              disabled={propertyTypesLoading}
+              options={[
+                { value: "", label: t("anyPropertyType") },
+                ...(propertyTypes?.map((propertyType) => ({ value: propertyType.id, label: propertyType.name })) ?? []),
+              ]}
+            />
 
             <label className="grid gap-2 text-sm font-medium">
               {t("cityLabel")}
@@ -94,21 +136,16 @@ export function ListingSearchForm({
               />
             </label>
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("localityLabel")}
-              <NativeSelect
-                value={filters.localityId}
-                onChange={(event) => onChange("localityId", event.currentTarget.value)}
-                disabled={!hasPathankotLocalities || localitiesLoading || (localities?.length ?? 0) === 0}
-              >
-                <NativeSelectOption value="">{t("anyLocality")}</NativeSelectOption>
-                {localities?.map((locality) => (
-                  <NativeSelectOption key={locality.id} value={locality.id}>
-                    {locality.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
+            <FilterCombobox
+              label={t("localityLabel")}
+              value={filters.localityId}
+              onValueChange={(value) => onChange("localityId", value)}
+              disabled={!hasPathankotLocalities || localitiesLoading || (localities?.length ?? 0) === 0}
+              options={[
+                { value: "", label: t("anyLocality") },
+                ...(localities?.map((locality) => ({ value: locality.id, label: locality.name })) ?? []),
+              ]}
+            />
 
             <label className="grid gap-2 text-sm font-medium">
               {t("minPriceLabel")}
@@ -147,16 +184,12 @@ export function ListingSearchForm({
               />
             </label>
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("sortLabel")}
-              <NativeSelect value={filters.sort} onChange={(event) => onChange("sort", event.currentTarget.value)}>
-                {sortOptions.map((sort) => (
-                  <NativeSelectOption key={sort} value={sort}>
-                    {t(`sort.${sort}`)}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
+            <FilterCombobox
+              label={t("sortLabel")}
+              value={filters.sort}
+              onValueChange={(value) => onChange("sort", value || defaultFilters.sort)}
+              options={sortOptions.map((sort) => ({ value: sort, label: t(`sort.${sort}`) }))}
+            />
           </div>
 
           {validationError && (
@@ -182,7 +215,7 @@ export function ListingSearchForm({
             <Button type="button" variant="outline" onClick={onClear}>
               {t("clear")}
             </Button>
-            <Button type="submit" className="h-10 px-5">
+            <Button type="submit">
               <Search aria-hidden="true" />
               {t("search")}
             </Button>

@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { listingLifecycleResponseSchema } from "@repo/contracts";
+import { listingLifecycleResponseSchema, publicListingResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
@@ -35,6 +35,61 @@ test("validates the configurable listing lifetime and defaults to 90 days", () =
       "LISTING_LIFETIME_DAYS must be an integer from 60 through 90",
     );
   }
+});
+
+test.each([
+  {
+    username: "test-seller",
+    fullName: "Test Seller",
+    phone: "private-phone",
+    email: "private-email",
+    profileImageKey: "private-storage-key",
+  },
+  null,
+])("public listing details expose only a public seller reference: %j", async (profile) => {
+  const service = new ListingPublicationService(
+    {
+      findPublic: jest.fn().mockResolvedValue({
+        id: listingId,
+        slug: "test-property",
+        title: "Test property",
+        description: "Synthetic property description.",
+        purpose: "SALE",
+        propertyType: { name: "House" },
+        countryCode: "IN",
+        countryName: "India",
+        stateCode: "PB",
+        stateName: "Punjab",
+        cityName: "Pathankot",
+        locality: { name: "Test locality" },
+        price: 0n,
+        priceType: "TOTAL",
+        negotiable: false,
+        areaValue: null,
+        areaUnit: null,
+        areaBasis: "UNSPECIFIED",
+        bedrooms: 0,
+        bathrooms: null,
+        furnishing: null,
+        publishedAt: new Date("2026-12-08T00:00:00.000Z"),
+        seller: { profile, phone: "private-phone", email: "private-email" },
+        address: "private-address",
+        latitude: 32.2,
+        longitude: 75.6,
+      }),
+    },
+    {},
+  );
+
+  const response = await service.findPublic("test-property");
+  expect(publicListingResponseSchema.safeParse(response).success).toBe(true);
+  expect(response.seller).toEqual(profile ? { username: "test-seller", fullName: "Test Seller" } : null);
+  expect(response.price).toBe("0");
+  expect(response.bedrooms).toBe(0);
+  expect(response).not.toHaveProperty("address");
+  expect(response).not.toHaveProperty("latitude");
+  expect(response).not.toHaveProperty("longitude");
+  expect(JSON.stringify(response)).not.toContain("private-");
 });
 
 describe("seller listing lifecycle HTTP boundaries", () => {

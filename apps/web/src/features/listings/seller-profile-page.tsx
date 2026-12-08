@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { MapPin } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PublicPageLayout } from "./components/public-page-layout";
+import { loadPublicSellerProfile } from "./lib/public-page-data";
+
+export async function getSellerMetadata(username: string): Promise<Metadata> {
+  const [profile, t] = await Promise.all([loadPublicSellerProfile(username), getTranslations("SellerProfile")]);
+  return { title: t("pageTitle", { name: profile.fullName }), description: profile.bio?.slice(0, 160) };
+}
+
+export async function SellerProfilePage({ username }: { username: string }) {
+  const [profile, t] = await Promise.all([loadPublicSellerProfile(username), getTranslations("SellerProfile")]);
+
+  return (
+    <PublicPageLayout>
+      <header className="space-y-3">
+        <p className="text-sm text-muted-foreground">{t("eyebrow")}</p>
+        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{profile.fullName}</h1>
+        <p className="text-sm text-muted-foreground wrap-anywhere">@{profile.username}</p>
+        <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">
+          <MapPin className="size-4 shrink-0" aria-hidden="true" />
+          {[profile.location.cityName, profile.location.stateName, profile.location.countryName].join(", ")}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {profile.capabilities.map((capability) => (
+            <Badge key={capability} variant="secondary">
+              {t(`capabilities.${capability}`)}
+            </Badge>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">{t("capabilityNotice")}</p>
+      </header>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">{t("about")}</h2>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{profile.bio || t("noBio")}</p>
+          </CardContent>
+        </Card>
+        {(profile.businessName || profile.businessType) && (
+          <Card>
+            <CardHeader>
+              <h2 className="text-lg font-semibold">{t("business")}</h2>
+            </CardHeader>
+            <CardContent>
+              <dl className="space-y-4">
+                {profile.businessName && (
+                  <div className="space-y-1">
+                    <dt className="text-sm text-muted-foreground">{t("businessName")}</dt>
+                    <dd className="text-sm font-medium wrap-anywhere">{profile.businessName}</dd>
+                  </div>
+                )}
+                {profile.businessType && (
+                  <div className="space-y-1">
+                    <dt className="text-sm text-muted-foreground">{t("businessType")}</dt>
+                    <dd className="text-sm font-medium wrap-anywhere">{profile.businessType}</dd>
+                  </div>
+                )}
+              </dl>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </PublicPageLayout>
+  );
+}
