@@ -155,6 +155,9 @@ been removed. Keyboard/mobile browser verification remains outstanding.
   entrypoints and feature-owned screens, metadata, loading and error states.
 - API reads keep addresses, coordinates, contact details and evidence private.
   Public seller roles are labeled as capabilities, never verification checks.
+- Web requests cross the server-only API integration boundary through typed
+  feature methods or server actions; `API_BASE_URL` stays in server
+  configuration and session cookies remain HttpOnly.
 - Gallery access requires listing-image storage configuration. Signed URLs
   refresh while active and on focus; empty, failed-image and request-error
   states include a reload path.

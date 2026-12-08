@@ -33,8 +33,11 @@ resend option, sign-in, forgot-password and reset-password pages. These pages
 use shared React Hook Form controls, auth contracts and the API client.
 Registration and password-reset requests show non-enumerating confirmations;
 session credentials remain in HTTP-only cookies and are not stored in browser
-state. Administrator MFA login uses its separate API flow and is not part of
-these pages. Registration collects email and password; profile details and
+state. Feature server actions call the API through the server-only proxy
+client; the browser does not receive the API origin or session tokens. The
+proxy forwards API session cookies to the API and stores returned cookies as
+HttpOnly application cookies. Administrator MFA login uses its separate API
+flow and is not part of these pages. Registration collects email and password; profile details and
 seller capabilities are collected later. Authentication pages use a shared
 centered shadcn Card layout with the default neutral theme, standard Button
 and form controls, and Alert feedback. They offer password visibility and

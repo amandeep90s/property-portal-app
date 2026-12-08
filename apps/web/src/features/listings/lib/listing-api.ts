@@ -1,112 +1,24 @@
-import { createApiClient } from "@repo/api-client";
 import {
-  localityListResponseSchema,
-  localityQuerySchema,
-  propertyTypeListResponseSchema,
-  propertyTypeQuerySchema,
-  publicListingListResponseSchema,
-  publicListingQuerySchema,
-  publicListingResponseSchema,
-  publicListingSlugSchema,
-  listingImageListResponseSchema,
-  profileResponseSchema,
-  profileUsernameSchema,
-  type LocalityListResponse,
-  type PropertyTypeListResponse,
-  type PublicListingQuery,
-} from "@repo/contracts";
-
-const apiClient = createApiClient({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1",
-});
-
-function toQueryString(values: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined) search.set(key, String(value));
-  }
-  return search.toString();
-}
+  getLocalitiesAction,
+  getPropertyTypesAction,
+  getPublicListingImagesAction,
+  searchPublicListingsAction,
+} from "@/features/listings/lib/listing-actions";
+import { unwrapApiAction } from "@/lib/api-action-result";
+import type { PublicListingQuery } from "@repo/contracts";
 
 export async function searchPublicListings(query: PublicListingQuery) {
-  const parsedQuery = publicListingQuerySchema.parse(query);
-  return apiClient.request(`listings?${toQueryString(parsedQuery)}`, publicListingListResponseSchema);
-}
-
-export async function getPublicListing(slug: string) {
-  const parsedSlug = publicListingSlugSchema.parse(slug);
-  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}`, publicListingResponseSchema, {
-    cache: "no-store",
-    credentials: "omit",
-  });
+  return unwrapApiAction(await searchPublicListingsAction(query));
 }
 
 export async function getPublicListingImages(slug: string) {
-  const parsedSlug = publicListingSlugSchema.parse(slug);
-  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}/images`, listingImageListResponseSchema, {
-    cache: "no-store",
-    credentials: "omit",
-  });
-}
-
-export async function getPublicSellerProfile(username: string) {
-  const parsedUsername = profileUsernameSchema.parse(username);
-  return apiClient.request(`profiles/${encodeURIComponent(parsedUsername)}`, profileResponseSchema, {
-    cache: "no-store",
-    credentials: "omit",
-  });
+  return unwrapApiAction(await getPublicListingImagesAction(slug));
 }
 
 export async function getPropertyTypes(purpose?: string) {
-  const query = propertyTypeQuerySchema.parse({
-    ...(purpose ? { purpose } : {}),
-    page: 1,
-    pageSize: 50,
-  });
-  const items: PropertyTypeListResponse["items"] = [];
-  let page = 1;
-  let hasMore = true;
-
-  while (hasMore) {
-    const response = await apiClient.request(
-      `property-types?${toQueryString({
-        ...query,
-        page,
-      })}`,
-      propertyTypeListResponseSchema,
-    );
-    items.push(...response.items);
-    hasMore = response.hasMore;
-    page += 1;
-  }
-
-  return items;
+  return unwrapApiAction(await getPropertyTypesAction(purpose));
 }
 
 export async function getLocalities(cityName: string) {
-  const query = localityQuerySchema.parse({
-    countryCode: "IN",
-    stateCode: "PB",
-    cityName,
-    page: 1,
-    pageSize: 50,
-  });
-  const items: LocalityListResponse["items"] = [];
-  let page = 1;
-  let hasMore = true;
-
-  while (hasMore) {
-    const response = await apiClient.request(
-      `localities?${toQueryString({
-        ...query,
-        page,
-      })}`,
-      localityListResponseSchema,
-    );
-    items.push(...response.items);
-    hasMore = response.hasMore;
-    page += 1;
-  }
-
-  return items;
+  return unwrapApiAction(await getLocalitiesAction(cityName));
 }

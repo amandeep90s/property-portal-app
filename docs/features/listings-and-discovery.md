@@ -118,6 +118,11 @@ listing-image storage configuration. No contact-reveal action is enabled;
 that consented workflow remains WEB-06. Full type/build, API test and browser
 verification remain outstanding in the dependency-free local checkout.
 
+Public search and gallery requests call listing-owned Next.js server actions.
+Listing detail, seller profile and metadata use server-only listing methods.
+Both paths use the shared typed API client on the web server; browser code
+does not know the API origin or send API requests directly.
+
 Purpose, property type, locality and sort use searchable shadcn comboboxes
 instead of native selects. Optional filters retain their "Any" choice;
 clearing sort restores newest-first order. Catalog loading and locality

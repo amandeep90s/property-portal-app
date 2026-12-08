@@ -233,6 +233,13 @@ includes credentials by default for web session cookies, and throws
 `ApiClientError` with the HTTP status, parsed Problem Details and request ID
 for API errors.
 
+In the web app, use it only from server-only feature methods or Next.js server
+actions. Browser components call those server methods; they must not construct
+an API URL or import an API client instance. Configure `API_BASE_URL` as the
+API origin in the web server environment. The web integration adds `/api/v1`,
+forwards only the API's HttpOnly session cookies, and copies refreshed or
+cleared API cookies back onto the web origin.
+
 ```ts
 import { createApiClient } from "@repo/api-client";
 import { sessionResponseSchema } from "@repo/contracts";

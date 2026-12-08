@@ -22,10 +22,13 @@ apps/api and apps/web share:
 ```
 
 The API owns authentication, authorization, validation and domain operations.
-The web app calls it through the typed API client. Shared Zod contracts in
-`packages/contracts` define request and response shapes used by both the API and
-client. `packages/db` owns the Prisma schema, generated client, migrations and
-database helpers.
+The web app reaches it through server-only feature methods and Next.js server
+actions; browser components never receive the API origin or call the API
+directly. Those methods use the typed `@repo/api-client` and shared Zod
+contracts. The server integration forwards HttpOnly session cookies and keeps
+API responses and credentials on the server boundary. `packages/contracts`
+defines request and response shapes used by both applications. `packages/db`
+owns the Prisma schema, generated client, migrations and database helpers.
 
 The worker dispatches committed `OutboxEvent` records into PostgreSQL-backed
 pg-boss queues and invokes registered event handlers. Domain writes can append
@@ -50,6 +53,12 @@ Public listing-detail and seller-profile pages load HTML and metadata on the
 server through `@repo/api-client` with non-cached, unauthenticated reads.
 The public image gallery uses React Query to refresh its 60-second signed URLs
 while mounted, without persistent caching or image-optimizer caching.
+Interactive public search and authentication requests call feature-owned
+server actions, which invoke the same server-only API client. `API_BASE_URL` is
+configured only in the web server environment and identifies the API origin;
+the integration appends `/api/v1`. Browser session refresh, login and logout
+share a Web Locks session lock to prevent tabs from rotating the same refresh
+cookie concurrently.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.

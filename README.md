@@ -55,17 +55,18 @@ so domain writes and their outbox record can commit atomically.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
-Set `NEXT_PUBLIC_API_URL` for the web app to the API base URL; the local
-development value is `http://localhost:3001/api/v1` (see
-`apps/web/.env.example`).
+The web server calls the API through its server-side integration layer. Set
+`API_BASE_URL` in `apps/web/.env.local` to the API origin; the local default is
+`http://127.0.0.1:3001` (see `apps/web/.env.example`). This value is never sent
+to the browser.
 Interactive API documentation is available at
 `http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
 `http://localhost:3001/api/v1/docs-json`.
 The UI and specification are currently exposed wherever the API runs; restrict
 access at the deployment boundary before exposing the service publicly.
-Login sets HttpOnly cookies, so use the same host for the UI and API when
-testing cookie-authenticated requests. Verification document routes are
-disabled by default and accept synthetic development/test data only.
+The web server forwards HttpOnly session cookies to the API. Verification
+document routes are disabled by default and accept synthetic development/test
+data only.
 Prisma commands include `pnpm db:push` for schema synchronization without a
 migration and `pnpm db:studio` for Prisma Studio.
 

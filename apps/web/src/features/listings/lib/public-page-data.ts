@@ -1,8 +1,10 @@
+import "server-only";
+
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { ApiClientError } from "@repo/api-client";
 import { profileUsernameSchema, publicListingSlugSchema } from "@repo/contracts";
-import { getPublicListing, getPublicSellerProfile } from "./listing-api";
+import { getPublicListing, getPublicSellerProfile } from "./server-listing-api";
 
 async function requirePublicResource<T>(load: () => Promise<T>): Promise<T> {
   try {
