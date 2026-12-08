@@ -42,6 +42,9 @@ export function SessionControls() {
 
   return (
     <nav aria-label={t("brand")} className="flex items-center gap-2">
+      <Link href="/account" className={buttonVariants({ variant: "ghost" })}>
+        {t("links.account")}
+      </Link>
       <Button
         type="button"
         variant="outline"
