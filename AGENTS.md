@@ -64,3 +64,9 @@ code and commit the changes.
 - Add or update focused tests for changed user-visible behavior where a
   relevant test setup exists. Do not expose secrets through `NEXT_PUBLIC_*`
   variables or put sensitive data in client-side state or logs.
+- Track every web UI feature in [docs/web-ui-plan.md](./docs/web-ui-plan.md).
+  When a feature is completed, update that feature's status in the same change
+  and record any relevant implementation note or dependency. Do not mark a
+  feature complete until its user-visible acceptance criteria are met; mark
+  work blocked when an API, migration, legal or operational gate prevents
+  completion.

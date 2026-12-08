@@ -1,5 +1,5 @@
-import { HomePage } from "@/features/home/home-page";
+import { ListingsPage } from "@/features/listings/listings-page";
 
 export default function Home() {
-  return <HomePage />;
+  return <ListingsPage />;
 }

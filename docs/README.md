@@ -17,6 +17,8 @@ feature requirements.
   post-pilot plans, promotions, checkout, refunds and payment controls.
 - [Launch readiness](./launch-readiness.md) — release gates, decided scope and
   pilot/enterprise operational targets.
+- [Web UI plan](./web-ui-plan.md) — role-based web UI roadmap and per-feature
+  implementation status.
 
 ## Current implementation references
 

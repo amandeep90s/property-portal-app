@@ -1,0 +1,136 @@
+# Web UI plan by role
+
+This document is the implementation roadmap and status tracker for the
+`apps/web` experience. Feature requirements remain in the linked product
+documents; API availability does not mean that a web workflow is implemented.
+The plan reflects the checked-in web UI as of 2026-12-08.
+
+## Status definitions
+
+- **Not started** — no usable web workflow is implemented.
+- **In progress** — some UI exists, but the listed acceptance outcomes are not
+  met.
+- **Blocked** — work cannot be completed until a named dependency or release
+  gate is resolved.
+- **Complete** — acceptance outcomes are met and the relevant feature document
+  and tests are up to date.
+- **Deferred** — intentionally outside the current pilot; do not start without
+  approved scope.
+
+Update a feature's status in this file in the same change that completes it.
+If work is prevented by a dependency, record the dependency and use **Blocked**
+rather than implying the feature is complete.
+
+## Roles and access model
+
+- **Visitor:** browses eligible public listings, seller profiles and (P1)
+  service-provider listings; may report suspected duplicate listings.
+- **Customer:** any registered account. Manages their profile, saved items and
+  searches, enquiries, viewing requests, reviews and privacy requests.
+- **Owner / dealer:** customer accounts with seller capabilities. Owners and
+  dealers share listing and lead workflows; dealer-only business verification
+  and labels remain distinct.
+- **Service provider:** an account with provider capability, managing its own
+  service profile, offerings and consented service leads (P1).
+- **Administrator:** a separate MFA-authenticated role with active grants.
+  Navigation and queues are grant-aware: `USER_SUPPORT`,
+  `LISTING_MODERATION`, and `CONFIGURATION` are separate capabilities, and
+  listing moderation can be city-scoped or global. Admins are provisioned,
+  never self-assigned.
+
+An account may hold customer and seller/provider capabilities together.
+Authorization must remain enforced by the API; hiding a page or action in the
+browser is not access control.
+
+## Feature status
+
+| ID     | Role(s)                                                 | Feature                                                                               | Priority   | Status      | Dependencies / notes                                                                                                                                                                                                                                                             |
+| ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WEB-01 | Customer, owner/dealer, service provider                | Register, verify email, sign in, sign out, password recovery and reset                | P0         | In progress | Registration, verification, sign-in and recovery pages exist; a sign-out UI flow is not present. Admin MFA is separate (WEB-14).                                                                                                                                                 |
+| WEB-02 | Visitor                                                 | Marketplace landing page and public property discovery                                | P0         | In progress | Home now has URL-backed purpose, property type, locality, city, price, bedroom and sorting filters with public results and loading/empty/error states. Area-range filtering is not supported by the current public listing API and remains outstanding; detail pages are WEB-03. |
+| WEB-03 | Visitor, customer                                       | Listing detail, eligible photo gallery and public seller profile                      | P0         | Not started | Keep private address, coordinates, seller contact and evidence hidden.                                                                                                                                                                                                           |
+| WEB-04 | Customer, owner/dealer, service provider                | Account profile, capability selection and account settings                            | P0         | Not started | One account; capability changes must use server-side authorization.                                                                                                                                                                                                              |
+| WEB-05 | Customer                                                | Saved listings and saved-search management                                            | P1         | Not started | API support exists. Include opt-in daily/weekly alerts and URL-shareable criteria.                                                                                                                                                                                               |
+| WEB-06 | Customer, visitor                                       | Consented listing enquiry and contact reveal                                          | P0         | Not started | Consent before reveal; visitor and authenticated flows; clear rate-limit/error states.                                                                                                                                                                                           |
+| WEB-07 | Owner/dealer                                            | Seller onboarding, phone verification and verification status                         | P0         | Not started | WhatsApp-only OTP. Real document handling is gated; use synthetic data until approved.                                                                                                                                                                                           |
+| WEB-08 | Owner/dealer                                            | Create/edit listing drafts, property details, photos and listing-authority submission | P0         | Not started | Keep drafts private; identity, authority and storage controls apply.                                                                                                                                                                                                             |
+| WEB-09 | Owner/dealer                                            | Listing submission, moderation feedback, availability, pause/close and renewal        | P0         | Not started | Show lifecycle and actionable rejection/appeal states; approval remains server-controlled.                                                                                                                                                                                       |
+| WEB-10 | Owner/dealer                                            | Seller enquiry inbox and response status                                              | P0         | Not started | Show only leads for the seller's own listings; avoid unnecessary customer data exposure.                                                                                                                                                                                         |
+| WEB-11 | Customer, owner/dealer                                  | Viewing request creation, tracking and seller decisions                               | P1         | Not started | Requests are not reservations; no deposits or customer contact disclosure.                                                                                                                                                                                                       |
+| WEB-12 | Customer, visitor                                       | Duplicate listing reports and customer reviews                                        | P1         | Not started | Reviews require a matching recorded enquiry; only approved reviews are public.                                                                                                                                                                                                   |
+| WEB-13 | Customer                                                | Privacy request submission and personal request tracking                              | P0         | Not started | UI can track status only; export, correction, deletion and consent changes remain gated.                                                                                                                                                                                         |
+| WEB-14 | Administrator                                           | MFA sign-in, session handling and grant-aware admin shell                             | P0         | Not started | Separate from regular customer auth; never expose or infer grants from client state.                                                                                                                                                                                             |
+| WEB-15 | Administrator with `USER_SUPPORT`                       | Support dashboard, user lookup/status and privacy-request queue                       | P0         | Not started | Respect global support grant; user status changes require the documented migration.                                                                                                                                                                                              |
+| WEB-16 | Administrator with `CONFIGURATION`                      | Property-type, locality and service-category configuration                            | P0/P1      | Not started | Service categories are P1; global configuration grant required.                                                                                                                                                                                                                  |
+| WEB-17 | Administrator with moderation grant                     | Identity, dealer-business and listing-authority review                                | P0         | Blocked     | Production evidence review is gated by legal/privacy and evidence safeguards; UI must not imply approval is available while API returns unavailable.                                                                                                                             |
+| WEB-18 | Administrator with `LISTING_MODERATION`                 | Listing review, image gallery and approve/reject decisions                            | P0         | Not started | Enforce city/global grant scope through API; provide reasoned decisions.                                                                                                                                                                                                         |
+| WEB-19 | Administrator with `LISTING_MODERATION`                 | Duplicate candidate and seller-appeal review                                          | P0         | Not started | Candidates are advisory only; decisions require human review. Migration and API validation remain outstanding.                                                                                                                                                                   |
+| WEB-20 | Administrator with moderation grant                     | Safety/content report and review moderation queues                                    | P1         | Not started | Resolution must not silently change the target listing or profile.                                                                                                                                                                                                               |
+| WEB-21 | Visitor, customer, service provider                     | Public service discovery, service details, enquiries and provider review context      | P1         | Not started | API supports discovery and consented service enquiries; UUID detail IDs are current.                                                                                                                                                                                             |
+| WEB-22 | Service provider                                        | Provider onboarding, service drafts, submission and service lead inbox                | P1         | Not started | Current identity verification and active service areas/categories required; photos remain deferred.                                                                                                                                                                              |
+| WEB-23 | Customer, owner/dealer, service provider, administrator | Payments, subscriptions, promotions and lead credits                                  | Post-pilot | Deferred    | Requires approved commercial policy, pricing, provider and operational readiness.                                                                                                                                                                                                |
+
+## Delivery sequence
+
+### Phase 1 — Public marketplace and account foundation (P0)
+
+1. Complete WEB-02: responsive public search with purpose, property type,
+   locality, price and area filters, sorting, shareable URL state, empty/error
+   states and Punjabi, English and Hindi copy.
+2. Build WEB-03: listing detail, public gallery and seller profile with
+   eligibility-aware metadata and privacy-safe content.
+3. Build WEB-04: profile and capability management, keeping customer
+   functionality available when seller/provider capabilities are added.
+4. Build WEB-06 and WEB-13: consented listing enquiry/contact reveal and
+   privacy-request status journeys.
+
+### Phase 2 — Owner/dealer operations and P0 administration
+
+1. Build WEB-07 and WEB-08: seller onboarding, verification status, listing
+   drafts, image management and authority submission. Keep real-document
+   processing disabled until its release gates are approved.
+2. Build WEB-09 and WEB-10: listing lifecycle and seller lead management.
+3. Build WEB-14 and WEB-15: separate MFA admin shell, grant-aware user support
+   and privacy-request queue.
+4. Build WEB-18 and WEB-19: listing moderation, duplicate review and appeals,
+   only as the corresponding API and migration gates are validated.
+5. Build WEB-17 only when the evidence and legal/privacy gates permit the
+   workflow; until then present a clear unavailable state, not a false
+   completion path.
+
+### Phase 3 — P1 customer and provider journeys
+
+1. Build WEB-05 and WEB-11: saved items/search alerts and viewing requests.
+2. Build WEB-12 and WEB-20: customer reports/reviews and administrator
+   moderation.
+3. Build WEB-16, WEB-21 and WEB-22: service category setup, provider tools and
+   public discovery/enquiry workflows.
+
+### Phase 4 — Post-pilot commercial workflows
+
+Do not implement WEB-23 until plans, entitlements, payment provider, refunds,
+support ownership and launch controls are approved in
+[payments and subscriptions](./features/payments-and-subscriptions.md).
+
+## Acceptance checklist for every feature
+
+- Match the API contract and the relevant feature requirement; an available
+  endpoint alone is not sufficient.
+- Use the shared contracts and `@repo/api-client`; keep route files thin and
+  feature behavior under `apps/web/src/features`.
+- Use `next-intl` message files for Punjabi, English and Hindi user-facing
+  content, and provide accessible mobile layouts plus loading, empty, success
+  and error states.
+- Keep authorization and business rules in the API. Do not expose private
+  contact, address, verification or payment data outside its permitted flow.
+- Add focused tests for changed user-visible behavior where the test setup
+  supports them.
+- Update this table's feature status in the same change. A completion requires
+  its acceptance criteria, documentation and relevant tests to be addressed.
+
+## Source references
+
+- [Product requirements](./PRD.md) and [feature requirements](./features/)
+- [Current architecture](./ARCHITECTURE.md)
+- [API implementation status by role](./API.md#complete-api-implementation-status-by-role)
+- [Web application guidance](../AGENTS.md#web-app)

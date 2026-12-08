@@ -1,4 +1,3 @@
-import type { PrismaClient } from "@repo/db";
 import type { NotificationEmailSender } from "./enquiry-notification-email.ts";
 import type { OutboxEventHandlers } from "./outbox.ts";
 

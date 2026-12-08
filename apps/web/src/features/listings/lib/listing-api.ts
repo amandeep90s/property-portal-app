@@ -1,0 +1,83 @@
+import { createApiClient } from "@repo/api-client";
+import {
+  localityListResponseSchema,
+  localityQuerySchema,
+  propertyTypeListResponseSchema,
+  propertyTypeQuerySchema,
+  publicListingListResponseSchema,
+  publicListingQuerySchema,
+  type LocalityListResponse,
+  type PropertyTypeListResponse,
+  type PublicListingQuery,
+} from "@repo/contracts";
+
+const apiClient = createApiClient({
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1",
+});
+
+function toQueryString(values: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined) search.set(key, String(value));
+  }
+  return search.toString();
+}
+
+export async function searchPublicListings(query: PublicListingQuery) {
+  const parsedQuery = publicListingQuerySchema.parse(query);
+  return apiClient.request(`listings?${toQueryString(parsedQuery)}`, publicListingListResponseSchema);
+}
+
+export async function getPropertyTypes(purpose?: string) {
+  const query = propertyTypeQuerySchema.parse({
+    ...(purpose ? { purpose } : {}),
+    page: 1,
+    pageSize: 50,
+  });
+  const items: PropertyTypeListResponse["items"] = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await apiClient.request(
+      `property-types?${toQueryString({
+        ...query,
+        page,
+      })}`,
+      propertyTypeListResponseSchema,
+    );
+    items.push(...response.items);
+    hasMore = response.hasMore;
+    page += 1;
+  }
+
+  return items;
+}
+
+export async function getLocalities(cityName: string) {
+  const query = localityQuerySchema.parse({
+    countryCode: "IN",
+    stateCode: "PB",
+    cityName,
+    page: 1,
+    pageSize: 50,
+  });
+  const items: LocalityListResponse["items"] = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await apiClient.request(
+      `localities?${toQueryString({
+        ...query,
+        page,
+      })}`,
+      localityListResponseSchema,
+    );
+    items.push(...response.items);
+    hasMore = response.hasMore;
+    page += 1;
+  }
+
+  return items;
+}

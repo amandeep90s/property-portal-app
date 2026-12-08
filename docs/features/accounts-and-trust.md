@@ -34,7 +34,10 @@ use shared React Hook Form controls, auth contracts and the API client.
 Registration and password-reset requests show non-enumerating confirmations;
 session credentials remain in HTTP-only cookies and are not stored in browser
 state. Administrator MFA login uses its separate API flow and is not part of
-these pages.
+these pages. Registration collects email and password; profile details and
+seller capabilities are collected later. Authentication pages use a shared,
+Gumroad-inspired visual theme, offer password visibility and requirements
+controls, and link to verification resend from sign-in.
 
 ## Seller onboarding
 
