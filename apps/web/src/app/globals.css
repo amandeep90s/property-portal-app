@@ -45,8 +45,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-serif: Georgia, serif; */
   --radius: 0.625rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
@@ -107,9 +105,6 @@
   --sidebar-border: oklch(0.9436 0.0051 228.8204);
   --sidebar-ring: oklch(0.761 0.2015 149.7403);
   --destructive-foreground: oklch(1 0 0);
-  /* --font-sans: Segoe UI, Helvetica Neue, Helvetica, Lucida Grande, Arial, Ubuntu, Cantarell, Fira Sans, sans-serif; */
-  /* --font-serif: Georgia, serif; */
-  /* --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace; */
   --shadow-color: rgba(0, 0, 0, 0.1);
   --shadow-opacity: 0.1;
   --shadow-blur: 10px;
@@ -163,9 +158,6 @@
   --sidebar-ring: oklch(0.6509 0.1283 170.4258);
   --destructive-foreground: oklch(0.9436 0.0051 228.8204);
   --radius: 0.625rem;
-  /* --font-sans: Segoe UI, Helvetica Neue, Helvetica, Lucida Grande, Arial, Ubuntu, Cantarell, Fira Sans, sans-serif; */
-  /* --font-serif: Georgia, serif; */
-  /* --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace; */
   --shadow-color: rgba(0, 0, 0, 0.4);
   --shadow-opacity: 0.4;
   --shadow-blur: 12px;
