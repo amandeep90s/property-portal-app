@@ -1,0 +1,70 @@
+import {
+  emailSchemaBody,
+  loginSchema,
+  messageResponseSchema,
+  registerSchema,
+  resetPasswordSchema,
+  sessionResponseSchema,
+  tokenSchema,
+  type EmailInput,
+  type LoginInput,
+  type RegisterInput,
+  type ResetPasswordInput,
+  type TokenInput,
+} from "@repo/contracts";
+import type { ApiClient } from "./index.js";
+
+function postJson(body: object): RequestInit {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+export function createAuthApi(client: ApiClient) {
+  return {
+    register(input: RegisterInput) {
+      return client.request(
+        "/auth/register",
+        messageResponseSchema,
+        postJson(registerSchema.parse(input)),
+      );
+    },
+    verifyEmail(input: TokenInput) {
+      return client.request(
+        "/auth/verify-email",
+        messageResponseSchema,
+        postJson(tokenSchema.parse(input)),
+      );
+    },
+    resendVerificationEmail(input: EmailInput) {
+      return client.request(
+        "/auth/verify-email/resend",
+        messageResponseSchema,
+        postJson(emailSchemaBody.parse(input)),
+      );
+    },
+    login(input: LoginInput) {
+      return client.request(
+        "/auth/login",
+        sessionResponseSchema,
+        postJson(loginSchema.parse(input)),
+      );
+    },
+    requestPasswordReset(input: EmailInput) {
+      return client.request(
+        "/auth/forgot-password",
+        messageResponseSchema,
+        postJson(emailSchemaBody.parse(input)),
+      );
+    },
+    resetPassword(input: ResetPasswordInput) {
+      return client.request(
+        "/auth/reset-password",
+        messageResponseSchema,
+        postJson(resetPasswordSchema.parse(input)),
+      );
+    },
+  };
+}

@@ -5,11 +5,15 @@ import {
 } from "@repo/contracts";
 import type { ZodType } from "zod";
 
+export { createAuthApi } from "./auth.js";
+
 export interface ApiClientOptions {
   baseUrl: string;
   fetcher?: typeof fetch;
   credentials?: RequestCredentials;
 }
+
+export type ApiClient = ReturnType<typeof createApiClient>;
 
 export class ApiClientError extends Error {
   constructor(

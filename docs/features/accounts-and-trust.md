@@ -26,6 +26,19 @@ verification. Current implementation status is in the [API documentation](../API
   fallback. Sellers who cannot receive WhatsApp codes cannot complete phone
   verification.
 
+## Web authentication
+
+The web app provides customer-facing registration, email verification with a
+resend option, sign-in, forgot-password and reset-password pages. These pages
+use shared React Hook Form controls, auth contracts and the API client.
+Registration and password-reset requests show non-enumerating confirmations;
+session credentials remain in HTTP-only cookies and are not stored in browser
+state. Administrator MFA login uses its separate API flow and is not part of
+these pages. Registration collects email and password; profile details and
+seller capabilities are collected later. Authentication pages use a shared,
+Gumroad-inspired visual theme, offer password visibility and requirements
+controls, and link to verification resend from sign-in.
+
 ## Seller onboarding
 
 1. Register and verify email; create profile and choose seller capability.

@@ -80,12 +80,13 @@ CRUD is implemented for authenticated users using validated public listing
 filters; saved criteria are account-scoped and alerts default to `OFF`.
 Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
-migration and worker email configuration. Public discovery and saved-list
-management screens are implemented for the web app. Discovery currently
-supports purpose, city and price filters, and authenticated customers can save
-or remove listings. Saved-search management now supports criteria and alert
-frequency changes. Public listing detail and contact/enquiry screens remain
-unimplemented.
+migration and worker email configuration. The initial public discovery web
+implementation is in progress:
+search filters and sorting are URL-backed, public listing results are shown
+with loading, empty and error states, and property-type/locality options come
+from the API catalog. The current public listing API does not support area
+range filters, so that acceptance item remains outstanding. Saved-listing,
+saved-search, listing-detail and contact/enquiry screens remain unimplemented.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,

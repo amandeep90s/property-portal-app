@@ -55,6 +55,9 @@ so domain writes and their outbox record can commit atomically.
 
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
+Set `NEXT_PUBLIC_API_URL` for the web app to the API base URL; the local
+development value is `http://localhost:3001/api/v1` (see
+`apps/web/.env.example`).
 Interactive API documentation is available at
 `http://localhost:3001/api/v1/docs`; the OpenAPI JSON is at
 `http://localhost:3001/api/v1/docs-json`.

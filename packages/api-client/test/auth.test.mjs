@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createAuthApi, createApiClient } from "../dist/index.js";
+
+const session = {
+  user: {
+    id: "user-1",
+    email: "person@example.com",
+    roles: [],
+    profile: null,
+  },
+};
+
+test("auth API uses shared contracts, JSON requests, and cookie credentials", async () => {
+  const requests = [];
+  const client = createApiClient({
+    baseUrl: "https://api.example.test/api/v1",
+    fetcher: async (url, init) => {
+      requests.push({ url: String(url), init });
+      const data = String(url).endsWith("/auth/login")
+        ? session
+        : { message: "Accepted" };
+      return new Response(
+        JSON.stringify({ data, meta: { requestId: "request-1" } }),
+        { status: 200 },
+      );
+    },
+  });
+  const auth = createAuthApi(client);
+
+  await auth.register({ email: "person@example.com", password: "p".repeat(12) });
+  await auth.verifyEmail({ token: "t".repeat(32) });
+  await auth.resendVerificationEmail({ email: "person@example.com" });
+  await auth.login({ email: "person@example.com", password: "password" });
+  await auth.requestPasswordReset({ email: "person@example.com" });
+  await auth.resetPassword({
+    token: "t".repeat(32),
+    password: "n".repeat(12),
+  });
+
+  assert.deepEqual(
+    requests.map(({ url }) => url),
+    [
+      "https://api.example.test/api/v1/auth/register",
+      "https://api.example.test/api/v1/auth/verify-email",
+      "https://api.example.test/api/v1/auth/verify-email/resend",
+      "https://api.example.test/api/v1/auth/login",
+      "https://api.example.test/api/v1/auth/forgot-password",
+      "https://api.example.test/api/v1/auth/reset-password",
+    ],
+  );
+  assert.deepEqual(JSON.parse(requests[0].init.body), {
+    email: "person@example.com",
+    password: "p".repeat(12),
+  });
+  assert.equal(requests[3].init.credentials, "include");
+});
+
+test("auth API rejects invalid inputs before sending a request", async () => {
+  let requestCount = 0;
+  const auth = createAuthApi(
+    createApiClient({
+      baseUrl: "https://api.example.test/api/v1",
+      fetcher: async () => {
+        requestCount += 1;
+        return new Response(null, { status: 500 });
+      },
+    }),
+  );
+
+  await assert.rejects(
+    auth.register({ email: "not-an-email", password: "short" }),
+  );
+  assert.equal(requestCount, 0);
+});
