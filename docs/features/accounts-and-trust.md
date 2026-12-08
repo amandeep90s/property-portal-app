@@ -47,8 +47,10 @@ to verification resend from sign-in. The shared site header shows
 sign-in/register actions for visitors and a sign-out action for an active
 regular session. Login updates the shared React Query session cache from the
 typed login response so the header changes immediately without a page refresh;
-sign-out clears that cache. Verification resend is shown on the login page
-only after a sign-in request fails, rather than as an unconditional link.
+sign-out clears that cache. A localized full-viewport spinner is shown while
+the initial session check is pending, before the header renders account
+actions. Verification resend is shown on the login page only after a sign-in
+request fails, rather than as an unconditional link.
 
 ## Web account profile and capabilities
 
