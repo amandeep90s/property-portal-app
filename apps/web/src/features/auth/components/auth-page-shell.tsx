@@ -20,12 +20,12 @@ function BrandLink({ className = "" }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "inline-flex items-center gap-3 rounded-md font-semibold tracking-tight",
-        "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b95031]",
+        "inline-flex items-center gap-3 rounded-md font-bold tracking-tight",
+        "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-auth-ink",
         className,
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[#f7e5d7] text-[#b95031]">
+      <span className="flex size-10 items-center justify-center rounded-lg border-2 border-auth-ink bg-auth-surface text-auth-ink">
         <House className="size-5" aria-hidden="true" />
       </span>
       <span>{t("brand")}</span>
@@ -37,66 +37,68 @@ export function AuthPageShell({ title, description, children, footer }: AuthPage
   const t = useTranslations("Auth");
 
   return (
-    <main className="min-h-screen bg-[#f7f2eb] p-3 sm:p-6 lg:p-8">
+    <main className="auth-theme min-h-screen bg-auth-canvas p-4 text-auth-ink sm:p-8 lg:p-12">
       <div
         className={cn(
-          "mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-7xl overflow-hidden rounded-[2rem]",
-          "border border-[#eaded3] bg-white shadow-[0_24px_70px_-30px_rgba(80,45,31,0.28)]",
-          "sm:min-h-[calc(100vh-3rem)] lg:grid-cols-[0.9fr_1.1fr]",
+          "mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-2xl",
+          "border-2 border-auth-ink bg-auth-surface shadow-[6px_6px_0_0_var(--auth-ink)]",
+          "sm:min-h-[calc(100vh-4rem)] lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[0.9fr_1.1fr]",
         )}
       >
         <aside
           className={cn(
             "relative hidden min-h-[42rem] flex-col justify-between overflow-hidden",
-            "bg-[#552e25] p-10 text-[#fff8f1] lg:flex xl:p-14",
+            "border-r-2 border-auth-ink bg-auth-accent p-10 lg:flex xl:p-14",
           )}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-36 -top-24 size-[30rem] rounded-full border border-[#f4c19e]/20"
+            className="pointer-events-none absolute -right-36 -top-24 size-[30rem] rounded-full border-2 border-auth-ink/15"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 top-32 size-72 rounded-full bg-[#cf704d]/25 blur-3xl"
+            className="pointer-events-none absolute -right-12 top-32 size-72 rounded-full border-2 border-auth-ink/15"
           />
           <div className="relative">
-            <BrandLink className="text-[#fff8f1]" />
-            <p className={cn("mt-24 text-xs font-semibold tracking-[0.18em]", "text-[#efb995] uppercase")}>
+            <BrandLink />
+            <p className={cn("mt-24 text-xs font-semibold tracking-[0.18em]", "text-auth-ink uppercase")}>
               {t("eyebrow")}
             </p>
-            <h2 className="mt-5 max-w-lg text-4xl leading-tight font-semibold tracking-tight xl:text-5xl">
+            <h2 className="mt-5 max-w-lg text-4xl leading-tight font-bold tracking-tight xl:text-5xl">
               {t("panelTitle")}
             </h2>
-            <p className="mt-5 max-w-md text-base leading-7 text-[#f3e5dc]/80">{t("panelDescription")}</p>
+            <p className="mt-5 max-w-md text-base leading-7 text-auth-ink/80">{t("panelDescription")}</p>
           </div>
-          <div className="relative flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f1b58d] text-[#552e25]">
+          <div className="relative flex items-center gap-4 rounded-xl border-2 border-auth-ink bg-auth-surface p-5 shadow-[4px_4px_0_0_var(--auth-ink)]">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border-2 border-auth-ink bg-auth-accent text-auth-ink">
               <Sparkles className="size-5" aria-hidden="true" />
             </span>
-            <p className="text-sm leading-6 font-medium text-[#fff8f1]">{t("panelNote")}</p>
+            <p className="text-sm leading-6 font-medium text-auth-ink">{t("panelNote")}</p>
           </div>
         </aside>
 
         <section
           className={cn(
             "flex items-center justify-center px-5 py-10 sm:px-10 lg:px-14",
-            "[--input:#e7d9cf] [--ring:#b95031]",
+            "[&_[data-slot=input]]:h-12 [&_[data-slot=input]]:border-2 [&_[data-slot=input]]:bg-auth-surface [&_[data-slot=input]]:pl-4",
           )}
         >
           <div className="w-full max-w-md">
             <div className="mb-10 lg:hidden">
-              <BrandLink className="text-[#432d26]" />
+              <BrandLink />
             </div>
             <header className="mb-8 space-y-3">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#b95031] uppercase">{t("eyebrow")}</p>
-              <h1 className={cn("text-3xl leading-tight font-semibold tracking-tight text-[#30231e]", "sm:text-4xl")}>
+              <p className="text-xs font-semibold tracking-[0.16em] text-auth-muted uppercase">{t("eyebrow")}</p>
+              <h1 className={cn("text-3xl leading-tight font-bold tracking-tight text-auth-ink", "sm:text-4xl")}>
                 {title}
               </h1>
-              <p className="text-sm leading-6 text-[#76645a]">{description}</p>
+              <p className="text-sm leading-6 text-auth-muted">{description}</p>
             </header>
             {children}
             {footer && (
-              <div className="mt-8 border-t border-[#eee4dc] pt-6 text-center text-sm text-[#76645a]">{footer}</div>
+              <div className="mt-8 border-t-2 border-auth-ink/15 pt-6 text-center text-sm text-auth-muted">
+                {footer}
+              </div>
             )}
           </div>
         </section>

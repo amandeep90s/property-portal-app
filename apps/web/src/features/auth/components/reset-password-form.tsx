@@ -83,6 +83,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
               name="password"
               label={t("password")}
               description={t("passwordHint")}
+              showRequirements
               requiredIndicator
               required
               autoComplete="new-password"

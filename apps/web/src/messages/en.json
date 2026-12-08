@@ -144,6 +144,8 @@
     "password": "Password",
     "confirmPassword": "Confirm password",
     "passwordHint": "Use 12 to 128 characters.",
+    "passwordRequirementsTitle": "Password requirements",
+    "passwordRequirements": "Use 12 to 128 characters.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "submitting": "Please wait...",

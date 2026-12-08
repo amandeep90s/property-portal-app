@@ -144,6 +144,8 @@
     "password": "ਪਾਸਵਰਡ",
     "confirmPassword": "ਪਾਸਵਰਡ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
     "passwordHint": "12 ਤੋਂ 128 ਅੱਖਰਾਂ ਦਾ ਪਾਸਵਰਡ ਵਰਤੋ।",
+    "passwordRequirementsTitle": "ਪਾਸਵਰਡ ਦੀਆਂ ਲੋੜਾਂ",
+    "passwordRequirements": "12 ਤੋਂ 128 ਅੱਖਰਾਂ ਦਾ ਪਾਸਵਰਡ ਵਰਤੋ।",
     "showPassword": "ਪਾਸਵਰਡ ਦਿਖਾਓ",
     "hidePassword": "ਪਾਸਵਰਡ ਲੁਕਾਓ",
     "submitting": "ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ...",

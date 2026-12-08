@@ -95,6 +95,7 @@ export function LoginForm() {
             required
             autoComplete="email"
             type="email"
+            placeholder="you@example.com"
           />
           <FormPasswordInput
             control={form.control}
@@ -114,6 +115,11 @@ export function LoginForm() {
         <Button type="submit" size="lg" className={authSubmitButtonClass} disabled={mutation.isPending}>
           {mutation.isPending ? t("submitting") : t("submit.login")}
         </Button>
+        <p className="text-center text-sm">
+          <Link className={authLinkClass} href="/verify-email">
+            {t("submit.resendVerification")}
+          </Link>
+        </p>
       </form>
     </AuthPageShell>
   );

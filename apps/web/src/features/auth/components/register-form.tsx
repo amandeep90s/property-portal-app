@@ -88,12 +88,13 @@ export function RegisterForm() {
             required
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
           />
           <FormPasswordInput
             control={form.control}
             name="password"
             label={t("password")}
-            description={t("passwordHint")}
+            showRequirements
             requiredIndicator
             required
             autoComplete="new-password"

@@ -59,6 +59,7 @@ export function ForgotPasswordForm() {
             required
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
           />
         </FieldGroup>
         {mutation.isSuccess && <AuthMessage variant="success">{t("success.forgot")}</AuthMessage>}

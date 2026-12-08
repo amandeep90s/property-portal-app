@@ -90,6 +90,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
                 required
                 type="email"
                 autoComplete="email"
+                placeholder="you@example.com"
               />
             </FieldGroup>
             {resendMutation.isSuccess && <AuthMessage variant="success">{t("success.resendVerification")}</AuthMessage>}
@@ -97,7 +98,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
             <Button
               type="submit"
               variant="outline"
-              className="w-full border-[#e7d4c8] text-[#744739] hover:bg-[#fbf1e9]"
+              className="min-h-12 w-full border-2 border-auth-ink bg-auth-surface text-auth-ink hover:bg-auth-accent"
               disabled={resendMutation.isPending}
             >
               {resendMutation.isPending ? t("submitting") : t("submit.resendVerification")}
