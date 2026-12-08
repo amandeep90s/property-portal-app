@@ -22,9 +22,9 @@ verification. Current implementation status is in the [API documentation](../API
   HTTP-only cookies, short-lived access credentials, refresh rotation and
   revocation. Require MFA for admin access.
 - **ACC-07 — Mobile verification:** Sellers must verify a phone before
-  publishing. Meta WhatsApp is the primary delivery channel. AWS SNS SMS is
-  the fallback when WhatsApp is unavailable or the user cannot receive it.
-  Implement and operate the fallback before production launch.
+  publishing. Meta WhatsApp is the only delivery channel; there is no SMS
+  fallback. Sellers who cannot receive WhatsApp codes cannot complete phone
+  verification.
 
 ## Seller onboarding
 

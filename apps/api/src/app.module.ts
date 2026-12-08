@@ -13,6 +13,8 @@ import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
 import { PrivacyModule } from "@/privacy/privacy.module.js";
+import { ServicesModule } from "@/services/services.module.js";
+import { ReviewsModule } from "@/reviews/reviews.module.js";
 import { ApiExceptionFilter } from "@/common/filters/api-exception.filter.js";
 import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interceptor.js";
 
@@ -63,6 +65,8 @@ import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interce
     ProfilesModule,
     VerificationsModule,
     ListingsModule,
+    ServicesModule,
+    ReviewsModule,
     PrivacyModule,
   ],
   controllers: [AppController, HealthController],

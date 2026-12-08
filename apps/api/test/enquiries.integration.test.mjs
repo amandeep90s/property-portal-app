@@ -81,6 +81,24 @@ databaseTest("stores consent and scopes enquiry reads and status updates to the 
         phone: "+919876543201",
         whatsappUrl: "https://wa.me/919876543201",
       });
+      const duplicate = await repository.create(`listing-${listingId}`, input, customerId);
+      expect(duplicate).toEqual(created);
+      expect(
+        await transaction.enquiry.count({
+          where: { listingId, customerPhone: input.customerPhone },
+        }),
+      ).toBe(1);
+      expect(
+        await transaction.notification.count({
+          where: { userId: sellerId, type: "ENQUIRY_RECEIVED" },
+        }),
+      ).toBe(1);
+      expect(
+        await transaction.auditLog.count({
+          where: { entityId: created.id, action: "ENQUIRY_CONTACT_REVEALED" },
+        }),
+      ).toBe(1);
+
       const stored = await transaction.enquiry.findUniqueOrThrow({ where: { id: created.id } });
       expect(stored).toMatchObject({
         customerUserId: customerId,
@@ -106,6 +124,26 @@ databaseTest("stores consent and scopes enquiry reads and status updates to the 
         },
       });
       expect(outboxEvent.payload).toEqual({ notificationId: notification.id });
+
+      const rateLimitedPhone = "+919876543212";
+      for (let index = 0; index < 5; index += 1) {
+        await transaction.enquiry.create({
+          data: {
+            listingId: otherListingId,
+            sellerUserId: otherSellerId,
+            customerName: "Historical Customer",
+            customerPhone: rateLimitedPhone,
+            consent: true,
+            consentAt: new Date(),
+            consentNoticeVersion: "contact-v1",
+            contactRevealedAt: new Date(),
+            source: "listing",
+          },
+        });
+      }
+      await expect(
+        repository.create(`listing-${listingId}`, { ...input, customerPhone: rateLimitedPhone }),
+      ).rejects.toMatchObject({ code: "RATE_LIMITED" });
 
       const page = await repository.listForSeller(sellerId, { page: 1, pageSize: 20 });
       expect(page.map(({ id }) => id)).toEqual([created.id]);

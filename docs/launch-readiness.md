@@ -19,18 +19,18 @@
 
 ## Decided scope
 
-The following decisions were approved on 2026-12-07:
+The following decisions were approved on 2026-12-07, except phone verification,
+which was updated on 2026-12-08:
 
-| Topic             | Decision                                                                                                                                                                                                                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language scope    | The initial P0 pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                                                                                    |
-| OTP fallback      | Meta WhatsApp is the primary delivery channel, with AWS SNS SMS as the fallback when WhatsApp delivery is unavailable or the user cannot receive it. AWS credentials, India SMS configuration and operational controls remain implementation work.                                                                 |
-| Pilot data        | The pilot may process real personal data. This does not replace the legal/privacy release gate: required consent, retention, deletion and grievance evidence must be reviewed and recorded before real-data processing or public launch.                                                                            |
-| Readiness profile | The pilot will not publish a public availability or performance SLA. Operators must measure and document actual availability, latency and recovery behavior during the small pilot. Enterprise targets remain the future profile once evidence supports them.                                                   |
+| Topic              | Decision                                                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language scope     | The initial P0 pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                             |
+| Phone verification | Meta WhatsApp is the only OTP delivery channel; there is no SMS fallback. Users unable to receive WhatsApp codes cannot complete phone verification. Live delivery requires Meta configuration and testing.                                                   |
+| Pilot data         | The pilot may process real personal data. This does not replace the legal/privacy release gate: required consent, retention, deletion and grievance evidence must be reviewed and recorded before real-data processing or public launch.                      |
+| Readiness profile  | The pilot will not publish a public availability or performance SLA. Operators must measure and document actual availability, latency and recovery behavior during the small pilot. Enterprise targets remain the future profile once evidence supports them. |
 
-Until SMS fallback is implemented and the real-data approval evidence is recorded,
-this table is a product decision, not approval to enable the corresponding
-production behavior.
+Until the real-data approval evidence is recorded, this table is a product
+decision, not approval to enable the corresponding production behavior.
 
 ## Non-functional targets
 

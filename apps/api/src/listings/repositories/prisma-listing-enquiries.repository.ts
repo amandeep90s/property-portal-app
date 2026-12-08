@@ -1,8 +1,12 @@
+import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import type { EnquiryCreateInput, SellerEnquiryQuery, SellerEnquiryStatusInput } from "@repo/contracts";
 import { appendOutboxEvent, ENQUIRY_NOTIFICATION_REQUESTED_EVENT, Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+
+const PHONE_ENQUIRY_WINDOW_MS = 24 * 60 * 60 * 1_000;
+const MAX_PHONE_ENQUIRIES_PER_WINDOW = 5;
 
 type Transaction = Prisma.TransactionClient;
 
@@ -46,11 +50,51 @@ export class PrismaListingEnquiriesRepository {
         throw new ApplicationError("NOT_FOUND", "Seller contact is unavailable");
       }
 
+      const phoneLockKey = createHash("sha256").update(`enquiry-phone:${input.customerPhone}`).digest("hex");
+      await transaction.$queryRaw`
+        SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtextextended(${phoneLockKey}, 0))
+      `;
+
       const clocks = await transaction.$queryRaw<{ now: Date }[]>`
         SELECT statement_timestamp() AS "now"
       `;
       const now = clocks[0]?.now;
       if (!now) throw new Error("Could not read database time");
+      const windowStart = new Date(now.getTime() - PHONE_ENQUIRY_WINDOW_MS);
+
+      const previousEnquiries = await transaction.$queryRaw<{ id: string; contactRevealedAt: Date }[]>`
+        SELECT "id", "contact_revealed_at" AS "contactRevealedAt"
+        FROM "enquiries"
+        WHERE "listing_id" = ${listing.id}::uuid
+          AND "customer_phone" = ${input.customerPhone}
+          AND "contact_revealed_at" IS NOT NULL
+          AND "created_at" >= ${windowStart}
+        ORDER BY "created_at" DESC, "id" DESC
+        LIMIT 1
+      `;
+      const previousEnquiry = previousEnquiries[0];
+      if (previousEnquiry) {
+        return {
+          id: previousEnquiry.id,
+          contactRevealedAt: previousEnquiry.contactRevealedAt,
+          seller: {
+            name: sellerName,
+            phone: sellerPhone,
+            whatsappUrl: `https://wa.me/${sellerPhone.slice(1)}`,
+          },
+        };
+      }
+
+      const phoneEnquiries = await transaction.$queryRaw<{ count: number }[]>`
+        SELECT count(*)::int AS "count"
+        FROM "enquiries"
+        WHERE "customer_phone" = ${input.customerPhone}
+          AND "contact_revealed_at" IS NOT NULL
+          AND "created_at" >= ${windowStart}
+      `;
+      if ((phoneEnquiries[0]?.count ?? 0) >= MAX_PHONE_ENQUIRIES_PER_WINDOW) {
+        throw new ApplicationError("RATE_LIMITED", "Too many enquiries for this phone number. Try again later.");
+      }
 
       const enquiry = await transaction.enquiry.create({
         data: {
@@ -68,6 +112,7 @@ export class PrismaListingEnquiriesRepository {
           marketingOptInAt: input.marketingOptIn ? now : null,
           contactRevealedAt: now,
           source: "listing",
+          createdAt: now,
         },
         select: { id: true },
       });

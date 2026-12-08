@@ -5,6 +5,7 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
@@ -52,6 +53,7 @@ export class ListingEnquiriesController {
   @ApiParam({ name: "slug", description: "Published listing slug." })
   @ApiZodResponse(enquiryCreateResponseSchema, HttpStatus.CREATED)
   @ApiNotFoundResponse({ description: "Listing not found or seller contact unavailable." })
+  @ApiTooManyRequestsResponse({ description: "The IP or phone number has reached its enquiry limit." })
   @ApiUnauthorizedResponse({ description: "The supplied access token is invalid or expired." })
   create(
     @Param("slug", new ZodValidationPipe(publicListingSlugSchema)) slug: string,

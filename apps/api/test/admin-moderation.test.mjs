@@ -25,7 +25,8 @@ describe("admin moderation API", () => {
     repository = {
       listReviews: jest.fn().mockResolvedValue([{
         id, reviewerUserId: id, reviewedUserId: id, contextType: "USER", contextId: id,
-        listingId: null, rating: 4, review: null, status: "PENDING", createdAt: new Date("2026-01-01T00:00:00Z"),
+        listingId: null, serviceId: null, rating: 4, review: null, status: "PENDING",
+        createdAt: new Date("2026-01-01T00:00:00Z"),
       }]),
       listReports: jest.fn().mockResolvedValue([{
         id, reporterUserId: null, targetType: "LISTING", targetId: id, reason: "SPAM",

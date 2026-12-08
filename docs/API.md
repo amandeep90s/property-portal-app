@@ -44,7 +44,7 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `PATCH/DELETE /saved-searches/:id`.
 - **Viewing requests:** `POST /listings/:id/viewing-requests`,
   `GET /viewing-requests/me`, `GET /seller/viewing-requests` and
-  `PATCH /seller/viewing-requests/:id`.
+  `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status`.
 - **Seller listing lifecycle:** `POST /listings/:id/renew`,
   `/listings/:id/mark-sold`, `/listings/:id/mark-rented`,
   `/listings/:id/mark-leased`, `/listings/:id/pause` and
@@ -99,8 +99,8 @@ not implemented API contracts.
 | Visitor                | View public listing gallery: `GET /listings/:slug/images`                                                                                                                                                                                         | Implemented; requires listing-image storage configuration                                                                                                                           |
 | Customer / any account | Register, verify/resend email, login, refresh/logout, reset/forgot password: `/auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | Implemented                                                                                                                                                                         |
 | Customer / any account | Read/update own profile and enable seller/provider capabilities: `GET /profiles/me`, `PUT/PATCH /profiles/me`, `POST /profiles/me/capabilities`                                                                                                   | Implemented                                                                                                                                                                         |
-| Customer               | Submit a consented enquiry and reveal seller contact: `POST /listings/:slug/enquiries`                                                                                                                                                            | Implemented                                                                                                                                                                         |
-| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                            | WhatsApp delivery is implemented; AWS SNS SMS fallback is an approved launch requirement and remains to be implemented                                                                |
+| Customer               | Submit a consented enquiry and reveal seller contact: `POST /listings/:slug/enquiries`                                                                                                                                                            | Implemented; per-IP and per-phone limits apply, and duplicate phone/listing enquiries are suppressed for 24 hours                                                                   |
+| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                            | WhatsApp-only delivery is implemented; live delivery requires Meta configuration and testing                                                                                        |
 | Owner / dealer         | Create/read/update/soft-delete listing drafts and manage property details: `/listings/drafts` and `/listings/drafts/:id` (including `/details`)                                                                                                   | Implemented                                                                                                                                                                         |
 | Owner / dealer         | Upload, list, delete, choose cover, and view eligible listing images: `/listings/drafts/:id/images` and `/listings/:slug/images`                                                                                                                  | Implemented; S3 configuration required                                                                                                                                              |
 | Owner / dealer         | Submit verification drafts and documents, check status: `GET /verifications/me`, `POST /verifications/drafts`, `POST /verifications/:id/documents`, `POST /verifications/:id/submit`                                                              | Partially implemented; synthetic-data-only, disabled by default, and approval is gated                                                                                              |
@@ -131,16 +131,54 @@ not implemented API contracts.
 The PRD marks these as P1 or Phase 2, so they are not MVP completion blockers.
 The table tracks their implementation status for visibility.
 
-| Role                        | Planned endpoints                                                                                                                                           | Status                                                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Customer                    | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                             | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned |
-| Customer                    | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                        | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                       |
-| Customer / owner / dealer   | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`   | Implemented; authentication required, max 3 future windows within 30 days, seller confirm/decline only             |
-| Customer                    | Approximate map discovery                                                                                                                                   | Not implemented; no endpoint or response contract is defined                                                       |
-| Customer                    | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                 | Not implemented (P1)                                                                                               |
-| Admin                       | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                  | Source implemented (P1); review submission and PostgreSQL/API validation remain outstanding                        |
-| Service provider / customer | Provider services: `GET /services`, `GET /services/:slug`, `POST /services`, `PATCH /services/:id`, `DELETE /services/:id`                                  | Not implemented (P1)                                                                                               |
-| Seller / admin              | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund` | Not implemented (Phase 2; subject to founder approval)                                                             |
+| Role                      | Planned endpoints                                                                                                                                                                               | Status                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Customer                  | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                                                                 | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned       |
+| Customer                  | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                                                            | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                             |
+| Customer / owner / dealer | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status` | Implemented; customer cancel/complete, seller confirm/decline and transactional email notifications                      |
+| Customer                  | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                                                     | Implemented (P1); recorded enquiry required, one review per target, and only approved reviews are public                 |
+| Admin                     | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                                                      | Implemented (P1); moderation supports `USER`, `LISTING` and `SERVICE` contexts                                           |
+| Visitor                   | Discover services: `GET /services/categories`, `GET /services`, `GET /services/:id`                                                                                                             | API implemented (P1); UUID detail IDs, active providers/categories/localities and current identity verification required |
+| Service provider          | Manage own services: `GET/POST /provider/services`, `PATCH/DELETE /provider/services/:id`, `POST /provider/services/:id/submit`                                                                 | API implemented (P1); submission requires a current verified identity; photos and web UI are deferred                    |
+| Customer                  | Enquire about a service: `POST /services/:id/enquiries`                                                                                                                                         | Implemented; authentication and explicit, versioned consent required; customers must not contact their own service       |
+| Service provider          | View customer service enquiries: `GET /provider/service-enquiries`                                                                                                                              | Implemented; active provider profile required; verified customer contacts are returned only after recorded consent       |
+| Admin                     | Manage service categories: `GET/POST /admin/service-categories`, `PATCH /admin/service-categories/:id`                                                                                          | API implemented; global `CONFIGURATION` permission required                                                              |
+| Admin                     | Moderate services: `GET /admin/services`, `PATCH /admin/services/:id/decision`                                                                                                                  | API implemented (P1); CITY grants must cover every service-area locality; multi-city services require a GLOBAL grant     |
+| Seller / admin            | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund`                                     | Not implemented (Phase 2; subject to founder approval)                                                                   |
+
+### Service enquiries
+
+- `POST /services/:id/enquiries` requires an authenticated active customer and
+  explicit consent to share their profile name, when available, and verified
+  email and/or phone number with the service provider. The service must be
+  published and the provider active with a verified email; providers cannot
+  enquire about their own service. The request accepts an optional message and
+  the version identifier
+  of the consent notice. The route is throttled to 10 requests per minute.
+- Enquiry creation, its audit record, provider email notification and outbox
+  event are committed in one transaction. The notification email contains the
+  public service title only and does not include customer contact details or
+  the message. Failed delivery is retried by the worker.
+- `GET /provider/service-enquiries` is available only to an active user with
+  the service-provider capability and profile. It returns paginated enquiries
+  for that provider, including customer name and only verified contact
+  details. Reads are audited and use `Cache-Control: no-store`; the endpoint
+  is throttled to 60 requests per minute.
+
+### Reviews
+
+- `POST /reviews` requires authentication and accepts a target profile username
+  for `USER` reviews, or a target UUID for `LISTING` and `SERVICE` reviews,
+  together with a 1–5 rating and optional written review. The customer must
+  have a matching recorded listing or service enquiry; a service enquiry can
+  qualify for a review of its provider. Users cannot review themselves, and
+  the database uniqueness constraint allows one
+  review per customer and target. New reviews are `PENDING` until moderated.
+- `GET /profiles/:username/reviews` is public and paginated. It returns only
+  `APPROVED` reviews and computes the displayed count and average rating from
+  approved reviews only. Review reads and submissions use
+  `Cache-Control: no-store`; submission is throttled to five requests per
+  minute.
 
 ## Response conventions
 
@@ -226,10 +264,10 @@ where applicable.
 Phone verification supports first-time verification through Meta's WhatsApp
 Cloud API; changing an already verified number is not supported. An OTP proves
 control of the receiving WhatsApp account, not legal identity or SIM ownership.
-The 2026-12-07 product decision specifies AWS SNS SMS as the fallback when
-WhatsApp delivery is unavailable or the user cannot receive it. SMS fallback
-is not yet implemented in the API. Real-data processing remains subject to the
-PRD's legal, privacy and operational gates.
+WhatsApp is the only phone verification channel; there is no SMS fallback.
+Users who cannot receive a WhatsApp code cannot complete phone verification.
+Real-data processing remains subject to the PRD's legal, privacy and
+operational gates.
 
 Both routes require an authenticated session and return `Cache-Control:
 no-store`:
@@ -271,8 +309,8 @@ Configure these values in `apps/.env` or the API process environment:
   one code body parameter and a copy-code button; its stated validity must
   match the 10-minute API expiry.
 
-Keep tokens and keys in a secrets manager. The API does not create templates,
-handle delivery webhooks or implement the approved SMS fallback. Provider
+Keep tokens and keys in a secrets manager. The API does not create templates
+or handle delivery webhooks. Provider
 acceptance does not guarantee delivery; known provider failures are surfaced
 and invalidate the pending code. Automated tests mock Meta. Validate real
 delivery, template configuration and provider permissions from an authorized
@@ -882,6 +920,16 @@ separate work.
 - `PATCH /seller/viewing-requests/:id` lets the listing owner confirm or
   decline a `REQUESTED` item. Decisions are owner-scoped, audited, and cannot
   change a request that has already been decided.
+- `PATCH /viewing-requests/:id/status` lets the owning customer cancel a
+  `REQUESTED` or `CONFIRMED` request, or mark a `CONFIRMED` viewing completed.
+  Customer actions are ownership-scoped and audited; other status transitions
+  return a conflict.
+- Request creation notifies the seller, seller decisions notify the customer,
+  and customer cancellation/completion notify the seller. Email notifications
+  and outbox events are committed with each change; messages include the listing
+  title and status only, not customer contact details or requested time windows.
+  Delivery uses the worker's existing Resend configuration and idempotency
+  handling.
 
 ### Enquiries and contact reveal
 
@@ -897,8 +945,12 @@ separate work.
   published and unexpired, and its seller must be active with a verified
   E.164 phone number. Customers cannot enquire about their own listing.
 - The route is throttled to five submissions per minute per IP. Per-IP
-  throttles share Redis storage outside local development and tests. This is
-  not a substitute for phone-based abuse controls or CAPTCHA.
+  throttles share Redis storage outside local development and tests.
+- A phone may create at most five enquiries in a rolling 24-hour window.
+  Repeating an enquiry for the same listing and phone within 24 hours returns
+  the original enquiry response without creating another lead, audit event,
+  notification or outbox event. PostgreSQL advisory locks serialize checks
+  across API instances.
 - `GET /seller/enquiries` returns the authenticated owner's/dealer's
   paginated enquiries and customer contact details. `PATCH
 /seller/enquiries/:id/status` lets that seller set `CONTACTED`,
@@ -913,10 +965,9 @@ separate work.
 - Enquiry and seller lead responses use `Cache-Control: no-store`; audit
   metadata does not contain customer contact details or message text.
 
-Duplicate-enquiry suppression, phone-based throttling, CAPTCHA, saved
-enquiries and customer-facing UI are not implemented. Consent copy/version
-approval, retention and deletion policy, and real-data launch gates still
-require legal/privacy review.
+CAPTCHA, saved enquiries and customer-facing UI are not implemented. Consent
+copy/version approval, retention and deletion policy, and real-data launch
+gates still require legal/privacy review.
 
 ## Testing and release notes
 

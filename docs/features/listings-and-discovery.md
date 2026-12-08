@@ -70,9 +70,8 @@ property-specific fields; sorting includes newest and price order. Distinct
 trust filters must not conflate identity, dealer business and listing
 authority. Support common locality spellings and transliterations.
 
-P1: approximate map search, saved listings, saved searches/alerts, and
-seller-confirmed viewing requests. Viewing requests are not reservations and
-must not accept deposits.
+P1: saved listings, saved searches/alerts, and seller-confirmed viewing
+requests. Viewing requests are not reservations and must not accept deposits.
 
 Saved-listing API support is implemented for authenticated users: users can
 save, list and remove their own currently public listings. Listings that are no
@@ -81,8 +80,12 @@ CRUD is implemented for authenticated users using validated public listing
 filters; saved criteria are account-scoped and alerts default to `OFF`.
 Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
-migration and worker email configuration. Approximate map discovery and
-customer-facing saved listing/search UIs remain unimplemented.
+migration and worker email configuration. Public discovery and saved-list
+management screens are implemented for the web app. Discovery currently
+supports purpose, city and price filters, and authenticated customers can save
+or remove listings. Saved-search management now supports criteria and alert
+frequency changes. Public listing detail and contact/enquiry screens remain
+unimplemented.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,

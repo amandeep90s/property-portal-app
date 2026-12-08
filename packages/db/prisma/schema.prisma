@@ -516,6 +516,8 @@ model User {
   listings                       Listing[]                   @relation("ListingSeller")
   customerEnquiries              Enquiry[]                   @relation("EnquiryCustomer")
   sellerEnquiries                Enquiry[]                   @relation("EnquirySeller")
+  customerServiceEnquiries       ServiceEnquiry[]             @relation("ServiceEnquiryCustomer")
+  providerServiceEnquiries       ServiceEnquiry[]             @relation("ServiceEnquiryProvider")
   listingViews                   ListingView[]
   savedListings                  SavedListing[]
   savedSearches                  SavedSearch[]
@@ -1099,7 +1101,7 @@ model Review {
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  // Enforce rating range, no self-reviews, and context/target consistency in the API and migration.
+  // Rating, self-review and context consistency are enforced by the API and SQL migration.
   reviewer User     @relation("ReviewReviewer", fields: [reviewerUserId], references: [id], onDelete: Restrict)
   subject  User     @relation("ReviewSubject", fields: [reviewedUserId], references: [id], onDelete: Restrict)
   listing  Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
@@ -1144,10 +1146,31 @@ model Service {
   provider User            @relation("ServiceProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
   category ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   reviews  Review[]
+  enquiries ServiceEnquiry[]
 
   @@index([providerUserId, status])
   @@index([categoryId, status])
   @@map("services")
+}
+
+model ServiceEnquiry {
+  id                   String   @id @default(uuid(7)) @db.Uuid
+  serviceId            String   @map("service_id") @db.Uuid
+  providerUserId       String   @map("provider_user_id") @db.Uuid
+  customerUserId       String   @map("customer_user_id") @db.Uuid
+  message              String?  @db.Text
+  consent              Boolean
+  consentAt            DateTime @map("consent_at") @db.Timestamptz(6)
+  consentNoticeVersion String   @map("consent_notice_version") @db.VarChar(80)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  provider  User    @relation("ServiceEnquiryProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
+  customer  User    @relation("ServiceEnquiryCustomer", fields: [customerUserId], references: [id], onDelete: Restrict)
+
+  @@index([providerUserId, createdAt])
+  @@index([serviceId, customerUserId, createdAt])
+  @@map("service_enquiries")
 }
 
 model Report {

@@ -41,7 +41,8 @@ public listings, and sends them through the same email/outbox pipeline.
 ## API composition
 
 `apps/api/src/app.module.ts` composes the authentication, admin, profile,
-verification and listing modules with database infrastructure. The application
+verification, listing and provider-services modules with database
+infrastructure. The application
 uses:
 
 - The global `/api/v1` prefix.
@@ -109,6 +110,31 @@ moderation. Seller changes and background expiry transitions are audited
 transactionally. `LISTING_LIFETIME_DAYS` defaults to 90 and accepts 60–90 days;
 the worker expiry scan defaults to once per minute.
 
+## Provider services
+
+Providers manage only their own service drafts through
+`/api/v1/provider/services`; create, edit, submit and archive operations are
+audited. Submission requires an active category and service area, plus current
+verified identity. Admins manage categories with global `CONFIGURATION`
+permission and review submissions with scoped `LISTING_MODERATION` permission.
+City-scoped moderation requires every service-area locality to match the
+grant's city; a service spanning cities requires a global moderation grant.
+Public discovery returns only published services with active categories,
+localities, providers and current identity verification. Rejection reasons are
+stored in the service audit record and shown only to the owning provider.
+
+Public service detail uses the existing service UUID because the model has no
+slug. Authenticated customers submit service enquiries with explicit,
+versioned consent to share their profile name when available and verified
+contact details.
+Enquiries, consent timestamps, audit records, provider notifications and outbox
+events are persisted transactionally. Providers can read only their own
+consented leads; contact fields are limited to verified email/phone, reads are
+audited and responses are not cacheable. The
+`20261208140000_service_enquiries` migration adds the consent-bearing
+`ServiceEnquiry` model. Customer-facing discovery/enquiry UI, provider-service
+UI, service photos and customer-facing review screens are deferred.
+
 ## Saved listings
 
 Authenticated users can save, list and remove their own listings through
@@ -137,10 +163,13 @@ Authenticated customers can request up to three future viewing windows within
 requests through `GET /api/v1/viewing-requests/me`. Owners and dealers can list
 requests for their listings and confirm or decline a pending request through
 `GET /api/v1/seller/viewing-requests` and
-`PATCH /api/v1/seller/viewing-requests/:id`. Creation and status changes are
-audited transactionally. Requests are not reservations; no deposits or
-customer contact details are exposed. The existing `ViewingRequest` model and
-its listing, customer and seller relationships are used without a migration.
+`PATCH /api/v1/seller/viewing-requests/:id`. Customers can cancel requested or
+confirmed requests, or mark confirmed requests completed through
+`PATCH /api/v1/viewing-requests/:id/status`. Changes are audited and queue
+minimal email notifications through the transactional outbox. Requests are not
+reservations; no deposits or customer contact details are exposed. The
+existing `ViewingRequest`, `Notification` and `OutboxEvent` models are used
+without a migration.
 
 ## Enquiries and contact reveal
 
@@ -155,7 +184,9 @@ uses the existing `Enquiry` to `Listing` and seller/customer `User`
 relationships; no new table is added. New enquiry email notifications use the
 existing `Notification` and `OutboxEvent` records; the worker requires the
 same `RESEND_API_KEY` and `EMAIL_FROM` configuration as API email delivery.
-Stronger multi-instance abuse controls remain future work.
+PostgreSQL advisory locks enforce a five-per-phone rolling 24-hour limit and
+24-hour duplicate suppression across API instances. CAPTCHA escalation
+remains future work.
 
 ## Privacy requests
 
@@ -188,9 +219,13 @@ scope; other targets require a global moderation grant. Decisions and queue
 reads are audited, and report resolution does not automatically alter its
 target. Visitors and customers can submit duplicate-listing reports through
 `POST /api/v1/listings/:id/duplicate-reports`; the report and audit entry are
-created transactionally. The existing `Report`, `Review` and `Listing`
-relationships are used; no table is added. Review submission remains
-unimplemented.
+created transactionally. Reviews use the existing `Review` model and
+`ServiceEnquiry`/`Enquiry` records for eligibility; no separate review table
+is added. Customers can review `USER`, `LISTING` and `SERVICE` targets only
+after a matching recorded enquiry.
+Database uniqueness enforces one review per customer and target. Submissions
+start pending, while public profile review reads include only approved records
+and calculate their aggregate count and average from that approved set.
 
 ## Duplicate review and appeals
 

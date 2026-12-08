@@ -47,10 +47,10 @@ See the feature requirements for acceptance outcomes:
 
 ### P1 — Follow-on
 
-Service-provider directory, reviews, saved listings/search alerts, approximate
-map discovery, customer reports, and seller-confirmed viewing requests. Details
-are in [Services and growth](./features/services-and-growth.md) and the
-relevant feature documents.
+Service-provider directory, reviews, saved listings/search alerts, customer
+reports, and seller-confirmed viewing requests. Details are in
+[Services and growth](./features/services-and-growth.md) and the relevant
+feature documents.
 
 ### Post-pilot
 

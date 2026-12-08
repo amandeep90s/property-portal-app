@@ -17,10 +17,11 @@ The schema groups records around these areas:
   `ListingAuthorization` represent identity/business verification and
   listing-specific authority evidence.
 - **Catalog and listings:** `Locality`, `PropertyType`,
-  `PropertyTypePurpose`, `Listing`, `PropertyDetails`, listing images,
-  features, duplicate-review candidates and seller appeals.
-- **Customer activity:** enquiries, listing views, saved listings/searches,
-  viewing requests and reviews.
+  `PropertyTypePurpose`, `Listing`, `PropertyDetails`, `ServiceCategory`,
+  `Service`, listing images, features, duplicate-review candidates and seller
+  appeals.
+- **Customer activity:** listing and service enquiries, listing views, saved
+  listings/searches, viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
   audit logs, outbox events and idempotency keys.
 - **Authentication support:** OTP requests, refresh tokens, admin login limits
@@ -49,6 +50,27 @@ owner; deletion is soft deletion. Publication and moderation use explicit
 listing status transitions. Verification and listing-authority review records
 are separate so that identity verification is not conflated with permission
 to advertise a particular property.
+
+Provider services reference their provider account and service category.
+Their service-area locality UUIDs are stored in the `service_area` JSONB value
+and validated against active `Locality` records by the API; no locality
+foreign-key relationship or migration is added. Service publication requires
+current verified identity and admin moderation. Rejection reasons are retained
+in the service's audit record rather than exposed through a separate field.
+
+`ServiceEnquiry` records the customer, service and provider, the consent
+timestamp and notice version, and an optional message. The provider relation
+scopes lead reads; consent must be true, and customer contact values are read
+from the account only when verified. Service-enquiry creation, audit and
+notification/outbox records are committed together.
+
+`Review` uses its context type and ID to identify a user, listing or service
+target. The reviewer/context-type/context-ID unique index enforces one review
+per customer and target; API logic verifies a matching recorded enquiry and
+sets the corresponding nullable listing/service relation. SQL checks enforce
+the rating range, prevent self-reviews and keep the context ID aligned with its
+target relation. Only approved reviews contribute to public profile counts and
+averages.
 
 Duplicate candidates identify the rejected member of the listing pair when
 human review confirms a duplicate. `ListingDuplicateAppeal` links the decision,
