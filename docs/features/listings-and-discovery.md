@@ -91,6 +91,12 @@ Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,
 coordinates, seller contact or evidence before authorization.
 
+The public discovery experience should follow the product's premium,
+approachable visual direction and make filters and sorting usable on mobile.
+Search filters and sorting should be reflected in the URL so a result page can
+be refreshed or shared without losing its criteria. Discovery user-facing
+copy is part of the Punjabi, English and Hindi P0 localization scope.
+
 ## Acceptance outcomes
 
 - Invalid or incomplete submissions remain private drafts and return actionable
