@@ -132,6 +132,20 @@ const publicListingCriteriaFields = {
   localityId: z.uuid().optional(),
   minPrice: z.string().refine(isWholeInrAmount).optional(),
   maxPrice: z.string().refine(isWholeInrAmount).optional(),
+  minAreaSqm: z
+    .string()
+    .refine(
+      (value) =>
+        /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
+    )
+    .optional(),
+  maxAreaSqm: z
+    .string()
+    .refine(
+      (value) =>
+        /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
+    )
+    .optional(),
   bedrooms: z.coerce.number().int().min(0).max(50).optional(),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
 };
@@ -156,11 +170,31 @@ const publicListingPriceRangeIssue = {
 
 export const publicListingCriteriaSchema = z
   .strictObject(publicListingCriteriaFields)
-  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue);
+  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue)
+  .refine(
+    (query) =>
+      query.minAreaSqm === undefined ||
+      query.maxAreaSqm === undefined ||
+      Number(query.minAreaSqm) <= Number(query.maxAreaSqm),
+    {
+      message: "Minimum area must not exceed maximum area",
+      path: ["minAreaSqm"],
+    },
+  );
 
 export const publicListingQuerySchema = z
   .strictObject({ ...pagination, ...publicListingCriteriaFields })
-  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue);
+  .refine(isValidPublicListingPriceRange, publicListingPriceRangeIssue)
+  .refine(
+    (query) =>
+      query.minAreaSqm === undefined ||
+      query.maxAreaSqm === undefined ||
+      Number(query.minAreaSqm) <= Number(query.maxAreaSqm),
+    {
+      message: "Minimum area must not exceed maximum area",
+      path: ["minAreaSqm"],
+    },
+  );
 export const publicListingSlugSchema = z
   .string()
   .trim()

@@ -82,10 +82,9 @@ Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
 migration and worker email configuration. The initial public discovery web
 implementation is in progress:
-search filters and sorting are URL-backed, public listing results are shown
-with loading, empty and error states, and property-type/locality options come
-from the API catalog. The current public listing API does not support area
-range filters, so that acceptance item remains outstanding. Saved-listing,
+normalized area-range, search and sorting filters are URL-backed, public listing
+results are shown with loading, empty and error states, and property-type/locality
+options come from the API catalog. Saved-listing,
 saved-search and contact/enquiry screens remain unimplemented.
 
 ### Public listing and seller pages

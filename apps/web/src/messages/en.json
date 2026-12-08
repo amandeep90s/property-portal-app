@@ -30,6 +30,8 @@
     "anyLocality": "Any locality",
     "minPriceLabel": "Minimum price (INR)",
     "maxPriceLabel": "Maximum price (INR)",
+    "minAreaLabel": "Minimum area (sq m)",
+    "maxAreaLabel": "Maximum area (sq m)",
     "bedroomsLabel": "Bedrooms",
     "sortLabel": "Sort by",
     "sort": {
@@ -44,7 +46,7 @@
     "loading": "Loading...",
     "loadMore": "Load more",
     "empty": "No available listings match these filters.",
-    "invalidFilters": "Check the price range and try again.",
+    "invalidFilters": "Check the price and area ranges and try again.",
     "filterOptionsFailed": "Could not load filter options. Please try again.",
     "requestFailed": "Could not complete the request. Please try again.",
     "retry": "Retry",

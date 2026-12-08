@@ -1,7 +1,11 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { listingLifecycleResponseSchema, publicListingResponseSchema } from "@repo/contracts";
+import {
+  listingLifecycleResponseSchema,
+  publicListingQuerySchema,
+  publicListingResponseSchema,
+} from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
@@ -35,6 +39,37 @@ test("validates the configurable listing lifetime and defaults to 90 days", () =
       "LISTING_LIFETIME_DAYS must be an integer from 60 through 90",
     );
   }
+});
+
+test("validates normalized public listing area ranges", () => {
+  expect(
+    publicListingQuerySchema.safeParse({
+      page: 1,
+      pageSize: 12,
+      minAreaSqm: "50",
+      maxAreaSqm: "120",
+      sort: "newest",
+    }).success,
+  ).toBe(true);
+
+  expect(
+    publicListingQuerySchema.safeParse({
+      page: 1,
+      pageSize: 12,
+      minAreaSqm: "121",
+      maxAreaSqm: "120",
+      sort: "newest",
+    }).success,
+  ).toBe(false);
+
+  expect(
+    publicListingQuerySchema.safeParse({
+      page: 1,
+      pageSize: 12,
+      minAreaSqm: "0",
+      sort: "newest",
+    }).success,
+  ).toBe(false);
 });
 
 test.each([

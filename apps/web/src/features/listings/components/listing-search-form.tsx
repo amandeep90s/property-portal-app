@@ -172,6 +172,30 @@ export function ListingSearchForm({
             </label>
 
             <label className="grid gap-2 text-sm font-medium">
+              {t("minAreaLabel")}
+              <Input
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                value={filters.minAreaSqm}
+                onChange={(event) => onChange("minAreaSqm", event.currentTarget.value)}
+              />
+            </label>
+
+            <label className="grid gap-2 text-sm font-medium">
+              {t("maxAreaLabel")}
+              <Input
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                value={filters.maxAreaSqm}
+                onChange={(event) => onChange("maxAreaSqm", event.currentTarget.value)}
+              />
+            </label>
+
+            <label className="grid gap-2 text-sm font-medium">
               {t("bedroomsLabel")}
               <Input
                 type="number"

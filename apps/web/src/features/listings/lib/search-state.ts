@@ -10,6 +10,8 @@ export const searchParsers = {
   localityId: parseAsString.withDefault(""),
   minPrice: parseAsString.withDefault(""),
   maxPrice: parseAsString.withDefault(""),
+  minAreaSqm: parseAsString.withDefault(""),
+  maxAreaSqm: parseAsString.withDefault(""),
   bedrooms: parseAsString.withDefault(""),
   sort: parseAsString.withDefault("newest"),
 };
@@ -21,6 +23,8 @@ export type SearchFilters = {
   localityId: string;
   minPrice: string;
   maxPrice: string;
+  minAreaSqm: string;
+  maxAreaSqm: string;
   bedrooms: string;
   sort: string;
 };
@@ -32,6 +36,8 @@ export const defaultFilters: SearchFilters = {
   localityId: "",
   minPrice: "",
   maxPrice: "",
+  minAreaSqm: "",
+  maxAreaSqm: "",
   bedrooms: "",
   sort: "newest",
 };
@@ -50,6 +56,8 @@ export function toListingQueryInput(filters: SearchFilters, page: number): Recor
     ...(filters.localityId ? { localityId: filters.localityId } : {}),
     ...(filters.minPrice ? { minPrice: filters.minPrice } : {}),
     ...(filters.maxPrice ? { maxPrice: filters.maxPrice } : {}),
+    ...(filters.minAreaSqm ? { minAreaSqm: filters.minAreaSqm } : {}),
+    ...(filters.maxAreaSqm ? { maxAreaSqm: filters.maxAreaSqm } : {}),
     ...(filters.bedrooms ? { bedrooms: Number(filters.bedrooms) } : {}),
     sort: filters.sort,
   };

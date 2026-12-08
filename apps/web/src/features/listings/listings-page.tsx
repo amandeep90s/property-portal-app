@@ -97,6 +97,8 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
       localityId: filters.localityId,
       minPrice: filters.minPrice,
       maxPrice: filters.maxPrice,
+      minAreaSqm: filters.minAreaSqm,
+      maxAreaSqm: filters.maxAreaSqm,
       bedrooms: filters.bedrooms,
       sort: filters.sort,
     });

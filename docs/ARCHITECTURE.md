@@ -53,6 +53,10 @@ while mounted, without persistent caching or image-optimizer caching.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
+Public and account routes are grouped under `apps/web/src/app/(site)`; future
+role-specific areas should use matching route groups such as `(owner)`,
+`(service-provider)` or `(admin)` rather than placing role logic into shared
+feature folders.
 
 ## API composition
 

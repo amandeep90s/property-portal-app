@@ -690,6 +690,14 @@ export class PrismaListingPublicationRepository {
             },
           }
         : {}),
+      ...(query.minAreaSqm || query.maxAreaSqm
+        ? {
+            areaSqmNormalized: {
+              ...(query.minAreaSqm ? { gte: new Prisma.Decimal(query.minAreaSqm) } : {}),
+              ...(query.maxAreaSqm ? { lte: new Prisma.Decimal(query.maxAreaSqm) } : {}),
+            },
+          }
+        : {}),
     };
     const orderBy: Prisma.ListingOrderByWithRelationInput[] =
       query.sort === "price_asc"
