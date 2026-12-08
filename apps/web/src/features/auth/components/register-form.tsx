@@ -6,10 +6,13 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { registerSchema } from "@repo/contracts";
 import { Button } from "@/components/ui/button";
-import { AuthFormField } from "@/features/auth/components/auth-form-field";
+import { FormInput } from "@/components/form/form-input";
+import { FormPasswordInput } from "@/components/form/form-password-input";
+import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 type RegisterFormValues = {
@@ -27,6 +30,7 @@ export function RegisterForm() {
 
   function submit(values: RegisterFormValues) {
     form.clearErrors();
+    mutation.reset();
     const result = registerSchema.safeParse(values);
     if (!result.success) {
       const emailIssue = getFieldIssue(result.error.issues, "email");
@@ -68,47 +72,41 @@ export function RegisterForm() {
       footer={
         <p>
           {t("footer.haveAccount")}{" "}
-          <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/login">
+          <Link className={authLinkClass} href="/login">
             {t("links.login")}
           </Link>
         </p>
       }
     >
       <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
-        <AuthFormField
-          id="email"
-          label={t("email")}
-          type="email"
-          autoComplete="email"
-          registration={form.register("email", {
-            onChange: () => form.clearErrors("email"),
-          })}
-          error={form.formState.errors.email?.message}
-        />
-        <AuthFormField
-          id="password"
-          label={t("password")}
-          type="password"
-          autoComplete="new-password"
-          registration={form.register("password", {
-            onChange: () => {
-              form.clearErrors("password");
-              form.clearErrors("confirmPassword");
-            },
-          })}
-          error={form.formState.errors.password?.message}
-        />
-        <p className="-mt-2 text-xs text-muted-foreground">{t("passwordHint")}</p>
-        <AuthFormField
-          id="confirm-password"
-          label={t("confirmPassword")}
-          type="password"
-          autoComplete="new-password"
-          registration={form.register("confirmPassword", {
-            onChange: () => form.clearErrors("confirmPassword"),
-          })}
-          error={form.formState.errors.confirmPassword?.message}
-        />
+        <FieldGroup>
+          <FormInput
+            control={form.control}
+            name="email"
+            label={t("email")}
+            requiredIndicator
+            required
+            type="email"
+            autoComplete="email"
+          />
+          <FormPasswordInput
+            control={form.control}
+            name="password"
+            label={t("password")}
+            description={t("passwordHint")}
+            requiredIndicator
+            required
+            autoComplete="new-password"
+          />
+          <FormPasswordInput
+            control={form.control}
+            name="confirmPassword"
+            label={t("confirmPassword")}
+            requiredIndicator
+            required
+            autoComplete="new-password"
+          />
+        </FieldGroup>
         {mutation.isSuccess && (
           <AuthMessage variant="success">
             {t("success.register")}{" "}
@@ -118,7 +116,12 @@ export function RegisterForm() {
           </AuthMessage>
         )}
         {mutation.isError && <AuthMessage variant="error">{t("requestFailed")}</AuthMessage>}
-        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || mutation.isSuccess}>
+        <Button
+          type="submit"
+          size="lg"
+          className={authSubmitButtonClass}
+          disabled={mutation.isPending || mutation.isSuccess}
+        >
           {mutation.isPending ? t("submitting") : t("submit.register")}
         </Button>
       </form>

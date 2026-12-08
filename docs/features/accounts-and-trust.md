@@ -30,10 +30,11 @@ verification. Current implementation status is in the [API documentation](../API
 
 The web app provides customer-facing registration, email verification with a
 resend option, sign-in, forgot-password and reset-password pages. These pages
-use the shared auth contracts and API client. Registration and password-reset
-requests show non-enumerating confirmations; session credentials remain in
-HTTP-only cookies and are not stored in browser state. Administrator MFA login
-uses its separate API flow and is not part of these pages.
+use shared React Hook Form controls, auth contracts and the API client.
+Registration and password-reset requests show non-enumerating confirmations;
+session credentials remain in HTTP-only cookies and are not stored in browser
+state. Administrator MFA login uses its separate API flow and is not part of
+these pages.
 
 ## Seller onboarding
 

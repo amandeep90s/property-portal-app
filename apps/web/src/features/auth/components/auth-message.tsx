@@ -6,9 +6,9 @@ type AuthMessageProps = {
 };
 
 const messageStyles = {
-  error: "border-destructive/30 bg-destructive/5 text-destructive",
-  success: "border-primary/20 bg-primary/5 text-foreground",
-  info: "border-border bg-muted/50 text-muted-foreground",
+  error: "border-[#efc5bb] bg-[#fff4f1] text-[#9f3825]",
+  success: "border-[#cfe4d3] bg-[#f3faf4] text-[#315d3b]",
+  info: "border-[#eaded3] bg-[#fbf6f1] text-[#76645a]",
 };
 
 export function AuthMessage({ children, variant = "info" }: AuthMessageProps) {

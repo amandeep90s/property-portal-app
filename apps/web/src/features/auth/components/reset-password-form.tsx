@@ -7,10 +7,12 @@ import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { resetPasswordSchema, tokenSchema } from "@repo/contracts";
 import { Button } from "@/components/ui/button";
-import { AuthFormField } from "@/features/auth/components/auth-form-field";
+import { FormPasswordInput } from "@/components/form/form-password-input";
+import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
 import { getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 type ResetFormValues = { password: string; confirmPassword: string };
@@ -25,6 +27,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
 
   function submit(values: ResetFormValues) {
     form.clearErrors();
+    mutation.reset();
     const result = resetPasswordSchema.safeParse({
       token: parsedToken.success ? parsedToken.data.token : "",
       password: values.password,
@@ -65,7 +68,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       title={t("title.reset")}
       description={t("description.reset")}
       footer={
-        <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/login">
+        <Link className={authLinkClass} href="/login">
           {t("links.login")}
         </Link>
       }
@@ -74,33 +77,33 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         <AuthMessage variant="error">{t("errors.invalidToken")}</AuthMessage>
       ) : (
         <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
-          <AuthFormField
-            id="password"
-            label={t("password")}
-            type="password"
-            autoComplete="new-password"
-            registration={form.register("password", {
-              onChange: () => {
-                form.clearErrors("password");
-                form.clearErrors("confirmPassword");
-              },
-            })}
-            error={form.formState.errors.password?.message}
-          />
-          <p className="-mt-2 text-xs text-muted-foreground">{t("passwordHint")}</p>
-          <AuthFormField
-            id="confirm-password"
-            label={t("confirmPassword")}
-            type="password"
-            autoComplete="new-password"
-            registration={form.register("confirmPassword", {
-              onChange: () => form.clearErrors("confirmPassword"),
-            })}
-            error={form.formState.errors.confirmPassword?.message}
-          />
+          <FieldGroup>
+            <FormPasswordInput
+              control={form.control}
+              name="password"
+              label={t("password")}
+              description={t("passwordHint")}
+              requiredIndicator
+              required
+              autoComplete="new-password"
+            />
+            <FormPasswordInput
+              control={form.control}
+              name="confirmPassword"
+              label={t("confirmPassword")}
+              requiredIndicator
+              required
+              autoComplete="new-password"
+            />
+          </FieldGroup>
           {mutation.isSuccess && <AuthMessage variant="success">{t("success.reset")}</AuthMessage>}
           {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-          <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || mutation.isSuccess}>
+          <Button
+            type="submit"
+            size="lg"
+            className={authSubmitButtonClass}
+            disabled={mutation.isPending || mutation.isSuccess}
+          >
             {mutation.isPending ? t("submitting") : t("submit.reset")}
           </Button>
         </form>

@@ -7,10 +7,12 @@ import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { emailSchemaBody, tokenSchema } from "@repo/contracts";
 import { Button } from "@/components/ui/button";
-import { AuthFormField } from "@/features/auth/components/auth-form-field";
+import { FormInput } from "@/components/form/form-input";
+import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue } from "@/features/auth/lib/validation";
 
 type EmailFormValues = { email: string };
@@ -25,6 +27,8 @@ export function VerifyEmailForm({ token }: { token?: string }) {
   const parsedToken = tokenSchema.safeParse({ token });
 
   function resend(values: EmailFormValues) {
+    form.clearErrors();
+    resendMutation.reset();
     const result = emailSchemaBody.safeParse(values);
     if (!result.success) {
       const emailIssue = getFieldIssue(result.error.issues, "email");
@@ -37,7 +41,6 @@ export function VerifyEmailForm({ token }: { token?: string }) {
       return;
     }
 
-    form.clearErrors();
     resendMutation.mutate(result.data);
   }
 
@@ -53,7 +56,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
       title={t("title.verify")}
       description={t("description.verify")}
       footer={
-        <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/login">
+        <Link className={authLinkClass} href="/login">
           {t("links.login")}
         </Link>
       }
@@ -65,7 +68,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
             <Button
               type="button"
               size="lg"
-              className="w-full"
+              className={authSubmitButtonClass}
               disabled={verifyMutation.isPending || verifyMutation.isSuccess}
               onClick={() => verifyMutation.mutate(parsedToken.data)}
             >
@@ -78,19 +81,25 @@ export function VerifyEmailForm({ token }: { token?: string }) {
         <div className="border-t border-border pt-4">
           <p className="mb-3 text-sm text-muted-foreground">{t("resendDescription")}</p>
           <form noValidate onSubmit={form.handleSubmit(resend)} className="space-y-4">
-            <AuthFormField
-              id="email"
-              label={t("email")}
-              type="email"
-              autoComplete="email"
-              registration={form.register("email", {
-                onChange: () => form.clearErrors("email"),
-              })}
-              error={form.formState.errors.email?.message}
-            />
+            <FieldGroup>
+              <FormInput
+                control={form.control}
+                name="email"
+                label={t("email")}
+                requiredIndicator
+                required
+                type="email"
+                autoComplete="email"
+              />
+            </FieldGroup>
             {resendMutation.isSuccess && <AuthMessage variant="success">{t("success.resendVerification")}</AuthMessage>}
             {resendMutation.isError && <AuthMessage variant="error">{t("requestFailed")}</AuthMessage>}
-            <Button type="submit" variant="outline" className="w-full" disabled={resendMutation.isPending}>
+            <Button
+              type="submit"
+              variant="outline"
+              className="w-full border-[#e7d4c8] text-[#744739] hover:bg-[#fbf1e9]"
+              disabled={resendMutation.isPending}
+            >
               {resendMutation.isPending ? t("submitting") : t("submit.resendVerification")}
             </Button>
           </form>

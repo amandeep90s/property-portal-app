@@ -8,10 +8,13 @@ import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { loginSchema, type LoginInput } from "@repo/contracts";
 import { Button } from "@/components/ui/button";
-import { AuthFormField } from "@/features/auth/components/auth-form-field";
+import { FormInput } from "@/components/form/form-input";
+import { FormPasswordInput } from "@/components/form/form-password-input";
+import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authLinkClass, authSubmitButtonClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 export function LoginForm() {
@@ -29,6 +32,8 @@ export function LoginForm() {
   });
 
   function submit(values: LoginInput) {
+    form.clearErrors();
+    mutation.reset();
     const result = loginSchema.safeParse(values);
     if (!result.success) {
       const emailIssue = getFieldIssue(result.error.issues, "email");
@@ -57,7 +62,6 @@ export function LoginForm() {
       return;
     }
 
-    form.clearErrors();
     mutation.mutate(result.data);
   }
 
@@ -75,47 +79,39 @@ export function LoginForm() {
       footer={
         <p>
           {t("footer.newHere")}{" "}
-          <Link className="font-medium text-foreground underline-offset-4 hover:underline" href="/register">
+          <Link className={authLinkClass} href="/register">
             {t("links.register")}
           </Link>
         </p>
       }
     >
       <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
-        <AuthFormField
-          id="email"
-          label={t("email")}
-          type="email"
-          autoComplete="email"
-          registration={form.register("email", {
-            onChange: () => form.clearErrors("email"),
-          })}
-          error={form.formState.errors.email?.message}
-        />
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="password" className="text-sm font-medium">
-              {t("password")}
-            </label>
-            <Link
-              href="/forgot-password"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {t("links.forgot")}
-            </Link>
-          </div>
-          <AuthFormField
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            registration={form.register("password", {
-              onChange: () => form.clearErrors("password"),
-            })}
-            error={form.formState.errors.password?.message}
+        <FieldGroup>
+          <FormInput
+            control={form.control}
+            name="email"
+            label={t("email")}
+            requiredIndicator
+            required
+            autoComplete="email"
+            type="email"
           />
-        </div>
+          <FormPasswordInput
+            control={form.control}
+            name="password"
+            label={t("password")}
+            requiredIndicator
+            required
+            autoComplete="current-password"
+            labelAction={
+              <Link href="/forgot-password" className={authLinkClass}>
+                {t("links.forgot")}
+              </Link>
+            }
+          />
+        </FieldGroup>
         {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
+        <Button type="submit" size="lg" className={authSubmitButtonClass} disabled={mutation.isPending}>
           {mutation.isPending ? t("submitting") : t("submit.login")}
         </Button>
       </form>
