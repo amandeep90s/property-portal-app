@@ -56,6 +56,12 @@ Requests use feature-owned server actions and the server-only API client;
 the query cache is scoped to the signed-in user and cleared on sign-out.
 Runtime, authenticated and responsive browser validation remain outstanding.
 
+The shared public and protected footers link to `/privacy-policy` and
+`/terms-and-conditions`. These localized pages are explicitly marked as
+placeholders and do not describe final platform practices or terms. Publish
+approved policy content only after the documented legal and privacy review;
+the placeholders do not satisfy the real-data or public-launch release gate.
+
 Enquiry abuse controls now include a five-per-phone rolling 24-hour limit and
 24-hour suppression of repeated enquiries for the same listing and phone.
 Suppressed repeats reuse the prior response without creating another lead or

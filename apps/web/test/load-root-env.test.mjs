@@ -10,10 +10,7 @@ let fixtureDir;
 
 before(async () => {
   fixtureDir = await mkdtemp(join(tmpdir(), "web-root-env-test-"));
-  await writeFile(
-    join(fixtureDir, ".env"),
-    "WEB_TEST_ROOT_ONLY=root\nWEB_TEST_OVERRIDE=root\n",
-  );
+  await writeFile(join(fixtureDir, ".env"), "WEB_TEST_ROOT_ONLY=root\nWEB_TEST_OVERRIDE=root\n");
   await mkdir(join(fixtureDir, "apps", "web"), { recursive: true });
   await copyFile(
     new URL("../load-root-env.mjs", import.meta.url),

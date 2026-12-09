@@ -29,7 +29,7 @@ export function LoginForm() {
     onSuccess: (session) => {
       form.reset();
       queryClient.setQueryData(["auth-session"], session);
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
     },
   });

@@ -90,6 +90,11 @@ use the shared contracts, server-only API client and account-owned server
 actions. The account page uses a consistent form-led layout with shared
 semantic theme tokens. User-facing account content is localized in English,
 Punjabi and Hindi. Authenticated browser validation remains outstanding.
+Account and seller routes are grouped under `(protected)` and share a
+responsive shadcn sidebar with direct links to implemented workspace pages.
+The dashboard is the post-login landing page and links to real workflows
+without inventing listing or activity counts. API authorization remains
+authoritative for each operation.
 
 ## Seller onboarding
 

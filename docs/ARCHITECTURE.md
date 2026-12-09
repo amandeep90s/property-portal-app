@@ -77,6 +77,17 @@ Public and account routes are grouped under `apps/web/src/app/(site)`; future
 role-specific areas should use matching route groups such as `(owner)`,
 `(service-provider)` or `(admin)` rather than placing role logic into shared
 feature folders.
+Signed-in account and seller pages use the separate
+`apps/web/src/app/(protected)` route group. It provides the shared shadcn
+sidebar shell, active route navigation and compact workspace header; public
+marketplace and authentication routes remain under `(site)`. Login returns to
+`/dashboard`, which links to implemented account and seller workflows without
+displaying sample marketplace metrics or records. Route UI remains a
+convenience; the API continues to enforce session and capability permissions.
+Both route groups render the shared localized site footer. Its Privacy Policy
+and Terms and Conditions links lead to public placeholder pages; approved
+policy content remains subject to legal and privacy review before public launch
+with personal data.
 The account feature owns `/account`, profile actions and capability selection.
 It validates mutations with shared profile contracts and calls the profile API
 through the server-only client; the browser never sends profile requests to the
