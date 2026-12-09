@@ -5,7 +5,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQueryStates } from "nuqs";
-import { MapPin } from "lucide-react";
+import { Bookmark, MapPin, Search } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
@@ -120,21 +120,37 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <section className="mb-8 flex flex-col gap-6 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl space-y-4">
+          <div className="flex-1 space-y-4">
             <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
             <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
             <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
           </div>
-          <div className="flex flex-col gap-4 lg:items-end">
+          <div className="flex flex-1 flex-col gap-4 lg:items-end">
             <div className="inline-flex w-fit items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground">
               <MapPin className="size-4" aria-hidden="true" />
               <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href="/saved-listings" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Link
+                href="/saved-listings"
+                className={buttonVariants({
+                  variant: "link",
+                  size: "sm",
+                  className: "h-auto min-h-9 px-1 font-semibold underline decoration-primary/50 underline-offset-4",
+                })}
+              >
+                <Bookmark aria-hidden="true" />
                 {t("savedListingsLink")}
               </Link>
-              <Link href="/saved-searches" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Link
+                href="/saved-searches"
+                className={buttonVariants({
+                  variant: "link",
+                  size: "sm",
+                  className: "h-auto min-h-9 px-1 font-semibold underline decoration-primary/50 underline-offset-4",
+                })}
+              >
+                <Search aria-hidden="true" />
                 {t("savedSearchesLink")}
               </Link>
               <Link href={savedSearchHref} className={buttonVariants({ size: "sm" })}>

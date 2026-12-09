@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, Building2, Check, Store } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Building2, Check, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { ProfileResponse } from "@repo/contracts";
@@ -100,8 +100,16 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
           })}
         </div>
         {profile?.capabilities.some((capability) => capability === "OWNER" || capability === "DEALER") && (
-          <Link href="/seller/onboarding" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+          <Link
+            href="/seller/onboarding"
+            className={buttonVariants({
+              variant: "link",
+              className:
+                "h-auto min-h-10 w-full justify-between rounded-md border border-primary/30 bg-primary/5 px-3 py-2 font-semibold underline decoration-primary/50 underline-offset-4",
+            })}
+          >
             {onboardingT("sellerOnboarding")}
+            <ArrowRight aria-hidden="true" />
           </Link>
         )}
         <p className="text-xs leading-5 text-muted-foreground">{t("capabilityNote")}</p>
