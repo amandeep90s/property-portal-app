@@ -13,7 +13,8 @@ freshness. Current API behavior is documented in
 - **LST-03 — Location:** Support Punjab cities and localities, with
   Pathankot as the default search. Use product-managed location data and
   aliases; do not expose exact private addresses or coordinates publicly.
-  Complete Punjab catalog coverage is not yet established and must not be
+  The development seed includes 39 active Pathankot localities; this does not
+  establish complete district or Punjab catalog coverage, which must not be
   represented as launch-ready. District-level browsing is excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
@@ -91,13 +92,23 @@ rows because the public summary does not include photos; the UI does not
 substitute fabricated imagery.
 
 WEB-05 now includes authenticated saved-listing and saved-search screens. Public
-search results expose a save action; customers can review and remove saved
-listings, and create, edit or delete searches with alerts off by default.
+search results expose a save action below the price and property features;
+customers can review and remove saved listings, and create, edit or delete
+searches with alerts off by default.
 Discovery URL filters seed the saved-search form so shared criteria are
 preserved. Daily and weekly digest preferences are available only as opt-in
 settings; delivery still requires the saved-search migration and worker email
 configuration. The developer reported saved searches working in browser testing
 on a separate machine; broader WEB-05 validation remains outstanding.
+
+Viewing requests are available from the public listing detail page to signed-in
+customers. The form accepts up to three future time windows within the next 30
+days. Customers can review requests at `/viewing-requests`, cancel a requested
+or confirmed request, and mark a confirmed viewing complete. Sellers can
+review and confirm or decline their own pending requests at
+`/seller/viewing-requests`. The UI does not treat requests as reservations,
+collect deposits, or expose customer contact details. Responsive and
+runtime/browser validation remain outstanding.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and
@@ -158,8 +169,20 @@ cover image; signed image URLs are refreshed while the editor is open.
 Exact addresses remain in the private draft API and are not rendered on public
 pages. Listing-authority evidence upload is intentionally unavailable in the
 web UI while real evidence processing remains gated by privacy, legal and
-operational safeguards. Listing submission and lifecycle actions are separate
-WEB-09 work. Browser and configured-storage validation remain outstanding.
+operational safeguards. Browser and configured-storage validation remain
+outstanding.
+
+### Seller listing lifecycle (WEB-09)
+
+The seller workspace lists the authenticated seller's non-deleted listings
+across draft, moderation, published, paused, closed and expired states. It
+supports draft submission, published-listing pause and availability
+confirmation, purpose-appropriate closure, expired-listing renewal, and
+duplicate-decision appeals when the API exposes an eligible candidate. Renewal
+returns the listing to a private draft for review and resubmission; it never
+publishes directly. Publication remains moderator-controlled. Submission
+requirements are shown before sellers start the action. All browser calls use
+seller-listing server actions and the server-only API client.
 
 Discovery defaults to Pathankot; clearing the city searches Punjab rather than
 all states. A city entered by the user can load its configured locality

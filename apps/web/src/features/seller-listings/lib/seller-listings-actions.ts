@@ -1,14 +1,17 @@
 "use server";
 
 import {
+  duplicateAppealCreateSchema,
   listingDraftIdSchema,
-  listingDraftListQuerySchema,
   listingImageParamsSchema,
   localityQuerySchema,
   propertyTypeQuerySchema,
+  sellerListingLifecycleActionSchema,
+  sellerListingListQuerySchema,
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
 import {
+  createSellerListingDuplicateAppeal,
   createSellerDraft,
   deleteSellerDraft,
   deleteSellerDraftImage,
@@ -16,14 +19,36 @@ import {
   getPropertyTypes,
   getSellerDraft,
   getSellerDraftImages,
-  listSellerDrafts,
+  listSellerListings,
   selectSellerDraftCover,
+  submitSellerListing,
+  updateSellerListingLifecycle,
   updateSellerDraft,
   uploadSellerDraftImage,
 } from "./server-seller-listings-api";
 
-export async function listSellerDraftsAction(input: unknown) {
-  return runApiAction(() => listSellerDrafts(listingDraftListQuerySchema.parse(input)));
+export async function listSellerListingsAction(input: unknown) {
+  return runApiAction(() => listSellerListings(sellerListingListQuerySchema.parse(input)));
+}
+
+export async function submitSellerListingAction(input: unknown) {
+  return runApiAction(() => submitSellerListing(listingDraftIdSchema.parse({ id: input }).id));
+}
+
+export async function updateSellerListingLifecycleAction(id: unknown, action: unknown) {
+  return runApiAction(() => {
+    const parsedId = listingDraftIdSchema.parse({ id }).id;
+    const parsedAction = sellerListingLifecycleActionSchema.parse(action);
+    return updateSellerListingLifecycle(parsedId, parsedAction);
+  });
+}
+
+export async function createSellerListingDuplicateAppealAction(id: unknown, input: unknown) {
+  return runApiAction(() => {
+    const parsedId = listingDraftIdSchema.parse({ id }).id;
+    const parsedInput = duplicateAppealCreateSchema.parse(input);
+    return createSellerListingDuplicateAppeal(parsedId, parsedInput);
+  });
 }
 
 export async function getSellerDraftAction(input: unknown) {

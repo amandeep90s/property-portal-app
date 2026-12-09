@@ -150,7 +150,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
       return sellerListingsApi.createDraft(input);
     },
     onSuccess: async (savedDraft) => {
-      await queryClient.invalidateQueries({ queryKey: ["seller-listing-drafts"] });
+      await queryClient.invalidateQueries({ queryKey: ["seller-listings"] });
       await queryClient.setQueryData(["seller-listing-draft", savedDraft.id], savedDraft);
       if (!draft) router.replace(`/seller/listings/${encodeURIComponent(savedDraft.id)}`);
     },

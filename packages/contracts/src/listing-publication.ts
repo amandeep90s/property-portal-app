@@ -13,6 +13,19 @@ const listingStatusSchema = z.enum([
   "PUBLISHED",
   "REJECTED",
 ]);
+const sellerListingStatusSchema = z.enum([
+  "DRAFT",
+  "PENDING_REVIEW",
+  "UNDER_REVIEW",
+  "PUBLISHED",
+  "REJECTED",
+  "PAUSED",
+  "SOLD",
+  "RENTED",
+  "LEASED",
+  "EXPIRED",
+  "ARCHIVED",
+]);
 
 export const submitListingResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -34,6 +47,47 @@ export const listingLifecycleResponseSchema = z.strictObject({
   expiresAt: z.iso.datetime().nullable(),
   lastConfirmedAvailableAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime(),
+});
+
+export const sellerListingListQuerySchema = z.strictObject(pagination);
+export const sellerListingLifecycleActionSchema = z.enum([
+  "pause",
+  "confirm-availability",
+  "mark-sold",
+  "mark-rented",
+  "mark-leased",
+  "renew",
+]);
+export const sellerListingSummarySchema = z.strictObject({
+  id: z.uuid(),
+  slug: z.string(),
+  title: z.string(),
+  purpose: purposeSchema,
+  status: sellerListingStatusSchema,
+  cityName: z.string(),
+  locality: z.string().nullable(),
+  price: z.string().nullable(),
+  priceType: z.enum([
+    "TOTAL",
+    "MONTHLY",
+    "YEARLY",
+    "PER_UNIT",
+    "PER_BED_MONTH",
+    "PER_ROOM_MONTH",
+  ]),
+  publishedAt: z.iso.datetime().nullable(),
+  expiresAt: z.iso.datetime().nullable(),
+  lastConfirmedAvailableAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+  moderationReason: z.string().max(500).nullable(),
+  duplicateCandidateId: z.uuid().nullable(),
+  duplicateAppealStatus: z.enum(["PENDING", "UPHELD", "OVERTURNED"]).nullable(),
+});
+export const sellerListingListResponseSchema = z.strictObject({
+  items: z.array(sellerListingSummarySchema),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
 });
 
 export const adminListingIdSchema = z.strictObject({ id: z.uuid() });
@@ -262,6 +316,16 @@ export const publicListingResponseSchema = publicListingSummarySchema.extend({
 export type SubmitListingResponse = z.infer<typeof submitListingResponseSchema>;
 export type ListingLifecycleResponse = z.infer<
   typeof listingLifecycleResponseSchema
+>;
+export type SellerListingListQuery = z.infer<
+  typeof sellerListingListQuerySchema
+>;
+export type SellerListingLifecycleAction = z.infer<
+  typeof sellerListingLifecycleActionSchema
+>;
+export type SellerListingSummary = z.infer<typeof sellerListingSummarySchema>;
+export type SellerListingListResponse = z.infer<
+  typeof sellerListingListResponseSchema
 >;
 export type AdminListingId = z.infer<typeof adminListingIdSchema>;
 export type AdminListingQueueQuery = z.infer<

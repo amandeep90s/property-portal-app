@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@repo/db";
-import type { AdminListingQueueQuery, PublicListingQuery } from "@repo/contracts";
+import type { AdminListingQueueQuery, PublicListingQuery, SellerListingListQuery } from "@repo/contracts";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -62,6 +62,36 @@ export interface SellerListingLifecycleRow {
   updatedAt: Date;
 }
 
+export interface SellerListingRow {
+  id: string;
+  slug: string;
+  title: string;
+  purpose: "SALE" | "RENT" | "LEASE" | "PG";
+  status:
+    | "DRAFT"
+    | "PENDING_REVIEW"
+    | "UNDER_REVIEW"
+    | "PUBLISHED"
+    | "REJECTED"
+    | "PAUSED"
+    | "SOLD"
+    | "RENTED"
+    | "LEASED"
+    | "EXPIRED"
+    | "ARCHIVED";
+  cityName: string;
+  locality: string | null;
+  price: bigint | null;
+  priceType: "TOTAL" | "MONTHLY" | "YEARLY" | "PER_UNIT" | "PER_BED_MONTH" | "PER_ROOM_MONTH";
+  publishedAt: Date | null;
+  expiresAt: Date | null;
+  lastConfirmedAvailableAt: Date | null;
+  updatedAt: Date;
+  moderationReason: string | null;
+  duplicateCandidateId: string | null;
+  duplicateAppealStatus: "PENDING" | "UPHELD" | "OVERTURNED" | null;
+}
+
 type SellerListingLifecycleAction =
   "renew" | "mark-sold" | "mark-rented" | "mark-leased" | "pause" | "confirm-availability";
 
@@ -108,6 +138,105 @@ export function publicListingWhere(now: Date): Prisma.ListingWhereInput {
 @Injectable()
 export class PrismaListingPublicationRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async listSellerListings(userId: string, query: SellerListingListQuery): Promise<SellerListingRow[]> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const users = await transaction.$queryRaw<{ status: string; emailVerifiedAt: Date | null }[]>`
+        SELECT "status", "email_verified_at" AS "emailVerifiedAt"
+        FROM "users" WHERE "id" = ${userId}::uuid FOR SHARE
+      `;
+      if (!users[0] || users[0].status !== "ACTIVE" || !users[0].emailVerifiedAt) {
+        throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
+      }
+      const roles = await transaction.$queryRaw<{ role: string }[]>`
+        SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
+      `;
+      if (
+        roles.some((item) => item.role === "ADMIN") ||
+        !roles.some((item) => item.role === "OWNER" || item.role === "DEALER")
+      ) {
+        throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
+      }
+
+      const listings = await transaction.listing.findMany({
+        where: { sellerUserId: userId, deletedAt: null },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          purpose: true,
+          status: true,
+          cityName: true,
+          locality: { select: { name: true } },
+          price: true,
+          priceType: true,
+          publishedAt: true,
+          expiresAt: true,
+          lastConfirmedAvailableAt: true,
+          updatedAt: true,
+        },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize + 1,
+      });
+      const listingIds = listings.slice(0, query.pageSize).map((listing) => listing.id);
+      if (listingIds.length === 0) return [];
+
+      const rejectedAudits = await transaction.auditLog.findMany({
+        where: {
+          entityType: "LISTING",
+          entityId: { in: listingIds },
+          action: "ADMIN_LISTING_REJECTED",
+        },
+        select: { entityId: true, metadata: true },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      });
+      const auditReasons = new Map<string, string>();
+      for (const audit of rejectedAudits) {
+        if (audit.entityId && !auditReasons.has(audit.entityId)) {
+          const metadata = audit.metadata;
+          if (metadata !== null && typeof metadata === "object" && !Array.isArray(metadata)) {
+            const reason = metadata.reason;
+            if (typeof reason === "string") auditReasons.set(audit.entityId, reason);
+          }
+        }
+      }
+
+      const duplicateDecisions = await transaction.$queryRaw<
+        {
+          candidateId: string;
+          listingId: string;
+          reason: string | null;
+          appealStatus: "PENDING" | "UPHELD" | "OVERTURNED" | null;
+        }[]
+      >(Prisma.sql`
+        SELECT candidate."id" AS "candidateId", candidate."rejected_listing_id" AS "listingId",
+          candidate."review_reason" AS "reason", appeal."status" AS "appealStatus"
+        FROM "listing_duplicate_candidates" AS candidate
+        LEFT JOIN LATERAL (
+          SELECT "status" FROM "listing_duplicate_appeals"
+          WHERE "candidate_id" = candidate."id"
+          ORDER BY "created_at" DESC, "id" DESC
+          LIMIT 1
+        ) AS appeal ON TRUE
+        WHERE candidate."rejected_listing_id" IN (${Prisma.join(listingIds.map((id) => Prisma.sql`${id}::uuid`))})
+          AND candidate."review_status" = 'DUPLICATE'
+        ORDER BY candidate."reviewed_at" DESC NULLS LAST, candidate."id" DESC
+      `);
+      const duplicateByListing = new Map(duplicateDecisions.map((decision) => [decision.listingId, decision]));
+
+      return listings.map((listing) => {
+        const duplicate = duplicateByListing.get(listing.id);
+        return {
+          ...listing,
+          locality: listing.locality?.name ?? null,
+          moderationReason: duplicate?.reason ?? auditReasons.get(listing.id) ?? null,
+          duplicateCandidateId: duplicate?.candidateId ?? null,
+          duplicateAppealStatus: duplicate?.appealStatus ?? null,
+        };
+      });
+    });
+  }
 
   async submit(userId: string, id: string) {
     return this.prisma.client.$transaction(async (transaction) => {

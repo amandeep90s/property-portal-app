@@ -1,26 +1,69 @@
 import "server-only";
 
 import {
+  duplicateAppealCreateSchema,
+  duplicateAppealResponseSchema,
   listingDraftIdSchema,
   listingDraftInputSchema,
-  listingDraftListQuerySchema,
-  listingDraftListResponseSchema,
   listingDraftPatchSchema,
   listingDraftResponseSchema,
+  listingLifecycleResponseSchema,
   listingImageListResponseSchema,
   listingImageParamsSchema,
   listingImageUploadResponseSchema,
-  type ListingDraftListQuery,
+  sellerListingLifecycleActionSchema,
+  sellerListingListQuerySchema,
+  sellerListingListResponseSchema,
+  submitListingResponseSchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 import { getLocalities, getPropertyTypes } from "@/features/listings/lib/server-listing-api";
 import { toQueryString } from "@/features/listings/lib/to-query-string";
 
-export async function listSellerDrafts(query: ListingDraftListQuery) {
-  const parsedQuery = listingDraftListQuerySchema.parse(query);
-  return apiClient.request(`listings/drafts?${toQueryString(parsedQuery)}`, listingDraftListResponseSchema, {
+export async function listSellerListings(query: unknown) {
+  const parsedQuery = sellerListingListQuerySchema.parse(query);
+  return apiClient.request(`listings/seller/mine?${toQueryString(parsedQuery)}`, sellerListingListResponseSchema, {
     cache: "no-store",
   });
+}
+
+export async function submitSellerListing(id: unknown) {
+  const { id: parsedId } = listingDraftIdSchema.parse({ id });
+  return apiClient.request(`listings/drafts/${encodeURIComponent(parsedId)}/submit`, submitListingResponseSchema, {
+    method: "POST",
+  });
+}
+
+export async function updateSellerListingLifecycle(id: unknown, action: unknown) {
+  const { id: parsedId } = listingDraftIdSchema.parse({ id });
+  const parsedAction = sellerListingLifecycleActionSchema.parse(action);
+  const paths = {
+    pause: "pause",
+    "confirm-availability": "confirm-availability",
+    "mark-sold": "mark-sold",
+    "mark-rented": "mark-rented",
+    "mark-leased": "mark-leased",
+    renew: "renew",
+  } satisfies Record<typeof parsedAction, string>;
+  return apiClient.request(
+    `listings/${encodeURIComponent(parsedId)}/${paths[parsedAction]}`,
+    listingLifecycleResponseSchema,
+    { method: "POST" },
+  );
+}
+
+export async function createSellerListingDuplicateAppeal(id: unknown, input: unknown) {
+  const { id: parsedId } = listingDraftIdSchema.parse({ id });
+  const parsedInput = duplicateAppealCreateSchema.parse(input);
+  return apiClient.request(
+    `listings/${encodeURIComponent(parsedId)}/duplicate-appeals`,
+    duplicateAppealResponseSchema,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsedInput),
+    },
+  );
 }
 
 export async function getSellerDraft(id: unknown) {

@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
-import { ArrowDownUp, House, MapPin, TriangleAlert } from "lucide-react";
-import type { PublicListingListResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { validSort } from "../lib/search-state";
+import type { PublicListingListResponse } from "@repo/contracts";
+import { ArrowDownUp, House, MapPin, TriangleAlert } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { formatListingPrice } from "../lib/format-price";
+import { validSort } from "../lib/search-state";
 import { SavedListingControl } from "./saved-listing-control";
 
 type ListingResult = PublicListingListResponse["items"][number];
@@ -142,20 +142,21 @@ function ListingCard({
   const t = useTranslations("Listings");
 
   return (
-    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors hover:border-primary/50 hover:bg-card">
-      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
-        <Link
-          href={`/listings/${encodeURIComponent(listing.slug)}`}
-          aria-labelledby={`listing-${listing.id}-title`}
-          className="flex min-w-0 flex-1 flex-col gap-5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:flex-row sm:items-center sm:justify-between"
-        >
+    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none">
+      <CardContent className="flex flex-col gap-2 p-5 sm:px-6">
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
               <span className="text-sm text-muted-foreground">{listing.propertyType}</span>
             </div>
-            <h3 id={`listing-${listing.id}-title`} className="text-lg leading-snug font-semibold tracking-tight">
-              {listing.title}
+            <h3 className="text-lg leading-snug font-semibold tracking-tight">
+              <Link
+                href={`/listings/${encodeURIComponent(listing.slug)}`}
+                className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                {listing.title}
+              </Link>
             </h3>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin className="size-4 shrink-0" aria-hidden="true" />
@@ -178,8 +179,16 @@ function ListingCard({
               )}
             </div>
           </div>
-        </Link>
-        <SavedListingControl listingId={listing.id} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 sm:justify-end">
+          <SavedListingControl listingId={listing.id} />
+          <Link
+            href={`/listings/${encodeURIComponent(listing.slug)}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {t("viewListing")}
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

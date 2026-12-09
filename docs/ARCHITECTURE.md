@@ -154,7 +154,10 @@ synthetic-only workflow.
 The seller workspace supports private draft-photo upload, listing and cover
 selection through the same authenticated API boundary. Authority evidence
 uploads remain unavailable in the web UI while real-document safeguards are
-gated.
+gated. It also lists seller-owned listing lifecycle states and uses
+feature-owned server actions for submission, availability confirmation,
+pause/close, expired renewal and eligible duplicate appeals. Renewal returns a
+listing to draft; publication remains moderator-controlled.
 
 ## Listing lifecycle
 
@@ -226,6 +229,9 @@ minimal email notifications through the transactional outbox. Requests are not
 reservations; no deposits or customer contact details are exposed. The
 existing `ViewingRequest`, `Notification` and `OutboxEvent` models are used
 without a migration.
+The Web app lets customers create and track requests from listing details and
+lets sellers confirm or decline their own pending requests through
+feature-owned server actions.
 
 ## Enquiries and contact reveal
 
@@ -240,6 +246,8 @@ uses the existing `Enquiry` to `Listing` and seller/customer `User`
 relationships; no new table is added. New enquiry email notifications use the
 existing `Notification` and `OutboxEvent` records; the worker requires the
 same `RESEND_API_KEY` and `EMAIL_FROM` configuration as API email delivery.
+The Web seller workspace exposes the authenticated seller's enquiries and
+response-status controls through feature-owned server actions.
 PostgreSQL advisory locks enforce a five-per-phone rolling 24-hour limit and
 24-hour duplicate suppression across API instances. CAPTCHA escalation
 remains future work.

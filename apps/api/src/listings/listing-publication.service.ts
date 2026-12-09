@@ -5,6 +5,8 @@ import type {
   AdminListingReviewResponse,
   AdminListingQueueQuery,
   AdminListingQueueResponse,
+  SellerListingListQuery,
+  SellerListingListResponse,
   ListingLifecycleResponse,
   PublicListingListResponse,
   PublicListingQuery,
@@ -68,6 +70,33 @@ export class ListingPublicationService {
       id: row.id,
       status: "PENDING_REVIEW",
       submittedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  async listSellerListings(userId: string, query: SellerListingListQuery): Promise<SellerListingListResponse> {
+    const rows = await this.repository.listSellerListings(userId, query);
+    return {
+      items: rows.slice(0, query.pageSize).map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        purpose: row.purpose,
+        status: row.status,
+        cityName: row.cityName,
+        locality: row.locality,
+        price: row.price?.toString() ?? null,
+        priceType: row.priceType,
+        publishedAt: row.publishedAt?.toISOString() ?? null,
+        expiresAt: row.expiresAt?.toISOString() ?? null,
+        lastConfirmedAvailableAt: row.lastConfirmedAvailableAt?.toISOString() ?? null,
+        updatedAt: row.updatedAt.toISOString(),
+        moderationReason: row.moderationReason,
+        duplicateCandidateId: row.duplicateCandidateId,
+        duplicateAppealStatus: row.duplicateAppealStatus,
+      })),
+      page: query.page,
+      pageSize: query.pageSize,
+      hasMore: rows.length > query.pageSize,
     };
   }
 

@@ -12,6 +12,8 @@ import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
   listingLifecycleResponseSchema,
   listingDraftIdSchema,
+  sellerListingListQuerySchema,
+  sellerListingListResponseSchema,
   publicListingListResponseSchema,
   publicListingQuerySchema,
   publicListingResponseSchema,
@@ -20,6 +22,8 @@ import {
   type ListingDraftId,
   type ListingLifecycleResponse,
   type PublicListingQuery,
+  type SellerListingListQuery,
+  type SellerListingListResponse,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
@@ -177,6 +181,22 @@ export class ListingPublicationController {
     @Param(new ZodValidationPipe(listingDraftIdSchema)) params: ListingDraftId,
   ): Promise<ListingLifecycleResponse> {
     return this.publication.confirmAvailability(principal.userId, params.id);
+  }
+
+  @Get("seller/mine")
+  @UseGuards(ThrottlerGuard, AccessTokenGuard)
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "List the current seller's listings and lifecycle state" })
+  @ApiAccessAuth()
+  @ApiZodResponse(sellerListingListResponseSchema)
+  @ApiForbiddenResponse({ description: "An active owner or dealer capability is required." })
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  listSeller(
+    @CurrentUser() principal: AuthPrincipal,
+    @ApiValidatedQuery(sellerListingListQuerySchema) query: SellerListingListQuery,
+  ): Promise<SellerListingListResponse> {
+    return this.publication.listSellerListings(principal.userId, query);
   }
 
   @Get()
