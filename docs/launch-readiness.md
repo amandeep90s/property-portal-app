@@ -32,6 +32,12 @@ which was updated on 2026-12-08:
 Until the real-data approval evidence is recorded, this table is a product
 decision, not approval to enable the corresponding production behavior.
 
+On 2026-12-09, the founder approved Punjab-wide scope while retaining
+Pathankot as the default search, then excluded district-level browsing.
+Geographic catalog coverage and the associated cost, operational readiness and
+launch-date impacts remain to be established. This approval does not supersede
+the legal, privacy, security or operational release gates.
+
 ## Non-functional targets
 
 Targets below apply to the enterprise profile unless a pilot target is

@@ -1,6 +1,8 @@
 import "server-only";
 
 import {
+  enquiryCreateResponseSchema,
+  enquiryCreateSchema,
   localityListResponseSchema,
   localityQuerySchema,
   listingImageListResponseSchema,
@@ -55,6 +57,16 @@ export async function getPublicSellerProfile(username: string) {
   return apiClient.request(`profiles/${encodeURIComponent(parsedUsername)}`, profileResponseSchema, {
     credentials: "omit",
     cache: "no-store",
+  });
+}
+
+export async function createListingEnquiry(slug: string, input: unknown) {
+  const parsedSlug = publicListingSlugSchema.parse(slug);
+  const parsedInput = enquiryCreateSchema.parse(input);
+  return apiClient.request(`listings/${encodeURIComponent(parsedSlug)}/enquiries`, enquiryCreateResponseSchema, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(parsedInput),
   });
 }
 

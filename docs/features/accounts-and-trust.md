@@ -40,9 +40,11 @@ HttpOnly application cookies. It signs the forwarded client IP with the shared
 `AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator MFA login uses its separate API
 flow and is not part of these pages. Registration collects email and password;
 profile details and seller capabilities are collected later. Authentication
-pages use a shared responsive Card layout with refined hierarchy, generous
-spacing, neutral theme tokens, standard Button and form controls, and Alert
-feedback. They offer password visibility and requirements controls, and link
+pages use a shared responsive Card layout with clear hierarchy, semantic
+tokens from the existing approved theme, standard Button and form controls,
+and Alert feedback. They avoid
+decorative page backgrounds and use restrained borders and surfaces. They offer
+password visibility and requirements controls, and link
 to verification resend from sign-in. The shared site header shows
 sign-in/register actions for visitors and a sign-out action for an active
 regular session. Login updates the shared React Query session cache from the
@@ -52,6 +54,11 @@ the initial session check is pending, before the header renders account
 actions. Verification resend is shown on the login page only after a sign-in
 request fails, rather than as an unconditional link.
 
+Verification emails use a responsive, restrained Property Portal card with the
+approved theme's light colors, a verification action, expiry and safety
+guidance, and a copyable link. A plain-text version is also sent. Email-client
+rendering and live delivery still require validation.
+
 ## Web account profile and capabilities
 
 The `/account` page reads and updates only the signed-in user's profile through
@@ -59,7 +66,14 @@ The `/account` page reads and updates only the signed-in user's profile through
 first-time profile creation, public username and display details, location,
 optional business details, biography and preferred language. The preferred
 language is saved to the profile API and applied to the web locale cookie after
-a successful save. The signed-in header links to this page.
+a successful save. The signed-in header links to this page. The shared header
+also offers a language switcher beside the theme control for visitors and
+signed-in users. It changes the locale cookie without modifying the saved
+profile preference; saving the profile applies its preferred language again.
+Country, state and city use searchable `country-state-city` comboboxes. Changing
+country clears state and city; changing state clears city. Existing saved
+locations missing from the catalog remain available without being silently
+replaced. The country and state codes and names are submitted together.
 
 The page can activate OWNER, DEALER and SERVICE_PROVIDER capabilities through
 `POST /profiles/me/capabilities`. Existing capabilities are displayed as
@@ -69,8 +83,9 @@ added. The API owns authorization and rejects invalid or unauthorized changes;
 the UI does not represent capability activation as identity, business or
 listing-authority verification. First-time profile and capability workflows
 use the shared contracts, server-only API client and account-owned server
-actions. User-facing account content is localized in English, Punjabi and
-Hindi. Authenticated browser validation remains outstanding.
+actions. The account page uses a consistent form-led layout with shared
+semantic theme tokens. User-facing account content is localized in English,
+Punjabi and Hindi. Authenticated browser validation remains outstanding.
 
 ## Seller onboarding
 
@@ -85,6 +100,11 @@ Hindi. Authenticated browser validation remains outstanding.
 
 Service-provider onboarding is a P1 follow-on; requirements are in
 [Services and growth](./services-and-growth.md).
+
+Local development includes separate synthetic owner, dealer, unverified owner
+and customer sign-in scenarios. Their credentials and verification limitations
+are documented in [Local demo accounts](../DATABASE.md#local-demo-accounts).
+These records do not represent real identity or business checks.
 
 ## Verification policy
 

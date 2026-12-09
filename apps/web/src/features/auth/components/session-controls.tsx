@@ -9,7 +9,6 @@ import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const subscribeToPortalTarget = () => () => {};
 const getPortalTargetSnapshot = () => document.body;
@@ -56,8 +55,7 @@ export function SessionControls() {
 
   if (!sessionQuery.data) {
     return (
-      <nav aria-label={t("brand")} className="flex items-center gap-2">
-        <ThemeToggle />
+      <nav aria-label={t("brand")} className="flex flex-wrap items-center justify-end gap-2">
         <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
           {t("links.login")}
         </Link>
@@ -69,8 +67,7 @@ export function SessionControls() {
   }
 
   return (
-    <nav aria-label={t("brand")} className="flex items-center gap-2">
-      <ThemeToggle />
+    <nav aria-label={t("brand")} className="flex flex-wrap items-center justify-end gap-2">
       <Link href="/account" className={buttonVariants({ variant: "ghost" })}>
         {t("links.account")}
       </Link>

@@ -47,12 +47,12 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
         : undefined;
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
-      <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
+    <Card className="overflow-hidden rounded-xl border-border shadow-none">
+      <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
         <h2 className="text-lg font-semibold tracking-tight">{t("capabilitiesTitle")}</h2>
         <CardDescription>{t("capabilitiesDescription")}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4 px-5 py-6 sm:px-7 sm:py-7">
+      <CardContent className="space-y-4 px-5 py-5 sm:px-7 sm:py-6">
         {requestError && (
           <Alert variant="destructive">
             <AlertDescription>{requestError}</AlertDescription>
@@ -64,10 +64,10 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
             return (
               <div
                 key={capability}
-                className="flex flex-col gap-4 rounded-xl border border-border/70 bg-background p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                className="flex flex-col gap-4 rounded-lg border border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <div className="space-y-1">

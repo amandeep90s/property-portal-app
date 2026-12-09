@@ -1,6 +1,7 @@
 BEGIN;
 
 -- DEMO_LISTING_COUNT
+-- DEMO_PASSWORD_HASH
 
 INSERT INTO localities (
     id, country_code, state_code, city_name, name, slug, aliases,
@@ -42,7 +43,12 @@ ON CONFLICT (email) DO UPDATE SET
 DELETE FROM user_roles AS existing_role
 USING users AS demo_user
 WHERE existing_role.user_id = demo_user.id
-  AND demo_user.email LIKE 'demo-seller-%@example.test'
+  AND demo_user.email IN (
+      SELECT 'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test'
+      FROM generate_series(
+          1, ceil(current_setting('app.demo_listing_count')::numeric / 3)::integer
+      ) AS seller_number
+  )
   AND existing_role.role IN ('OWNER', 'DEALER');
 
 INSERT INTO user_roles (user_id, role)
@@ -253,5 +259,98 @@ ON CONFLICT (slug) DO UPDATE SET
     last_confirmed_available_at = EXCLUDED.last_confirmed_available_at,
     deleted_at = NULL,
     updated_at = CURRENT_TIMESTAMP;
+
+-- Dedicated accounts are separate from discovery-only listing sellers.
+CREATE TEMP TABLE seed_login_accounts (
+    id uuid PRIMARY KEY,
+    email text NOT NULL,
+    username text NOT NULL,
+    full_name text NOT NULL,
+    role user_role,
+    phone text,
+    identity_id uuid,
+    business_id uuid
+) ON COMMIT DROP;
+
+INSERT INTO seed_login_accounts VALUES
+    ('aa000000-0000-4000-8000-000000000001', 'demo-owner@example.test',
+     'demo-login-owner', 'Demo Verified Owner', 'OWNER', '+12025550101',
+     'ab000000-0000-4000-8000-000000000001', NULL),
+    ('aa000000-0000-4000-8000-000000000002', 'demo-dealer@example.test',
+     'demo-login-dealer', 'Demo Verified Dealer', 'DEALER', '+12025550102',
+     'ab000000-0000-4000-8000-000000000002',
+     'ab000000-0000-4000-8000-000000000003'),
+    ('aa000000-0000-4000-8000-000000000003', 'demo-unverified-owner@example.test',
+     'demo-login-unverified-owner', 'Demo Unverified Owner', 'OWNER', NULL, NULL, NULL),
+    ('aa000000-0000-4000-8000-000000000004', 'demo-customer@example.test',
+     'demo-login-customer', 'Demo Customer', NULL, NULL, NULL, NULL);
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM users u JOIN seed_login_accounts s
+          ON u.id = s.id OR u.email = s.email OR (s.phone IS NOT NULL AND u.phone = s.phone)
+        WHERE u.id <> s.id OR u.email IS DISTINCT FROM s.email
+    ) OR EXISTS (
+        SELECT 1 FROM user_roles r JOIN seed_login_accounts s ON s.id = r.user_id
+        WHERE r.role = 'ADMIN'
+    ) OR EXISTS (
+        SELECT 1 FROM user_verifications v JOIN seed_login_accounts s
+          ON v.id = s.identity_id OR v.id = s.business_id
+        WHERE v.user_id <> s.id
+           OR (v.id = s.identity_id AND v.verification_type <> 'IDENTITY')
+           OR (v.id = s.business_id AND v.verification_type <> 'DEALER_BUSINESS')
+    ) THEN
+        RAISE EXCEPTION 'Demo account identifiers conflict with existing data; resolve the conflict before seeding';
+    END IF;
+END $$;
+
+INSERT INTO users (id, email, password_hash, status, email_verified_at, phone, phone_verified_at, created_at, updated_at)
+SELECT id, email, current_setting('app.demo_password_hash'), 'ACTIVE', CURRENT_TIMESTAMP,
+       phone, CASE WHEN phone IS NOT NULL THEN CURRENT_TIMESTAMP END, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM seed_login_accounts
+ON CONFLICT (id) DO UPDATE SET
+    password_hash = EXCLUDED.password_hash,
+    status = 'ACTIVE',
+    email_verified_at = EXCLUDED.email_verified_at,
+    phone = EXCLUDED.phone,
+    phone_verified_at = EXCLUDED.phone_verified_at,
+    deleted_at = NULL,
+    session_version = users.session_version + 1,
+    updated_at = CURRENT_TIMESTAMP;
+
+UPDATE refresh_tokens SET revoked_at = CURRENT_TIMESTAMP
+WHERE user_id IN (SELECT id FROM seed_login_accounts) AND revoked_at IS NULL;
+
+INSERT INTO user_roles (user_id, role)
+SELECT id, role FROM seed_login_accounts WHERE role IS NOT NULL
+ON CONFLICT (user_id, role) DO NOTHING;
+
+INSERT INTO user_profiles (
+    user_id, username, full_name, country_code, country_name, state_code, state_name,
+    city_name, business_name, business_type, preferred_language, created_at, updated_at
+)
+SELECT id, username, full_name, 'IN', 'India', 'PB', 'Punjab', 'Pathankot',
+       CASE WHEN role = 'DEALER' THEN 'Demo Realty' END,
+       CASE WHEN role = 'DEALER' THEN 'REAL_ESTATE_AGENCY' END,
+       'EN', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM seed_login_accounts
+ON CONFLICT (user_id) DO UPDATE SET
+    username = EXCLUDED.username, full_name = EXCLUDED.full_name,
+    country_code = EXCLUDED.country_code, country_name = EXCLUDED.country_name,
+    state_code = EXCLUDED.state_code, state_name = EXCLUDED.state_name,
+    city_name = EXCLUDED.city_name, business_name = EXCLUDED.business_name,
+    business_type = EXCLUDED.business_type, updated_at = CURRENT_TIMESTAMP;
+
+INSERT INTO user_verifications (
+    id, user_id, verification_type, status, submitted_at, reviewed_at, created_at, updated_at
+)
+SELECT identity_id, id, 'IDENTITY'::verification_type, 'VERIFIED'::verification_status, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM seed_login_accounts WHERE identity_id IS NOT NULL
+UNION ALL
+SELECT business_id, id, 'DEALER_BUSINESS'::verification_type, 'VERIFIED'::verification_status, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM seed_login_accounts WHERE business_id IS NOT NULL
+ON CONFLICT (id) DO UPDATE SET
+    status = 'VERIFIED', reviewed_at = CURRENT_TIMESTAMP, expires_at = NULL, updated_at = CURRENT_TIMESTAMP;
 
 COMMIT;

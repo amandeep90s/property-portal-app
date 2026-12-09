@@ -22,7 +22,10 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   const form = useForm<ResetFormValues>({
     defaultValues: { password: "", confirmPassword: "" },
   });
-  const mutation = useMutation({ mutationFn: authApi.resetPassword });
+  const mutation = useMutation({
+    mutationFn: authApi.resetPassword,
+    onSuccess: () => form.reset(),
+  });
   const parsedToken = tokenSchema.safeParse({ token });
 
   function submit(values: ResetFormValues) {

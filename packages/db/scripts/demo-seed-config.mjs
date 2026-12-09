@@ -1,6 +1,7 @@
 const DEFAULT_DEMO_LISTING_COUNT = 24;
 const MAX_DEMO_LISTING_COUNT = 500;
 const DEMO_LISTING_COUNT_MARKER = "-- DEMO_LISTING_COUNT";
+const DEMO_PASSWORD_HASH_MARKER = "-- DEMO_PASSWORD_HASH";
 
 export function parseDemoListingCount(value) {
   if (value === undefined) return DEFAULT_DEMO_LISTING_COUNT;
@@ -26,7 +27,18 @@ export function parseDemoListingCount(value) {
   return count;
 }
 
-export function renderDemoSeedSql(template, listingCount) {
+export function validateDemoPassword(password) {
+  if (
+    typeof password !== "string" ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
+    throw new Error("DEMO_ACCOUNT_PASSWORD must contain 12 to 128 characters.");
+  }
+  return password;
+}
+
+export function renderDemoSeedSql(template, listingCount, passwordHash) {
   if (
     !Number.isSafeInteger(listingCount) ||
     listingCount < 1 ||
@@ -42,8 +54,22 @@ export function renderDemoSeedSql(template, listingCount) {
     );
   }
 
-  return template.replace(
-    DEMO_LISTING_COUNT_MARKER,
-    `SELECT set_config('app.demo_listing_count', '${listingCount}', true);`,
-  );
+  if (template.split(DEMO_PASSWORD_HASH_MARKER).length !== 2) {
+    throw new Error(
+      "Demo seed SQL must contain exactly one password-hash marker.",
+    );
+  }
+  if (!/^\$argon2id\$[a-zA-Z0-9$=,+/.-]+$/.test(passwordHash)) {
+    throw new Error("Demo account password hash must be an Argon2id hash.");
+  }
+
+  return template
+    .replace(
+      DEMO_LISTING_COUNT_MARKER,
+      `SELECT set_config('app.demo_listing_count', '${listingCount}', true);`,
+    )
+    .replace(
+      DEMO_PASSWORD_HASH_MARKER,
+      `SELECT set_config('app.demo_password_hash', '${passwordHash}', true);`,
+    );
 }

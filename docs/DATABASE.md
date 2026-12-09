@@ -110,8 +110,9 @@ synthetic, publicly visible listings and seller profiles by default. Set
 choose the number of demo listings; sellers are generated as needed, with up
 to three listings each. Re-running the seed updates its reserved demo records.
 Reducing the count does not remove previously created records. Demo users use
-`example.test` email addresses and have no login credentials. Demo listings
-have no photos because image bytes live in private object storage; public
+`example.test` email addresses. The generated listing sellers have no login
+credentials; separate sign-in accounts are described below. Demo listings have
+no photos because image bytes live in private object storage; public
 galleries therefore use their normal empty state until images are explicitly
 configured. Do not treat synthetic listings as reviewed or production
 inventory. `pnpm db:reset` is
@@ -119,6 +120,49 @@ destructive, requires `CONFIRM_LOCAL_DB_RESET=1`, and also refuses
 non-loopback database URLs. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared
 or production environments.
+
+### Local demo accounts
+
+After a successful `pnpm db:setup` or `pnpm db:seed`, use the regular web
+sign-in page with one of these synthetic accounts:
+
+| Email                                | Scenario                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `demo-owner@example.test`            | Owner with verified email, fictional phone and synthetic identity verification             |
+| `demo-dealer@example.test`           | Dealer with verified email, fictional phone, synthetic identity and dealer-business checks |
+| `demo-unverified-owner@example.test` | Owner with verified email but no phone or identity verification                            |
+| `demo-customer@example.test`         | Customer with verified email and no seller capability                                      |
+
+The command prints a randomly generated shared password **once**, after the
+seed succeeds. Copy it from the terminal; no fixed password is stored in the
+repository. Alternatively, set `DEMO_ACCOUNT_PASSWORD` in the command's
+environment to a local-only password of 12–128 characters before running the
+seed. Do not reuse a real password. The seed uses the API's installed Argon2id
+dependency and stores only its hash in the database.
+
+Every seed run resets these accounts' password and seeded profile/verification
+fields, revokes their refresh tokens and invalidates their existing sessions.
+It preserves any additional non-admin capabilities and unrelated activity.
+An identifier conflict or an admin role on a demo account stops the seed; do
+not use these accounts in a shared or production database. Local commands
+reject production mode and non-loopback hosts, but a loopback connection can
+still point at a shared or forwarded database; verify the target first.
+
+These are synthetic checks, not real approvals. The verified accounts use
+fictional US 555 numbers for local testing, not deliverable WhatsApp contacts;
+never call or message them. They have no seeded listings. The public demo
+listing sellers remain separate, cannot sign in and have no verified phones,
+so contact reveal for those listings remains unavailable. Identity or dealer
+business verification does not grant listing authority: new listings still
+need separate authority approval, photos and moderation. There is no seeded
+admin login; admin access requires the separate MFA bootstrap described in the
+[API documentation](./API.md#admin-authentication-and-permissions).
+
+For integration validation, apply the migrations to a **disposable** loopback
+database, build the workspace, set `DEMO_SEED_INTEGRATION_DATABASE_URL` to that
+database, and run `pnpm --filter api test -- demo-seed.integration.test.mjs`.
+The test seeds and modifies that database, signs in with each scenario, and
+checks password rotation, session invalidation and a reduced listing count.
 
 Before deploying an application release that changes the schema, apply the
 corresponding migration and regenerate/build the Prisma client as required by

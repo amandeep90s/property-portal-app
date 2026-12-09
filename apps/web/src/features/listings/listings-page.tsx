@@ -44,8 +44,9 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   const localitiesQuery = useQuery({
     queryKey: ["listing-localities", catalogCity],
     queryFn: () => getLocalities(catalogCity),
-    enabled: catalogCity.toLowerCase() === "pathankot",
+    enabled: catalogCity.length > 0,
   });
+  const isCurrentCatalogCity = filters.cityName.trim() === catalogCity;
 
   const parsedQuery = useMemo(
     () => publicListingQuerySchema.safeParse(toListingQueryInput(urlFilters, 1)),
@@ -107,25 +108,17 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   }
 
   return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-muted/20">
+    <main className="min-h-[calc(100svh-4rem)] bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section className="relative mb-8 overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-8 shadow-sm sm:px-10 sm:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 bg-linear-to-l from-muted/70 to-transparent lg:block"
-          />
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="relative max-w-3xl space-y-3">
-              <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-              <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.08]">
-                {t("title")}
-              </h1>
-              <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
-            </div>
-            <div className="relative inline-flex w-fit items-center gap-2 rounded-full border border-border/80 bg-background/90 px-4 py-2.5 text-sm text-muted-foreground shadow-sm">
-              <MapPin className="size-4" aria-hidden="true" />
-              <span>{urlFilters.cityName || defaultFilters.cityName}</span>
-            </div>
+        <section className="mb-8 flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.08]">{t("title")}</h1>
+            <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
+          </div>
+          <div className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground">
+            <MapPin className="size-4" aria-hidden="true" />
+            <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
           </div>
         </section>
 
@@ -136,15 +129,15 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           onClear={clearSearch}
           onRetryFilterOptions={() => {
             void propertyTypesQuery.refetch();
-            if (catalogCity.toLowerCase() === "pathankot") {
+            if (isCurrentCatalogCity && catalogCity.length > 0) {
               void localitiesQuery.refetch();
             }
           }}
           propertyTypes={propertyTypesQuery.data}
-          localities={localitiesQuery.data}
+          localities={isCurrentCatalogCity ? localitiesQuery.data : undefined}
           propertyTypesLoading={propertyTypesQuery.isPending}
-          localitiesLoading={localitiesQuery.isPending}
-          filterOptionsError={propertyTypesQuery.isError || localitiesQuery.isError}
+          localitiesLoading={!isCurrentCatalogCity || localitiesQuery.isPending}
+          filterOptionsError={propertyTypesQuery.isError || (isCurrentCatalogCity && localitiesQuery.isError)}
           validationError={validationError}
         />
 

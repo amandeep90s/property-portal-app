@@ -8,6 +8,7 @@ import {
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
 import {
+  createListingEnquiry,
   getLocalities,
   getPropertyTypes,
   getPublicListingImages,
@@ -44,4 +45,8 @@ export async function getLocalitiesAction(input: unknown) {
     });
     return getLocalities(query.cityName);
   });
+}
+
+export async function createListingEnquiryAction(slug: unknown, input: unknown) {
+  return runApiAction(() => createListingEnquiry(publicListingSlugSchema.parse(slug), input));
 }

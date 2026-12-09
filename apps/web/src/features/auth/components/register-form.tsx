@@ -26,7 +26,10 @@ export function RegisterForm() {
   const form = useForm<RegisterFormValues>({
     defaultValues: { email: "", password: "", confirmPassword: "" },
   });
-  const mutation = useMutation({ mutationFn: authApi.register });
+  const mutation = useMutation({
+    mutationFn: authApi.register,
+    onSuccess: () => form.reset(),
+  });
 
   function submit(values: RegisterFormValues) {
     form.clearErrors();

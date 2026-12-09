@@ -1,4 +1,5 @@
 import {
+  createListingEnquiryAction,
   getLocalitiesAction,
   getPropertyTypesAction,
   getPublicListingImagesAction,
@@ -21,4 +22,8 @@ export async function getPropertyTypes(purpose?: string) {
 
 export async function getLocalities(cityName: string) {
   return unwrapApiAction(await getLocalitiesAction(cityName));
+}
+
+export async function createListingEnquiry(slug: string, input: unknown) {
+  return unwrapApiAction(await createListingEnquiryAction(slug, input));
 }
