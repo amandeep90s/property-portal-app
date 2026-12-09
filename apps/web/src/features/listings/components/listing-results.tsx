@@ -143,7 +143,7 @@ function ListingCard({
 
   return (
     <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors hover:border-primary/50 hover:bg-card">
-      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
+      <CardContent className="flex flex-col gap-4 p-5 sm:px-6">
         <Link
           href={`/listings/${encodeURIComponent(listing.slug)}`}
           aria-labelledby={`listing-${listing.id}-title`}

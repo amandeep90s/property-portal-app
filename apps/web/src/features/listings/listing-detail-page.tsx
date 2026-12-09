@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { PublicPageLayout } from "./components/public-page-layout";
 import { ListingGallery } from "./components/listing-gallery";
 import { ListingEnquiryDialog } from "./components/listing-enquiry-dialog";
+import { CreateViewingRequestControl } from "@/features/viewing-requests";
 import { formatListingPrice } from "./lib/format-price";
 import { loadPublicListing } from "./lib/public-page-data";
 
@@ -129,6 +130,10 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
                 <p className="text-sm text-muted-foreground">{t("sellerUnavailable")}</p>
               )}
               {listing.seller && <ListingEnquiryDialog slug={listing.slug} />}
+              <CreateViewingRequestControl listingId={listing.id} />
+              <Link href="/viewing-requests" className={buttonVariants({ variant: "ghost", className: "w-full" })}>
+                {t("myViewingRequests")}
+              </Link>
               <p className="text-sm leading-6 text-muted-foreground">{t("trustNotice")}</p>
             </CardContent>
           </Card>

@@ -91,13 +91,23 @@ rows because the public summary does not include photos; the UI does not
 substitute fabricated imagery.
 
 WEB-05 now includes authenticated saved-listing and saved-search screens. Public
-search results expose a save action; customers can review and remove saved
-listings, and create, edit or delete searches with alerts off by default.
+search results expose a save action below the price and property features;
+customers can review and remove saved listings, and create, edit or delete
+searches with alerts off by default.
 Discovery URL filters seed the saved-search form so shared criteria are
 preserved. Daily and weekly digest preferences are available only as opt-in
 settings; delivery still requires the saved-search migration and worker email
 configuration. The developer reported saved searches working in browser testing
 on a separate machine; broader WEB-05 validation remains outstanding.
+
+Viewing requests are available from the public listing detail page to signed-in
+customers. The form accepts up to three future time windows within the next 30
+days. Customers can review requests at `/viewing-requests`, cancel a requested
+or confirmed request, and mark a confirmed viewing complete. Sellers can
+review and confirm or decline their own pending requests at
+`/seller/viewing-requests`. The UI does not treat requests as reservations,
+collect deposits, or expose customer contact details. Responsive and
+runtime/browser validation remain outstanding.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and

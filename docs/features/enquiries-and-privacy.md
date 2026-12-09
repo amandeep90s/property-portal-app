@@ -66,6 +66,12 @@ so their listings support discovery previews but cannot complete contact reveal.
 Use an eligible test seller with a verified phone for successful enquiry tests;
 do not bypass phone verification or attach arbitrary real numbers to demo users.
 
+The seller web workspace at `/seller/enquiries` lists the authenticated seller's
+own leads, links to the related public listing, and supports response status
+updates. Phone and optional email are shown only in this seller-authenticated
+view, matching the API's ownership scope. Responsive and runtime/browser
+validation remain outstanding.
+
 ## P1 viewing requests
 
 Authenticated customers may request 1–3 future time windows ending within the

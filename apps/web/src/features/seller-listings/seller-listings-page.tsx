@@ -115,10 +115,18 @@ export function SellerListingsPage() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
         </div>
-        <Link href="/seller/listings/new" className={buttonVariants({ size: "lg", className: "w-fit" })}>
-          <Plus aria-hidden="true" />
-          {t("createDraft")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/seller/enquiries" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+            {t("sellerEnquiries")}
+          </Link>
+          <Link href="/seller/viewing-requests" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+            {t("sellerViewingRequests")}
+          </Link>
+          <Link href="/seller/listings/new" className={buttonVariants({ size: "lg", className: "w-fit" })}>
+            <Plus aria-hidden="true" />
+            {t("createDraft")}
+          </Link>
+        </div>
       </header>
 
       {draftsQuery.isPending && <LoadingState label={t("loading")} />}
