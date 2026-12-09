@@ -12,11 +12,14 @@ import {
   LayoutDashboardIcon,
   SearchIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   UserRoundIcon,
 } from "lucide-react";
+import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -28,7 +31,8 @@ import {
 const workspaceLinks = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboardIcon },
   { href: "/account", key: "account", icon: UserRoundIcon },
-  { href: "/account/privacy-requests", key: "privacyRequests", icon: SettingsIcon },
+  { href: "/account/settings", key: "settings", icon: SettingsIcon },
+  { href: "/account/privacy-requests", key: "privacyRequests", icon: ShieldCheckIcon },
   { href: "/saved-listings", key: "savedListings", icon: BookmarkIcon },
   { href: "/saved-searches", key: "savedSearches", icon: SearchIcon },
   { href: "/viewing-requests", key: "viewingRequests", icon: CalendarClockIcon },
@@ -63,7 +67,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   tooltip={t(key)}
-                  isActive={pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`))}
+                  isActive={pathname === href || (href.startsWith("/seller/") && pathname.startsWith(`${href}/`))}
                   render={<Link href={href} />}
                 >
                   <Icon aria-hidden="true" />
@@ -91,6 +95,9 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border p-2">
+        <NavUser />
+      </SidebarFooter>
     </Sidebar>
   );
 }

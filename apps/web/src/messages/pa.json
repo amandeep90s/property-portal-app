@@ -772,7 +772,8 @@
     "sellerOnboarding": "ਵਿਕਰੇਤਾ ਸੈੱਟਅੱਪ",
     "sellerListings": "ਮੇਰੀਆਂ ਸੂਚੀਆਂ",
     "sellerEnquiries": "ਪੁੱਛਗਿੱਛ ਇਨਬਾਕਸ",
-    "sellerViewingRequests": "ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ"
+    "sellerViewingRequests": "ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ",
+    "settings": "ਸੈਟਿੰਗਾਂ"
   },
   "Dashboard": {
     "eyebrow": "ਤੁਹਾਡਾ ਵਰਕਸਪੇਸ",
@@ -821,5 +822,44 @@
       "title": "ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ",
       "description": "Property Portal ਵਰਤਣ ਲਈ ਨਿਯਮ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੇ ਜਾਣਗੇ।"
     }
+  },
+  "NavUser": {
+    "menuLabel": "ਖਾਤਾ ਮੀਨੂ",
+    "loading": "ਖਾਤਾ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "signIn": "ਸਾਈਨ ਇਨ ਕਰੋ",
+    "account": "ਖਾਤਾ",
+    "myAccount": "ਮੇਰਾ ਖਾਤਾ",
+    "settings": "ਸੈਟਿੰਗਾਂ",
+    "changePassword": "ਪਾਸਵਰਡ ਬਦਲੋ",
+    "signOut": "ਸਾਈਨ ਆਉਟ ਕਰੋ",
+    "signingOut": "ਸਾਈਨ ਆਉਟ ਹੋ ਰਿਹਾ ਹੈ..."
+  },
+  "AccountSettings": {
+    "eyebrow": "ਖਾਤਾ",
+    "title": "ਸੈਟਿੰਗਾਂ",
+    "description": "ਆਪਣੀ ਭਾਸ਼ਾ, ਦਿੱਖ, ਖਾਤੇ ਦੇ ਵੇਰਵੇ, ਪਰਦੇਦਾਰੀ ਬੇਨਤੀਆਂ ਅਤੇ ਸਾਈਨ ਇਨ ਸੁਰੱਖਿਆ ਸੰਭਾਲੋ।",
+    "loading": "ਸੈਟਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ",
+    "signInTitle": "ਸੈਟਿੰਗਾਂ ਵੇਖਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ",
+    "signInDescription": "ਸਾਈਨ ਇਨ ਕਰਨ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੀਆਂ ਖਾਤਾ ਸੈਟਿੰਗਾਂ ਉਪਲਬਧ ਹੋਣਗੀਆਂ।",
+    "loadFailedTitle": "ਸੈਟਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ",
+    "requestFailed": "ਸਾਈਨ ਇਨ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "signIn": "ਸਾਈਨ ਇਨ ਕਰੋ",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "preferencesTitle": "ਪਸੰਦਾਂ",
+    "preferencesDescription": "Property Portal ਦੀ ਦਿੱਖ ਅਤੇ ਭਾਸ਼ਾ ਚੁਣੋ।",
+    "languageTitle": "ਭਾਸ਼ਾ",
+    "languageDescription": "ਸਾਈਟ ਵਿੱਚ ਵਰਤੀ ਜਾਣ ਵਾਲੀ ਭਾਸ਼ਾ ਬਦਲੋ।",
+    "appearanceTitle": "ਦਿੱਖ",
+    "appearanceDescription": "ਹਲਕੀ, ਗੂੜ੍ਹੀ ਜਾਂ ਸਿਸਟਮ ਦਿੱਖ ਚੁਣੋ।",
+    "accountTitle": "ਖਾਤੇ ਦੇ ਵੇਰਵੇ",
+    "accountDescription": "ਆਪਣੀ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਖਾਤੇ ਦੀਆਂ ਸਮਰੱਥਾਵਾਂ ਸੰਪਾਦਿਤ ਕਰੋ।",
+    "manageAccount": "ਮੇਰਾ ਖਾਤਾ ਸੰਭਾਲੋ",
+    "privacyTitle": "ਪਰਦੇਦਾਰੀ",
+    "privacyDescription": "ਪਰਦੇਦਾਰੀ ਬੇਨਤੀ ਭੇਜੋ ਅਤੇ ਉਸਦੀ ਸਥਿਤੀ ਵੇਖੋ।",
+    "privacyAction": "ਪਰਦੇਦਾਰੀ ਬੇਨਤੀਆਂ",
+    "securityTitle": "ਪਾਸਵਰਡ ਅਤੇ ਸੁਰੱਖਿਆ",
+    "securityDescription": "ਈਮੇਲ ਰਾਹੀਂ ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਲਿੰਕ ਮੰਗੋ। ਸਿੱਧਾ ਪਾਸਵਰਡ ਬਦਲਣ ਵਾਲਾ ਫਾਰਮ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+    "changePassword": "ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਮੰਗੋ"
   }
 }

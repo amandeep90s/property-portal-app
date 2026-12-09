@@ -95,6 +95,11 @@ responsive shadcn sidebar with direct links to implemented workspace pages.
 The dashboard is the post-login landing page and links to real workflows
 without inventing listing or activity counts. API authorization remains
 authoritative for each operation.
+The sidebar user menu links to `/account`, `/account/settings`, password
+recovery and sign-out. Account settings reuse the existing locale and theme
+controls and link to privacy-request management. Password updates currently
+use the email reset flow; a direct signed-in password-change endpoint is not
+available.
 
 ## Seller onboarding
 

@@ -772,7 +772,8 @@
     "sellerOnboarding": "Seller onboarding",
     "sellerListings": "My listings",
     "sellerEnquiries": "Enquiry inbox",
-    "sellerViewingRequests": "Viewing requests"
+    "sellerViewingRequests": "Viewing requests",
+    "settings": "Settings"
   },
   "Dashboard": {
     "eyebrow": "Your workspace",
@@ -821,5 +822,44 @@
       "title": "Terms and Conditions",
       "description": "The terms for using Property Portal will be published here after review."
     }
+  },
+  "NavUser": {
+    "menuLabel": "Account menu",
+    "loading": "Loading account",
+    "retry": "Retry",
+    "signIn": "Sign in",
+    "account": "Account",
+    "myAccount": "My account",
+    "settings": "Settings",
+    "changePassword": "Change password",
+    "signOut": "Sign out",
+    "signingOut": "Signing out..."
+  },
+  "AccountSettings": {
+    "eyebrow": "Account",
+    "title": "Settings",
+    "description": "Manage your language, appearance, account details, privacy requests, and sign-in security.",
+    "loading": "Loading settings",
+    "signInTitle": "Sign in to view your settings",
+    "signInDescription": "Your account settings are available after you sign in.",
+    "loadFailedTitle": "Settings could not be loaded",
+    "requestFailed": "We could not check your sign-in. Please try again.",
+    "signIn": "Sign in",
+    "retry": "Retry",
+    "preferencesTitle": "Preferences",
+    "preferencesDescription": "Choose how Property Portal looks and which language it uses.",
+    "languageTitle": "Language",
+    "languageDescription": "Change the language used across the site.",
+    "appearanceTitle": "Appearance",
+    "appearanceDescription": "Choose light, dark, or system appearance.",
+    "accountTitle": "Account details",
+    "accountDescription": "Edit your profile and account capabilities.",
+    "manageAccount": "Manage my account",
+    "privacyTitle": "Privacy",
+    "privacyDescription": "Submit a privacy request and track its status.",
+    "privacyAction": "Privacy requests",
+    "securityTitle": "Password and security",
+    "securityDescription": "Request a password reset link by email. A direct password change form is not currently available.",
+    "changePassword": "Request password reset"
   }
 }

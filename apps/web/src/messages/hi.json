@@ -772,7 +772,8 @@
     "sellerOnboarding": "विक्रेता सेटअप",
     "sellerListings": "मेरी लिस्टिंग",
     "sellerEnquiries": "पूछताछ इनबॉक्स",
-    "sellerViewingRequests": "देखने के अनुरोध"
+    "sellerViewingRequests": "देखने के अनुरोध",
+    "settings": "सेटिंग्स"
   },
   "Dashboard": {
     "eyebrow": "आपका वर्कस्पेस",
@@ -821,5 +822,44 @@
       "title": "नियम और शर्तें",
       "description": "Property Portal का उपयोग करने की शर्तें समीक्षा के बाद यहाँ प्रकाशित की जाएँगी।"
     }
+  },
+  "NavUser": {
+    "menuLabel": "खाता मेनू",
+    "loading": "खाता लोड हो रहा है",
+    "retry": "फिर से प्रयास करें",
+    "signIn": "साइन इन करें",
+    "account": "खाता",
+    "myAccount": "मेरा खाता",
+    "settings": "सेटिंग्स",
+    "changePassword": "पासवर्ड बदलें",
+    "signOut": "साइन आउट करें",
+    "signingOut": "साइन आउट हो रहा है..."
+  },
+  "AccountSettings": {
+    "eyebrow": "खाता",
+    "title": "सेटिंग्स",
+    "description": "अपनी भाषा, रूप-रंग, खाता विवरण, गोपनीयता अनुरोध और साइन-इन सुरक्षा प्रबंधित करें।",
+    "loading": "सेटिंग्स लोड हो रही हैं",
+    "signInTitle": "सेटिंग्स देखने के लिए साइन इन करें",
+    "signInDescription": "साइन इन करने के बाद आपकी खाता सेटिंग्स उपलब्ध होंगी।",
+    "loadFailedTitle": "सेटिंग्स लोड नहीं हो सकीं",
+    "requestFailed": "साइन इन की जाँच नहीं हो सकी। फिर से प्रयास करें।",
+    "signIn": "साइन इन करें",
+    "retry": "फिर से प्रयास करें",
+    "preferencesTitle": "प्राथमिकताएँ",
+    "preferencesDescription": "Property Portal का रूप-रंग और भाषा चुनें।",
+    "languageTitle": "भाषा",
+    "languageDescription": "साइट में उपयोग की जाने वाली भाषा बदलें।",
+    "appearanceTitle": "रूप-रंग",
+    "appearanceDescription": "हल्का, गहरा या सिस्टम रूप चुनें।",
+    "accountTitle": "खाता विवरण",
+    "accountDescription": "अपनी प्रोफ़ाइल और खाता क्षमताएँ संपादित करें।",
+    "manageAccount": "मेरा खाता प्रबंधित करें",
+    "privacyTitle": "गोपनीयता",
+    "privacyDescription": "गोपनीयता अनुरोध भेजें और उसकी स्थिति देखें।",
+    "privacyAction": "गोपनीयता अनुरोध",
+    "securityTitle": "पासवर्ड और सुरक्षा",
+    "securityDescription": "ईमेल से पासवर्ड रीसेट लिंक माँगें। सीधे पासवर्ड बदलने का फ़ॉर्म अभी उपलब्ध नहीं है।",
+    "changePassword": "पासवर्ड रीसेट माँगें"
   }
 }

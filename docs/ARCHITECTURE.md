@@ -79,11 +79,15 @@ role-specific areas should use matching route groups such as `(owner)`,
 feature folders.
 Signed-in account and seller pages use the separate
 `apps/web/src/app/(protected)` route group. It provides the shared shadcn
-sidebar shell, active route navigation and compact workspace header; public
+sidebar shell, active route navigation, a session-backed user menu at the
+bottom of the sidebar and a compact workspace header; public
 marketplace and authentication routes remain under `(site)`. Login returns to
 `/dashboard`, which links to implemented account and seller workflows without
 displaying sample marketplace metrics or records. Route UI remains a
 convenience; the API continues to enforce session and capability permissions.
+The user menu links to account details, settings, password recovery and sign out.
+Settings reuse the current language and theme controls and link to profile and
+privacy-request workflows.
 Both route groups render the shared localized site footer. Its Privacy Policy
 and Terms and Conditions links lead to public placeholder pages; approved
 policy content remains subject to legal and privacy review before public launch
