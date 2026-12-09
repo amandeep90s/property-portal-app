@@ -168,8 +168,20 @@ cover image; signed image URLs are refreshed while the editor is open.
 Exact addresses remain in the private draft API and are not rendered on public
 pages. Listing-authority evidence upload is intentionally unavailable in the
 web UI while real evidence processing remains gated by privacy, legal and
-operational safeguards. Listing submission and lifecycle actions are separate
-WEB-09 work. Browser and configured-storage validation remain outstanding.
+operational safeguards. Browser and configured-storage validation remain
+outstanding.
+
+### Seller listing lifecycle (WEB-09)
+
+The seller workspace lists the authenticated seller's non-deleted listings
+across draft, moderation, published, paused, closed and expired states. It
+supports draft submission, published-listing pause and availability
+confirmation, purpose-appropriate closure, expired-listing renewal, and
+duplicate-decision appeals when the API exposes an eligible candidate. Renewal
+returns the listing to a private draft for review and resubmission; it never
+publishes directly. Publication remains moderator-controlled. Submission
+requirements are shown before sellers start the action. All browser calls use
+seller-listing server actions and the server-only API client.
 
 Discovery defaults to Pathankot; clearing the city searches Punjab rather than
 all states. A city entered by the user can load its configured locality

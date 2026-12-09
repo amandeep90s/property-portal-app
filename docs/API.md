@@ -45,7 +45,8 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 - **Viewing requests:** `POST /listings/:id/viewing-requests`,
   `GET /viewing-requests/me`, `GET /seller/viewing-requests` and
   `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status`.
-- **Seller listing lifecycle:** `POST /listings/:id/renew`,
+- **Seller listing lifecycle:** `GET /listings/seller/mine`,
+  `POST /listings/:id/renew`,
   `/listings/:id/mark-sold`, `/listings/:id/mark-rented`,
   `/listings/:id/mark-leased`, `/listings/:id/pause` and
   `/listings/:id/confirm-availability`.
@@ -106,7 +107,7 @@ not implemented API contracts.
 | Owner / dealer         | Submit verification drafts and documents, check status: `GET /verifications/me`, `POST /verifications/drafts`, `POST /verifications/:id/documents`, `POST /verifications/:id/submit`                                                              | Partially implemented; synthetic-data-only, disabled by default, and approval is gated                                                                                              |
 | Owner / dealer         | Submit listing-authority evidence and view own submissions: `POST /listings/drafts/:id/authority`, `GET /seller/listing-authorizations`                                                                                                           | Partially implemented; synthetic-data-only and production evidence controls remain gated                                                                                            |
 | Owner / dealer         | Submit a listing for moderation: `POST /listings/drafts/:id/submit`                                                                                                                                                                               | Implemented; requires verified phone/identity, approved authority evidence, and images                                                                                              |
-| Owner / dealer         | Pause, confirm availability, renew, or close a listing as sold/rented/leased: `/listings/:id/pause`, `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented`, `/mark-leased`                                                              | Implemented                                                                                                                                                                         |
+| Owner / dealer         | View and manage listing lifecycle: `GET /listings/seller/mine`, `/listings/:id/pause`, `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented`, `/mark-leased`                                                                            | Implemented; seller-scoped, paginated, private response includes moderation feedback and duplicate-appeal status                                                                    |
 | Owner / dealer         | View and update enquiry response status: `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`                                                                                                                                            | Implemented                                                                                                                                                                         |
 | Owner / dealer         | Receive an email notification when an enquiry is submitted                                                                                                                                                                                        | Implemented through the transactional outbox and worker; Resend configuration is required                                                                                           |
 | Owner / dealer         | Appeal a duplicate-listing decision: `POST /listings/:id/duplicate-appeals` and seller decision/appeal lists                                                                                                                                      | Source implemented; migration, build and PostgreSQL/API validation required                                                                                                         |
@@ -852,6 +853,11 @@ The seller lifecycle routes require an active, email-verified owner or dealer
 session and the listing owner. Each successful transition and availability
 confirmation is recorded in the same transaction as the listing update.
 
+- `GET /listings/seller/mine` returns paginated summaries for the current
+  seller's non-deleted listings, including lifecycle timestamps. It includes a
+  moderation reason from the rejection audit record or duplicate decision, and
+  the status of any duplicate appeal. It omits private addresses and is
+  `no-store`.
 - `POST /listings/:id/mark-sold` closes a non-expired sale listing.
 - `POST /listings/:id/mark-rented` closes a non-expired rental or PG listing.
 - `POST /listings/:id/mark-leased` closes a non-expired lease listing.

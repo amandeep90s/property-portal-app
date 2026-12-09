@@ -154,7 +154,10 @@ synthetic-only workflow.
 The seller workspace supports private draft-photo upload, listing and cover
 selection through the same authenticated API boundary. Authority evidence
 uploads remain unavailable in the web UI while real-document safeguards are
-gated.
+gated. It also lists seller-owned listing lifecycle states and uses
+feature-owned server actions for submission, availability confirmation,
+pause/close, expired renewal and eligible duplicate appeals. Renewal returns a
+listing to draft; publication remains moderator-controlled.
 
 ## Listing lifecycle
 

@@ -1,5 +1,7 @@
 import { unwrapApiAction } from "@/lib/api-action-result";
+import type { SellerListingLifecycleAction } from "@repo/contracts";
 import {
+  createSellerListingDuplicateAppealAction,
   createSellerDraftAction,
   deleteSellerDraftAction,
   deleteSellerDraftImageAction,
@@ -7,14 +9,21 @@ import {
   getSellerDraftImagesAction,
   getSellerLocalitiesAction,
   getSellerPropertyTypesAction,
-  listSellerDraftsAction,
+  listSellerListingsAction,
   selectSellerDraftCoverAction,
+  submitSellerListingAction,
+  updateSellerListingLifecycleAction,
   updateSellerDraftAction,
   uploadSellerDraftImageAction,
 } from "./seller-listings-actions";
 
 export const sellerListingsApi = {
-  listDrafts: async (page: number) => unwrapApiAction(await listSellerDraftsAction({ page, pageSize: 20 })),
+  listListings: async (page: number) => unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20 })),
+  submitListing: async (id: string) => unwrapApiAction(await submitSellerListingAction(id)),
+  updateLifecycle: async (id: string, action: SellerListingLifecycleAction) =>
+    unwrapApiAction(await updateSellerListingLifecycleAction(id, action)),
+  createDuplicateAppeal: async (id: string, input: unknown) =>
+    unwrapApiAction(await createSellerListingDuplicateAppealAction(id, input)),
   getDraft: async (id: string) => unwrapApiAction(await getSellerDraftAction(id)),
   createDraft: async (input: unknown) => unwrapApiAction(await createSellerDraftAction(input)),
   updateDraft: async (id: string, input: unknown) => unwrapApiAction(await updateSellerDraftAction(id, input)),

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
+import type { SellerListingLifecycleAction } from "@repo/contracts";
 import { ArrowLeft, FileText, Plus, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { accountApi } from "@/features/account/lib/account-api";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
@@ -22,6 +24,7 @@ export function SellerListingsPage() {
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const [appealReasons, setAppealReasons] = useState<Record<string, string>>({});
   const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
   const profileQuery = useQuery({
     queryKey: ["account-profile"],
@@ -39,21 +42,37 @@ export function SellerListingsPage() {
   const canManageListings = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );
-  const draftsQuery = useInfiniteQuery({
-    queryKey: ["seller-listing-drafts"],
-    queryFn: ({ pageParam }) => sellerListingsApi.listDrafts(pageParam),
+  const listingsQuery = useInfiniteQuery({
+    queryKey: ["seller-listings"],
+    queryFn: ({ pageParam }) => sellerListingsApi.listListings(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: Boolean(sessionQuery.data && canManageListings),
     retry: false,
   });
+  const refreshListings = () => queryClient.invalidateQueries({ queryKey: ["seller-listings"] });
   const deleteMutation = useMutation({
     mutationFn: (id: string) => sellerListingsApi.deleteDraft(id),
+    onSuccess: refreshListings,
+  });
+  const submitMutation = useMutation({
+    mutationFn: (id: string) => sellerListingsApi.submitListing(id),
+    onSuccess: refreshListings,
+  });
+  const lifecycleMutation = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: SellerListingLifecycleAction }) =>
+      sellerListingsApi.updateLifecycle(id, action),
+    onSuccess: refreshListings,
+  });
+  const appealMutation = useMutation({
+    mutationFn: ({ id, candidateId, reason }: { id: string; candidateId: string; reason: string }) =>
+      sellerListingsApi.createDuplicateAppeal(id, { candidateId, reason }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["seller-listing-drafts"] });
+      await refreshListings();
+      setAppealReasons({});
     },
   });
-  const drafts = draftsQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const listings = listingsQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   if (sessionQuery.isPending || (sessionQuery.data && profileQuery.isPending)) {
     return (
@@ -129,9 +148,15 @@ export function SellerListingsPage() {
         </div>
       </header>
 
-      {draftsQuery.isPending && <LoadingState label={t("loading")} />}
-      {draftsQuery.isError && <RequestError message={t("requestFailed")} onRetry={() => void draftsQuery.refetch()} />}
-      {draftsQuery.isSuccess && drafts.length === 0 && (
+      <Alert>
+        <AlertDescription>{t("submissionRequirements")}</AlertDescription>
+      </Alert>
+
+      {listingsQuery.isPending && <LoadingState label={t("loading")} />}
+      {listingsQuery.isError && (
+        <RequestError message={t("requestFailed")} onRetry={() => void listingsQuery.refetch()} />
+      )}
+      {listingsQuery.isSuccess && listings.length === 0 && (
         <Empty className="border border-border bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -145,67 +170,214 @@ export function SellerListingsPage() {
           </Link>
         </Empty>
       )}
-      {drafts.length > 0 && (
+      {listings.length > 0 && (
         <div className="grid gap-3">
-          {drafts.map((draft) => (
-            <Card key={draft.id} className="rounded-xl border-border bg-card shadow-none">
-              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
-                <Link
-                  href={`/seller/listings/${encodeURIComponent(draft.id)}`}
-                  className="min-w-0 flex-1 space-y-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{listingsT(`purposes.${draft.purpose}`)}</Badge>
-                    <Badge variant="outline">{t("draftStatus")}</Badge>
-                    <span className="text-sm text-muted-foreground">
-                      {new Date(draft.updatedAt).toLocaleDateString(locale)}
-                    </span>
+          {listings.map((listing) => {
+            const isWorking =
+              (lifecycleMutation.isPending && lifecycleMutation.variables?.id === listing.id) ||
+              (submitMutation.isPending && submitMutation.variables === listing.id) ||
+              (deleteMutation.isPending && deleteMutation.variables === listing.id) ||
+              (appealMutation.isPending && appealMutation.variables?.id === listing.id);
+            const closeAction: SellerListingLifecycleAction | null =
+              listing.purpose === "SALE"
+                ? "mark-sold"
+                : listing.purpose === "RENT" || listing.purpose === "PG"
+                  ? "mark-rented"
+                  : listing.purpose === "LEASE"
+                    ? "mark-leased"
+                    : null;
+
+            function runLifecycle(action: SellerListingLifecycleAction) {
+              const actionLabel = t(`actions.${action}`);
+              if (window.confirm(t("confirmLifecycle", { action: actionLabel, title: listing.title }))) {
+                lifecycleMutation.mutate({ id: listing.id, action });
+              }
+            }
+
+            function submitListing() {
+              if (window.confirm(t("confirmSubmission", { title: listing.title }))) {
+                submitMutation.mutate(listing.id);
+              }
+            }
+
+            function submitAppeal(event: FormEvent<HTMLFormElement>) {
+              event.preventDefault();
+              const reason = appealReasons[listing.id]?.trim() ?? "";
+              if (!listing.duplicateCandidateId || reason.length === 0 || reason.length > 500) return;
+              appealMutation.mutate({ id: listing.id, candidateId: listing.duplicateCandidateId, reason });
+            }
+
+            return (
+              <Card key={listing.id} className="rounded-xl border-border bg-card shadow-none">
+                <CardContent className="grid gap-4 p-5 sm:p-6">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
+                        <Badge variant={listing.status === "PUBLISHED" ? "default" : "outline"}>
+                          {t(`status.${listing.status}`)}
+                        </Badge>
+                        <span className="text-sm text-muted-foreground">
+                          {t("updatedAt", { date: new Date(listing.updatedAt).toLocaleDateString(locale) })}
+                        </span>
+                      </div>
+                      <h2 className="text-lg font-semibold tracking-tight">{listing.title || t("untitled")}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        {[listing.locality, listing.cityName].filter(Boolean).join(", ")}
+                      </p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        <span>{formatListingPrice(listing.price, locale, t("priceOnRequest"))}</span>
+                        {listing.expiresAt && (
+                          <span>
+                            {t("expiresAt", { date: new Date(listing.expiresAt).toLocaleDateString(locale) })}
+                          </span>
+                        )}
+                        {listing.lastConfirmedAvailableAt && (
+                          <span>
+                            {t("availabilityConfirmedAt", {
+                              date: new Date(listing.lastConfirmedAvailableAt).toLocaleDateString(locale),
+                            })}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                      {listing.status === "DRAFT" && (
+                        <>
+                          <Link
+                            href={`/seller/listings/${encodeURIComponent(listing.id)}`}
+                            className={buttonVariants({ variant: "outline" })}
+                          >
+                            {t("editDraft")}
+                          </Link>
+                          <Button type="button" disabled={isWorking} onClick={submitListing}>
+                            {submitMutation.isPending && submitMutation.variables === listing.id
+                              ? t("submitting")
+                              : t("submitForReview")}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={isWorking}
+                            onClick={() => {
+                              if (window.confirm(t("confirmDelete", { title: listing.title || t("untitled") }))) {
+                                deleteMutation.mutate(listing.id);
+                              }
+                            }}
+                          >
+                            {deleteMutation.isPending && deleteMutation.variables === listing.id
+                              ? t("deleting")
+                              : t("deleteDraft")}
+                          </Button>
+                        </>
+                      )}
+                      {(listing.status === "PUBLISHED" || listing.status === "PAUSED") && (
+                        <>
+                          {listing.status === "PUBLISHED" && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={isWorking}
+                              onClick={() => runLifecycle("pause")}
+                            >
+                              {t("actions.pause")}
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isWorking}
+                            onClick={() => runLifecycle("confirm-availability")}
+                          >
+                            {t("actions.confirm-availability")}
+                          </Button>
+                          {closeAction && (
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              disabled={isWorking}
+                              onClick={() => runLifecycle(closeAction)}
+                            >
+                              {t(`actions.${closeAction}`)}
+                            </Button>
+                          )}
+                          {listing.status === "PUBLISHED" && (
+                            <Link
+                              href={`/listings/${encodeURIComponent(listing.slug)}`}
+                              className={buttonVariants({ variant: "link" })}
+                            >
+                              {t("viewPublicListing")}
+                            </Link>
+                          )}
+                        </>
+                      )}
+                      {listing.status === "EXPIRED" && (
+                        <Button type="button" disabled={isWorking} onClick={() => runLifecycle("renew")}>
+                          {t("actions.renew")}
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                  <h2 className="text-lg font-semibold tracking-tight">{draft.title || t("untitled")}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {[draft.cityName, draft.countryName].filter(Boolean).join(", ")}
-                  </p>
-                </Link>
-                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <p className="mr-auto text-base font-semibold sm:mr-2">
-                    {formatListingPrice(draft.price, locale, t("priceOnRequest"))}
-                  </p>
-                  <Link
-                    href={`/seller/listings/${encodeURIComponent(draft.id)}`}
-                    className={buttonVariants({ variant: "outline" })}
-                  >
-                    {t("editDraft")}
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={deleteMutation.isPending}
-                    onClick={() => {
-                      if (window.confirm(t("confirmDelete", { title: draft.title || t("untitled") }))) {
-                        deleteMutation.mutate(draft.id);
-                      }
-                    }}
-                  >
-                    {deleteMutation.isPending && deleteMutation.variables === draft.id
-                      ? t("deleting")
-                      : t("deleteDraft")}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+
+                  {listing.status === "REJECTED" && (
+                    <Alert variant="destructive">
+                      <TriangleAlert aria-hidden="true" />
+                      <AlertDescription className="space-y-2">
+                        <p>{t("rejectedDescription")}</p>
+                        <p>{listing.moderationReason || t("rejectionReasonUnavailable")}</p>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {listing.status === "REJECTED" &&
+                    listing.duplicateCandidateId &&
+                    listing.duplicateAppealStatus === null && (
+                      <form onSubmit={submitAppeal} className="grid gap-3 border-t border-border pt-4">
+                        <label htmlFor={`appeal-${listing.id}`} className="text-sm font-medium">
+                          {t("appealReason")}
+                        </label>
+                        <Textarea
+                          id={`appeal-${listing.id}`}
+                          required
+                          maxLength={500}
+                          rows={3}
+                          value={appealReasons[listing.id] ?? ""}
+                          onChange={(event) =>
+                            setAppealReasons((current) => ({ ...current, [listing.id]: event.target.value }))
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">{t("appealReasonHint")}</p>
+                        <Button type="submit" className="w-fit" disabled={isWorking}>
+                          {appealMutation.isPending && appealMutation.variables?.id === listing.id
+                            ? t("submittingAppeal")
+                            : t("submitAppeal")}
+                        </Button>
+                      </form>
+                    )}
+                  {listing.duplicateAppealStatus && (
+                    <p className="text-sm text-muted-foreground">
+                      {t(`appealStatus.${listing.duplicateAppealStatus}`)}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
       {deleteMutation.isError && <RequestError message={t("requestFailed")} />}
-      {draftsQuery.hasNextPage && (
+      {submitMutation.isError && <RequestError message={t("submissionFailed")} />}
+      {lifecycleMutation.isError && <RequestError message={t("lifecycleFailed")} />}
+      {appealMutation.isError && <RequestError message={t("appealFailed")} />}
+      {listingsQuery.hasNextPage && (
         <div className="flex justify-center">
           <Button
             type="button"
             variant="outline"
-            disabled={draftsQuery.isFetchingNextPage}
-            onClick={() => void draftsQuery.fetchNextPage()}
+            disabled={listingsQuery.isFetchingNextPage}
+            onClick={() => void listingsQuery.fetchNextPage()}
           >
-            {draftsQuery.isFetchingNextPage ? t("loading") : t("loadMore")}
+            {listingsQuery.isFetchingNextPage ? t("loading") : t("loadMore")}
           </Button>
         </div>
       )}
