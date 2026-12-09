@@ -11,17 +11,17 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex min-h-[4.5rem] max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-7xl flex-nowrap items-center justify-between gap-x-1 px-3 py-2 sm:gap-x-5 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-3 rounded-md font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:gap-3 sm:text-base"
         >
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:size-9">
             <House className="size-[1.125rem]" aria-hidden="true" />
           </span>
           <span>{t("brand")}</span>
         </Link>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <nav aria-label={homeT("browse")} className="hidden md:block">
             <Link
               href="/"

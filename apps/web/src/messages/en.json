@@ -500,6 +500,7 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "loading": "Loading...",
+    "openMenu": "Open navigation menu",
     "submitting": "Please wait...",
     "requestFailed": "The request could not be completed. Please try again.",
     "missingToken": "This link is incomplete or invalid. Request a new email and try again.",
