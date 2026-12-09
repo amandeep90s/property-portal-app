@@ -12,6 +12,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton";
 import { validSort } from "../lib/search-state";
 import { formatListingPrice } from "../lib/format-price";
+import { SavedListingControl } from "./saved-listing-control";
 
 type ListingResult = PublicListingListResponse["items"][number];
 
@@ -141,13 +142,13 @@ function ListingCard({
   const t = useTranslations("Listings");
 
   return (
-    <Link
-      href={`/listings/${encodeURIComponent(listing.slug)}`}
-      aria-labelledby={`listing-${listing.id}-title`}
-      className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-    >
-      <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors group-hover:border-primary/50">
-        <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors hover:border-primary/50">
+      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
+        <Link
+          href={`/listings/${encodeURIComponent(listing.slug)}`}
+          aria-labelledby={`listing-${listing.id}-title`}
+          className="flex min-w-0 flex-1 flex-col gap-5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:flex-row sm:items-center sm:justify-between"
+        >
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
@@ -177,8 +178,9 @@ function ListingCard({
               )}
             </div>
           </div>
-        </CardContent>
-      </Card>
-    </Link>
+        </Link>
+        <SavedListingControl listingId={listing.id} />
+      </CardContent>
+    </Card>
   );
 }

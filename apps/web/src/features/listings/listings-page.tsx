@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useQueryStates } from "nuqs";
 import { MapPin } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
+import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
 import { defaultFilters, isPurpose, searchParsers, toListingQueryInput, type SearchFilters } from "./lib/search-state";
 import { ListingResults } from "./components/listing-results";
@@ -29,6 +31,13 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   }));
   const [validationError, setValidationError] = useState(false);
   const activePurpose = isPurpose(filters.purpose) ? filters.purpose : undefined;
+  const savedSearchHref = useMemo(() => {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(urlFilters)) {
+      if (value) search.set(key, value);
+    }
+    return `/saved-searches?${search.toString()}`;
+  }, [urlFilters]);
 
   const propertyTypesQuery = useQuery({
     queryKey: ["listing-property-types", activePurpose],
@@ -116,9 +125,22 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.08]">{t("title")}</h1>
             <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground">
-            <MapPin className="size-4" aria-hidden="true" />
-            <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
+          <div className="flex flex-col gap-3 sm:items-end">
+            <div className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground">
+              <MapPin className="size-4" aria-hidden="true" />
+              <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/saved-listings" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                {t("savedListingsLink")}
+              </Link>
+              <Link href="/saved-searches" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                {t("savedSearchesLink")}
+              </Link>
+              <Link href={savedSearchHref} className={buttonVariants({ size: "sm" })}>
+                {t("saveSearch")}
+              </Link>
+            </div>
           </div>
         </section>
 

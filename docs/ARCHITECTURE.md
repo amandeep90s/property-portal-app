@@ -63,7 +63,9 @@ share a Web Locks session lock to prevent tabs from rotating the same refresh
 cookie concurrently. The web server signs the forwarded client IP with
 `AUTH_PROXY_SECRET`; the API validates that signature before using the address
 for rate limiting. Configure the same independently generated 32+ byte secret
-in the web and API server environments.
+in the web and API server environments. The web app loads the repository-root
+`.env` as a fallback after its own Next.js environment files; process and
+web-local values take precedence. Restart the web server after changes.
 Public discovery defaults to Pathankot but can search across Punjab or another
 city in Punjab. Comprehensive Punjab geographic data remains outstanding;
 district-level browsing is outside the approved scope.

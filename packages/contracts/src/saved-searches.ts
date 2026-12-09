@@ -18,6 +18,8 @@ export const savedSearchCriteriaSchema = publicListingCriteriaSchema.refine(
       criteria.localityId,
       criteria.minPrice,
       criteria.maxPrice,
+      criteria.minAreaSqm,
+      criteria.maxAreaSqm,
       criteria.bedrooms,
     ].some((value) => value !== undefined),
   {

@@ -84,13 +84,19 @@ filters; saved criteria are account-scoped and alerts default to `OFF`.
 Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
 migration and worker email configuration. The initial public discovery web
-implementation includes:
-normalized area-range, search and sorting filters are URL-backed, public listing
-results are shown with loading, empty and error states, and property-type/locality
-options come from the API catalog. Results use text-first rows because the
-public summary does not include photos; the UI does not substitute fabricated
-imagery. Saved-listing,
-saved-search and contact/enquiry screens remain unimplemented.
+implementation includes normalized area-range, search and sorting filters in
+the URL, public listing results with loading, empty and error states, and
+property-type/locality options from the API catalog. Results use text-first
+rows because the public summary does not include photos; the UI does not
+substitute fabricated imagery.
+
+WEB-05 now includes authenticated saved-listing and saved-search screens. Public
+search results expose a save action; customers can review and remove saved
+listings, and create, edit or delete searches with alerts off by default.
+Discovery URL filters seed the saved-search form so shared criteria are
+preserved. Daily and weekly digest preferences are available only as opt-in
+settings; delivery still requires the saved-search migration and worker email
+configuration. Runtime and browser validation remain outstanding.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and

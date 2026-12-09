@@ -19,14 +19,7 @@ import {
   type PublicListingQuery,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
-
-function toQueryString(values: Record<string, string | number | undefined>) {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined) search.set(key, String(value));
-  }
-  return search.toString();
-}
+import { toQueryString } from "./to-query-string";
 
 export async function searchPublicListings(query: PublicListingQuery) {
   const parsedQuery = publicListingQuerySchema.parse(query);
