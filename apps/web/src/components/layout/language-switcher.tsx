@@ -20,9 +20,11 @@ export function LanguageSwitcher() {
   const t = useTranslations("Language");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isOpen, setIsOpen] = useState(false);
   const [hasError, setHasError] = useState(false);
 
   function changeLanguage(nextLocale: (typeof locales)[number]) {
+    setIsOpen(false);
     if (nextLocale === locale) return;
     setHasError(false);
     startTransition(async () => {
@@ -37,12 +39,12 @@ export function LanguageSwitcher() {
 
   return (
     <div className="relative">
-      <DropdownMenu>
+      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger
           disabled={isPending}
           render={<Button variant="outline" size="icon" disabled={isPending} />}
         >
-          <Languages className="size-5" aria-hidden="true" />
+          <Languages className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
           <span className="sr-only">{t(isPending ? "switching" : "toggle")}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

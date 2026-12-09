@@ -117,16 +117,16 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   }
 
   return (
-    <main className="min-h-[calc(100svh-4rem)] bg-background">
+    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section className="mb-8 flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.08]">{t("title")}</h1>
+        <section className="mb-8 flex flex-col gap-6 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl space-y-4">
+            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+            <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
             <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
           </div>
-          <div className="flex flex-col gap-3 sm:items-end">
-            <div className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground">
+          <div className="flex flex-col gap-4 lg:items-end">
+            <div className="inline-flex w-fit items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground">
               <MapPin className="size-4" aria-hidden="true" />
               <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
             </div>

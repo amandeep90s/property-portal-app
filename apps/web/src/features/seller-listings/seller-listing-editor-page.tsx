@@ -113,7 +113,7 @@ export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
   return (
     <EditorFrame>
       <header className="space-y-3 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.15em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {draftId ? t("editTitle") : t("createTitle")}
         </h1>
@@ -127,7 +127,7 @@ export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
 function EditorFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("SellerListings");
   return (
-    <main className="min-h-[calc(100svh-4rem)] bg-background">
+    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link href="/seller/listings" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />

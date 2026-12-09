@@ -25,7 +25,7 @@ feature requirements.
 - [Architecture](./ARCHITECTURE.md) — current system boundaries and workflows.
 - [API](./API.md) — implemented API contracts and implementation status.
 - [Database](./DATABASE.md) — current data model and migration guidance.
-- [Design system](./design-system.md) — approved theme, visual conventions
+- [Design system](./design-system.md) — visual foundation and conventions
   and accessible responsive UI guidance.
 
 Feature documents define product intent; implementation references describe

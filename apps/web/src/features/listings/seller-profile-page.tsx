@@ -15,8 +15,8 @@ export async function SellerProfilePage({ username }: { username: string }) {
 
   return (
     <PublicPageLayout>
-      <header className="space-y-4 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.15em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+      <header className="space-y-4 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8">
+        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
         <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.fullName}</h1>
         <p className="text-sm text-muted-foreground wrap-anywhere">@{profile.username}</p>
         <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">

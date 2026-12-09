@@ -41,7 +41,7 @@ HttpOnly application cookies. It signs the forwarded client IP with the shared
 flow and is not part of these pages. Registration collects email and password;
 profile details and seller capabilities are collected later. Authentication
 pages use a shared responsive Card layout with clear hierarchy, semantic
-tokens from the existing approved theme, standard Button and form controls,
+tokens from the shared design system, standard Button and form controls,
 and Alert feedback. They avoid
 decorative page backgrounds and use restrained borders and surfaces. They offer
 password visibility and requirements controls, and link
@@ -53,9 +53,12 @@ sign-out clears that cache. A localized full-viewport spinner is shown while
 the initial session check is pending, before the header renders account
 actions. Verification resend is shown on the login page only after a sign-in
 request fails, rather than as an unconditional link.
+On mobile, Browse properties and the session actions are grouped in an
+accessible dropdown menu; language and theme controls remain directly
+available in the header.
 
 Verification emails use a responsive, restrained Property Portal card with the
-approved theme's light colors, a verification action, expiry and safety
+shared light palette, a verification action, expiry and safety
 guidance, and a copyable link. A plain-text version is also sent. Email-client
 rendering and live delivery still require validation.
 
@@ -69,7 +72,8 @@ language is saved to the profile API and applied to the web locale cookie after
 a successful save. The signed-in header links to this page. The shared header
 also offers a language switcher beside the theme control for visitors and
 signed-in users. It changes the locale cookie without modifying the saved
-profile preference; saving the profile applies its preferred language again.
+profile preference and closes the menu after a selection; saving the profile
+applies its preferred language again.
 Country, state and city use searchable `country-state-city` comboboxes. Changing
 country clears state and city; changing state clears city. Existing saved
 locations missing from the catalog remain available without being silently
