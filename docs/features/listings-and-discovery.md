@@ -96,7 +96,8 @@ listings, and create, edit or delete searches with alerts off by default.
 Discovery URL filters seed the saved-search form so shared criteria are
 preserved. Daily and weekly digest preferences are available only as opt-in
 settings; delivery still requires the saved-search migration and worker email
-configuration. Runtime and browser validation remain outstanding.
+configuration. The developer reported saved searches working in browser testing
+on a separate machine; broader WEB-05 validation remains outstanding.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and
@@ -146,6 +147,20 @@ instead of native selects. Optional filters retain their "Any" choice;
 clearing sort restores newest-first order. Catalog loading and locality
 availability still disable the corresponding controls, and no-match feedback
 is localized in Punjabi, English and Hindi.
+
+### Seller listing drafts (WEB-08)
+
+The seller workspace at `/seller/listings` lists the signed-in seller's
+private drafts and provides create, edit and soft-delete actions. Draft forms
+use shared listing contracts and server actions for API access, load active
+property-type and locality catalogs, and support core location, pricing, area
+and property fields. Draft photos can be uploaded, removed and selected as the
+cover image; signed image URLs are refreshed while the editor is open.
+Exact addresses remain in the private draft API and are not rendered on public
+pages. Listing-authority evidence upload is intentionally unavailable in the
+web UI while real evidence processing remains gated by privacy, legal and
+operational safeguards. Listing submission and lifecycle actions are separate
+WEB-09 work. Browser and configured-storage validation remain outstanding.
 
 Discovery defaults to Pathankot; clearing the city searches Punjab rather than
 all states. A city entered by the user can load its configured locality

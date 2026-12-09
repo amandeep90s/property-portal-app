@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, Building2, Check, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { ProfileResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { accountApi } from "../lib/account-api";
 
@@ -25,6 +26,7 @@ type Capability = (typeof capabilityOptions)[number]["capability"];
 
 export function CapabilityOptions({ profile }: { profile: ProfileResponse | null }) {
   const t = useTranslations("Account");
+  const onboardingT = useTranslations("SellerOnboarding");
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (capability: Capability) => accountApi.activateCapability(capability),
@@ -97,6 +99,11 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
             );
           })}
         </div>
+        {profile?.capabilities.some((capability) => capability === "OWNER" || capability === "DEALER") && (
+          <Link href="/seller/onboarding" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+            {onboardingT("sellerOnboarding")}
+          </Link>
+        )}
         <p className="text-xs leading-5 text-muted-foreground">{t("capabilityNote")}</p>
       </CardContent>
     </Card>
