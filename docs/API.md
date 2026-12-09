@@ -795,10 +795,11 @@ responses contain 60-second signed URLs rather than separate storage-key
 fields; the URL itself contains the opaque object key. Signed URLs are bearer
 credentials and remain usable until expiry even if access is revoked; do not
 log or share them. Image writes and reviewer gallery reads are audited.
-The public web gallery consumes this endpoint; owner/reviewer gallery UI,
-account-level quotas, malware scanning and image reordering are not
-implemented. Per-IP throttles share Redis storage outside local development
-and tests.
+The public web gallery and seller draft workspace consume these endpoints; the
+seller UI supports private draft photo upload, removal and cover selection.
+Reviewer gallery UI, account-level quotas, malware scanning and image
+reordering are not implemented. Per-IP throttles share Redis storage outside
+local development and tests.
 
 S3 and PostgreSQL are not one transaction. Failed writes attempt cleanup;
 ambiguous commits and cleanup failures are logged for reconciliation. A delete

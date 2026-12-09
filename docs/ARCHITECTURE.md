@@ -150,6 +150,11 @@ read URLs; no new database table is introduced. See
 remaining operational safeguards. Verification evidence retains its separate,
 synthetic-only workflow.
 
+The seller workspace supports private draft-photo upload, listing and cover
+selection through the same authenticated API boundary. Authority evidence
+uploads remain unavailable in the web UI while real-document safeguards are
+gated.
+
 ## Listing lifecycle
 
 Admin approval starts the configured listing lifetime and records the initial

@@ -106,6 +106,13 @@ and customer sign-in scenarios. Their credentials and verification limitations
 are documented in [Local demo accounts](../DATABASE.md#local-demo-accounts).
 These records do not represent real identity or business checks.
 
+The web app's `/seller/onboarding` route currently supports WhatsApp phone OTP
+and reads the signed-in seller's identity/business verification statuses from
+`GET /verifications/me`. Existing phone verification is recognized from the
+OTP request response because the API does not expose a phone-status read or
+return the verified number. The web flow does not collect or upload identity,
+business or listing-authority evidence; real evidence processing remains gated.
+
 ## Verification policy
 
 - Do not accept Aadhaar. Accept only configured document types approved by the
