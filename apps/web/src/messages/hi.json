@@ -649,7 +649,8 @@
     "footer": {
       "newHere": "प्रॉपर्टी पोर्टल पर नए हैं?",
       "haveAccount": "पहले से खाता है?"
-    }
+    },
+    "accountMenu": "खाता मेनू"
   },
   "Language": {
     "toggle": "भाषा बदलें",

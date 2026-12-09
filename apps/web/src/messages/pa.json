@@ -649,7 +649,8 @@
     "footer": {
       "newHere": "ਜਾਇਦਾਦ ਪੋਰਟਲ ਲਈ ਨਵੇਂ ਹੋ?",
       "haveAccount": "ਪਹਿਲਾਂ ਤੋਂ ਖਾਤਾ ਹੈ?"
-    }
+    },
+    "accountMenu": "ਖਾਤਾ ਮੀਨੂ"
   },
   "Language": {
     "toggle": "ਭਾਸ਼ਾ ਬਦਲੋ",

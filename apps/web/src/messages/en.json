@@ -649,7 +649,8 @@
     "footer": {
       "newHere": "New to Property Portal?",
       "haveAccount": "Already have an account?"
-    }
+    },
+    "accountMenu": "Account menu"
   },
   "Language": {
     "toggle": "Change language",
