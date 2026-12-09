@@ -1,0 +1,103 @@
+"use client";
+
+import Link from "next/link";
+import type { ComponentProps } from "react";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import {
+  BookmarkIcon,
+  Building2Icon,
+  CalendarClockIcon,
+  ClipboardListIcon,
+  LayoutDashboardIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  UserRoundIcon,
+} from "lucide-react";
+import { NavUser } from "@/components/nav-user";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+
+const workspaceLinks = [
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboardIcon },
+  { href: "/account", key: "account", icon: UserRoundIcon },
+  { href: "/account/settings", key: "settings", icon: SettingsIcon },
+  { href: "/account/privacy-requests", key: "privacyRequests", icon: ShieldCheckIcon },
+  { href: "/saved-listings", key: "savedListings", icon: BookmarkIcon },
+  { href: "/saved-searches", key: "savedSearches", icon: SearchIcon },
+  { href: "/viewing-requests", key: "viewingRequests", icon: CalendarClockIcon },
+] as const;
+
+const sellerLinks = [
+  { href: "/seller/onboarding", key: "sellerOnboarding", icon: ClipboardListIcon },
+  { href: "/seller/listings", key: "sellerListings", icon: Building2Icon },
+  { href: "/seller/enquiries", key: "sellerEnquiries", icon: SearchIcon },
+  { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarClockIcon },
+] as const;
+
+export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
+  const t = useTranslations("ProtectedNav");
+  const pathname = usePathname();
+
+  return (
+    <Sidebar collapsible="offcanvas" {...props}>
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+        <Link href="/" className="flex items-center gap-3 rounded-md text-sm font-semibold text-sidebar-foreground">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Building2Icon className="size-4" aria-hidden="true" />
+          </span>
+          <span>{t("brand")}</span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
+          <SidebarMenu>
+            {workspaceLinks.map(({ href, key, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  tooltip={t(key)}
+                  isActive={pathname === href || (href.startsWith("/seller/") && pathname.startsWith(`${href}/`))}
+                  render={<Link href={href} />}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{t(key)}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("sellerWorkspace")}</SidebarGroupLabel>
+          <SidebarMenu>
+            {sellerLinks.map(({ href, key, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  tooltip={t(key)}
+                  isActive={pathname === href || pathname.startsWith(`${href}/`)}
+                  render={<Link href={href} />}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{t(key)}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border p-2">
+        <NavUser />
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

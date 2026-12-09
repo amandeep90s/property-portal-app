@@ -1,0 +1,25 @@
+import type { CSSProperties, ReactNode } from "react";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SiteFooter } from "@/components/layout/site-footer";
+
+export default function ProtectedLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--header-height": "calc(var(--spacing) * 14)",
+        } as CSSProperties
+      }
+    >
+      <AppSidebar />
+      <SidebarInset className="flex min-h-dvh flex-col">
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">{children}</div>
+        <SiteFooter />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

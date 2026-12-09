@@ -6,17 +6,21 @@ import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Menu } from "lucide-react";
+import { CircleUserRound, House, LogOut, Menu, UserRound } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { getInitials } from "@/lib/utils";
 
 const subscribeToPortalTarget = () => () => {};
 const getPortalTargetSnapshot = () => document.body;
@@ -65,34 +69,51 @@ export function SessionControls() {
     );
   }
 
-  const isSignedIn = Boolean(sessionQuery.data);
+  if (sessionQuery.data) {
+    const user = sessionQuery.data.user;
+    const displayName = user.profile?.fullName || user.email || t("accountMenu");
+    const initials = getInitials(user.profile?.fullName || user.email);
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" className="rounded-full" />}>
+          <Avatar className="size-8">
+            <AvatarFallback>{initials || <CircleUserRound className="size-4" aria-hidden="true" />}</AvatarFallback>
+          </Avatar>
+          <span className="sr-only">{t("accountMenu")}</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="truncate px-2 py-1.5 font-medium">{displayName}</DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link href="/" />}>
+            <House aria-hidden="true" />
+            {homeT("browse")}
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/account" />}>
+            <UserRound aria-hidden="true" />
+            {t("links.account")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={logoutMutation.isPending} onClick={() => logoutMutation.mutate()}>
+            <LogOut aria-hidden="true" />
+            {logoutMutation.isPending ? t("submitting") : t("links.logout")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
   return (
     <>
       <nav aria-label={t("brand")} className="hidden flex-wrap items-center justify-end gap-2 md:flex">
-        {isSignedIn ? (
-          <>
-            <Link href="/account" className={buttonVariants({ variant: "ghost" })}>
-              {t("links.account")}
-            </Link>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={logoutMutation.isPending}
-              onClick={() => logoutMutation.mutate()}
-            >
-              {logoutMutation.isPending ? t("submitting") : t("links.logout")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
-              {t("links.login")}
-            </Link>
-            <Link href="/register" className={buttonVariants()}>
-              {t("links.register")}
-            </Link>
-          </>
-        )}
+        <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+          {t("links.login")}
+        </Link>
+        <Link href="/register" className={buttonVariants()}>
+          {t("links.register")}
+        </Link>
       </nav>
       <div className="md:hidden">
         <DropdownMenu>
@@ -103,19 +124,8 @@ export function SessionControls() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuItem render={<Link href="/" />}>{homeT("browse")}</DropdownMenuItem>
             <DropdownMenuSeparator />
-            {isSignedIn ? (
-              <>
-                <DropdownMenuItem render={<Link href="/account" />}>{t("links.account")}</DropdownMenuItem>
-                <DropdownMenuItem disabled={logoutMutation.isPending} onClick={() => logoutMutation.mutate()}>
-                  {logoutMutation.isPending ? t("submitting") : t("links.logout")}
-                </DropdownMenuItem>
-              </>
-            ) : (
-              <>
-                <DropdownMenuItem render={<Link href="/login" />}>{t("links.login")}</DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/register" />}>{t("links.register")}</DropdownMenuItem>
-              </>
-            )}
+            <DropdownMenuItem render={<Link href="/login" />}>{t("links.login")}</DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/register" />}>{t("links.register")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
