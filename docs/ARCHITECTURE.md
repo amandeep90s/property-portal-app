@@ -263,6 +263,9 @@ The existing `PrivacyRequest` model and `User` relationship are used; no
 database relationship or migration is added. These endpoints track request
 status only and do not execute data export, correction, deletion or consent
 changes; those actions remain gated by approved privacy and retention policy.
+The Web account area links to a privacy-request page for submitting a request
+type and viewing the authenticated user's paginated statuses. Its server
+actions use the shared API client and validate inputs against the contracts.
 
 ## Admin dashboard metrics
 

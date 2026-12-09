@@ -48,6 +48,14 @@ records request types and workflow status only; it does not execute data
 access, correction, deletion or consent changes. Those operations remain
 blocked on approved privacy, retention and legal policies.
 
+The account page links to `/account/privacy-requests`, where signed-in users
+can submit a request type and review their own paginated request statuses and
+timestamps. The web form collects no additional personal details and explains
+that submission does not automatically carry out the requested action.
+Requests use feature-owned server actions and the server-only API client;
+the query cache is scoped to the signed-in user and cleared on sign-out.
+Runtime, authenticated and responsive browser validation remain outstanding.
+
 Enquiry abuse controls now include a five-per-phone rolling 24-hour limit and
 24-hour suppression of repeated enquiries for the same listing and phone.
 Suppressed repeats reuse the prior response without creating another lead or

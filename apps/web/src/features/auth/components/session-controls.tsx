@@ -44,6 +44,7 @@ export function SessionControls() {
       queryClient.setQueryData(["auth-session"], null);
       queryClient.removeQueries({ queryKey: ["saved-listings"] });
       queryClient.removeQueries({ queryKey: ["saved-searches"] });
+      queryClient.removeQueries({ queryKey: ["privacy-requests"] });
       await queryClient.invalidateQueries({ queryKey: ["auth-session"] });
       router.refresh();
     },
