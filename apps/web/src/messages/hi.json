@@ -15,6 +15,7 @@
     "noFilterOptions": "कोई विकल्प नहीं मिला।",
     "savedListingsLink": "सहेजी गई लिस्टिंग",
     "savedSearchesLink": "सहेजी गई खोजें",
+    "saveSearch": "यह खोज सहेजें",
     "purposeLabel": "उद्देश्य",
     "anyPurpose": "कोई भी उद्देश्य",
     "purposes": {
@@ -186,6 +187,7 @@
     "loading": "सहेजी गई लिस्टिंग लोड हो रही हैं...",
     "loadMore": "और देखें",
     "remove": "हटाएँ",
+    "removeListing": "सहेजी गई लिस्टिंग से {title} हटाएँ",
     "removing": "हटाया जा रहा है...",
     "requestFailed": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
   },
@@ -221,8 +223,11 @@
       "DAILY": "दैनिक",
       "WEEKLY": "साप्ताहिक"
     },
-    "filterRequired": "क्रम के अलावा कम-से-कम एक फ़िल्टर चुनें।",
+    "filterRequired": "फ़िल्टर वैकल्पिक हैं; क्रम के अलावा कम-से-कम एक चुनें।",
     "invalidCriteria": "कम-से-कम एक फ़िल्टर जोड़ें और कीमत की सीमा जाँचें।",
+    "invalidPriceRange": "पूरी INR राशि दर्ज करें और न्यूनतम को अधिकतम से कम या बराबर रखें।",
+    "noChanges": "सहेजने से पहले कम-से-कम एक बदलाव करें।",
+    "previouslySelected": "पहले चुना गया विकल्प (अभी उपलब्ध नहीं)",
     "create": "खोज सहेजें",
     "saveChanges": "बदलाव सहेजें",
     "saving": "सहेज रहा है...",
@@ -238,6 +243,7 @@
     "alertStatus": "ईमेल अलर्ट: {frequency}",
     "edit": "संपादित करें",
     "delete": "हटाएँ",
+    "deleteSearchLabel": "{location} की सहेजी गई खोज हटाएँ",
     "confirmDelete": "क्या यह सहेजी गई खोज हटाएँ?",
     "confirmDeleteAction": "हाँ, हटाएँ",
     "cancelDelete": "रहने दें",

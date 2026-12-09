@@ -33,6 +33,8 @@ export function SessionControls() {
     mutationFn: authApi.logout,
     onSuccess: async () => {
       queryClient.setQueryData(["auth-session"], null);
+      queryClient.removeQueries({ queryKey: ["saved-listings"] });
+      queryClient.removeQueries({ queryKey: ["saved-searches"] });
       await queryClient.invalidateQueries({ queryKey: ["auth-session"] });
       router.refresh();
     },

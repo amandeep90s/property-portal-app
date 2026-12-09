@@ -22,7 +22,7 @@ a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
 ## Local development
 
 1. Copy `.env.example` to `.env` at the repository root and configure the
-   database. Prisma and the worker read this file.
+   database. Prisma, the worker and the web app read this file.
 2. Configure the API in `apps/.env` or its process environment. The API reads
    `apps/.env`; the root `.env` is not automatically loaded by the API. Set
    `DATABASE_URL`, a `JWT_ACCESS_SECRET` of at least 32 characters, and the
@@ -66,11 +66,18 @@ so domain writes and their outbox record can commit atomically.
 The web app runs at [http://localhost:3000](http://localhost:3000) and the API
 at [http://localhost:3001](http://localhost:3001), with routes under `/api/v1`.
 The web server calls the API through its server-side integration layer. Set
-`API_BASE_URL` in `apps/web/.env.local` to the API origin; the local default is
+`API_BASE_URL` in the root `.env` or `apps/web/.env.local` to the API origin; the local default is
 `http://127.0.0.1:3001` (see `apps/web/.env.example`). An existing versioned
 base ending in `/api/v1` is also accepted and normalized. This value is never
-sent to the browser. Set `AUTH_PROXY_SECRET` in both `apps/web/.env.local` and
+sent to the browser. Set `AUTH_PROXY_SECRET` in the root `.env` (or
+`apps/web/.env.local`) and
 `apps/.env` to the same cryptographically secure value of at least 32 bytes.
+Existing process environment variables and the web app's own Next.js env files
+take precedence over the root `.env`. Restart the web server after changing it.
+The root file uses Node.js dotenv parsing and does not expand `$VARIABLE`
+references. Turborepo does not currently track this file as a web build input;
+after changing build-time values, run `pnpm --filter web build` directly
+instead of relying on a cached root build.
 The web server signs the forwarded client IP and the API validates it before
 using it for IP-based rate limits.
 In production, configure the ingress in front of Next.js to overwrite
@@ -94,6 +101,7 @@ pnpm build
 pnpm lint
 pnpm check-types
 pnpm --filter web format:check
+node --test apps/web/test/load-root-env.test.mjs
 pnpm --filter api format:check
 pnpm --filter api test
 pnpm --filter @repo/api-client test

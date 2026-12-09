@@ -15,6 +15,7 @@
     "noFilterOptions": "No options found.",
     "savedListingsLink": "Saved listings",
     "savedSearchesLink": "Saved searches",
+    "saveSearch": "Save this search",
     "purposeLabel": "Purpose",
     "anyPurpose": "Any purpose",
     "purposes": {
@@ -186,6 +187,7 @@
     "loading": "Loading saved listings...",
     "loadMore": "Load more",
     "remove": "Remove",
+    "removeListing": "Remove {title} from saved listings",
     "removing": "Removing...",
     "requestFailed": "Could not complete the request. Please try again."
   },
@@ -221,8 +223,11 @@
       "DAILY": "Daily",
       "WEEKLY": "Weekly"
     },
-    "filterRequired": "Choose at least one filter besides sorting.",
+    "filterRequired": "Filters are optional; choose at least one besides sorting.",
     "invalidCriteria": "Add at least one filter and check that your price range is valid.",
+    "invalidPriceRange": "Enter whole INR amounts and keep the minimum at or below the maximum.",
+    "noChanges": "Make at least one change before saving.",
+    "previouslySelected": "Previously selected option (currently unavailable)",
     "create": "Create search",
     "saveChanges": "Save changes",
     "saving": "Saving...",
@@ -238,6 +243,7 @@
     "alertStatus": "Email alerts: {frequency}",
     "edit": "Edit",
     "delete": "Delete",
+    "deleteSearchLabel": "Delete saved search for {location}",
     "confirmDelete": "Delete this saved search?",
     "confirmDeleteAction": "Yes, delete",
     "cancelDelete": "Keep it",

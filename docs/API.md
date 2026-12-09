@@ -307,7 +307,7 @@ when unset, forwarded headers are not trusted. The web server signs its
 validated client IP and timestamp using `AUTH_PROXY_SECRET`; the API verifies
 the HMAC and a 30-second timestamp window before using that address for rate
 limits. Set the same independently generated value, at least 32 bytes, in
-`apps/web/.env.local` and `apps/.env`. Requests without signed proxy headers
+the root `.env` (or `apps/web/.env.local`) and `apps/.env`. Requests without signed proxy headers
 continue to use the API connection address.
 In production, the ingress in front of Next.js must overwrite
 `X-Forwarded-For` with one validated client IP and remove client-supplied
@@ -905,7 +905,9 @@ the web app does not infer them from publication.
   or change the original saved timestamp.
 - `DELETE /saved-listings/:listingId` removes only the current user's saved
   record and returns `204`; removing an absent record is also successful.
-- These routes do not implement saved-search alerts or the customer-facing UI.
+- Saved-search alerts are handled by the separate saved-search endpoints below;
+  customer-facing web status is tracked in the
+  [web UI plan](./web-ui-plan.md#feature-status).
 
 ### Saved searches
 
@@ -913,8 +915,8 @@ the web app does not infer them from publication.
   first, with `page` (default `1`) and `pageSize` (default `20`, maximum `50`).
 - `POST /saved-searches` accepts `{ "criteria": { ...filters } }`.
   Criteria use the public listing filters for purpose, property type, country,
-  state, city, locality, minimum/maximum price, bedrooms and sorting. At least
-  one filter other than sorting is required; price ranges are validated.
+  state, city, locality, minimum/maximum price and area, bedrooms and sorting.
+  At least one filter other than sorting is required; ranges are validated.
   `alertFrequency` may be `OFF`, `DAILY` or `WEEKLY`; it defaults to `OFF`.
 - `PATCH /saved-searches/:id` accepts `criteria`, `alertFrequency`, or both for
   a search owned by the current user. A search owned by another user is
@@ -928,9 +930,10 @@ the web app does not infer them from publication.
   `DAILY` or 7 days for `WEEKLY`. Digests include up to 10 newly published,
   currently public listings; no historical matches are sent when a frequency
   is enabled. Delivery uses the transactional outbox and requires the worker's
-  `RESEND_API_KEY` and `EMAIL_FROM` configuration. The customer-facing UI is
-  not implemented. Apply the saved-search-alerts database migration before
-  deploying the updated API and worker.
+  `RESEND_API_KEY` and `EMAIL_FROM` configuration. Customer-facing web status
+  is tracked in the [web UI plan](./web-ui-plan.md#feature-status). Apply the
+  saved-search-alerts database migration before deploying the updated API and
+  worker.
 
 ### Viewing requests
 

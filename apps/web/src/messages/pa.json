@@ -15,6 +15,7 @@
     "noFilterOptions": "ਕੋਈ ਵਿਕਲਪ ਨਹੀਂ ਮਿਲਿਆ।",
     "savedListingsLink": "ਸੰਭਾਲੀਆਂ ਜਾਇਦਾਦਾਂ",
     "savedSearchesLink": "ਸੰਭਾਲੀਆਂ ਖੋਜਾਂ",
+    "saveSearch": "ਇਹ ਖੋਜ ਸੰਭਾਲੋ",
     "purposeLabel": "ਉਦੇਸ਼",
     "anyPurpose": "ਕੋਈ ਵੀ ਉਦੇਸ਼",
     "purposes": {
@@ -186,6 +187,7 @@
     "loading": "ਸੰਭਾਲੀਆਂ ਜਾਇਦਾਦਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...",
     "loadMore": "ਹੋਰ ਵੇਖੋ",
     "remove": "ਹਟਾਓ",
+    "removeListing": "ਸੰਭਾਲੀਆਂ ਸੂਚੀਆਂ ਵਿੱਚੋਂ {title} ਹਟਾਓ",
     "removing": "ਹਟਾਇਆ ਜਾ ਰਿਹਾ ਹੈ...",
     "requestFailed": "ਬੇਨਤੀ ਪੂਰੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
   },
@@ -221,8 +223,11 @@
       "DAILY": "ਰੋਜ਼ਾਨਾ",
       "WEEKLY": "ਹਫ਼ਤਾਵਾਰੀ"
     },
-    "filterRequired": "ਕ੍ਰਮਬੱਧ ਕਰਨ ਤੋਂ ਇਲਾਵਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਫਿਲਟਰ ਚੁਣੋ।",
+    "filterRequired": "ਫਿਲਟਰ ਵਿਕਲਪਿਕ ਹਨ; ਕ੍ਰਮਬੱਧ ਕਰਨ ਤੋਂ ਇਲਾਵਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚੁਣੋ।",
     "invalidCriteria": "ਘੱਟੋ-ਘੱਟ ਇੱਕ ਫਿਲਟਰ ਦਿਓ ਅਤੇ ਕੀਮਤ ਦੀ ਹੱਦ ਜਾਂਚੋ।",
+    "invalidPriceRange": "ਪੂਰੀ INR ਰਕਮ ਦਿਓ ਅਤੇ ਘੱਟੋ-ਘੱਟ ਨੂੰ ਵੱਧ ਤੋਂ ਵੱਧ ਤੋਂ ਘੱਟ ਜਾਂ ਬਰਾਬਰ ਰੱਖੋ।",
+    "noChanges": "ਸੰਭਾਲਣ ਤੋਂ ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਬਦਲਾਅ ਕਰੋ।",
+    "previouslySelected": "ਪਹਿਲਾਂ ਚੁਣਿਆ ਵਿਕਲਪ (ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ)",
     "create": "ਖੋਜ ਸੰਭਾਲੋ",
     "saveChanges": "ਬਦਲਾਅ ਸੰਭਾਲੋ",
     "saving": "ਸੰਭਾਲ ਰਿਹਾ ਹੈ...",
@@ -238,6 +243,7 @@
     "alertStatus": "ਈਮੇਲ ਸੂਚਨਾਵਾਂ: {frequency}",
     "edit": "ਸੋਧੋ",
     "delete": "ਮਿਟਾਓ",
+    "deleteSearchLabel": "{location} ਲਈ ਸੰਭਾਲੀ ਖੋਜ ਮਿਟਾਓ",
     "confirmDelete": "ਕੀ ਇਹ ਸੰਭਾਲੀ ਖੋਜ ਮਿਟਾਉਣੀ ਹੈ?",
     "confirmDeleteAction": "ਹਾਂ, ਮਿਟਾਓ",
     "cancelDelete": "ਰਹਿਣ ਦਿਓ",
