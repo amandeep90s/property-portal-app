@@ -29,6 +29,16 @@ type ViewingWindowForm = {
   requestedTimeWindows: { startAt: string; endAt: string }[];
 };
 
+const VIEWING_REQUEST_MAX_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getViewingRequestSubmissionTime() {
+  const now = Date.now();
+  return {
+    now,
+    latestAllowed: now + VIEWING_REQUEST_MAX_WINDOW_MS,
+  };
+}
+
 export function CreateViewingRequestControl({ listingId }: { listingId: string }) {
   const t = useTranslations("ViewingRequests");
   const queryClient = useQueryClient();
@@ -48,8 +58,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   function submit(values: ViewingWindowForm) {
     form.clearErrors();
     mutation.reset();
-    const now = Date.now();
-    const latestAllowed = now + 30 * 24 * 60 * 60 * 1000;
+    const { now, latestAllowed } = getViewingRequestSubmissionTime();
     let hasError = false;
     const requestedTimeWindows = values.requestedTimeWindows.map((window, index) => {
       const start = Date.parse(window.startAt);
