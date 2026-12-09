@@ -48,17 +48,25 @@ Build a polished, trustworthy, premium real-estate marketplace for property disc
 
 The UI should communicate credibility, clarity, ease of use, and local relevance. Make property discovery and enquiry flows straightforward for buyers, renters, owners, and dealers. Follow the repository documentation for the actual product scope and roles; do not invent unsupported features.
 
-### Existing Theme Preservation — Mandatory
+### Visual foundation
 
-- The web app currently uses the **WhatsApp theme sourced from tweakcn**. Treat this as the existing approved theme foundation.
-- Before changing theme-related files, inspect the current theme setup in `apps/web/src/app/globals.css`, shadcn/ui configuration, and any related theme or component files.
-- Preserve existing CSS custom properties, semantic theme tokens, light/dark mode tokens, and current shadcn/ui integration unless the developer explicitly requests a theme redesign.
-- Do not replace the WhatsApp theme with a new brand palette or a competing design system.
-- Use semantic tokens such as `background`, `foreground`, `primary`, `secondary`, `muted`, `accent`, `border`, `input`, and `ring` where they exist.
-- Avoid hardcoded colors when an appropriate semantic token is available.
-- Do not change global theme variables to fix a single component. Prefer scoped component styling and existing Tailwind utilities.
-- The theme is a color/style foundation, not a requirement to make the property portal look or behave like a messaging app. Do not introduce chat-style layouts or WhatsApp-specific UI patterns unless the feature itself requires messaging.
-- If a global theme change is genuinely needed, explain why and ask for approval before making it.
+- Follow [`docs/design-system.md`](docs/design-system.md) as the source of truth
+  for the Darkmatter visual direction, semantic tokens, Geist Mono and JetBrains
+  Mono typography, layout, and components.
+- The approved palette is defined in `apps/web/src/app/globals.css` and
+  supports light and dark modes. Use semantic tokens such as `background`,
+  `foreground`, `primary`, `secondary`, `muted`, `accent`, `border`, `input`,
+  and `ring`; avoid hardcoded colors when a token fits.
+- Use Geist Mono for interface and display text and JetBrains Mono for tabular
+  or technical values when useful. Keep both fonts loaded through the shared
+  `next/font` setup and CSS font tokens.
+- Build on Tailwind CSS v4 and the installed shadcn/ui `base-nova` / Base UI
+  components. Reuse shared controls and variants; do not introduce a competing
+  design system, chat-style patterns, or dependencies without approval.
+- Global tokens express the shared visual identity. Use scoped styling for a
+  one-off component treatment rather than changing the palette to fix it.
+  Treat `accent` as a selected/interactive surface, not as text on the page
+  canvas; use readable text tokens such as `muted-foreground` for overlines.
 
 ### Premium Visual Quality
 
@@ -164,7 +172,8 @@ For each significant UI change:
 3. Plan the layout and user interaction before implementing.
 4. Implement within the existing feature and API architecture.
 5. Review the rendered page when browser preview or screenshot tooling is available.
-6. Check visual consistency with other routes and the existing tweakcn WhatsApp theme.
+6. Check visual consistency with the approved palette and typography across
+   implemented routes.
 7. Verify responsive behavior, accessibility, and all relevant UI states.
 8. Run applicable lint, type checks, tests, and build validation without installing or updating dependencies.
 9. Fix discovered issues and report any checks that could not be run.

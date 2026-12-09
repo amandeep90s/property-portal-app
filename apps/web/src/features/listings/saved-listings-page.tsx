@@ -78,7 +78,7 @@ export function SavedListingsPage() {
     <SavedListingsFrame>
       <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.15em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
         </div>
@@ -105,7 +105,7 @@ export function SavedListingsPage() {
       {items.length > 0 && (
         <div className="grid gap-3">
           {items.map(({ listing }) => (
-            <Card key={listing.id} className="gap-0 rounded-xl py-0 shadow-none">
+            <Card key={listing.id} className="gap-0 rounded-xl border-border bg-card py-0 shadow-none">
               <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
                 <Link
                   href={`/listings/${encodeURIComponent(listing.slug)}`}
@@ -174,7 +174,7 @@ export function SavedListingsPage() {
 
 function SavedListingsFrame({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-[calc(100svh-4rem)] bg-background">
+    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );

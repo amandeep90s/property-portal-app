@@ -29,9 +29,8 @@ freshness, privacy and useful enquiries over feature parity with larger portals.
 
 ## User experience and visual direction
 
-- Preserve the existing approved WhatsApp theme sourced from tweakcn and use
-  the installed shadcn/ui components and Tailwind CSS consistently. Reuse
-  semantic theme tokens rather than introducing per-page palettes. See the
+- Use the shared Darkmatter visual system, Geist Mono and JetBrains Mono
+  typography, and installed shadcn/ui components. See the
   [design system](./design-system.md) for implementation guidance.
 - Keep core journeys mobile-first, accessible and easy to scan, with clear
   navigation, property details, trust labels and next steps.

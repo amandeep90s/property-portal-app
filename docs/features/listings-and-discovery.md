@@ -101,10 +101,9 @@ on a separate machine; broader WEB-05 validation remains outstanding.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and
-consistent listing-detail and seller-profile surfaces. Styling uses the
-existing neutral shadcn theme and semantic tokens. Listing results do not invent
-property photography or other data that the public listing summary does not
-provide.
+consistent listing-detail and seller-profile surfaces. Styling uses the shared
+Darkmatter theme and semantic tokens. Listing results do not invent property
+photography or other data that the public listing summary does not provide.
 
 ### Public listing and seller pages
 
@@ -172,8 +171,8 @@ Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,
 coordinates, seller contact or evidence before authorization.
 
-The public discovery experience uses the existing approved theme and Tailwind
-CSS, with standard Card, Badge, Alert, Empty and Skeleton
+The public discovery experience uses the shared design system and Tailwind CSS,
+with standard Card, Badge, Alert, Empty and Skeleton
 components rather than page-specific themes or decorative surfaces. Keep
 filters and sorting usable on mobile. Prefer data-led layouts and a consistent
 typographic hierarchy across search, detail and seller profile pages.

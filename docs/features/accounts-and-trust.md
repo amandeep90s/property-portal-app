@@ -41,7 +41,7 @@ HttpOnly application cookies. It signs the forwarded client IP with the shared
 flow and is not part of these pages. Registration collects email and password;
 profile details and seller capabilities are collected later. Authentication
 pages use a shared responsive Card layout with clear hierarchy, semantic
-tokens from the existing approved theme, standard Button and form controls,
+tokens from the shared design system, standard Button and form controls,
 and Alert feedback. They avoid
 decorative page backgrounds and use restrained borders and surfaces. They offer
 password visibility and requirements controls, and link
@@ -55,7 +55,7 @@ actions. Verification resend is shown on the login page only after a sign-in
 request fails, rather than as an unconditional link.
 
 Verification emails use a responsive, restrained Property Portal card with the
-approved theme's light colors, a verification action, expiry and safety
+shared light palette, a verification action, expiry and safety
 guidance, and a copyable link. A plain-text version is also sent. Email-client
 rendering and live delivery still require validation.
 

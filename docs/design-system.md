@@ -1,108 +1,137 @@
 # Web Design System
 
-This document records the approved visual foundation and implementation
-conventions for `apps/web`. Product behavior and acceptance criteria remain in
-the [feature requirements](./README.md#feature-requirements); implementation
-status is tracked in the [web UI plan](./web-ui-plan.md).
+This is the visual source of truth for `apps/web`. Feature behavior and
+acceptance criteria remain in the [feature requirements](./README.md#feature-requirements);
+implementation status is tracked in the [web UI plan](./web-ui-plan.md).
 
 ## Design direction
 
-Create a calm, credible property marketplace that makes local discovery,
-listing details and next steps easy to scan. Use clear hierarchy, useful
-spacing, factual content and purposeful interactions to build trust. Do not
-rely on decorative effects, fabricated activity or unsupported trust claims.
+Use the installed Darkmatter theme from tweakcn: clean neutral surfaces,
+charcoal text, a restrained orange-brown primary, and muted blue-green
+supporting colors. The result should feel trustworthy and premium for a local
+property marketplace, with clear hierarchy and practical calls to action.
+This is a property product, not a messaging product. Do not invent listing
+activity, trust claims, or imagery when real application data is unavailable.
 
-## Approved foundation
+## Color and theme
 
-- Preserve the existing WhatsApp theme sourced from tweakcn. It is the
-  approved color foundation, not a requirement for chat-style layouts or
-  messaging patterns.
-- The web app uses Tailwind CSS v4, shadcn/ui `base-nova`, Base UI components
-  and Lucide icons. Reuse these installed primitives and their existing
-  variants.
-- Theme variables, semantic light/dark tokens and shadcn integration are
-  defined in [`apps/web/src/app/globals.css`](../apps/web/src/app/globals.css);
-  shadcn configuration is in [`apps/web/components.json`](../apps/web/components.json).
-- Use semantic utilities such as `bg-background`, `text-foreground`,
-  `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary` and
-  `focus-visible:ring-ring`. Avoid hardcoded colors when a semantic token fits.
-- Without explicit developer approval, do not change global theme variables,
-  fonts, radii or light/dark behavior to solve a single component problem. A
-  theme redesign requires explicit approval.
+The semantic light and dark tokens live in
+[`apps/web/src/app/globals.css`](../apps/web/src/app/globals.css). Use them
+through Tailwind utilities rather than page-specific hex values. Values below
+are OKLCH and reflect the shared theme:
 
-## Type, spacing and surfaces
+| Token                  | Light                           | Dark                            | Intended use                   |
+| ---------------------- | ------------------------------- | ------------------------------- | ------------------------------ |
+| `background`           | `oklch(1 0 0)`                  | `oklch(0.1797 0.0043 308.1928)` | Page canvas                    |
+| `foreground`           | `oklch(0.2101 0.0318 264.6645)` | `oklch(0.8109 0 0)`             | Primary text                   |
+| `card`                 | `oklch(1 0 0)`                  | `oklch(0.1822 0 0)`             | Content surfaces               |
+| `card-foreground`      | `oklch(0.2101 0.0318 264.6645)` | `oklch(0.8109 0 0)`             | Text on cards                  |
+| `popover`              | `oklch(1 0 0)`                  | `oklch(0.1797 0.0043 308.1928)` | Menus and popovers             |
+| `popover-foreground`   | `oklch(0.2101 0.0318 264.6645)` | `oklch(0.8109 0 0)`             | Text in menus and popovers     |
+| `primary`              | `oklch(0.6716 0.1368 48.5130)`  | `oklch(0.7214 0.1337 49.9802)`  | Main actions and emphasis      |
+| `primary-foreground`   | `oklch(1 0 0)`                  | `oklch(0.1797 0.0043 308.1928)` | Text/icons on primary          |
+| `secondary`            | `oklch(0.5360 0.0398 196.0280)` | `oklch(0.5940 0.0443 196.0233)` | Supporting actions/surfaces    |
+| `secondary-foreground` | `oklch(1 0 0)`                  | `oklch(0.1797 0.0043 308.1928)` | Text/icons on secondary        |
+| `muted`                | `oklch(0.9670 0.0029 264.5419)` | `oklch(0.2520 0 0)`             | Quiet grouped surfaces         |
+| `muted-foreground`     | `oklch(0.5510 0.0234 264.3637)` | `oklch(0.6268 0 0)`             | Secondary text                 |
+| `accent`               | `oklch(0.9491 0 0)`             | `oklch(0.3211 0 0)`             | Selected/interactive surfaces  |
+| `accent-foreground`    | `oklch(0.2101 0.0318 264.6645)` | `oklch(0.8109 0 0)`             | Text/icons on accent surfaces  |
+| `border` / `input`     | `oklch(0.9276 0.0058 264.5313)` | `oklch(0.2520 0 0)`             | Dividers and control outlines  |
+| `ring`                 | `oklch(0.6716 0.1368 48.5130)`  | `oklch(0.7214 0.1337 49.9802)`  | Keyboard focus                 |
+| `destructive`          | `oklch(0.6368 0.2078 25.3313)`  | `oklch(0.5940 0.0443 196.0233)` | Destructive actions and errors |
 
-- The application uses Inter through `next/font`; retain the shared font setup
-  and use a consistent Tailwind type scale for headings, body copy and labels.
-- Use a clear page title, concise supporting text, and distinct section
-  headings. Keep metadata and helper copy visually secondary but readable.
-- Align primary page content to the existing `max-w-7xl` container with
-  mobile-first horizontal padding (`px-4`, `sm:px-6`, `lg:px-8`) unless a
-  feature has a documented reason to differ.
-- Use the existing spacing scale and deliberate whitespace to group related
-  information. Prefer simple borders and restrained elevation over nested
-  surfaces or large decorative containers.
-- The shared radius token is `0.625rem`. Prefer the installed component
-  defaults and modest Tailwind radius utilities; avoid oversized rounded
-  panels.
-- Use cards to group related content or actions. Use plain section headings
-  and dividers for continuous editorial content. Avoid placing cards inside
-  cards without a clear interaction or hierarchy need.
+Use shadcn semantic names such as `bg-background`, `text-foreground`,
+`bg-card`, `text-muted-foreground`, `border-border`, and `ring-ring`. Accent is
+a surface token, not a text color on the page canvas; use `text-foreground` or
+`text-muted-foreground` for readable labels and `text-accent-foreground` on
+`bg-accent`. Never rely on color alone to convey a state.
 
-## Marketplace content
+## Typography
 
-- Prioritize purpose, property type, locality, title, asking price and supplied
-  specifications in discovery results. Present prices using the existing
-  locale-aware formatting; unknown prices must remain “Price on request,”
-  never zero.
-- Use only listing and profile data returned by trusted API contracts. Do not
-  invent listings, photos, statistics, availability, reviews or verification
-  badges. When a listing summary has no photo, prefer a clean text-first result
-  rather than a fabricated image placeholder.
-- Use listing photos only from eligible listing-image responses, with a
-  consistent aspect ratio and appropriate crop. Keep verification evidence
-  private.
-- Keep public locations coarse. Never expose exact private addresses,
-  coordinates, seller phone numbers or contact links before the documented
-  consented enquiry flow succeeds.
-- Distinguish account capabilities from verification. Show trust labels only
-  when the server provides the exact current status represented by the label.
+- Use Geist Mono for interface and display text. Use JetBrains Mono for
+  tabular figures and technical values where a monospace face improves
+  scanning.
+- Both fonts are loaded through `next/font` in `apps/web/src/app/layout.tsx`.
+  The shared `font-sans`, `font-heading`, and `font-mono` theme utilities map
+  to the corresponding font variables in `globals.css`.
+- Use one page `h1`, meaningful section `h2`s, concise body copy, and readable
+  secondary/helper text. Prices and measurements should use existing
+  locale-aware formatting.
+- Avoid all-caps letter-spaced headings as a default; use small overlines
+  sparingly and keep their foreground contrast accessible in both themes.
+
+## Layout, spacing, and surfaces
+
+- Design mobile-first. Use the shared `max-w-7xl` content width with
+  `px-4 sm:px-6 lg:px-8` page gutters unless a feature needs a narrower form
+  or reading measure.
+- The shared spacing unit is `0.25rem`; use the Tailwind spacing scale
+  consistently. Give page titles and primary actions room, then group related
+  fields and content with smaller, regular gaps.
+- The shared radius is `0.75rem`. Use installed component radii and avoid
+  oversized rounded panels.
+- Use clear borders and restrained elevation only when they help distinguish
+  working surfaces. Use cards for related information or actions, not to
+  decorate continuous content. Avoid nested cards.
+- Keep persistent navigation compact and legible. On mobile, allow controls to
+  wrap without overlap or horizontal scrolling.
+
+## Marketplace content and imagery
+
+- Prioritize purpose, property type, locality, title, asking price, and only
+  the specifications supplied by the API.
+- Use the existing locale-aware price formatter. Missing price is “Price on
+  request,” never zero.
+- Use only listing, profile, and verification data returned by trusted
+  contracts. Never invent listings, photos, statistics, availability,
+  reviews, response activity, or verification badges.
+- Search results whose contracts lack a photo remain text-first. On details,
+  show only eligible listing photos returned by the public gallery API with a
+  consistent crop; keep verification evidence private.
+- Keep public locations coarse. Do not show exact private addresses,
+  coordinates, or seller phone/contact links before the documented consented
+  enquiry flow succeeds.
+- Distinguish account capability from verification. Show a trust label only
+  when the server returns the exact current status represented by it.
 
 ## Components and interaction
 
-- Reuse shared controls in `apps/web/src/components` and existing
-  feature-owned UI. Extend a shared component only when its behavior is
-  genuinely reusable; do not create duplicate buttons, inputs, cards, dialogs
-  or badges.
-- Use React Hook Form and shared Zod contracts for interactive forms. Clearly
-  identify required fields and preserve entered values when a recoverable
-  error occurs.
-- Every interactive control needs a real action, an accessible name and
-  appropriate pending, disabled, success or failure feedback.
-- Use React Query for API server state where established. Keep API calls on
-  the server boundary and follow the architecture in
-  [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+- Use Tailwind CSS v4, shadcn/ui `base-nova`, Base UI, and Lucide. Reuse
+  shared primitives under `apps/web/src/components`; keep domain-specific
+  composition and behavior in `apps/web/src/features`.
+- Prefer semantic variants and tokens. Extend shared buttons, inputs, cards,
+  dialogs, badges, and form controls only when the behavior is genuinely
+  reusable; do not duplicate primitives.
+- Use React Hook Form and shared Zod contracts for interactive forms. Identify
+  required fields, show concise field errors, prevent duplicate submissions,
+  and preserve values after recoverable errors.
+- Every visible control needs a meaningful action, accessible name, visible
+  keyboard focus, and appropriate pending, disabled, success, or failure
+  feedback.
+- Use React Query for server state where established. Keep Web-to-API calls on
+  the server boundary described in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
-## Responsive, accessible and localized UI
+## Responsive behavior and accessibility
 
-- Design mobile-first and verify narrow mobile, tablet and desktop layouts.
-  Prevent horizontal overflow, clipped labels and controls, and keep touch
-  targets comfortable.
-- Use semantic HTML, associated form labels, keyboard-operable controls,
-  visible focus states and sufficient contrast. Do not communicate status by
-  color alone; respect reduced-motion preferences.
-- Put all user-facing copy in the existing `next-intl` messages. Preserve
-  Punjabi, English and Hindi support for core journeys and allow translated
-  text to wrap naturally.
-- Data-driven pages must handle the applicable loading, empty, error,
-  validation, success, disabled and permission-restricted states.
+- Check narrow mobile, tablet, laptop, and desktop sizes. Prevent horizontal
+  overflow, clipped controls, and lost content; make touch controls comfortably
+  targetable.
+- Use semantic HTML, associated labels, keyboard-operable widgets, visible
+  focus, sufficient contrast, and appropriate status text/announcements.
+- Support reduced motion. Do not add animation unless it clarifies a state or
+  interaction.
+- Keep Punjabi, English, and Hindi user-facing copy in the existing
+  `next-intl` messages. Let translated copy wrap without clipping.
+- Data-driven screens must represent applicable loading, empty, error,
+  validation, success, disabled, and permission-restricted states.
 
 ## Review and maintenance
 
-For significant UI work, read the relevant architecture and feature documents,
-inspect existing components and theme usage, and check the rendered page at
-mobile and desktop sizes when preview tooling is available. Run relevant
-formatting, lint, type, test and build checks without installing or updating
-dependencies. Update this document only when the shared visual foundation or
-conventions change; record feature-specific outcomes in the feature document
-and [web UI plan](./web-ui-plan.md).
+Before feature work, read the relevant architecture and feature documents and
+inspect existing routes, components, tokens, and font setup. For significant UI
+work, review rendered pages at mobile, tablet, and desktop sizes when preview
+tooling is available; verify keyboard use, responsive layout, localization,
+and data states. Run relevant formatting, lint, type, test, and build checks
+without installing or updating dependencies. Update this source of truth when
+shared visual conventions change, and record rollout and acceptance in the
+[web UI plan](./web-ui-plan.md).

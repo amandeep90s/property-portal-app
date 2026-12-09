@@ -44,11 +44,12 @@ public listings, and sends them through the same email/outbox pipeline.
 ## Web UI foundation
 
 The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
-components backed by Base UI. The approved WhatsApp theme sourced from tweakcn
-and its shared light/dark semantic tokens live in
-`apps/web/src/app/globals.css`; pages use these tokens and existing component
-variants without feature-specific palettes or decorative themes. See the
-[design system](./design-system.md) for the visual foundation and conventions.
+components backed by Base UI. Its Darkmatter palette, semantic light/dark
+tokens, and Geist Mono / JetBrains Mono font variables live in
+`apps/web/src/app/globals.css` and `apps/web/src/app/layout.tsx`. Pages use
+these shared tokens and existing component variants rather than
+feature-specific palettes. See the [design system](./design-system.md) for
+visual conventions.
 Authentication uses a shared centered Card shell and Alert feedback. Public
 discovery uses the same theme with standard cards, badges and state components.
 Public listing-detail and seller-profile pages load HTML and metadata on the
@@ -80,13 +81,13 @@ The account feature owns `/account`, profile actions and capability selection.
 It validates mutations with shared profile contracts and calls the profile API
 through the server-only client; the browser never sends profile requests to the
 API host directly.
-The shared site header and public surfaces use compact neutral shadcn/Card
-patterns: bordered containers, restrained shadows, muted backgrounds and
+The shared site header and public surfaces use compact shadcn/Card patterns:
+neutral canvas and surface tokens, clear borders, restrained elevation and
 consistent spacing. The header's language switcher validates the chosen locale
 server-side and updates the same locale cookie used by profile saves; changing
-the header control does not update the stored profile preference.
-Feature screens should retain the same shell and avoid
-feature-specific palettes or decorative surfaces.
+the header control does not update the stored profile preference. Feature
+screens should use the shared design system and avoid unsupported decorative
+surfaces.
 
 ## API composition
 

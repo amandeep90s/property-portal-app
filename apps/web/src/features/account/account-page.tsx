@@ -112,7 +112,7 @@ export function AccountPage() {
     <AccountFrame>
       <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.15em] text-muted-foreground uppercase">{t("eyebrow")}</p>
+          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
         </div>
@@ -132,7 +132,7 @@ export function AccountPage() {
 function AccountFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("Account");
   return (
-    <main className="min-h-[calc(100svh-4rem)] bg-background">
+    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link href="/" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />

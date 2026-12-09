@@ -51,7 +51,7 @@ export function ListingResults({
 
   return (
     <section aria-labelledby="listing-results-title" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
         <div className="space-y-1">
           <h2 id="listing-results-title" className="text-2xl font-semibold tracking-tight">
             {t("resultsTitle")}
@@ -142,7 +142,7 @@ function ListingCard({
   const t = useTranslations("Listings");
 
   return (
-    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors hover:border-primary/50">
+    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none transition-colors hover:border-primary/50 hover:bg-card">
       <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
         <Link
           href={`/listings/${encodeURIComponent(listing.slug)}`}
@@ -163,7 +163,7 @@ function ListingCard({
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 sm:min-w-52 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-            <p className="text-xl font-semibold tracking-tight">{formatPrice(listing.price)}</p>
+            <p className="text-xl font-semibold tracking-tight text-primary">{formatPrice(listing.price)}</p>
             <div className="flex flex-wrap gap-2 text-xs text-muted-foreground sm:justify-end">
               {listing.areaValue && listing.areaUnit && (
                 <Badge variant="outline">

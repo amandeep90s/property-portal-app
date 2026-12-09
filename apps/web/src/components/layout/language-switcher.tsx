@@ -42,7 +42,7 @@ export function LanguageSwitcher() {
           disabled={isPending}
           render={<Button variant="outline" size="icon" disabled={isPending} />}
         >
-          <Languages className="size-5" aria-hidden="true" />
+          <Languages className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
           <span className="sr-only">{t(isPending ? "switching" : "toggle")}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
