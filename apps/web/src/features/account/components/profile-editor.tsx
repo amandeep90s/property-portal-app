@@ -15,8 +15,9 @@ import { FieldGroup } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { accountApi } from "../lib/account-api";
+import { ProfileLocationFields } from "./profile-location-fields";
 
-type ProfileFormValues = {
+export type ProfileFormValues = {
   username: string;
   fullName: string;
   bio: string;
@@ -75,7 +76,8 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
       for (const issue of getFieldErrors(parsed.error)) {
         const field = issue.path[0];
         if (typeof field === "string" && field in values) {
-          form.setError(field as keyof ProfileFormValues, { message: t("validation.invalidField") });
+          const visibleField = field === "countryName" ? "countryCode" : field === "stateName" ? "stateCode" : field;
+          form.setError(visibleField as keyof ProfileFormValues, { message: t("validation.invalidField") });
         }
       }
       return;
@@ -91,14 +93,14 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
         : undefined;
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
-      <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
+    <Card className="overflow-hidden rounded-xl border-border shadow-none">
+      <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
         <h2 className="text-lg font-semibold tracking-tight">
           {profile ? t("profileTitle") : t("profileCreateTitle")}
         </h2>
         <CardDescription>{profile ? t("profileDescription") : t("profileCreateDescription")}</CardDescription>
       </CardHeader>
-      <CardContent className="px-5 py-6 sm:px-7 sm:py-7">
+      <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
         <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
           <FieldGroup>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -124,48 +126,7 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
             </div>
             <FormTextarea control={form.control} name="bio" label={t("bio")} maxLength={2000} rows={4} />
             <div className="grid gap-5 sm:grid-cols-2">
-              <FormInput
-                control={form.control}
-                name="cityName"
-                label={t("city")}
-                required
-                requiredIndicator
-                maxLength={120}
-              />
-              <FormInput
-                control={form.control}
-                name="stateName"
-                label={t("state")}
-                required
-                requiredIndicator
-                maxLength={120}
-              />
-              <FormInput
-                control={form.control}
-                name="stateCode"
-                label={t("stateCode")}
-                required
-                requiredIndicator
-                maxLength={12}
-              />
-              <FormInput
-                control={form.control}
-                name="countryName"
-                label={t("country")}
-                required
-                requiredIndicator
-                maxLength={120}
-              />
-              <FormInput
-                control={form.control}
-                name="countryCode"
-                label={t("countryCode")}
-                required
-                requiredIndicator
-                maxLength={2}
-                minLength={2}
-                autoCapitalize="characters"
-              />
+              <ProfileLocationFields form={form} profile={profile} />
               <FormInput control={form.control} name="businessName" label={t("businessName")} maxLength={200} />
               <FormInput control={form.control} name="businessType" label={t("businessType")} maxLength={120} />
             </div>

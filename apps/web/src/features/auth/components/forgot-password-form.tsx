@@ -19,7 +19,10 @@ type EmailFormValues = { email: string };
 export function ForgotPasswordForm() {
   const t = useTranslations("Auth");
   const form = useForm<EmailFormValues>({ defaultValues: { email: "" } });
-  const mutation = useMutation({ mutationFn: authApi.requestPasswordReset });
+  const mutation = useMutation({
+    mutationFn: authApi.requestPasswordReset,
+    onSuccess: () => form.reset(),
+  });
 
   function submit(values: EmailFormValues) {
     form.clearErrors();

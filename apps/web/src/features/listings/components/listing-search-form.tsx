@@ -91,19 +91,19 @@ export function ListingSearchForm({
   validationError,
 }: ListingSearchFormProps) {
   const t = useTranslations("Listings");
-  const hasPathankotLocalities = filters.cityName.trim().toLowerCase() === "pathankot";
+  const hasCity = filters.cityName.trim().length > 0;
 
   return (
-    <Card className="mb-10 gap-0 overflow-hidden rounded-2xl border-border/70 bg-card shadow-sm py-0">
-      <CardHeader className="border-b border-border/70 bg-muted/25 px-5 py-4 sm:px-7">
+    <Card className="mb-10 gap-0 overflow-hidden rounded-xl border-border bg-card py-0 shadow-none">
+      <CardHeader className="border-b border-border px-5 py-4 sm:px-7">
         <CardTitle className="flex items-center gap-2.5 text-base">
-          <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+          <span className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
             <Search className="size-4" aria-hidden="true" />
           </span>
           {t("filtersTitle")}
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-5 py-6 sm:px-7 sm:py-7">
+      <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
         <form onSubmit={onSubmit} className="space-y-5">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             <FilterCombobox
@@ -130,11 +130,11 @@ export function ListingSearchForm({
             <label className="grid gap-2 text-sm font-medium">
               {t("cityLabel")}
               <Input
-                required
                 maxLength={120}
                 value={filters.cityName}
                 onChange={(event) => onChange("cityName", event.currentTarget.value)}
                 autoComplete="address-level2"
+                placeholder={t("allPunjab")}
               />
             </label>
 
@@ -142,7 +142,7 @@ export function ListingSearchForm({
               label={t("localityLabel")}
               value={filters.localityId}
               onValueChange={(value) => onChange("localityId", value)}
-              disabled={!hasPathankotLocalities || localitiesLoading || (localities?.length ?? 0) === 0}
+              disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
               options={[
                 { value: "", label: t("anyLocality") },
                 ...(localities?.map((locality) => ({ value: locality.id, label: locality.name })) ?? []),

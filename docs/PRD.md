@@ -1,4 +1,4 @@
-# Pathankot Property Marketplace — Product Requirements
+# Punjab Property Marketplace — Product Requirements
 
 > Product overview and scope index. Detailed requirements are split by feature
 > in [`docs/features/`](./features/); current implementation is documented in
@@ -8,12 +8,12 @@
 - **Status:** Founder-approved MVP baseline; launch gates pending
 - **Founder approval:** 2026-12-02
 - **Requirements review:** 2026-12-07
-- **Launch market:** Pathankot, Punjab, India
+- **Launch market:** Punjab, India; Pathankot remains the default search
 - **Product:** Property marketplace with a planned local property-services directory
 
 ## Product vision
 
-Help people in Pathankot discover properties for sale, rent, lease and PG
+Help people in Punjab discover properties for sale, rent, lease and PG
 accommodation, contact sellers with clearly scoped trust checks, and later find
 local property-service professionals. Prioritize accurate local inventory,
 freshness, privacy and useful enquiries over feature parity with larger portals.
@@ -29,9 +29,10 @@ freshness, privacy and useful enquiries over feature parity with larger portals.
 
 ## User experience and visual direction
 
-- Use the installed shadcn/ui default neutral theme and Tailwind CSS
-  consistently across all web pages. Reuse existing components and semantic
-  theme tokens rather than introducing brand-inspired or per-page themes.
+- Preserve the existing approved WhatsApp theme sourced from tweakcn and use
+  the installed shadcn/ui components and Tailwind CSS consistently. Reuse
+  semantic theme tokens rather than introducing per-page palettes. See the
+  [design system](./design-system.md) for implementation guidance.
 - Keep core journeys mobile-first, accessible and easy to scan, with clear
   navigation, property details, trust labels and next steps.
 - Public discovery should make search filters and sorting clear and
@@ -48,7 +49,7 @@ Accounts and owner/dealer profiles; email and seller phone verification;
 identity, dealer-business and listing-authority review; property drafts,
 photos, moderation and duplicate review; public property search/detail pages;
 consented contact reveal and enquiry management; listing expiry and freshness;
-Pathankot locality/category data; responsive SEO-ready core journeys; privacy
+Punjab city and locality data; responsive SEO-ready core journeys; privacy
 and operational launch gates. The P0 core journeys will support Punjabi,
 English and Hindi.
 
@@ -68,7 +69,7 @@ feature documents.
 ### Post-pilot
 
 Paid promotions, subscriptions, lead credits, payment processing, advanced
-recommendations and broader geographic operations require validation and
+recommendations and expansion beyond Punjab require validation and
 founder approval. See [Services and growth](./features/services-and-growth.md)
 and [Payments and subscriptions](./features/payments-and-subscriptions.md).
 

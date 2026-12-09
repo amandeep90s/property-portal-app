@@ -23,6 +23,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
   const verifyMutation = useMutation({ mutationFn: authApi.verifyEmail });
   const resendMutation = useMutation({
     mutationFn: authApi.resendVerificationEmail,
+    onSuccess: () => form.reset(),
   });
   const parsedToken = tokenSchema.safeParse({ token });
 

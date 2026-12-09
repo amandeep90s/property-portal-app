@@ -50,6 +50,8 @@ export function toListingQueryInput(filters: SearchFilters, page: number): Recor
   return {
     page,
     pageSize: 12,
+    countryCode: "IN",
+    stateCode: "PB",
     ...(filters.purpose ? { purpose: filters.purpose } : {}),
     ...(filters.propertyTypeId ? { propertyTypeId: filters.propertyTypeId } : {}),
     ...(filters.cityName.trim() ? { cityName: filters.cityName.trim() } : {}),

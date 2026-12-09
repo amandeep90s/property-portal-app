@@ -1,9 +1,8 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { activateCapabilitySchema, createProfileSchema, updateProfileSchema } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
-import { localeCookie } from "@/i18n/locales";
+import { setLocaleCookie } from "@/i18n/locale-cookie";
 import { activateMyCapability, createMyProfile, getMyProfile, updateMyProfile } from "./server-account-api";
 
 export async function getMyProfileAction() {
@@ -15,12 +14,7 @@ export async function saveMyProfileAction(input: unknown, isNewProfile: boolean)
     const profile = isNewProfile
       ? await createMyProfile(createProfileSchema.parse(input))
       : await updateMyProfile(updateProfileSchema.parse(input));
-    const locale = profile.preferredLanguage.toLowerCase();
-    (await cookies()).set(localeCookie, locale, {
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365,
-    });
+    await setLocaleCookie(profile.preferredLanguage.toLowerCase());
     return profile;
   });
 }

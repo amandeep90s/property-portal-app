@@ -44,9 +44,11 @@ public listings, and sends them through the same email/outbox pipeline.
 ## Web UI foundation
 
 The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
-components backed by Base UI. Shared light/dark neutral theme tokens live in
-`apps/web/src/app/globals.css`; pages use these semantic tokens and existing
-component variants without feature-specific palettes or decorative themes.
+components backed by Base UI. The approved WhatsApp theme sourced from tweakcn
+and its shared light/dark semantic tokens live in
+`apps/web/src/app/globals.css`; pages use these tokens and existing component
+variants without feature-specific palettes or decorative themes. See the
+[design system](./design-system.md) for the visual foundation and conventions.
 Authentication uses a shared centered Card shell and Alert feedback. Public
 discovery uses the same theme with standard cards, badges and state components.
 Public listing-detail and seller-profile pages load HTML and metadata on the
@@ -62,6 +64,9 @@ cookie concurrently. The web server signs the forwarded client IP with
 `AUTH_PROXY_SECRET`; the API validates that signature before using the address
 for rate limiting. Configure the same independently generated 32+ byte secret
 in the web and API server environments.
+Public discovery defaults to Pathankot but can search across Punjab or another
+city in Punjab. Comprehensive Punjab geographic data remains outstanding;
+district-level browsing is outside the approved scope.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
@@ -75,7 +80,10 @@ through the server-only client; the browser never sends profile requests to the
 API host directly.
 The shared site header and public surfaces use compact neutral shadcn/Card
 patterns: bordered containers, restrained shadows, muted backgrounds and
-consistent spacing. Feature screens should retain the same shell and avoid
+consistent spacing. The header's language switcher validates the chosen locale
+server-side and updates the same locale cookie used by profile saves; changing
+the header control does not update the stored profile preference.
+Feature screens should retain the same shell and avoid
 feature-specific palettes or decorative surfaces.
 
 ## API composition

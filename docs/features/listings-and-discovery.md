@@ -10,8 +10,11 @@ freshness. Current API behavior is documented in
 - **LST-02 — Categories:** Support plot/land, house, villa, apartment/flat,
   builder floor, studio, farmhouse, shop/showroom, office, warehouse,
   industrial, PG and a moderated “other” category.
-- **LST-03 — Location:** Launch in Pathankot. Use product-managed localities
-  and aliases; do not expose exact private addresses or coordinates publicly.
+- **LST-03 — Location:** Support Punjab cities and localities, with
+  Pathankot as the default search. Use product-managed location data and
+  aliases; do not expose exact private addresses or coordinates publicly.
+  Complete Punjab catalog coverage is not yet established and must not be
+  represented as launch-ready. District-level browsing is excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
   conversion without validated local rules.
@@ -81,16 +84,18 @@ filters; saved criteria are account-scoped and alerts default to `OFF`.
 Customers may opt into daily or weekly email digests of newly published,
 currently public matching listings. Alert delivery requires the saved-search
 migration and worker email configuration. The initial public discovery web
-implementation is complete:
+implementation includes:
 normalized area-range, search and sorting filters are URL-backed, public listing
 results are shown with loading, empty and error states, and property-type/locality
-options come from the API catalog. Saved-listing,
+options come from the API catalog. Results use text-first rows because the
+public summary does not include photos; the UI does not substitute fabricated
+imagery. Saved-listing,
 saved-search and contact/enquiry screens remain unimplemented.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
-discovery introduction and filter panel, clearly grouped result cards, and
+discovery introduction and bordered filter panel, scannable listing rows, and
 consistent listing-detail and seller-profile surfaces. Styling uses the
-existing neutral shadcn theme and semantic tokens. Listing cards do not invent
+existing neutral shadcn theme and semantic tokens. Listing results do not invent
 property photography or other data that the public listing summary does not
 provide.
 
@@ -136,23 +141,31 @@ clearing sort restores newest-first order. Catalog loading and locality
 availability still disable the corresponding controls, and no-match feedback
 is localized in Punjabi, English and Hindi.
 
+Discovery defaults to Pathankot; clearing the city searches Punjab rather than
+all states. A city entered by the user can load its configured locality
+catalog; that catalog is limited to cities recognized by `country-state-city`
+and may be empty. Coverage for places outside that catalog and validated
+Punjab-wide location data remain outstanding.
+
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,
 coordinates, seller contact or evidence before authorization.
 
-The public discovery experience uses the installed shadcn/ui default neutral
-theme and Tailwind CSS, with standard Card, Badge, Alert, Empty and Skeleton
+The public discovery experience uses the existing approved theme and Tailwind
+CSS, with standard Card, Badge, Alert, Empty and Skeleton
 components rather than page-specific themes or decorative surfaces. Keep
-filters and sorting usable on mobile. Keep page hierarchy, spacing and card
-treatment consistent across search, detail and seller profile pages.
+filters and sorting usable on mobile. Prefer data-led layouts and a consistent
+typographic hierarchy across search, detail and seller profile pages.
 Search filters and sorting should be reflected in the URL so a result page can
 be refreshed or shared without losing its criteria. Discovery user-facing
-copy is part of the Punjabi, English and Hindi P0 localization scope.
+copy is part of the Punjabi, English and Hindi P0 localization scope. See the
+[design system](../design-system.md) for shared visual conventions.
 
 The loopback-only database seed creates synthetic, published listings and
 seller profiles for public-page previews. These records are clearly labeled
-as demo data, have no seller login credentials or photos, and are not reviewed
-or production inventory. See [Database](../DATABASE.md#migrations-and-local-database-commands)
+as demo data, their generated sellers have no login credentials or photos, and
+are not reviewed or production inventory. See
+[Database](../DATABASE.md#migrations-and-local-database-commands)
 for the configurable count and safety limits.
 
 ## Acceptance outcomes

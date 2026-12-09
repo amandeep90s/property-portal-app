@@ -48,7 +48,11 @@ and seller profiles by default, using reserved `.test` email addresses. Set
 demo listings. Rerunning the seed updates the generated demo records; reducing
 the count does not delete records created by an earlier run. Demo listing
 photos are not created because image files are stored separately in private
-object storage. `pnpm db:reset` is destructive, requires
+object storage. The seed also creates local sign-in accounts and prints a
+freshly generated shared password once after a successful seed. See
+[local demo accounts](docs/DATABASE.md#local-demo-accounts) for the account
+names, verification states, and how to supply your own password.
+`pnpm db:reset` is destructive, requires
 `CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
 
 The worker starts with `pnpm dev` and polls pending outbox records into the

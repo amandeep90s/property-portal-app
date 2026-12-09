@@ -10,7 +10,7 @@
   "Listings": {
     "eyebrow": "Property marketplace",
     "title": "Find a property",
-    "description": "Search available properties in Pathankot by location, budget, and property type.",
+    "description": "Search available properties in Punjab by location, budget, and property type.",
     "filtersTitle": "Refine your search",
     "noFilterOptions": "No options found.",
     "savedListingsLink": "Saved listings",
@@ -26,6 +26,7 @@
     "propertyTypeLabel": "Property type",
     "anyPropertyType": "Any property type",
     "cityLabel": "City",
+    "allPunjab": "All Punjab",
     "localityLabel": "Locality",
     "anyLocality": "Any locality",
     "minPriceLabel": "Minimum price (INR)",
@@ -128,6 +129,37 @@
       "NOT_APPLICABLE": "Not applicable"
     }
   },
+  "ListingEnquiry": {
+    "open": "Contact seller",
+    "title": "Enquire about this property",
+    "description": "Share your details only if you consent to reveal the seller's verified contact number.",
+    "name": "Your name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "message": "Message (optional)",
+    "consent": "I consent to this enquiry",
+    "consentNotice": "Your name and verified contact details may be shared with the seller after this request is saved. The consent notice version is recorded.",
+    "marketing": "Send optional property updates",
+    "marketingNotice": "Marketing updates are optional and separate from consent to contact the seller.",
+    "submit": "Send enquiry",
+    "submitting": "Sending enquiry...",
+    "requestFailedTitle": "Enquiry could not be sent",
+    "requestFailed": "The service is temporarily unavailable. Please try again.",
+    "rateLimited": "Too many enquiries have been submitted from this phone or address. Please try again later.",
+    "cannotEnquire": "You cannot enquire about this listing.",
+    "listingUnavailable": "Enquiries are unavailable because the listing or the seller's verified contact details are unavailable.",
+    "successTitle": "Enquiry sent",
+    "successDescription": "Seller contact details are now available.",
+    "whatsapp": "Open WhatsApp",
+    "validation": {
+      "customerName": "Enter your name.",
+      "customerPhone": "Enter a phone number in E.164 format, such as +919876543210.",
+      "customerEmail": "Enter a valid email address.",
+      "message": "Keep the message under 2,000 characters.",
+      "consent": "Consent is required to reveal seller contact details.",
+      "marketingOptIn": "Choose a valid marketing preference."
+    }
+  },
   "SellerProfile": {
     "eyebrow": "Public profile",
     "pageTitle": "{name} - Public profile",
@@ -217,10 +249,6 @@
     "signIn": "Sign in",
     "requestFailed": "Could not complete the request. Please try again."
   },
-  "Language": {
-    "label": "Language",
-    "error": "Could not save your language preference. Please try again."
-  },
   "Account": {
     "eyebrow": "Your account",
     "title": "Account and preferences",
@@ -245,6 +273,13 @@
     "stateCode": "State code",
     "country": "Country",
     "countryCode": "Country code",
+    "selectCountry": "Select a country",
+    "selectState": "Select a state or region",
+    "selectCity": "Select a city",
+    "noLocationOptions": "No matching locations found.",
+    "noStatesAvailable": "No states or regions are available for this country.",
+    "noCitiesAvailable": "No cities are available for this state or region.",
+    "savedLocation": "{name} (saved value, not in the location catalog)",
     "businessName": "Business name",
     "businessType": "Business type",
     "preferredLanguage": "Preferred language",
@@ -349,6 +384,11 @@
       "newHere": "New to Property Portal?",
       "haveAccount": "Already have an account?"
     }
+  },
+  "Language": {
+    "toggle": "Change language",
+    "switching": "Changing language",
+    "error": "Could not change language. Please try again."
   },
   "Theme": {
     "toggle": "Toggle theme",

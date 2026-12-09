@@ -27,6 +27,7 @@ export function LoginForm() {
   const mutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (session) => {
+      form.reset();
       queryClient.setQueryData(["auth-session"], session);
       router.replace("/");
       router.refresh();

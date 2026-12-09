@@ -53,6 +53,19 @@ Enquiry abuse controls now include a five-per-phone rolling 24-hour limit and
 Suppressed repeats reuse the prior response without creating another lead or
 seller notification. CAPTCHA escalation remains unimplemented.
 
+The listing detail web journey exposes an accessible consent dialog for visitor
+and authenticated enquiries. It validates the name, canonical E.164 phone,
+optional email/message, affirmative contact consent and separate marketing
+choice before calling a feature-owned Next.js server action. Seller phone and
+WhatsApp details render only after the API confirms and persists the enquiry.
+Localized loading, validation, rate-limit, unavailable and request-error states
+are included. Runtime and browser verification remain outstanding.
+The unavailable state covers both an ineligible listing and unavailable seller
+contact details. Local demo-seeded sellers have no phone or phone verification,
+so their listings support discovery previews but cannot complete contact reveal.
+Use an eligible test seller with a verified phone for successful enquiry tests;
+do not bypass phone verification or attach arbitrary real numbers to demo users.
+
 ## P1 viewing requests
 
 Authenticated customers may request 1–3 future time windows ending within the

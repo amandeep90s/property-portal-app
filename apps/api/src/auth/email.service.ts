@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Resend } from "resend";
+import { verificationEmail } from "@/auth/verification-email.js";
 
 @Injectable()
 export class EmailService {
@@ -14,12 +15,18 @@ export class EmailService {
 
   async sendVerificationEmail(to: string, token: string): Promise<void> {
     const url = this.actionUrl("/verify-email", token);
-    await this.send(to, "Verify your Property Portal email", url, "Verify your email");
+    const { text, html } = verificationEmail(url);
+    await this.send(to, "Verify your Property Portal email", text, html);
   }
 
   async sendPasswordResetEmail(to: string, token: string): Promise<void> {
     const url = this.actionUrl("/reset-password", token);
-    await this.send(to, "Reset your Property Portal password", url, "Reset your password");
+    await this.send(
+      to,
+      "Reset your Property Portal password",
+      `Reset your password: ${url}`,
+      `<p>Reset your password</p><p><a href="${url}">Reset your password</a></p>`,
+    );
   }
 
   private configuredValues(): { apiKey: string; from: string } | undefined {
@@ -35,7 +42,7 @@ export class EmailService {
     return url.toString();
   }
 
-  private async send(to: string, subject: string, actionUrl: string, actionLabel: string): Promise<void> {
+  private async send(to: string, subject: string, text: string, html: string): Promise<void> {
     const values = this.configuredValues();
     if (!values) {
       throw new ServiceUnavailableException("Email delivery is not configured");
@@ -45,8 +52,8 @@ export class EmailService {
       from: values.from,
       to,
       subject,
-      text: `${actionLabel}: ${actionUrl}`,
-      html: `<p>${actionLabel}</p><p><a href="${actionUrl}">${actionLabel}</a></p>`,
+      text,
+      html,
     });
 
     if (error) {
