@@ -3,23 +3,6 @@ BEGIN;
 -- DEMO_LISTING_COUNT
 -- DEMO_PASSWORD_HASH
 
-INSERT INTO localities (
-    id, country_code, state_code, city_name, name, slug, aliases,
-    is_active, created_at, updated_at
-)
-SELECT
-    gen_random_uuid(), 'IN', 'PB', 'Pathankot',
-    'Demo Locality ' || lpad(locality_number::text, 2, '0'),
-    'demo-locality-' || lpad(locality_number::text, 2, '0'),
-    jsonb_build_array('Demo Area ' || lpad(locality_number::text, 2, '0')),
-    true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-FROM generate_series(1, 12) AS locality_number
-ON CONFLICT (country_code, state_code, city_name, slug) DO UPDATE SET
-    name = EXCLUDED.name,
-    aliases = EXCLUDED.aliases,
-    is_active = true,
-    updated_at = CURRENT_TIMESTAMP;
-
 INSERT INTO users (
     id, email, status, email_verified_at, created_at, updated_at
 )
@@ -67,6 +50,17 @@ JOIN users AS demo_user
       'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test'
 ON CONFLICT (user_id, role) DO NOTHING;
 
+WITH pathankot_localities AS (
+    SELECT
+        id,
+        row_number() OVER (ORDER BY slug) - 1 AS locality_index,
+        count(*) OVER () AS locality_count
+    FROM localities
+    WHERE country_code = 'IN'
+      AND state_code = 'PB'
+      AND city_name = 'Pathankot'
+      AND is_active
+)
 INSERT INTO user_profiles (
     user_id, username, full_name, country_code, country_name,
     state_code, state_name, city_name, locality_id, business_name,
@@ -97,12 +91,9 @@ FROM generate_series(
 JOIN users AS demo_user
   ON demo_user.email =
       'demo-seller-' || lpad(seller_number::text, 3, '0') || '@example.test'
-JOIN localities AS locality
-  ON locality.country_code = 'IN'
- AND locality.state_code = 'PB'
- AND locality.city_name = 'Pathankot'
- AND locality.slug =
-      'demo-locality-' || lpad(((seller_number - 1) % 12 + 1)::text, 2, '0')
+JOIN pathankot_localities AS locality
+  ON locality.locality_index =
+      (seller_number - 1) % locality.locality_count
 ON CONFLICT (user_id) DO UPDATE SET
     username = EXCLUDED.username,
     full_name = EXCLUDED.full_name,
@@ -117,7 +108,19 @@ ON CONFLICT (user_id) DO UPDATE SET
     preferred_language = EXCLUDED.preferred_language,
     updated_at = CURRENT_TIMESTAMP;
 
-WITH demo_listing_rows AS (
+WITH pathankot_localities AS (
+    SELECT
+        id,
+        name,
+        row_number() OVER (ORDER BY slug) - 1 AS locality_index,
+        count(*) OVER () AS locality_count
+    FROM localities
+    WHERE country_code = 'IN'
+      AND state_code = 'PB'
+      AND city_name = 'Pathankot'
+      AND is_active
+),
+demo_listing_rows AS (
     SELECT
         listing_number,
         ceil(listing_number::numeric / 3)::integer AS seller_number,
@@ -156,12 +159,9 @@ resolved_demo_rows AS (
     JOIN property_type_purposes AS supported_purpose
       ON supported_purpose.property_type_id = property_type.id
      AND supported_purpose.purpose = demo_listing_rows.purpose::property_purpose
-    JOIN localities AS locality
-      ON locality.country_code = 'IN'
-     AND locality.state_code = 'PB'
-     AND locality.city_name = 'Pathankot'
-     AND locality.slug =
-          'demo-locality-' || lpad(((demo_listing_rows.listing_number - 1) % 12 + 1)::text, 2, '0')
+    JOIN pathankot_localities AS locality
+      ON locality.locality_index =
+          (demo_listing_rows.listing_number - 1) % locality.locality_count
 )
 INSERT INTO listings (
     id, seller_user_id, title, slug, description, purpose,

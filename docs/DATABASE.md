@@ -104,8 +104,10 @@ pnpm db:studio      # open Prisma Studio
 ```
 
 `pnpm db:setup` and `pnpm db:seed` are restricted to loopback database URLs.
-The seed is development data, not a production catalog. It creates 24
-synthetic, publicly visible listings and seller profiles by default. Set
+The seed is development data, not a production catalog. It seeds 39 active
+Pathankot localities and creates 24 synthetic, publicly visible listings and
+seller profiles by default. Previous demo-only locality rows are deactivated,
+and demo listings use the seeded Pathankot localities. Set
 `DEMO_LISTING_COUNT` to a whole number from 1 to 500 before `pnpm db:seed` to
 choose the number of demo listings; sellers are generated as needed, with up
 to three listings each. Re-running the seed updates its reserved demo records.

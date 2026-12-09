@@ -13,7 +13,8 @@ freshness. Current API behavior is documented in
 - **LST-03 — Location:** Support Punjab cities and localities, with
   Pathankot as the default search. Use product-managed location data and
   aliases; do not expose exact private addresses or coordinates publicly.
-  Complete Punjab catalog coverage is not yet established and must not be
+  The development seed includes 39 active Pathankot localities; this does not
+  establish complete district or Punjab catalog coverage, which must not be
   represented as launch-ready. District-level browsing is excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
