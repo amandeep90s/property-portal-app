@@ -93,8 +93,9 @@ substitute fabricated imagery.
 
 WEB-05 now includes authenticated saved-listing and saved-search screens. Public
 search results expose a save action below the price and property features;
-customers can review and remove saved listings, and create, edit or delete
-searches with alerts off by default.
+saved listings reuse the same responsive listing card as public search, adding
+view and remove actions. Customers can review and remove saved listings, and
+create, edit or delete searches with alerts off by default.
 Discovery URL filters seed the saved-search form so shared criteria are
 preserved. Daily and weekly digest preferences are available only as opt-in
 settings; delivery still requires the saved-search migration and worker email

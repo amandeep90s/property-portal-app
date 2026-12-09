@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ApiClientError } from "@repo/api-client";
-import { Bookmark, MapPin, Trash2, TriangleAlert } from "lucide-react";
+import { Bookmark, Trash2, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authApi } from "@/features/auth/lib/auth-api";
-import { formatListingPrice } from "./lib/format-price";
+import { ListingCard } from "./components/listing-card";
 import { savedItemsApi } from "./lib/saved-items-api";
 
 const pageSize = 20;
@@ -21,7 +20,6 @@ const pageSize = 20;
 export function SavedListingsPage() {
   const t = useTranslations("SavedListings");
   const listingsT = useTranslations("Listings");
-  const locale = useLocale();
   const sessionQuery = useQuery({
     queryKey: ["auth-session"],
     queryFn: authApi.getSession,
@@ -105,52 +103,32 @@ export function SavedListingsPage() {
       {items.length > 0 && (
         <div className="grid gap-3">
           {items.map(({ listing }) => (
-            <Card key={listing.id} className="gap-0 rounded-xl border-border bg-card py-0 shadow-none">
-              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
-                <Link
-                  href={`/listings/${encodeURIComponent(listing.slug)}`}
-                  className="flex min-w-0 flex-1 flex-col gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
-                      <span className="text-sm text-muted-foreground">{listing.propertyType}</span>
-                    </div>
-                    <h2 className="text-lg leading-snug font-semibold tracking-tight">{listing.title}</h2>
-                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                      <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
-                    </p>
-                  </div>
-                  <div className="space-y-2 sm:text-right">
-                    <p className="text-xl font-semibold tracking-tight">
-                      {formatListingPrice(listing.price, locale, listingsT("priceOnRequest"))}
-                    </p>
-                    <div className="flex flex-wrap gap-2 sm:justify-end">
-                      {listing.areaValue && listing.areaUnit && (
-                        <Badge variant="outline">
-                          {listing.areaValue} {listingsT(`areaUnits.${listing.areaUnit}`)}
-                        </Badge>
-                      )}
-                      {listing.bedrooms !== null && (
-                        <Badge variant="outline">{listingsT("bedrooms", { count: listing.bedrooms })}</Badge>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={t("removeListing", { title: listing.title })}
-                  disabled={removeMutation.isPending}
-                  onClick={() => removeMutation.mutate(listing.id)}
-                >
-                  <Trash2 aria-hidden="true" />
-                  {removeMutation.isPending && removeMutation.variables === listing.id ? t("removing") : t("remove")}
-                </Button>
-              </CardContent>
-            </Card>
+            <ListingCard
+              key={listing.id}
+              listing={listing}
+              headingLevel="h2"
+              actions={
+                <>
+                  <Link
+                    href={`/listings/${encodeURIComponent(listing.slug)}`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    {listingsT("viewListing")}
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={t("removeListing", { title: listing.title })}
+                    disabled={removeMutation.isPending}
+                    onClick={() => removeMutation.mutate(listing.id)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    {removeMutation.isPending && removeMutation.variables === listing.id ? t("removing") : t("remove")}
+                  </Button>
+                </>
+              }
+            />
           ))}
         </div>
       )}
