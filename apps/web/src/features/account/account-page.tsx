@@ -125,6 +125,9 @@ export function AccountPage() {
         <ProfileEditor key={profileQuery.data?.username ?? "new-profile"} profile={profileQuery.data} />
         <CapabilityOptions profile={profileQuery.data} />
       </div>
+      <Link href="/account/privacy-requests" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+        {t("privacyRequests")}
+      </Link>
     </AccountFrame>
   );
 }
