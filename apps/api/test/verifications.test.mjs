@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { verificationListResponseSchema } from "@repo/contracts";
+import { verificationListResponseSchema, verificationRequirementsResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
@@ -9,6 +9,7 @@ import { AuthService } from "@/auth/auth.service.js";
 import { PrismaVerificationsRepository } from "@/verifications/repositories/prisma-verifications.repository.js";
 import { VerificationsController } from "@/verifications/verifications.controller.js";
 import { VerificationsService } from "@/verifications/verifications.service.js";
+import { assertVerificationStatusTransition } from "@/verifications/verifications.service.js";
 
 const record = {
   id: "verification-1",
@@ -101,4 +102,34 @@ describe("own verification history", () => {
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 20, take: 21 }));
     expect(response.body).toEqual({ items: [], page: 2, pageSize: 20, hasMore: false });
   });
+
+  test("returns the verification requirement foundation matrix", async () => {
+    await request(app.getHttpServer()).get("/verifications/requirements").expect(401);
+
+    const response = await request(app.getHttpServer())
+      .get("/verifications/requirements?accountType=DEALER")
+      .set("Cookie", "property_access=valid-access")
+      .expect(200);
+    expect(verificationRequirementsResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(response.body.items).toHaveLength(1);
+    expect(response.body.items[0].accountType).toBe("DEALER");
+    expect(response.body.items[0].requirements.map((item) => item.dimension)).toEqual([
+      "IDENTITY_VERIFICATION",
+      "BUSINESS_VERIFICATION",
+      "LISTING_AUTHORITY_VERIFICATION",
+    ]);
+  });
+});
+
+test("enforces foundational verification status transitions", () => {
+  expect(() => assertVerificationStatusTransition("NOT_SUBMITTED", "PENDING")).not.toThrow();
+  expect(() => assertVerificationStatusTransition("PENDING", "UNDER_REVIEW")).not.toThrow();
+  expect(() => assertVerificationStatusTransition("UNDER_REVIEW", "VERIFIED")).not.toThrow();
+  expect(() => assertVerificationStatusTransition("VERIFIED", "SUSPENDED")).not.toThrow();
+  expect(() => assertVerificationStatusTransition("UNDER_REVIEW", "PENDING")).toThrow(
+    "Invalid verification status transition",
+  );
+  expect(() => assertVerificationStatusTransition("VERIFIED", "REJECTED")).toThrow(
+    "Invalid verification status transition",
+  );
 });

@@ -165,6 +165,13 @@ Validation errors clear when the corresponding phone or code field is edited.
 
 ## Verification policy
 
+The verification foundation exposes a configurable account-type requirement
+matrix through `GET /verifications/requirements`. Identity, business,
+ownership, listing-authority and professional-credential checks remain
+separate dimensions; an account type and a capability do not imply all listed
+checks. Builder/developer requirements are part of the extensible matrix only
+until a supported builder capability exists.
+
 - Do not accept Aadhaar. Accept only configured document types approved by the
   applicable policy.
 - Keep identity, dealer-business and listing-authority checks separate.

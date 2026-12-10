@@ -1,9 +1,12 @@
 import { Controller, Get, Header, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
+  verificationRequirementsQuerySchema,
+  verificationRequirementsResponseSchema,
   verificationListQuerySchema,
   verificationListResponseSchema,
   type VerificationListQuery,
+  type VerificationRequirementsQuery,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
@@ -16,6 +19,19 @@ import { VerificationsService } from "@/verifications/verifications.service.js";
 @ApiTags("Verifications")
 export class VerificationsController {
   constructor(private readonly verifications: VerificationsService) {}
+
+  @Get("requirements")
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "Get verification requirements",
+    description: "Returns the foundation requirement matrix. Builder activation is not yet implemented.",
+  })
+  @ApiAccessAuth()
+  @ApiZodResponse(verificationRequirementsResponseSchema)
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
+  requirements(@ApiValidatedQuery(verificationRequirementsQuerySchema) query: VerificationRequirementsQuery) {
+    return this.verifications.requirements(query.accountType);
+  }
 
   @Get("me")
   @Header("Cache-Control", "no-store")
