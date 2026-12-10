@@ -111,7 +111,7 @@ export function SavedListingsPage() {
                 <>
                   <Link
                     href={`/listings/${encodeURIComponent(listing.slug)}`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    className={buttonVariants({ size: "sm" })}
                   >
                     {listingsT("viewListing")}
                   </Link>

@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { PublicPageLayout } from "./components/public-page-layout";
 import { ListingGallery } from "./components/listing-gallery";
+import { PublicStructuredData } from "./components/public-structured-data";
 import { ListingEnquiryDialog } from "./components/listing-enquiry-dialog";
 import { ListingDuplicateReportDialog } from "./components/listing-duplicate-report-dialog";
 import { ListingReviewForm } from "@/features/reviews/components/listing-review-form";
@@ -64,6 +65,22 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
         : propertyDetails?.brokerageDisclosure === "AMOUNT"
           ? formatAmount(propertyDetails.brokerageAmountInr)
           : null;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: listing.title,
+    description: listing.description,
+    datePublished: listing.publishedAt,
+    about: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: listing.cityName,
+        addressRegion: listing.stateName,
+        addressCountry: listing.countryName,
+      },
+    },
+  };
   const rentalDetails =
     listing.purpose === "SALE"
       ? []
@@ -106,6 +123,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
 
   return (
     <PublicPageLayout>
+      <PublicStructuredData data={structuredData} />
       <header className="space-y-5 border-b border-border pb-8">
         <Link href="/" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />
@@ -215,7 +233,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
                   <p className="font-medium wrap-anywhere">{listing.seller.fullName}</p>
                   <Link
                     href={`/sellers/${encodeURIComponent(listing.seller.username)}`}
-                    className={buttonVariants({ variant: "outline" })}
+                    className={buttonVariants({ variant: "secondary" })}
                   >
                     {t("viewSeller")}
                   </Link>
@@ -225,7 +243,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               )}
               {listing.seller && <ListingEnquiryDialog slug={listing.slug} />}
               <CreateViewingRequestControl listingId={listing.id} />
-              <Link href="/viewing-requests" className={buttonVariants({ variant: "ghost", className: "w-full" })}>
+              <Link href="/viewing-requests" className={buttonVariants({ variant: "secondary", className: "w-full" })}>
                 {t("myViewingRequests")}
               </Link>
               <p className="text-sm leading-6 text-muted-foreground">{t("trustNotice")}</p>

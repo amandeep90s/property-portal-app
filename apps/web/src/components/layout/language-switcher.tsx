@@ -5,6 +5,7 @@ import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,7 @@ import { localeNames, locales } from "@/i18n/locales";
 export function LanguageSwitcher() {
   const locale = useLocale();
   const t = useTranslations("Language");
+  const notificationsT = useTranslations("Notifications");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +32,7 @@ export function LanguageSwitcher() {
     startTransition(async () => {
       try {
         await setLocaleAction(nextLocale);
+        toast.add({ type: "success", title: notificationsT("success") });
         router.refresh();
       } catch {
         setHasError(true);

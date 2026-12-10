@@ -213,6 +213,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           filterErrors={filterErrors}
           propertyTypesLoading={propertyTypesQuery.isPending}
           localitiesLoading={localitiesQuery.isPending}
+          hasNoLocalities={localitiesQuery.isSuccess && localitiesQuery.data.length === 0}
           filterOptionsError={
             propertyTypesQuery.isError || (Boolean(catalogState && catalogCity) && localitiesQuery.isError)
           }

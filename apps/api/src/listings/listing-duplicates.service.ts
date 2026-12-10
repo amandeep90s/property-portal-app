@@ -5,6 +5,7 @@ import type {
   DuplicateAppealListResponse,
   DuplicateAppealQuery,
   DuplicateCandidateDecision,
+  DuplicateCandidateComparisonResponse,
   DuplicateCandidateListResponse,
   DuplicateCandidateQuery,
   DuplicatePageQuery,
@@ -32,6 +33,10 @@ export class ListingDuplicatesService {
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
     };
+  }
+
+  comparison(principal: AuthPrincipal, id: string): Promise<DuplicateCandidateComparisonResponse> {
+    return this.repository.comparison(requireAdminPrincipal(principal), id);
   }
 
   startReview(principal: AuthPrincipal, id: string, input: DuplicateStartReview) {

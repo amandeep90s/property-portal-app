@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  adminListingReviewResponseSchema,
+  sellerListingSummarySchema,
+} from "./listing-publication.js";
 
 const reason = z.string().trim().min(1).max(500);
 const pagination = {
@@ -71,6 +75,17 @@ export const duplicateCandidateListResponseSchema = z.strictObject({
     }),
   ),
 });
+export const duplicateComparisonListingSchema = adminListingReviewResponseSchema
+  .omit({ identityVerified: true, authorityStatus: true, submittedAt: true })
+  .extend({
+    status: sellerListingSummarySchema.shape.status,
+    isDeleted: z.boolean(),
+  });
+export const duplicateCandidateComparisonResponseSchema = z.strictObject({
+  candidateId: z.uuid(),
+  listing: duplicateComparisonListingSchema,
+  candidateListing: duplicateComparisonListingSchema,
+});
 export const duplicateSellerDecisionListResponseSchema = z.strictObject({
   ...page,
   items: z.array(
@@ -134,6 +149,12 @@ export type DuplicateAppealDecision = z.infer<
 >;
 export type DuplicateCandidateListResponse = z.infer<
   typeof duplicateCandidateListResponseSchema
+>;
+export type DuplicateComparisonListing = z.infer<
+  typeof duplicateComparisonListingSchema
+>;
+export type DuplicateCandidateComparisonResponse = z.infer<
+  typeof duplicateCandidateComparisonResponseSchema
 >;
 export type DuplicateSellerDecisionListResponse = z.infer<
   typeof duplicateSellerDecisionListResponseSchema

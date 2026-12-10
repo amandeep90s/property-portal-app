@@ -79,10 +79,11 @@ outstanding; customer reviews and moderator report queues are separate work.
 The admin `/admin/duplicates` workspace provides read-only, grant-scoped
 candidate and appeal queues with filters and advisory signals. It does not
 permit decisions: the current API does not provide both listings' review
-details for published and rejected listings. A scoped comparison API,
-database migration and PostgreSQL/API validation are required before the
-decision workflow can be completed. Browser and responsive validation of the
-queues remain outstanding.
+details and photos together for published and rejected listings. A new
+pair-scoped comparison API supplies text and property details for both sides,
+including soft-deleted listings, but scoped comparison photos, the decision UI,
+the database migration and PostgreSQL/API validation remain outstanding.
+Browser and responsive validation of the queues also remain outstanding.
 
 ## Discovery
 
@@ -134,15 +135,21 @@ discovery introduction and bordered filter panel, scannable listing rows, and
 consistent listing-detail and seller-profile surfaces. Styling uses the shared
 Darkmatter theme and semantic tokens. Listing results do not invent property
 photography or other data that the public listing summary does not provide.
+View-listing actions use the primary button style in public and saved results.
+Listing detail uses emphasized secondary actions for the seller profile and
+the customer's viewing requests.
 
 ### Public listing and seller pages
 
 Search result cards link to `/listings/:slug`. Listing detail and
 `/sellers/:username` public profile pages use server-side, non-cached API reads
 for their HTML and metadata. Listing and seller metadata includes Open Graph
-and Twitter title/description previews; short-lived signed gallery URLs are not
-used as social images. Invalid identifiers and API 404 responses use localized
-unavailable pages; other failures use an error boundary with retry.
+and Twitter title/description previews. JSON-LD identifies listings and seller
+profiles using only public contract fields; listing location data is limited
+to city, state and country, with no exact address or signed photo
+URLs. Short-lived signed gallery URLs are not used as social images. Invalid
+identifiers and API 404 responses use localized unavailable pages; other
+failures use an error boundary with retry.
 Loading states, responsive layouts and Punjabi, English and Hindi copy are
 included. Seller profiles and unavailable/error pages provide a link back to
 public discovery. Only fields supplied by the public contracts are shown:
@@ -187,6 +194,9 @@ matching includes the catalog's configured aliases as well as the displayed
 name; selecting an alias still applies the corresponding locality ID. The
 save-search link preserves the selected state and an explicitly empty city
 rather than reverting to the Pathankot default.
+When a selected city has no configured localities, discovery explains that
+city-wide search remains available; this does not imply the city has no
+listings.
 
 ### Seller listing drafts (WEB-08)
 

@@ -35,6 +35,7 @@ type FilterOption = {
 
 type FilterComboboxProps = {
   label: string;
+  description?: string;
   options: FilterOption[];
   value: string;
   onValueChange: (value: string) => void;
@@ -42,8 +43,17 @@ type FilterComboboxProps = {
   filter?: (option: FilterOption, query: string) => boolean;
 };
 
-function FilterCombobox({ label, options, value, onValueChange, disabled = false, filter }: FilterComboboxProps) {
+function FilterCombobox({
+  label,
+  description,
+  options,
+  value,
+  onValueChange,
+  disabled = false,
+  filter,
+}: FilterComboboxProps) {
   const id = useId();
+  const descriptionId = description ? `${id}-description` : undefined;
   const t = useTranslations("Listings");
 
   return (
@@ -58,7 +68,7 @@ function FilterCombobox({ label, options, value, onValueChange, disabled = false
         filter={filter}
         disabled={disabled}
       >
-        <ComboboxInput id={id} className="w-full" disabled={disabled} />
+        <ComboboxInput id={id} aria-describedby={descriptionId} className="w-full" disabled={disabled} />
         <ComboboxContent>
           <ComboboxEmpty>{t("noFilterOptions")}</ComboboxEmpty>
           <ComboboxList>
@@ -70,6 +80,11 @@ function FilterCombobox({ label, options, value, onValueChange, disabled = false
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
+      {description && (
+        <p id={descriptionId} className="text-sm text-muted-foreground">
+          {description}
+        </p>
+      )}
     </div>
   );
 }
@@ -124,6 +139,7 @@ type ListingSearchFormProps = {
   localities: LocalityListResponse["items"] | undefined;
   propertyTypesLoading: boolean;
   localitiesLoading: boolean;
+  hasNoLocalities: boolean;
   filterOptionsError: boolean;
   validationError: boolean;
   isSearching: boolean;
@@ -140,6 +156,7 @@ export function ListingSearchForm({
   localities,
   propertyTypesLoading,
   localitiesLoading,
+  hasNoLocalities,
   filterOptionsError,
   validationError,
   isSearching,
@@ -187,6 +204,7 @@ export function ListingSearchForm({
 
             <FilterCombobox
               label={t("localityLabel")}
+              description={hasNoLocalities ? t("noLocalitiesAvailable") : undefined}
               value={filters.localityId}
               onValueChange={(value) => onChange("localityId", value)}
               filter={matchesLocality}

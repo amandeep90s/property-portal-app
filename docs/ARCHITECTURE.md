@@ -54,6 +54,8 @@ Authentication uses a shared centered Card shell and Alert feedback. Public
 discovery uses the same theme with standard cards, badges and state components.
 Public listing-detail and seller-profile pages load HTML and metadata on the
 server through `@repo/api-client` with non-cached, unauthenticated reads.
+Their JSON-LD structured data uses only public listing/profile contract fields
+and never embeds exact addresses or signed gallery URLs.
 The public image gallery uses React Query to refresh its 60-second signed URLs
 while mounted, without persistent caching or image-optimizer caching.
 Interactive public search and authentication requests call feature-owned
@@ -77,6 +79,9 @@ remains outstanding and district-level browsing is outside the approved scope.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
+The shared shadcn/Base UI toaster reports successful React Query mutations
+and locale changes without replacing feature-specific confirmations. Automatic
+admin session restoration opts out of mutation success notifications.
 Public and account routes are grouped under `apps/web/src/app/(site)`; future
 role-specific areas should use matching route groups such as `(owner)`,
 `(service-provider)` or `(admin)` rather than placing role logic into shared

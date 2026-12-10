@@ -70,6 +70,12 @@ request fails, rather than as an unconditional link.
 On mobile, Browse properties and the session actions are grouped in an
 accessible dropdown menu; language and theme controls remain directly
 available in the header.
+Public header links indicate the current discovery section, and sign-in and
+registration links indicate the current page. Completed user-initiated
+mutations show a localized success toast in addition to existing detailed
+feedback; automatic admin session restoration does not show one. Successful
+header language changes also show a toast. Failed requests retain their
+existing error feedback and do not show a success toast.
 
 Verification emails use a responsive, restrained Property Portal card with the
 shared light palette, a verification action, expiry and safety

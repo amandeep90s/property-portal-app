@@ -122,7 +122,7 @@ export function ListingResults({
                   <SavedListingControl listingId={listing.id} />
                   <Link
                     href={`/listings/${encodeURIComponent(listing.slug)}`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    className={buttonVariants({ size: "sm" })}
                   >
                     {t("viewListing")}
                   </Link>
