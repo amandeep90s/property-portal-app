@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { cn } from "@/lib/utils";
 
-export async function SiteFooter() {
+export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: boolean }>) {
   const t = await getTranslations("Footer");
   const year = new Date().getFullYear();
 
   return (
     <footer className="mt-auto border-t border-border bg-background">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "mx-auto flex w-full flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8",
+          !fullWidth && "max-w-7xl",
+        )}
+      >
         <p className="text-muted-foreground">{t("copyright", { year })}</p>
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2">
           <Link

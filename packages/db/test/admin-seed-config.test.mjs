@@ -28,6 +28,28 @@ test("admin seed config normalizes account emails and requires explicit grants",
   assert.equal(config.cityName, "");
 });
 
+test("admin seed defaults to all global permissions and preserves restricted overrides", () => {
+  const config = readAdminSeedConfig(validEnvironment({
+    ADMIN_SEED_PERMISSION: "",
+    ADMIN_SEED_SCOPE_TYPE: "",
+  }));
+  assert.equal(config.permission, "ALL");
+  assert.equal(config.scopeType, "GLOBAL");
+  const missingConfig = readAdminSeedConfig(validEnvironment({
+    ADMIN_SEED_PERMISSION: undefined,
+    ADMIN_SEED_SCOPE_TYPE: undefined,
+  }));
+  assert.equal(missingConfig.permission, "ALL");
+  assert.equal(missingConfig.scopeType, "GLOBAL");
+  assert.throws(
+    () => readAdminSeedConfig(validEnvironment({
+      ADMIN_SEED_PERMISSION: "ALL",
+      ADMIN_SEED_SCOPE_TYPE: "CITY",
+    })),
+    /ALL permissions require GLOBAL scope/,
+  );
+});
+
 test("admin seed config requires complete city scope and rejects mixed global scope", () => {
   assert.throws(
     () =>

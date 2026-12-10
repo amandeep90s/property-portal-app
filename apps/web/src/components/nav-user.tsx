@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import { CircleUserRound, KeyRound, LogOut, Settings, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,7 @@ import { getInitials } from "@/lib/utils";
 
 export function NavUser() {
   const t = useTranslations("NavUser");
+  const authT = useTranslations("Auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
@@ -30,11 +32,10 @@ export function NavUser() {
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: async () => {
+      await queryClient.cancelQueries();
+      queryClient.clear();
       queryClient.setQueryData(["auth-session"], null);
-      queryClient.removeQueries({ queryKey: ["saved-listings"] });
-      queryClient.removeQueries({ queryKey: ["saved-searches"] });
-      queryClient.removeQueries({ queryKey: ["privacy-requests"] });
-      await queryClient.invalidateQueries({ queryKey: ["auth-session"] });
+      router.replace("/login");
       router.refresh();
     },
   });
@@ -130,6 +131,11 @@ export function NavUser() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {logoutMutation.isError && (
+          <Alert variant="destructive">
+            <AlertDescription>{authT("errors.signOutFailed")}</AlertDescription>
+          </Alert>
+        )}
       </SidebarMenuItem>
     </SidebarMenu>
   );

@@ -76,8 +76,29 @@ browser is not access control.
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer shows session identity and links to account, settings, email password recovery and sign out. Settings expose the current language, theme, profile and privacy-request controls. A direct signed-in password-change API is unavailable; responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                      |
 
 WEB-14 now uses password and emailed one-time codes and shares the full-viewport
-site layout used by customer sign-in. The database rebuild, email delivery, authenticated browser flow and
-responsive validation remain deployment checks; the feature remains in progress.
+site layout used by customer sign-in. The developer confirmed that successful
+admin sign-in now reaches the dashboard. Session renewal, sign-out, the new
+workspace controls and responsive validation remain checks; the feature
+remains in progress.
+
+### Protected workspace layout and session follow-up
+
+- WEB-14, WEB-26 and WEB-28 remain **In progress** pending authenticated and
+  responsive browser validation. All implemented protected account, seller and
+  admin page shells now use full workspace width, including loading/error
+  wrappers and the protected footer; public layouts remain constrained.
+- WEB-14 adds shared theme/language controls and session-backed avatar menus
+  in both the admin header and sidebar footer. The local-only admin seed
+  defaults to every global permission, with explicit restricted overrides;
+  existing admins and production provisioning are unchanged.
+- WEB-01 and WEB-14 sign-out now clear query state and replace the route with
+  `/login` and `/admin/login`, respectively. Next.js Proxy gates cookie-less
+  protected requests and excludes sign-in/public routes. Refresh-only sessions
+  can resume, and the account shell redirects on session-check 401 responses.
+  API session validation and authorization remain authoritative.
+- Local seed/config tests pass. Framework proxy tests, build, lint, type checks,
+  database execution and rendered UI checks require dependencies and services
+  available on the developer's validation machine.
 
 ## Delivery sequence
 

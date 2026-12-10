@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { getInitials } from "@/lib/utils";
 
@@ -45,11 +46,10 @@ export function SessionControls() {
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: async () => {
+      await queryClient.cancelQueries();
+      queryClient.clear();
       queryClient.setQueryData(["auth-session"], null);
-      queryClient.removeQueries({ queryKey: ["saved-listings"] });
-      queryClient.removeQueries({ queryKey: ["saved-searches"] });
-      queryClient.removeQueries({ queryKey: ["privacy-requests"] });
-      await queryClient.invalidateQueries({ queryKey: ["auth-session"] });
+      router.replace("/login");
       router.refresh();
     },
   });
@@ -75,33 +75,43 @@ export function SessionControls() {
     const initials = getInitials(user.profile?.fullName || user.email);
 
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" className="rounded-full" />}>
-          <Avatar className="size-8">
-            <AvatarFallback>{initials || <CircleUserRound className="size-4" aria-hidden="true" />}</AvatarFallback>
-          </Avatar>
-          <span className="sr-only">{t("accountMenu")}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel className="truncate px-2 py-1.5 font-medium">{displayName}</DropdownMenuLabel>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link href="/" />}>
-            <House aria-hidden="true" />
-            {homeT("browse")}
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/account" />}>
-            <UserRound aria-hidden="true" />
-            {t("links.account")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled={logoutMutation.isPending} onClick={() => logoutMutation.mutate()}>
-            <LogOut aria-hidden="true" />
-            {logoutMutation.isPending ? t("submitting") : t("links.logout")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" className="rounded-full" />}>
+            <Avatar className="size-8">
+              <AvatarFallback>{initials || <CircleUserRound className="size-4" aria-hidden="true" />}</AvatarFallback>
+            </Avatar>
+            <span className="sr-only">{t("accountMenu")}</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="truncate px-2 py-1.5 font-medium">{displayName}</DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href="/" />}>
+              <House aria-hidden="true" />
+              {homeT("browse")}
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/account" />}>
+              <UserRound aria-hidden="true" />
+              {t("links.account")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={logoutMutation.isPending} onClick={() => logoutMutation.mutate()}>
+              <LogOut aria-hidden="true" />
+              {logoutMutation.isPending ? t("submitting") : t("links.logout")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {logoutMutation.isError &&
+          portalTarget &&
+          createPortal(
+            <Alert variant="destructive" className="fixed top-20 right-4 z-50 w-auto max-w-sm">
+              <AlertDescription>{t("errors.signOutFailed")}</AlertDescription>
+            </Alert>,
+            portalTarget,
+          )}
+      </>
     );
   }
 

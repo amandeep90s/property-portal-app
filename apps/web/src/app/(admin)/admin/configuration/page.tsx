@@ -20,7 +20,7 @@ export default async function AdminConfigurationRoute() {
   const hasConfigurationAccess = hasConfigurationGrant(access.grants);
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>

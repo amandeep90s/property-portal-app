@@ -57,7 +57,13 @@ to verification resend from sign-in. The shared site header shows
 sign-in/register actions for visitors and a sign-out action for an active
 regular session. Login updates the shared React Query session cache from the
 typed login response so the header changes immediately without a page refresh;
-sign-out clears that cache. A localized full-viewport spinner is shown while
+sign-out clears user-scoped query state and redirects to `/login` (or
+`/admin/login` for administrators). Failed sign-out shows localized feedback
+without claiming success. Next.js Proxy redirects cookie-less protected
+requests to the role area's sign-in page, while permitting refresh-only
+sessions to resume; the API remains the session and permission authority.
+The account shell also redirects on an expired or revoked session check.
+A localized full-viewport spinner is shown while
 the initial session check is pending, before the header renders account
 actions. Verification resend is shown on the login page only after a sign-in
 request fails, rather than as an unconditional link.
@@ -110,6 +116,14 @@ recovery and sign-out. Account settings reuse the existing locale and theme
 controls and link to privacy-request management. Password updates currently
 use the email reset flow; a direct signed-in password-change endpoint is not
 available.
+Account, seller and administrator page shells use full workspace width with
+responsive gutters; public pages retain their existing constrained width.
+Administrator header and sidebar-footer avatar menus use identity returned
+by administrator session renewal and both offer sign-out. The admin header
+also reuses the shared theme toggle and Punjabi, English and Hindi switcher.
+The local-only administrator seed defaults to all global permissions; explicit
+restricted permission/scope overrides remain supported. This does not change
+production least-privilege provisioning or existing administrator accounts.
 
 ## Seller onboarding
 

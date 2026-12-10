@@ -51,18 +51,21 @@ export function readAdminSeedConfig(env) {
     );
   }
 
-  const permission = requiredValue(env, "ADMIN_SEED_PERMISSION");
-  if (!adminPermissions.has(permission)) {
+  const permission = optionalValue(env, "ADMIN_SEED_PERMISSION") || "ALL";
+  if (permission !== "ALL" && !adminPermissions.has(permission)) {
     throw new Error(
-      "ADMIN_SEED_PERMISSION must be a supported admin permission.",
+      "ADMIN_SEED_PERMISSION must be ALL or a supported admin permission.",
     );
   }
-  const scopeType = requiredValue(env, "ADMIN_SEED_SCOPE_TYPE");
+  const scopeType = optionalValue(env, "ADMIN_SEED_SCOPE_TYPE") || "GLOBAL";
   if (scopeType !== "GLOBAL" && scopeType !== "CITY") {
     throw new Error("ADMIN_SEED_SCOPE_TYPE must be GLOBAL or CITY.");
   }
   if (permission === "USER_SUPPORT" && scopeType !== "GLOBAL") {
     throw new Error("USER_SUPPORT requires GLOBAL scope.");
+  }
+  if (permission === "ALL" && scopeType !== "GLOBAL") {
+    throw new Error("ALL permissions require GLOBAL scope.");
   }
 
   const countryCode = optionalValue(env, "ADMIN_SEED_COUNTRY_CODE");

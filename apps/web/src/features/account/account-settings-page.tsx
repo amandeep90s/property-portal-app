@@ -19,7 +19,7 @@ export function AccountSettingsPage() {
 
   if (sessionQuery.isPending) {
     return (
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="flex w-full flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <div role="status" aria-label={t("loading")} className="space-y-4">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-5 w-96 max-w-full" />
@@ -35,7 +35,7 @@ export function AccountSettingsPage() {
   if (!sessionQuery.data) {
     const needsSignIn = sessionQuery.error instanceof ApiClientError && sessionQuery.error.status === 401;
     return (
-      <main className="mx-auto flex w-full max-w-7xl flex-1 items-start px-4 py-8 sm:px-6 lg:px-8">
+      <main className="flex w-full flex-1 items-start px-4 py-8 sm:px-6 lg:px-8">
         <Card className="w-full max-w-xl">
           <CardHeader>
             <CardTitle>{t(needsSignIn ? "signInTitle" : "loadFailedTitle")}</CardTitle>
@@ -64,7 +64,7 @@ export function AccountSettingsPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="flex w-full flex-1 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <header className="space-y-2 border-b border-border pb-6">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h2>

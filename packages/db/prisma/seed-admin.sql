@@ -9,12 +9,19 @@ DECLARE
   admin_email TEXT := current_setting('app.admin_seed_email');
   grantor_email TEXT := current_setting('app.admin_seed_grantor_email');
   grantor_id UUID;
-  permission_value "admin_permission" := current_setting('app.admin_seed_permission')::"admin_permission";
+  permission_value TEXT := current_setting('app.admin_seed_permission');
+  permission_values "admin_permission"[] := CASE
+    WHEN permission_value = 'ALL' THEN enum_range(NULL::"admin_permission")
+    ELSE ARRAY[permission_value::"admin_permission"]
+  END;
   scope_type_value "admin_scope_type" := current_setting('app.admin_seed_scope_type')::"admin_scope_type";
   country_code_value TEXT := NULLIF(current_setting('app.admin_seed_country_code'), '');
   state_code_value TEXT := NULLIF(current_setting('app.admin_seed_state_code'), '');
   city_name_value TEXT := NULLIF(current_setting('app.admin_seed_city_name'), '');
 BEGIN
+  IF permission_value = 'ALL' AND scope_type_value <> 'GLOBAL' THEN
+    RAISE EXCEPTION 'ALL permissions require GLOBAL scope';
+  END IF;
   IF EXISTS (SELECT 1 FROM "users" WHERE LOWER("email") = admin_email) THEN
     RAISE EXCEPTION 'An account with ADMIN_SEED_EMAIL already exists; refusing to overwrite it';
   END IF;
@@ -62,17 +69,18 @@ BEGIN
     "city_name",
     "granted_by",
     "expires_at"
-  ) VALUES (
-    scope_id,
+  )
+  SELECT
+    CASE WHEN permission_order = 1 THEN scope_id ELSE gen_random_uuid() END,
     admin_id,
-    permission_value,
+    permission,
     scope_type_value,
     country_code_value,
     state_code_value,
     city_name_value,
     grantor_id,
     NULL
-  );
+  FROM unnest(permission_values) WITH ORDINALITY AS permissions(permission, permission_order);
 
   INSERT INTO "audit_logs" (
     "id",
@@ -90,6 +98,7 @@ BEGIN
     jsonb_build_object(
       'email', admin_email,
       'permission', permission_value,
+      'permissions', to_jsonb(permission_values),
       'scopeType', scope_type_value,
       'countryCode', country_code_value,
       'stateCode', state_code_value,

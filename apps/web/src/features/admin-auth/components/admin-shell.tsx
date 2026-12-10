@@ -3,22 +3,18 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import type { AdminAccessResponse } from "@repo/contracts";
-import {
-  ClipboardCheckIcon,
-  LayoutDashboardIcon,
-  LogOutIcon,
-  Settings2Icon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
+import { ClipboardCheckIcon, LayoutDashboardIcon, Settings2Icon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { AdminUserMenu } from "@/features/admin-auth/components/admin-user-menu";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -38,13 +34,17 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const t = useTranslations("AdminAuth");
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<SessionResponse["user"] | null>(null);
   const [sessionError, setSessionError] = useState(false);
   const canAccessSupport = grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
   const canModerateListings = grants.some((grant) => grant.permission === "LISTING_MODERATION");
   const canConfigureCatalog = grants.some((grant) => grant.permission === "CONFIGURATION");
   const logoutMutation = useMutation({
     mutationFn: adminAuthApi.logout,
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.cancelQueries();
+      queryClient.clear();
       router.replace("/admin/login");
       router.refresh();
     },
@@ -63,8 +63,11 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
       pending = true;
       if (includeActivity) activity = false;
       try {
-        await adminAuthApi.refresh({ activity: includeActivity });
-        if (active) setSessionError(false);
+        const session = await adminAuthApi.refresh({ activity: includeActivity });
+        if (active) {
+          setUser(session.user);
+          setSessionError(false);
+        }
       } catch (error) {
         if (includeActivity) activity = true;
         if (active && error instanceof ApiClientError && error.status === 401) {
@@ -189,22 +192,22 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
             </ul>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarFooter className="border-t border-sidebar-border">
+          <AdminUserMenu
+            user={user}
+            sidebar
+            signingOut={logoutMutation.isPending}
+            onSignOut={() => logoutMutation.mutate()}
+          />
+        </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="flex min-h-dvh flex-col">
+      <SidebarInset className="flex min-h-dvh min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">{t("workspace")}</h1>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label={logoutMutation.isPending ? t("signingOut") : t("signOut")}
-            disabled={logoutMutation.isPending}
-            onClick={() => logoutMutation.mutate()}
-          >
-            <LogOutIcon aria-hidden="true" />
-            <span className="hidden sm:inline">{logoutMutation.isPending ? t("signingOut") : t("signOut")}</span>
-          </Button>
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <AdminUserMenu user={user} signingOut={logoutMutation.isPending} onSignOut={() => logoutMutation.mutate()} />
         </header>
         <main className="flex flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
           {(logoutMutation.isError || sessionError) && (
