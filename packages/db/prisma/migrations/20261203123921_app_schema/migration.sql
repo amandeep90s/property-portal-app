@@ -202,29 +202,6 @@ CREATE TABLE "admin_invitations" (
 );
 
 -- CreateTable
-CREATE TABLE "admin_mfa_credentials" (
-    "user_id" UUID NOT NULL,
-    "secret_ciphertext" TEXT NOT NULL,
-    "enabled_at" TIMESTAMPTZ(6),
-    "last_used_at" TIMESTAMPTZ(6),
-    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(6) NOT NULL,
-
-    CONSTRAINT "admin_mfa_credentials_pkey" PRIMARY KEY ("user_id")
-);
-
--- CreateTable
-CREATE TABLE "admin_mfa_recovery_codes" (
-    "id" UUID NOT NULL,
-    "user_id" UUID NOT NULL,
-    "token_hash" VARCHAR(255) NOT NULL,
-    "used_at" TIMESTAMPTZ(6),
-    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "admin_mfa_recovery_codes_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "user_profiles" (
     "user_id" UUID NOT NULL,
     "username" VARCHAR(80) NOT NULL,
@@ -824,9 +801,6 @@ CREATE UNIQUE INDEX "admin_invitations_token_hash_key" ON "admin_invitations"("t
 CREATE INDEX "admin_invitations_email_expires_at_idx" ON "admin_invitations"("email", "expires_at");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "admin_mfa_recovery_codes_user_id_token_hash_key" ON "admin_mfa_recovery_codes"("user_id", "token_hash");
-
--- CreateIndex
 CREATE UNIQUE INDEX "user_profiles_username_key" ON "user_profiles"("username");
 
 -- CreateIndex
@@ -1101,12 +1075,6 @@ ALTER TABLE "admin_invitations" ADD CONSTRAINT "admin_invitations_invited_by_fke
 
 -- AddForeignKey
 ALTER TABLE "admin_invitations" ADD CONSTRAINT "admin_invitations_accepted_by_fkey" FOREIGN KEY ("accepted_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "admin_mfa_credentials" ADD CONSTRAINT "admin_mfa_credentials_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "admin_mfa_recovery_codes" ADD CONSTRAINT "admin_mfa_recovery_codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "admin_mfa_credentials"("user_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

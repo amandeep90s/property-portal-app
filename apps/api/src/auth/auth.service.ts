@@ -9,16 +9,16 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import type { MessageResponse } from "@repo/contracts";
 import * as argon2 from "argon2";
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import { verify } from "otplib";
+import { createHash, createHmac, randomBytes, randomInt, randomUUID } from "node:crypto";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_LOGIN_CODE_TTL_MS,
   ADMIN_SESSION_TTL_MS,
   EMAIL_TOKEN_TTL_MS,
   PASSWORD_RESET_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
+  SESSION_MAX_TTL_MS,
 } from "@/auth/auth.constants.js";
-import { decryptAdminMfaSecret } from "@/auth/admin-mfa-crypto.js";
 import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import type { AccessTokenPayload, AuthPrincipal, SessionTokens, SessionUser } from "@/auth/auth.types.js";
@@ -111,7 +111,7 @@ export class AuthService {
     return this.createSession(user, secret);
   }
 
-  async adminLogin(emailInput: string, password: string, code: string): Promise<SessionTokens> {
+  private async authenticateAdminPassword(emailInput: string, password: string) {
     const signingSecret = this.accessTokenSecret();
     const email = emailInput.trim().toLowerCase();
     const identityHash = createHmac("sha256", signingSecret).update(email).digest("hex");
@@ -129,6 +129,7 @@ export class AuthService {
       !user ||
       !passwordMatches ||
       !user.passwordHash ||
+      !user.email ||
       user.status !== "ACTIVE" ||
       !user.emailVerifiedAt ||
       !hasAdminRole(user) ||
@@ -137,78 +138,88 @@ export class AuthService {
       throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
     }
 
-    const credential = await this.authRepository.findAdminMfaCredential(user.id);
-    if (!credential?.enabledAt) {
-      throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
-    }
-    const secret = decryptAdminMfaSecret(
-      user.id,
-      credential.secretCiphertext,
-      this.config.get<string>("ADMIN_MFA_ENCRYPTION_KEY"),
-    );
-    const result = await verify({
-      secret,
-      token: code,
-      epochTolerance: [30, 0],
-    });
-    if (!result.valid || !("timeStep" in result)) {
-      throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
-    }
+    return { user, signingSecret, passwordHash: user.passwordHash, adminEmail: user.email };
+  }
 
+  async requestAdminLoginCode(email: string, password: string): Promise<MessageResponse> {
+    this.email.assertConfigured();
+    const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
+    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+    const codeHash = adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code);
+    await this.authRepository.replaceAdminLoginCode(
+      user.id,
+      adminEmail,
+      passwordHash,
+      codeHash,
+      new Date(Date.now() + ADMIN_LOGIN_CODE_TTL_MS),
+    );
+    try {
+      await this.email.sendAdminLoginCode(adminEmail, code);
+    } catch (error) {
+      await this.authRepository.deleteAdminLoginCode(user.id, codeHash);
+      throw error;
+    }
+    return { message: "A sign-in code has been sent to your email address." };
+  }
+
+  async adminLogin(email: string, password: string, code: string): Promise<SessionTokens> {
+    const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
     const sessionId = randomUUID();
     const refreshToken = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + ADMIN_SESSION_TTL_MS);
+    const now = await this.authRepository.databaseTime();
+    const expiresAt = new Date(now.getTime() + ADMIN_SESSION_TTL_MS);
+    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
     const accessToken = await this.jwt.signAsync(
-      { sub: user.id, tokenUse: "access", adminSessionId: sessionId } satisfies AccessTokenPayload,
+      { sub: user.id, tokenUse: "access", sessionId, sessionVersion: user.sessionVersion } satisfies AccessTokenPayload,
       { secret: signingSecret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     );
     await this.authRepository.createAdminSession(
       user.id,
       sessionId,
       hashToken(refreshToken),
-      user.passwordHash,
-      credential.secretCiphertext,
-      new Date(result.timeStep * 30_000),
+      adminEmail,
+      passwordHash,
+      adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code),
       expiresAt,
+      absoluteExpiresAt,
     );
-    return { accessToken, refreshToken, user: toSessionResponse(user) };
+    return { accessToken, refreshToken, refreshTtlMs: ADMIN_SESSION_TTL_MS, user: toSessionResponse(user) };
   }
 
-  async refresh(rawRefreshToken: string): Promise<SessionTokens> {
+  async refresh(rawRefreshToken: string, isAdminSession = false, activity = true): Promise<SessionTokens> {
     const secret = this.accessTokenSecret();
     const tokenHash = hashToken(rawRefreshToken);
     const storedToken = await this.authRepository.findRefreshToken(tokenHash);
-    const now = new Date();
-
     if (
       !storedToken ||
       storedToken.revokedAt ||
-      storedToken.isAdminMfa ||
-      storedToken.expiresAt <= now ||
+      storedToken.isAdminSession !== isAdminSession ||
       storedToken.user.status !== "ACTIVE" ||
       !storedToken.user.emailVerifiedAt ||
-      hasAdminRole(storedToken.user)
+      hasAdminRole(storedToken.user) !== isAdminSession ||
+      (isAdminSession && storedToken.user.roles.some(({ role }) => role !== "ADMIN"))
     ) {
       throw new UnauthorizedException("Refresh session is invalid or expired");
     }
 
     const nextRefreshToken = randomBytes(32).toString("base64url");
     const nextRefreshTokenHash = hashToken(nextRefreshToken);
-    const nextExpiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
-    const accessToken = await this.createAccessToken(storedToken.user, secret);
+    const accessToken = await this.createAccessToken(storedToken.user, secret, storedToken.id);
 
-    await this.authRepository.rotateRefreshToken(
-      storedToken.id,
-      storedToken.userId,
-      nextRefreshTokenHash,
-      nextExpiresAt,
-      now,
-      storedToken.user.sessionVersion,
-    );
+    const refreshTtlMs = await this.authRepository.rotateRefreshToken({
+      tokenId: storedToken.id,
+      userId: storedToken.userId,
+      currentHash: tokenHash,
+      nextHash: nextRefreshTokenHash,
+      sessionVersion: storedToken.user.sessionVersion,
+      isAdminSession,
+      activity,
+    });
 
     return {
       accessToken,
       refreshToken: nextRefreshToken,
+      refreshTtlMs,
       user: toSessionResponse(storedToken.user),
     };
   }
@@ -269,22 +280,17 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    if (hasAdminRole(user)) {
-      if (
-        user.roles.some(({ role }) => role !== "ADMIN") ||
-        typeof payload.adminSessionId !== "string" ||
-        !(await this.authRepository.findAdminSession(user.id, payload.adminSessionId, new Date()))
-      ) {
-        throw new UnauthorizedException("Access session is invalid or expired");
-      }
-    } else if (
-      payload.adminSessionId !== undefined ||
-      (payload.sessionVersion === undefined ? 0 : payload.sessionVersion) !== user.sessionVersion
+    const isAdmin = hasAdminRole(user);
+    if (
+      typeof payload.sessionId !== "string" ||
+      payload.sessionVersion !== user.sessionVersion ||
+      (isAdmin && user.roles.some(({ role }) => role !== "ADMIN")) ||
+      !(await this.authRepository.findActiveSession(user.id, payload.sessionId, isAdmin))
     ) {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return hasAdminRole(user) ? { userId: user.id, adminSessionId: payload.adminSessionId } : { userId: user.id };
+    return isAdmin ? { userId: user.id, adminSessionId: payload.sessionId } : { userId: user.id };
   }
 
   private async sendEmailToken(
@@ -313,28 +319,35 @@ export class AuthService {
 
   private async createSession(user: SessionUser, secret: string): Promise<SessionTokens> {
     const refreshToken = randomBytes(32).toString("base64url");
-    const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
-    const accessToken = await this.createAccessToken(user, secret);
+    const sessionId = randomUUID();
+    const now = await this.authRepository.databaseTime();
+    const refreshExpiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
+    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
+    const accessToken = await this.createAccessToken(user, secret, sessionId);
 
     await this.authRepository.createRefreshToken(
       user.id,
+      sessionId,
       hashToken(refreshToken),
       refreshExpiresAt,
+      absoluteExpiresAt,
       user.sessionVersion,
     );
 
     return {
       accessToken,
       refreshToken,
+      refreshTtlMs: REFRESH_TOKEN_TTL_MS,
       user: toSessionResponse(user),
     };
   }
 
-  private async createAccessToken(user: SessionUser, secret: string): Promise<string> {
+  private async createAccessToken(user: SessionUser, secret: string, sessionId: string): Promise<string> {
     return this.jwt.signAsync(
       {
         sub: user.id,
         tokenUse: "access",
+        sessionId,
         sessionVersion: user.sessionVersion,
       } satisfies AccessTokenPayload,
       { secret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },
@@ -355,6 +368,12 @@ export class AuthService {
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+function adminLoginCodeHash(secret: string, userId: string, email: string, passwordHash: string, code: string): string {
+  return createHmac("sha256", secret)
+    .update(JSON.stringify(["admin-email-login", userId, email, passwordHash, code]))
+    .digest("hex");
 }
 
 function hasAdminRole(user: { roles: { role: string }[] }): boolean {

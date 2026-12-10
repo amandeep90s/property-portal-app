@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+import { ADMIN_SESSION_TTL_MS, REFRESH_TOKEN_TTL_MS } from "@/auth/auth.constants.js";
 
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
 const INVALID_REFRESH_MESSAGE = "Refresh session is invalid or expired";
@@ -37,6 +38,26 @@ async function lockActiveSessionUser(
     FOR UPDATE
   `;
   if (!rows[0]) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+}
+
+async function lockActiveAdminSessionUser(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  sessionVersion: number,
+): Promise<void> {
+  const rows = await transaction.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "users"
+    WHERE "id" = ${userId}::uuid AND "status" = 'ACTIVE'
+      AND "email_verified_at" IS NOT NULL AND "session_version" = ${sessionVersion}
+    FOR UPDATE
+  `;
+  if (!rows[0]) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+  const admins = await transaction.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid
+      AND EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" = 'ADMIN')
+      AND NOT EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" <> 'ADMIN')
+  `;
+  if (!admins[0]) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
 }
 
 @Injectable()
@@ -88,13 +109,6 @@ export class PrismaAuthRepository {
     });
   }
 
-  async findAdminMfaCredential(userId: string) {
-    return this.prisma.client.adminMfaCredential.findUnique({
-      where: { userId },
-      select: { secretCiphertext: true, enabledAt: true },
-    });
-  }
-
   async countAdminLoginAttempt(identityHash: string): Promise<number> {
     const rows = await this.prisma.client.$queryRaw<{ attempts: number }[]>`
       INSERT INTO "admin_login_limits" ("identity_hash", "attempts", "window_start")
@@ -117,63 +131,90 @@ export class PrismaAuthRepository {
     return rows[0].attempts;
   }
 
-  async findAdminSession(userId: string, sessionId: string, now: Date) {
-    return this.prisma.client.refreshToken.findFirst({
-      where: {
-        id: sessionId,
-        userId,
-        isAdminMfa: true,
-        revokedAt: null,
-        expiresAt: { gt: now },
-        user: { adminMfaCredential: { is: { enabledAt: { not: null } } } },
-      },
-      select: { id: true },
+  async databaseTime(): Promise<Date> {
+    const rows = await this.prisma.client.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS "now"`;
+    if (!rows[0]) throw new Error("Could not read database time");
+    return rows[0].now;
+  }
+
+  async findActiveSession(userId: string, sessionId: string, isAdminSession: boolean) {
+    const rows = await this.prisma.client.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "refresh_tokens"
+      WHERE "id" = ${sessionId}::uuid AND "user_id" = ${userId}::uuid
+        AND "is_admin_session" = ${isAdminSession} AND "revoked_at" IS NULL
+        AND "expires_at" > statement_timestamp() AND "absolute_expires_at" > statement_timestamp()
+    `;
+    return rows[0];
+  }
+
+  async replaceAdminLoginCode(
+    userId: string,
+    email: string,
+    passwordHash: string,
+    codeHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
+      await transaction.adminLoginCode.upsert({
+        where: { userId },
+        create: { userId, codeHash, expiresAt },
+        update: { codeHash, expiresAt },
+      });
     });
+  }
+
+  async deleteAdminLoginCode(userId: string, codeHash: string): Promise<void> {
+    await this.prisma.client.adminLoginCode.deleteMany({ where: { userId, codeHash } });
+  }
+
+  private async lockAdminLoginUser(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+    email: string,
+    passwordHash: string,
+  ): Promise<void> {
+    const users = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users"
+      WHERE "id" = ${userId}::uuid AND "email" = ${email} AND "password_hash" = ${passwordHash}
+        AND "status" = 'ACTIVE' AND "email_verified_at" IS NOT NULL
+      FOR UPDATE
+    `;
+    if (users.length !== 1) {
+      throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+    }
+    const admins = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid
+        AND EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" = 'ADMIN')
+        AND NOT EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" <> 'ADMIN')
+    `;
+    if (admins.length !== 1) {
+      throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+    }
   }
 
   async createAdminSession(
     userId: string,
     sessionId: string,
     tokenHash: string,
+    email: string,
     passwordHash: string,
-    secretCiphertext: string,
-    timeStep: Date,
+    codeHash: string,
     expiresAt: Date,
+    absoluteExpiresAt: Date,
   ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
-      const users = await transaction.$queryRaw<{ id: string }[]>`
-        SELECT "id" FROM "users"
-        WHERE "id" = ${userId}::uuid AND "password_hash" = ${passwordHash}
-        FOR UPDATE
-      `;
-      if (users.length !== 1) {
-        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
-      }
-
-      const consumed = await transaction.adminMfaCredential.updateMany({
-        where: {
-          userId,
-          secretCiphertext,
-          enabledAt: { not: null },
-          OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: timeStep } }],
-          user: {
-            status: "ACTIVE",
-            emailVerifiedAt: { not: null },
-            roles: {
-              some: { role: "ADMIN" },
-              none: { role: { in: ["OWNER", "DEALER", "SERVICE_PROVIDER"] } },
-            },
-          },
-        },
-        data: { lastUsedAt: timeStep },
+      await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
+      const consumed = await transaction.adminLoginCode.deleteMany({
+        where: { userId, codeHash, expiresAt: { gt: new Date() } },
       });
 
       if (consumed.count !== 1) {
-        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
+        throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
       }
 
       await transaction.refreshToken.create({
-        data: { id: sessionId, userId, tokenHash, expiresAt, isAdminMfa: true },
+        data: { id: sessionId, userId, tokenHash, expiresAt, absoluteExpiresAt, isAdminSession: true },
       });
       await transaction.auditLog.create({
         data: {
@@ -224,28 +265,47 @@ export class PrismaAuthRepository {
     });
   }
 
-  async rotateRefreshToken(
-    tokenId: string,
-    userId: string,
-    tokenHash: string,
-    expiresAt: Date,
-    now: Date,
-    sessionVersion: number,
-  ): Promise<void> {
-    await this.prisma.client.$transaction(async (transaction) => {
-      await lockActiveSessionUser(transaction, userId, sessionVersion);
-      const revoked = await transaction.refreshToken.updateMany({
-        where: { id: tokenId, userId, isAdminMfa: false, revokedAt: null, expiresAt: { gt: now } },
-        data: { revokedAt: now },
-      });
-
-      if (revoked.count !== 1) {
-        throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+  async rotateRefreshToken(input: {
+    tokenId: string;
+    userId: string;
+    currentHash: string;
+    nextHash: string;
+    sessionVersion: number;
+    isAdminSession: boolean;
+    activity: boolean;
+  }): Promise<number> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      if (input.isAdminSession) {
+        await lockActiveAdminSessionUser(transaction, input.userId, input.sessionVersion);
+      } else {
+        await lockActiveSessionUser(transaction, input.userId, input.sessionVersion);
       }
-
-      await transaction.refreshToken.create({
-        data: { userId, tokenHash, expiresAt },
+      const rows = await transaction.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS "now"`;
+      if (!rows[0]) throw new Error("Could not read database time");
+      const now = rows[0].now;
+      const session = await transaction.refreshToken.findFirst({
+        where: {
+          id: input.tokenId,
+          userId: input.userId,
+          tokenHash: input.currentHash,
+          isAdminSession: input.isAdminSession,
+          revokedAt: null,
+          expiresAt: { gt: now },
+          absoluteExpiresAt: { gt: now },
+        },
+        select: { expiresAt: true, absoluteExpiresAt: true },
       });
+      if (!session) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+      const idleTtl = input.isAdminSession ? ADMIN_SESSION_TTL_MS : REFRESH_TOKEN_TTL_MS;
+      const expiresAt = input.activity
+        ? new Date(Math.min(now.getTime() + idleTtl, session.absoluteExpiresAt.getTime()))
+        : session.expiresAt;
+      const updated = await transaction.refreshToken.updateMany({
+        where: { id: input.tokenId, tokenHash: input.currentHash, revokedAt: null },
+        data: { tokenHash: input.nextHash, expiresAt },
+      });
+      if (updated.count !== 1) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+      return expiresAt.getTime() - now.getTime();
     });
   }
 
@@ -300,10 +360,19 @@ export class PrismaAuthRepository {
     });
   }
 
-  async createRefreshToken(userId: string, tokenHash: string, expiresAt: Date, sessionVersion: number) {
+  async createRefreshToken(
+    userId: string,
+    sessionId: string,
+    tokenHash: string,
+    expiresAt: Date,
+    absoluteExpiresAt: Date,
+    sessionVersion: number,
+  ) {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockActiveSessionUser(transaction, userId, sessionVersion);
-      return transaction.refreshToken.create({ data: { userId, tokenHash, expiresAt } });
+      return transaction.refreshToken.create({
+        data: { id: sessionId, userId, tokenHash, expiresAt, absoluteExpiresAt },
+      });
     });
   }
 }

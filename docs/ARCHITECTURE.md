@@ -130,7 +130,14 @@ local testing should use the same host for the web app and API.
 ## Authentication and authorization
 
 Regular user sessions use HTTP-only cookies and access/refresh token routes.
-Admin authentication is a separate MFA-backed session flow. Admin operations
+Refresh token rotation retains a stable database session ID, and access tokens
+are checked against the live session on every request. Database time determines
+session expiry; regular sessions have a 30-day idle and absolute limit, while
+admin sessions have a 24-hour idle limit and 30-day absolute limit. Admin web
+pages renew active sessions through an admin-only server action and can resume
+a session after the short-lived access cookie expires. Applying the
+session-lifetime migration signs out existing sessions.
+Admin authentication is a separate password and email-code session flow. Admin operations
 check active grants and resource location scope in database queries or
 mutations; the caller's grant-introspection endpoint is informational and is
 not itself an authorization decision. Writes and sensitive reads use
@@ -271,7 +278,7 @@ remains future work.
 
 Authenticated customers can submit and view requests through
 `POST /api/v1/privacy-requests` and `GET /api/v1/privacy-requests/me`.
-Administrators with an active MFA session and global `USER_SUPPORT` grant can
+Administrators with an active email-code session and global `USER_SUPPORT` grant can
 list and update request status through `/api/v1/admin/privacy-requests`.
 Request creation, queue reads and status updates are audited transactionally.
 The existing `PrivacyRequest` model and `User` relationship are used; no
@@ -308,7 +315,7 @@ are provided. Runtime and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 
-MFA-protected moderators can list and resolve reports through
+Authenticated moderators can list and resolve reports through
 `GET /api/v1/admin/reports` and `POST /api/v1/admin/reports/:id/resolve`, and
 list or change review status through `GET /api/v1/admin/reviews` and
 `PATCH /api/v1/admin/reviews/:id/status`. Listing-linked records use city

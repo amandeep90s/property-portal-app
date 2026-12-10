@@ -9,7 +9,7 @@ export interface AdminPrincipal {
 
 export function requireAdminPrincipal(principal: AuthPrincipal): AdminPrincipal {
   if (!principal.adminSessionId) {
-    throw new ForbiddenException("An admin MFA session is required");
+    throw new ForbiddenException("An admin session is required");
   }
   return { userId: principal.userId, adminSessionId: principal.adminSessionId };
 }
@@ -21,14 +21,13 @@ export function validAdminSession(principal: AdminPrincipal): Prisma.Sql {
       FROM "users" AS admin_user
       JOIN "user_roles" AS admin_role
         ON admin_role."user_id" = admin_user."id" AND admin_role."role" = 'ADMIN'
-      JOIN "admin_mfa_credentials" AS credential
-        ON credential."user_id" = admin_user."id" AND credential."enabled_at" IS NOT NULL
       JOIN "refresh_tokens" AS admin_session
         ON admin_session."user_id" = admin_user."id"
         AND admin_session."id" = ${principal.adminSessionId}::uuid
-        AND admin_session."is_admin_mfa" = true
+        AND admin_session."is_admin_session" = true
         AND admin_session."revoked_at" IS NULL
         AND admin_session."expires_at" > statement_timestamp()
+        AND admin_session."absolute_expires_at" > statement_timestamp()
       WHERE admin_user."id" = ${principal.userId}::uuid
         AND admin_user."status" = 'ACTIVE'
         AND admin_user."email_verified_at" IS NOT NULL

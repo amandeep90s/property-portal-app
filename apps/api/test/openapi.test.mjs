@@ -18,7 +18,7 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["get", "/api/v1"],
       ["get", "/api/v1/health/live"],
       ["get", "/api/v1/health/ready"],
-      ...["register", "verify-email", "verify-email/resend", "login", "admin/login", "refresh",
+      ...["register", "verify-email", "verify-email/resend", "login", "admin/login/code", "admin/login", "refresh",
         "logout", "forgot-password", "reset-password", "otp/request", "otp/verify"]
         .map((path) => ["post", `/api/v1/auth/${path}`]),
       ["get", "/api/v1/profiles/me"],

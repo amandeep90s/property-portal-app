@@ -1,10 +1,11 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { ApiClientError } from "@repo/api-client";
 import type { AdminAccessResponse } from "@repo/contracts";
 import {
   ClipboardCheckIcon,
@@ -37,6 +38,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const t = useTranslations("AdminAuth");
   const router = useRouter();
   const pathname = usePathname();
+  const [sessionError, setSessionError] = useState(false);
   const canAccessSupport = grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
   const canModerateListings = grants.some((grant) => grant.permission === "LISTING_MODERATION");
   const canConfigureCatalog = grants.some((grant) => grant.permission === "CONFIGURATION");
@@ -47,6 +49,55 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
       router.refresh();
     },
   });
+
+  useEffect(() => {
+    sessionStorage.removeItem("admin-resume-attempted");
+    let active = true;
+    let pending = false;
+    let activity = false;
+    const recordActivity = () => {
+      activity = true;
+    };
+    const renew = async (includeActivity: boolean) => {
+      if (pending) return;
+      pending = true;
+      if (includeActivity) activity = false;
+      try {
+        await adminAuthApi.refresh({ activity: includeActivity });
+        if (active) setSessionError(false);
+      } catch (error) {
+        if (includeActivity) activity = true;
+        if (active && error instanceof ApiClientError && error.status === 401) {
+          router.replace("/admin/login");
+          router.refresh();
+        } else if (active) {
+          setSessionError(true);
+        }
+      } finally {
+        pending = false;
+      }
+    };
+    document.addEventListener("pointerdown", recordActivity);
+    document.addEventListener("keydown", recordActivity);
+    const resumeVisibleTab = () => {
+      if (document.visibilityState === "visible") void renew(false);
+    };
+    document.addEventListener("visibilitychange", resumeVisibleTab);
+    const timer = window.setInterval(
+      () => {
+        if (activity && document.visibilityState === "visible") void renew(true);
+      },
+      4 * 60 * 1000,
+    );
+    void renew(false);
+    return () => {
+      active = false;
+      document.removeEventListener("pointerdown", recordActivity);
+      document.removeEventListener("keydown", recordActivity);
+      document.removeEventListener("visibilitychange", resumeVisibleTab);
+      window.clearInterval(timer);
+    };
+  }, [router]);
 
   return (
     <SidebarProvider
@@ -156,9 +207,11 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
           </Button>
         </header>
         <main className="flex flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
-          {logoutMutation.isError && (
+          {(logoutMutation.isError || sessionError) && (
             <Alert variant="destructive" className="mb-6">
-              <AlertDescription>{t("errors.signOutFailed")}</AlertDescription>
+              <AlertDescription>
+                {logoutMutation.isError ? t("errors.signOutFailed") : t("errors.requestFailed")}
+              </AlertDescription>
             </Alert>
           )}
           {children}

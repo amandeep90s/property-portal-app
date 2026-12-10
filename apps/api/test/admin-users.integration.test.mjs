@@ -31,11 +31,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
       `;
       await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${adminId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-      await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes'),
           (${userTokenId}::uuid, ${userId}::uuid, ${randomUUID()}, false, statement_timestamp() + INTERVAL '1 day')
       `;
@@ -46,6 +42,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       `;
       const wrapper = {
         $transaction: (callback) => callback(tx),
+        $queryRaw: (...args) => tx.$queryRaw(...args),
         user: tx.user,
         refreshToken: tx.refreshToken,
       };
@@ -53,7 +50,10 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       const authRepository = new PrismaAuthRepository({ client: wrapper });
       const jwt = new JwtService();
       const auth = new AuthService(authRepository, jwt, { get: () => secret }, {});
-      const oldToken = await jwt.signAsync({ sub: userId, tokenUse: "access" }, { secret, expiresIn: 900 });
+      const oldToken = await jwt.signAsync(
+        { sub: userId, tokenUse: "access", sessionId: userTokenId, sessionVersion: 0 },
+        { secret, expiresIn: 900 },
+      );
       await expect(auth.verifyAccessToken(oldToken)).resolves.toEqual({ userId });
       expect(await repository.list(principal, { page: 1, pageSize: 50 })).toEqual([]);
       await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
@@ -77,12 +77,17 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       await repository.changeStatus(principal, userId, { status: "ACTIVE", reason: "resolved" });
       expect((await tx.user.findUniqueOrThrow({ where: { id: userId } })).sessionVersion).toBe(2);
       await expect(auth.verifyAccessToken(oldToken)).rejects.toBeInstanceOf(UnauthorizedException);
-      await expect(authRepository.createRefreshToken(userId, randomUUID(), new Date(Date.now() + 60_000), 0))
-        .rejects.toBeInstanceOf(UnauthorizedException);
-      await expect(authRepository.rotateRefreshToken(userTokenId, userId, randomUUID(),
-        new Date(Date.now() + 60_000), new Date(), 0)).rejects.toBeInstanceOf(UnauthorizedException);
+      const expiry = new Date(Date.now() + 60_000);
+      await expect(authRepository.createRefreshToken(userId, randomUUID(), randomUUID(), expiry, expiry, 0))
+        .rejects.toMatchObject({ code: "SESSION_INVALID" });
+      await expect(authRepository.rotateRefreshToken({
+        tokenId: userTokenId, userId, currentHash: randomUUID(), nextHash: randomUUID(),
+        sessionVersion: 0, isAdminSession: false, activity: true,
+      })).rejects.toMatchObject({ code: "SESSION_INVALID" });
+      const newSessionId = randomUUID();
+      await authRepository.createRefreshToken(userId, newSessionId, randomUUID(), expiry, expiry, 2);
       const newToken = await jwt.signAsync(
-        { sub: userId, tokenUse: "access", sessionVersion: 2 }, { secret, expiresIn: 900 },
+        { sub: userId, tokenUse: "access", sessionId: newSessionId, sessionVersion: 2 }, { secret, expiresIn: 900 },
       );
       await expect(auth.verifyAccessToken(newToken)).resolves.toEqual({ userId });
       await tx.$executeRaw`
@@ -127,11 +132,7 @@ databaseTest("serializes suspension with concurrent login and refresh creation",
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
       `;
       await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${adminId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-      await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes')
       `;
       await tx.$executeRaw`
@@ -140,8 +141,9 @@ databaseTest("serializes suspension with concurrent login and refresh creation",
       `;
     });
     const authRepository = new PrismaAuthRepository({ client });
+    const expiry = new Date(Date.now() + 60_000);
     const existing = await authRepository.createRefreshToken(
-      userId, randomUUID(), new Date(Date.now() + 60_000), 0,
+      userId, randomUUID(), randomUUID(), expiry, expiry, 0,
     );
     const blockedClient = {
       $transaction: (callback) => client.$transaction(async (tx) => {
@@ -157,15 +159,16 @@ databaseTest("serializes suspension with concurrent login and refresh creation",
       acquired,
       suspension.then(() => { throw new Error("Suspension completed before acquiring its test lock"); }),
     ]);
-    login = authRepository.createRefreshToken(userId, randomUUID(), new Date(Date.now() + 60_000), 0)
+    login = authRepository.createRefreshToken(userId, randomUUID(), randomUUID(), expiry, expiry, 0)
       .then(() => null, (error) => error);
-    refresh = authRepository.rotateRefreshToken(
-      existing.id, userId, randomUUID(), new Date(Date.now() + 60_000), new Date(), 0,
-    ).then(() => null, (error) => error);
+    refresh = authRepository.rotateRefreshToken({
+      tokenId: existing.id, userId, currentHash: existing.tokenHash, nextHash: randomUUID(),
+      sessionVersion: 0, isAdminSession: false, activity: true,
+    }).then(() => null, (error) => error);
     release();
     await suspension;
-    expect(await login).toBeInstanceOf(UnauthorizedException);
-    expect(await refresh).toBeInstanceOf(UnauthorizedException);
+    expect(await login).toMatchObject({ code: "SESSION_INVALID" });
+    expect(await refresh).toMatchObject({ code: "SESSION_INVALID" });
     expect((await client.refreshToken.findUniqueOrThrow({ where: { id: existing.id } })).revokedAt)
       .not.toBeNull();
     expect(await client.refreshToken.count({ where: { userId, revokedAt: null } })).toBe(0);

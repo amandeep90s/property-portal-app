@@ -36,7 +36,7 @@ import { ListingAuthorizationsService } from "@/listings/listing-authorizations.
 @ApiTags("Admin listing authority")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
 @ApiForbiddenResponse({
-  description: "An administrator MFA session and applicable LISTING_MODERATION grant are required.",
+  description: "An administrator session and applicable LISTING_MODERATION grant are required.",
 })
 export class AdminListingAuthorizationsController {
   constructor(private readonly authorizations: ListingAuthorizationsService) {}

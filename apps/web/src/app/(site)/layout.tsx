@@ -1,13 +1,6 @@
 import type { ReactNode } from "react";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteLayout } from "@/components/layout/site-layout";
 
-export default function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <div className="flex flex-1 flex-col">{children}</div>
-      <SiteFooter />
-    </div>
-  );
+export default function Layout({ children }: Readonly<{ children: ReactNode }>) {
+  return <SiteLayout>{children}</SiteLayout>;
 }

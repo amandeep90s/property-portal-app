@@ -33,7 +33,10 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   try {
     access = await getCurrentAdminAccess();
   } catch (error) {
-    if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
+    if (error instanceof ApiClientError && error.status === 401) {
+      redirect("/admin/login?resume=1");
+    }
+    if (error instanceof ApiClientError && error.status === 403) {
       redirect("/admin/login");
     }
     if (error instanceof ApiClientError || error instanceof TypeError) {

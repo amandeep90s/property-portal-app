@@ -69,7 +69,7 @@ describe("admin verification API", () => {
     await app.close();
   });
 
-  test("requires admin MFA and returns only queue fields", async () => {
+  test("requires an admin session and returns only queue fields", async () => {
     await request(app.getHttpServer()).get("/admin/verifications").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: subjectId });
     await request(app.getHttpServer())

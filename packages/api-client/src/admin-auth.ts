@@ -1,9 +1,13 @@
 import {
   adminAccessResponseSchema,
   adminLoginSchema,
+  adminRefreshSchema,
+  loginSchema,
   messageResponseSchema,
   sessionResponseSchema,
   type AdminLoginInput,
+  type AdminRefreshInput,
+  type LoginInput,
 } from "@repo/contracts";
 import type { ApiClient } from "./index.js";
 
@@ -17,11 +21,25 @@ function postJson(body: object): RequestInit {
 
 export function createAdminAuthApi(client: ApiClient) {
   return {
+    requestCode(input: LoginInput) {
+      return client.request(
+        "/auth/admin/login/code",
+        messageResponseSchema,
+        postJson(loginSchema.parse(input)),
+      );
+    },
     login(input: AdminLoginInput) {
       return client.request(
         "/auth/admin/login",
         sessionResponseSchema,
         postJson(adminLoginSchema.parse(input)),
+      );
+    },
+    refresh(input: AdminRefreshInput) {
+      return client.request(
+        "/auth/admin/refresh",
+        sessionResponseSchema,
+        postJson(adminRefreshSchema.parse(input)),
       );
     },
     getAccess() {

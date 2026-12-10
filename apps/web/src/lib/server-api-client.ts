@@ -88,7 +88,8 @@ async function applyApiCookies(response: Response) {
     const originalPath = attribute("Path") ?? "/";
     const maxAge = attribute("Max-Age");
     const expires = attribute("Expires");
-    const isCleared = maxAge === "0" || (expires !== undefined && Date.parse(expires) <= Date.now());
+    const isCleared =
+      maxAge !== undefined ? Number(maxAge) <= 0 : expires !== undefined && Date.parse(expires) <= Date.now();
     const options = {
       httpOnly: attributes.some((item) => item.trim().toLowerCase() === "httponly"),
       secure: attributes.some((item) => item.trim().toLowerCase() === "secure"),

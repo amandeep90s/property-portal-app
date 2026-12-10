@@ -100,7 +100,7 @@ export class AdminVerificationsController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiServiceUnavailableResponse({ description: "Approval is not currently available." })
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
-  @ApiForbiddenResponse({ description: "An active administrator MFA session is required." })
+  @ApiForbiddenResponse({ description: "An active administrator session is required." })
   approve(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(adminVerificationIdSchema)) _params: AdminVerificationId,

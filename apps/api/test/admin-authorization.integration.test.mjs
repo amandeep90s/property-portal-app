@@ -27,11 +27,7 @@ databaseTest(
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${userId}::uuid, 'ADMIN')
       `;
           await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${userId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-          await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${userId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes')
       `;
           const repository = new PrismaAdminAccessRepository({ client: tx });
@@ -86,12 +82,12 @@ databaseTest(
       `;
           expect(await cityQuery("SELLER_VERIFICATION")).toEqual([]);
           await tx.$executeRaw`
-        UPDATE "admin_mfa_credentials" SET "enabled_at" = NULL WHERE "user_id" = ${userId}::uuid
+        UPDATE "refresh_tokens" SET "is_admin_session" = false WHERE "id" = ${sessionId}::uuid
       `;
           expect(await globalQuery()).toEqual([]);
           expect(await repository.findActiveGrants(principal)).toEqual([]);
           await tx.$executeRaw`
-        UPDATE "admin_mfa_credentials" SET "enabled_at" = statement_timestamp() WHERE "user_id" = ${userId}::uuid
+        UPDATE "refresh_tokens" SET "is_admin_session" = true WHERE "id" = ${sessionId}::uuid
       `;
           await tx.$executeRaw`
         UPDATE "refresh_tokens" SET "revoked_at" = NULL, "expires_at" = statement_timestamp() - INTERVAL '1 second'

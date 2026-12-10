@@ -33,7 +33,7 @@ import {
 @UseGuards(AccessTokenGuard)
 @ApiTags("Admin users")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
-@ApiForbiddenResponse({ description: "An admin MFA session is required." })
+@ApiForbiddenResponse({ description: "An admin session is required." })
 export class AdminUsersController {
   constructor(private readonly users: AdminUsersService) {}
 

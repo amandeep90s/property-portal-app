@@ -19,7 +19,7 @@ export class AdminAccessController {
   @ApiAccessAuth()
   @ApiZodResponse(adminAccessResponseSchema)
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
-  @ApiForbiddenResponse({ description: "An active administrator MFA session is required." })
+  @ApiForbiddenResponse({ description: "An active administrator session is required." })
   getMine(@CurrentUser() principal: AuthPrincipal) {
     return this.access.getMine(principal);
   }

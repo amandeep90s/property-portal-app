@@ -37,7 +37,7 @@ import { ListingImagesService } from "@/listings/listing-images.service.js";
 @ApiTags("Admin listings")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
 @ApiForbiddenResponse({
-  description: "An administrator MFA session and applicable LISTING_MODERATION grant are required.",
+  description: "An administrator session and applicable LISTING_MODERATION grant are required.",
 })
 export class AdminListingsController {
   constructor(

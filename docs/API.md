@@ -16,8 +16,8 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 - **Service status and health:** `GET /`, `GET /health/live`,
   `GET /health/ready`.
 - **Authentication:** `POST /auth/register`, `/auth/verify-email`,
-  `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login`,
-  `/auth/refresh`, `/auth/logout`, `/auth/forgot-password` and
+  `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login/code`, `/auth/admin/login`,
+  `/auth/refresh`, `/auth/admin/refresh`, `/auth/logout`, `/auth/forgot-password` and
   `/auth/reset-password`.
 - **Phone verification:** `POST /auth/otp/request`,
   `/auth/otp/verify`.
@@ -111,7 +111,7 @@ not implemented API contracts.
 | Owner / dealer         | View and update enquiry response status: `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`                                                                                                                                            | Implemented                                                                                                                                                                         |
 | Owner / dealer         | Receive an email notification when an enquiry is submitted                                                                                                                                                                                        | Implemented through the transactional outbox and worker; Resend configuration is required                                                                                           |
 | Owner / dealer         | Appeal a duplicate-listing decision: `POST /listings/:id/duplicate-appeals` and seller decision/appeal lists                                                                                                                                      | Source implemented; migration, build and PostgreSQL/API validation required                                                                                                         |
-| Admin                  | MFA login and inspect own grants: `POST /auth/admin/login`, `GET /admin/access/me`                                                                                                                                                                | Implemented                                                                                                                                                                         |
+| Admin                  | Email-code login, refresh and inspect own grants: `POST /auth/admin/login`, `POST /auth/admin/refresh`, `GET /admin/access/me`                                                                                                                    | Implemented                                                                                                                                                                         |
 | Admin                  | Dashboard and basic marketplace metrics: `GET /admin/dashboard`                                                                                                                                                                                   | Partially implemented; scoped verification, listing and enquiry counts and global user totals are in source; valid-enquiry, active-inventory and other analytics remain outstanding |
 | Admin                  | List users and suspend/reactivate accounts: `GET /admin/users`, `PATCH /admin/users/:id/status`                                                                                                                                                   | Implemented; apply the documented session-version migration before enabling status changes                                                                                          |
 | Admin                  | Manage property types and localities: `GET/POST /admin/property-types`, `PATCH /admin/property-types/:id`, `GET/POST /admin/localities`, `PATCH /admin/localities/:id`                                                                            | Implemented                                                                                                                                                                         |
@@ -123,7 +123,7 @@ not implemented API contracts.
 | Customer / visitor     | Report a suspected duplicate: `POST /listings/:id/duplicate-reports`                                                                                                                                                                              | Implemented; optional authentication, published-listing eligibility, and per-IP throttling apply                                                                                    |
 | Admin                  | Resolve safety/content reports: `GET /admin/reports`, `POST /admin/reports/:id/resolve`                                                                                                                                                           | Source implemented; PostgreSQL/API validation remains outstanding                                                                                                                   |
 | Customer / any account | Submit and track privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`                                                                                                                                                           | Implemented for authenticated accounts; tracks request type and status only                                                                                                         |
-| Admin                  | Review and update privacy requests: `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`                                                                                                                                            | Implemented; requires admin MFA and global `USER_SUPPORT`; every read and status change is audited                                                                                  |
+| Admin                  | Review and update privacy requests: `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`                                                                                                                                            | Implemented; requires an admin session and global `USER_SUPPORT`; every read and status change is audited                                                                           |
 | Admin                  | Query/export audit history                                                                                                                                                                                                                        | Audit records are written for documented sensitive operations; an admin audit-log query API is not implemented or specified                                                         |
 | System / seller        | Persist and deliver enquiry notifications (email initially)                                                                                                                                                                                       | Implemented as a background workflow, not an HTTP endpoint                                                                                                                          |
 
@@ -335,17 +335,31 @@ environment with a test recipient before deployment.
 
 ### Admin authentication and permissions
 
-Admin login is separate from regular user login. `POST /auth/admin/login`
-accepts email, password and a six-digit TOTP code. It creates a 15-minute MFA
-session that cannot be refreshed. TOTP accepts the current or previous
-30-second time step; an accepted step cannot be reused. Signing out, changing
-or disabling the credential, changing account status or password, or changing
+Admin login is separate from regular user login. `POST /auth/admin/login/code`
+validates the email and password and sends a six-digit code to the verified
+email address. `POST /auth/admin/login` verifies email, password and the
+emailed code. Codes expire after ten minutes, are stored as keyed hashes, and
+are consumed atomically; requesting a new code replaces the previous one.
+Account or role changes invalidate pending codes.
+Successful verification creates a session with a 24-hour sliding inactivity
+limit and a 30-day absolute limit. Access cookies last 15 minutes.
+`POST /auth/admin/refresh` accepts `{ "activity": boolean }` and rotates the
+refresh token; only a request reporting activity extends the inactivity limit,
+never beyond the absolute limit. Regular sessions have a 30-day inactivity
+limit and the same 30-day absolute limit; `/auth/refresh` accepts only regular
+sessions. Expiry is enforced using the database clock. Every access token is
+bound to its live session, so revocation also invalidates existing access
+tokens. The session-lifetime migration revokes all pre-existing sessions;
+apply it and regenerate the Prisma client before deploying the new code.
+Signing out, changing the email, account status or password, or changing
 the ADMIN role revokes the session. Password-only login, existing access
 tokens and regular refresh tokens cannot be used while the account has the
 ADMIN role. Admins must not also have seller roles.
 
-Admin login attempts are limited per normalized email to five per ten-minute
-fixed window, including successful attempts. Per-IP throttles use shared Redis
+Code requests and verification attempts share a limit of five per normalized
+email per ten-minute fixed window, including successful attempts. Email
+delivery requires the existing `RESEND_API_KEY` and `EMAIL_FROM` configuration.
+Per-IP throttles use shared Redis
 storage outside local development and tests. Set `TRUSTED_PROXIES` to the
 explicit proxy IP/CIDR allowlist when deployed behind a proxy; otherwise the
 API uses the direct connection address.
@@ -361,7 +375,7 @@ serialization is required.
 
 #### Dashboard and user support
 
-`GET /admin/dashboard` requires an active admin MFA session. It returns
+`GET /admin/dashboard` requires an active admin session. It returns
 permission- and location-scoped counts for verification queues, listings and
 enquiries. `users.total` counts non-deleted, non-admin users and requires a
 GLOBAL `USER_SUPPORT` grant. `enquiries.total`, `enquiries.spam` and
@@ -386,7 +400,7 @@ instance before enabling status changes.
 
 `GET /admin/reports` and `GET /admin/reviews` accept an optional `status`,
 `page` (1–10,000, default 1) and `pageSize` (1–50, default 20). Both return
-paginated records and require an active admin MFA session. An active
+paginated records and require an active admin session. An active
 `LISTING_MODERATION` grant is evaluated against the associated listing's
 city for listing reports and listing-context reviews, including reports of
 those reviews. User/service targets, missing targets and non-listing reviews
@@ -422,7 +436,7 @@ candidate detection or generation is implemented. Scores never cause
 automatic rejection. `GET /admin/listing-duplicate-candidates` returns the
 matched-signal summaries and accepts `page`, `pageSize` and optional `status`;
 both listings must fall within the moderator's active `LISTING_MODERATION`
-grants. An active admin MFA session is required. Candidates involving the
+grants. An active admin session is required. Candidates involving the
 moderator's own listings are excluded. Soft-deleted counterparts remain
 visible to authorized reviewers so existing appeals can be handled, but
 cannot be used to start review or confirm a duplicate.
@@ -466,7 +480,7 @@ reason. `POST /admin/verifications/:id/approve` always returns 503; approval
 must remain disabled until evidence review, phone verification and
 legal/privacy prerequisites are satisfied.
 
-These routes require an active admin MFA session and a `SELLER_VERIFICATION`
+These routes require an active admin session and a `SELLER_VERIFICATION`
 grant scoped to the immutable submission location. Self-review is denied.
 Queue reads and successful transitions are audited transactionally. Existing
 records without a location snapshot are accessible only to global reviewers.
@@ -485,46 +499,23 @@ leave them empty for `GLOBAL` scope. Use one of `USER_SUPPORT`,
 `CONFIGURATION` or `AUDIT_READ`; `USER_SUPPORT` requires `GLOBAL`. The
 permission and scope have no defaults.
 
-Set `ADMIN_MFA_ENCRYPTION_KEY` in the root `.env`; use the identical value in
-the API environment (`apps/.env` or its process environment). Build the API
-before running the seed because the script uses its compiled MFA encryption
-helper. The seed hashes the configured password, generates and encrypts a TOTP
-secret, creates the user, `ADMIN` role, MFA credential, initial scope and audit
-record in one transaction. It refuses to overwrite an existing account. The
-authenticator URI is printed after the transaction succeeds; enroll it in a
-private authenticator app and then clear the terminal. Never persist or share
-the URI. The seed requires an interactive terminal and the default demo seed
-does not create an admin.
+The seed hashes the configured password and creates the user, `ADMIN` role,
+initial scope and audit record in one transaction. It refuses to overwrite an
+existing account. The default demo seed does not create an admin. For shared
+or deployed environments, provision admins offline with a verified email,
+the ADMIN role, only the necessary scopes and an audit record.
 
-#### Offline MFA bootstrap
-
-For shared or deployed environments, the first admin and MFA credential must
-be provisioned by a trusted operator offline; there is no password-only
-enrollment endpoint. Use
-`ADMIN_MFA_ENCRYPTION_KEY`, a random 32-byte key encoded as 64 hex characters,
-from a secrets manager. Keep it separate from database backups and consistent
-across API instances. Losing it requires re-enrollment; rotation requires
-coordinated re-encryption or re-enrollment.
-
-Build the API, select an active email-verified account without seller roles,
-and from `apps/api` run:
-
-```sh
-node scripts/provision-admin-mfa.mjs <user-uuid>
-```
-
-The output includes a secret authenticator URI. Import it in a private,
-trusted environment; never save, log or send it to a third-party QR service.
-Using a trusted database session and parameterized statements, transactionally
-grant the ADMIN role, create the MFA credential, add only required access
-scopes and record the bootstrap in the audit log. Verify the account and
-scopes before commit. Never store plaintext TOTP secrets or codes in the
-database or audit log.
+Admin authentication migration history was rewritten for development.
+Recreate a disposable development database, apply the migrations, regenerate
+the Prisma client, seed the required operator and admin, and restart the API
+and web app. Do not apply this rewritten history to an existing database with
+data that must be retained. Synchronize API and PostgreSQL clocks; the
+database enforces session expiry independently.
 
 ### Admin catalog
 
 These routes manage product-owned property types and localities, not the
-country/state/city catalog. All require an active admin MFA session and
+country/state/city catalog. All require an active admin session and
 `CONFIGURATION` permission checked in the database. Property types require a
 GLOBAL grant. Localities require a GLOBAL grant or a CITY grant matching the
 canonical country, state and city. A city grant does not authorize property
@@ -586,7 +577,7 @@ audited transactionally. Lists accept `page` (1–10,000, default 1) and
 `pageSize` (1–50, default 20).
 
 `GET /admin/privacy-requests` and `PATCH /admin/privacy-requests/:id` require
-an active admin MFA session and a GLOBAL `USER_SUPPORT` grant. The list accepts
+an active admin session and a GLOBAL `USER_SUPPORT` grant. The list accepts
 the same pagination parameters and an optional `status`. Admin status updates
 require a reason and allow `OPEN` to move to `IN_REVIEW`, `COMPLETED` or
 `REJECTED`; `IN_REVIEW` can move to `COMPLETED` or `REJECTED`. Completed and
@@ -627,7 +618,7 @@ Authenticated routes return `Cache-Control: no-store`:
   under-review verification.
 - `POST /admin/verifications/:id/documents/:documentId/access` returns a
   signed download URL valid for 60 seconds. Both admin routes require an
-  active admin MFA session and an applicable `SELLER_VERIFICATION` grant
+  active admin session and an applicable `SELLER_VERIFICATION` grant
   against the immutable submission location; self-review is denied.
 
 PDF, PNG and JPEG files are checked for a matching file signature. This is not
@@ -772,7 +763,7 @@ attempt object cleanup; cleanup failure returns a service error and logs a
 reconciliation key without logging document data. Filenames are replaced by
 generated names.
 
-Admin routes require an active MFA session and a matching
+Admin routes require an active admin session and a matching
 `LISTING_MODERATION` grant; city grants are checked against listing location:
 
 - `GET /admin/listing-authorizations` returns a paginated queue with optional
@@ -854,7 +845,7 @@ or image requirements.
 
 ### Administrator moderation
 
-`/admin/listings` routes require an active admin MFA session and an applicable
+`/admin/listings` routes require an active admin session and an applicable
 `LISTING_MODERATION` grant. City grants apply only to listings in their city;
 global grants cover all cities.
 

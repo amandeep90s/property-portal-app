@@ -72,7 +72,7 @@ export class PrivacyRequestsController {
 @ApiTags("Admin privacy requests")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
 @ApiForbiddenResponse({
-  description: "An admin MFA session and global USER_SUPPORT permission are required.",
+  description: "An admin session and global USER_SUPPORT permission are required.",
 })
 export class AdminPrivacyRequestsController {
   constructor(private readonly requests: PrivacyRequestsService) {}

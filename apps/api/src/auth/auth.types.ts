@@ -10,7 +10,7 @@ export interface AuthPrincipal {
 export interface AccessTokenPayload {
   sub: string;
   tokenUse: "access";
-  adminSessionId?: string;
+  sessionId?: string;
   sessionVersion?: number;
 }
 
@@ -23,5 +23,6 @@ export type SessionUser = NonNullable<Awaited<ReturnType<PrismaAuthRepository["f
 export interface SessionTokens {
   accessToken: string;
   refreshToken: string;
+  refreshTtlMs: number;
   user: SessionResponse["user"];
 }

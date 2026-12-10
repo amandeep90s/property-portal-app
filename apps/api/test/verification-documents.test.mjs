@@ -202,7 +202,7 @@ test("validates file signatures and never stores the supplied filename", async (
   expect(storage.put).toHaveBeenCalledWith(metadata.key, bytes, "application/pdf");
 });
 
-test("review requires MFA before asking the repository for a document", async () => {
+test("review requires an admin session before asking the repository for a document", async () => {
   const repository = { authorizeReview: jest.fn() };
   const service = new VerificationDocumentsService(repository, { assertConfigured: jest.fn() });
   await expect(service.reviewUrl({ userId }, verificationId, documentId)).rejects.toBeInstanceOf(

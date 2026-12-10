@@ -40,7 +40,7 @@ import { ServicesService } from "@/services/services.service.js";
 @ApiTags("Admin services")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
 @ApiForbiddenResponse({
-  description: "An admin MFA session and the required scoped permission are required.",
+  description: "An admin session and the required scoped permission are required.",
 })
 export class AdminServicesController {
   constructor(private readonly services: ServicesService) {}

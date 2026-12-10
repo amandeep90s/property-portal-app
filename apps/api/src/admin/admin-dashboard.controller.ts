@@ -23,7 +23,7 @@ export class AdminDashboardController {
   @ApiAccessAuth()
   @ApiZodResponse(adminDashboardResponseSchema)
   @ApiUnauthorizedResponse({ description: "Authentication or an active session is required." })
-  @ApiForbiddenResponse({ description: "An admin MFA session is required." })
+  @ApiForbiddenResponse({ description: "An admin session is required." })
   getDashboard(@CurrentUser() principal: AuthPrincipal) {
     return this.dashboard.getDashboard(principal);
   }
