@@ -43,7 +43,7 @@ Current API implementation and known gaps are in the
   information as release gates for real personal-data processing.
 
 The API now supports authenticated privacy-request submission and personal
-request tracking, plus an MFA- and `USER_SUPPORT`-protected admin queue. It
+request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It
 records request types and workflow status only; it does not execute data
 access, correction, deletion or consent changes. Those operations remain
 blocked on approved privacy, retention and legal policies.

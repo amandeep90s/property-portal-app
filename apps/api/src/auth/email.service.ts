@@ -29,6 +29,15 @@ export class EmailService {
     );
   }
 
+  async sendAdminLoginCode(to: string, code: string): Promise<void> {
+    await this.send(
+      to,
+      "Your Property Portal admin sign-in code",
+      `Your administrator sign-in code is ${code}. It expires in 10 minutes and can be used once. If you did not request it, ignore this email and protect your account.`,
+      `<p>Your administrator sign-in code is <strong>${code}</strong>.</p><p>It expires in 10 minutes and can be used once. If you did not request it, ignore this email and protect your account.</p>`,
+    );
+  }
+
   private configuredValues(): { apiKey: string; from: string } | undefined {
     const apiKey = this.config.get<string>("RESEND_API_KEY");
     const from = this.config.get<string>("EMAIL_FROM");

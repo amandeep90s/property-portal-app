@@ -31,11 +31,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
       `;
       await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${adminId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-      await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes'),
           (${userTokenId}::uuid, ${userId}::uuid, ${randomUUID()}, false, statement_timestamp() + INTERVAL '1 day')
       `;
@@ -127,11 +123,7 @@ databaseTest("serializes suspension with concurrent login and refresh creation",
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
       `;
       await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${adminId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-      await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes')
       `;
       await tx.$executeRaw`

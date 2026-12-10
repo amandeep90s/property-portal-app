@@ -538,7 +538,7 @@ model User {
   otpRequests                    OtpRequest[]
   refreshTokens                  RefreshToken[]
   authTokens                     AuthToken[]
-  adminMfaCredential             AdminMfaCredential?
+  adminLoginCode                 AdminLoginCode?
   adminInvitationsSent           AdminInvitation[]           @relation("AdminInvitationSender")
   adminInvitationsAccepted       AdminInvitation[]           @relation("AdminInvitationAcceptor")
 
@@ -595,33 +595,6 @@ model AdminInvitation {
 
   @@index([email, expiresAt])
   @@map("admin_invitations")
-}
-
-model AdminMfaCredential {
-  userId           String    @id @map("user_id") @db.Uuid
-  secretCiphertext String    @map("secret_ciphertext") @db.Text
-  enabledAt        DateTime? @map("enabled_at") @db.Timestamptz(6)
-  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(6)
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  recoveryCodes AdminMfaRecoveryCode[]
-
-  @@map("admin_mfa_credentials")
-}
-
-model AdminMfaRecoveryCode {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  tokenHash String    @map("token_hash") @db.VarChar(255)
-  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  credential AdminMfaCredential @relation(fields: [userId], references: [userId], onDelete: Cascade)
-
-  @@unique([userId, tokenHash])
-  @@map("admin_mfa_recovery_codes")
 }
 
 model UserProfile {
@@ -1394,14 +1367,14 @@ model OtpRequest {
 }
 
 model RefreshToken {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  userId      String    @map("user_id") @db.Uuid
-  tokenHash   String    @unique @map("token_hash") @db.VarChar(255)
-  deviceLabel String?   @map("device_label") @db.VarChar(160)
-  isAdminMfa  Boolean   @default(false) @map("is_admin_mfa")
-  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
-  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  tokenHash       String    @unique @map("token_hash") @db.VarChar(255)
+  deviceLabel     String?   @map("device_label") @db.VarChar(160)
+  isAdminSession  Boolean   @default(false) @map("is_admin_session")
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1417,6 +1390,15 @@ model AdminLoginLimit {
 
   @@index([windowStart])
   @@map("admin_login_limits")
+}
+
+model AdminLoginCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_login_codes")
 }
 
 model AuthToken {

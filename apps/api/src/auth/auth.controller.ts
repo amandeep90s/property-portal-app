@@ -102,17 +102,27 @@ export class AuthController {
     return { user: session.user };
   }
 
+  @Post("admin/login/code")
+  @ApiOperation({ summary: "Request an administrator email sign-in code" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Sign-in code sent.")
+  @ApiUnauthorizedResponse({ description: "Invalid administrator credentials." })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  requestAdminLoginCode(@ApiValidatedBody(loginSchema) body: LoginInput): Promise<MessageResponse> {
+    return this.authService.requestAdminLoginCode(body.email, body.password);
+  }
+
   @Post("admin/login")
   @ApiOperation({
     summary: "Sign in as an administrator",
-    description: "Requires an enabled administrator MFA credential; sets an administrator session cookie.",
+    description: "Requires a one-time email code; sets an administrator session cookie.",
   })
   @ApiZodResponse(
     sessionResponseSchema,
     HttpStatus.OK,
     "Administrator signed in; sets HttpOnly access and refresh cookies.",
   )
-  @ApiUnauthorizedResponse({ description: "Invalid credentials or MFA code." })
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or email code." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async adminLogin(

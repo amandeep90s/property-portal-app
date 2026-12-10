@@ -20,7 +20,7 @@ verification. Current implementation status is in the [API documentation](../API
   only information needed to display and operate a profile.
 - **ACC-06 — Sign-in:** Verify email and protect sessions with secure,
   HTTP-only cookies, short-lived access credentials, refresh rotation and
-  revocation. Require MFA for admin access.
+  revocation. Require a password and an emailed one-time code for admin access.
 - **ACC-07 — Mobile verification:** Sellers must verify a phone before
   publishing. Meta WhatsApp is the only delivery channel; there is no SMS
   fallback. Sellers who cannot receive WhatsApp codes cannot complete phone
@@ -39,14 +39,15 @@ proxy forwards API session cookies to the API and stores returned cookies as
 HttpOnly application cookies. It signs the forwarded client IP with the shared
 `AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator
 sign-in is separate from customer authentication. The Web `/admin/login` flow
-requires email, password and a six-digit authenticator code; access and refresh
-credentials remain in HttpOnly cookies. The `/admin` workspace checks the
+verifies email and password, then requires a six-digit, single-use code sent
+to the verified email address; access and refresh credentials remain in HttpOnly cookies. The `/admin` workspace checks the
 current administrator grants server-side before rendering; the API remains
 authoritative for every operation. Registration collects email and password;
 profile details and seller capabilities are collected later. Authentication
 pages use a shared responsive Card layout with clear hierarchy, semantic
 tokens from the shared design system, standard Button and form controls,
-and Alert feedback. They avoid
+and Alert feedback. Administrator sign-in uses the same full-viewport site
+layout, header and footer as the customer sign-in page. They avoid
 decorative page backgrounds and use restrained borders and surfaces. They offer
 password visibility and requirements controls, and link
 to verification resend from sign-in. The shared site header shows

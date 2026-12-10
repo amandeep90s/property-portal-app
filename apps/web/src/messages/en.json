@@ -709,10 +709,14 @@
     "retry": "Retry",
     "eyebrow": "Administrator workspace",
     "loginTitle": "Administrator sign in",
-    "loginDescription": "Use your administrator credentials and authenticator code to continue.",
+    "loginDescription": "Enter your administrator credentials, then use the code sent to your email.",
     "email": "Email address",
     "password": "Password",
-    "authenticatorCode": "Six-digit authenticator code",
+    "emailCode": "Six-digit email code",
+    "sendCode": "Send code",
+    "resendCode": "Resend code",
+    "changeCredentials": "Change credentials",
+    "codeSent": "A sign-in code was sent to your email. It expires in 10 minutes.",
     "submitting": "Signing in...",
     "signIn": "Sign in",
     "backToMarketplace": "Return to the marketplace",
@@ -725,7 +729,7 @@
     "signOut": "Sign out",
     "signingOut": "Signing out...",
     "errors": {
-      "invalidCredentials": "The email, password, or authenticator code is incorrect.",
+      "invalidCredentials": "The email, password, or sign-in code is incorrect or expired.",
       "rateLimited": "Too many sign-in attempts. Wait a few minutes before trying again.",
       "requestFailed": "The request could not be completed. Please try again.",
       "signOutFailed": "Could not sign out. Please try again."
@@ -733,7 +737,7 @@
     "validation": {
       "invalidEmail": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
-      "codeRequired": "Enter the six-digit authenticator code."
+      "codeRequired": "Enter the six-digit email code."
     },
     "permissions": {
       "USER_SUPPORT": "User support",

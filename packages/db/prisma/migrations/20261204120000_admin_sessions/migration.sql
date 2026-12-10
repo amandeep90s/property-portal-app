@@ -1,4 +1,4 @@
-ALTER TABLE "refresh_tokens" ADD COLUMN "is_admin_mfa" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "refresh_tokens" ADD COLUMN "is_admin_session" BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE "admin_login_limits" (
   "identity_hash" CHAR(64) NOT NULL,
@@ -46,31 +46,13 @@ CREATE TRIGGER "admin_role_sessions_update"
 AFTER UPDATE OF "user_id", "role" ON "user_roles"
 FOR EACH ROW EXECUTE FUNCTION "revoke_sessions_on_admin_role_change"();
 
-CREATE FUNCTION "revoke_sessions_on_admin_mfa_change"() RETURNS trigger AS $$
-BEGIN
-  IF TG_OP = 'DELETE' OR OLD."secret_ciphertext" IS DISTINCT FROM NEW."secret_ciphertext"
-    OR OLD."enabled_at" IS DISTINCT FROM NEW."enabled_at" THEN
-    UPDATE "refresh_tokens" SET "revoked_at" = CURRENT_TIMESTAMP
-    WHERE "user_id" = OLD."user_id" AND "is_admin_mfa" = true AND "revoked_at" IS NULL;
-  END IF;
-  IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER "admin_mfa_sessions_update"
-AFTER UPDATE OF "secret_ciphertext", "enabled_at" ON "admin_mfa_credentials"
-FOR EACH ROW EXECUTE FUNCTION "revoke_sessions_on_admin_mfa_change"();
-CREATE TRIGGER "admin_mfa_sessions_delete"
-AFTER DELETE ON "admin_mfa_credentials"
-FOR EACH ROW EXECUTE FUNCTION "revoke_sessions_on_admin_mfa_change"();
-
 CREATE FUNCTION "revoke_sessions_on_admin_account_change"() RETURNS trigger AS $$
 BEGIN
   IF OLD."status" IS DISTINCT FROM NEW."status"
     OR OLD."email_verified_at" IS DISTINCT FROM NEW."email_verified_at"
     OR OLD."password_hash" IS DISTINCT FROM NEW."password_hash" THEN
     UPDATE "refresh_tokens" SET "revoked_at" = CURRENT_TIMESTAMP
-    WHERE "user_id" = NEW."id" AND "is_admin_mfa" = true AND "revoked_at" IS NULL;
+    WHERE "user_id" = NEW."id" AND "is_admin_session" = true AND "revoked_at" IS NULL;
   END IF;
   RETURN NEW;
 END;

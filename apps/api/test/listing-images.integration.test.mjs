@@ -35,11 +35,7 @@ databaseTest("scopes draft, public and moderator image access", async () => {
         VALUES (${ownerId}::uuid, 'OWNER'), (${otherId}::uuid, 'OWNER'), (${adminId}::uuid, 'ADMIN')
       `;
       await tx.$executeRaw`
-        INSERT INTO "admin_mfa_credentials" ("user_id", "secret_ciphertext", "enabled_at", "updated_at")
-        VALUES (${adminId}::uuid, 'test', statement_timestamp(), statement_timestamp())
-      `;
-      await tx.$executeRaw`
-        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_mfa", "expires_at")
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
         VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true, statement_timestamp() + INTERVAL '15 minutes')
       `;
       const grantId = randomUUID();

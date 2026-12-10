@@ -51,16 +51,6 @@ export function readAdminSeedConfig(env) {
     );
   }
 
-  const encryptionKey = requiredValue(
-    env,
-    "ADMIN_MFA_ENCRYPTION_KEY",
-  );
-  if (!/^[0-9a-f]{64}$/i.test(encryptionKey)) {
-    throw new Error(
-      "ADMIN_MFA_ENCRYPTION_KEY must be 64 hexadecimal characters.",
-    );
-  }
-
   const permission = requiredValue(env, "ADMIN_SEED_PERMISSION");
   if (!adminPermissions.has(permission)) {
     throw new Error(
@@ -104,7 +94,6 @@ export function readAdminSeedConfig(env) {
     email,
     password,
     grantorEmail,
-    encryptionKey,
     permission,
     scopeType,
     countryCode: scopeType === "CITY" ? countryCode.toUpperCase() : "",
@@ -137,21 +126,12 @@ export function renderAdminSeedSql(template, values) {
   if (!/^\$argon2id\$[a-zA-Z0-9$=,+/.-]+$/.test(values.passwordHash)) {
     throw new Error("Admin seed password must be an Argon2id hash.");
   }
-  if (
-    !/^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(
-      values.mfaCiphertext,
-    )
-  ) {
-    throw new Error("Admin seed MFA credential is not valid ciphertext.");
-  }
-
   const settings = {
     "app.admin_seed_user_id": values.userId,
     "app.admin_seed_scope_id": values.scopeId,
     "app.admin_seed_audit_id": values.auditId,
     "app.admin_seed_email": values.email,
     "app.admin_seed_password_hash": values.passwordHash,
-    "app.admin_seed_mfa_ciphertext": values.mfaCiphertext,
     "app.admin_seed_grantor_email": values.grantorEmail,
     "app.admin_seed_permission": values.permission,
     "app.admin_seed_scope_type": values.scopeType,

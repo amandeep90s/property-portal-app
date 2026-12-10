@@ -63,6 +63,7 @@ describe("authentication and profile HTTP boundaries", () => {
         refreshToken: "admin-refresh",
         user: { ...sessionUser, roles: ["ADMIN"] },
       }),
+      requestAdminLoginCode: jest.fn().mockResolvedValue({ message: "Code sent" }),
       register: jest.fn().mockResolvedValue({ message: "Accepted" }),
       verifyEmail: jest.fn().mockResolvedValue({ message: "Verified" }),
       resendVerificationEmail: jest.fn().mockResolvedValue({ message: "Accepted" }),
@@ -127,7 +128,13 @@ describe("authentication and profile HTTP boundaries", () => {
     expect(messageResponseSchema.safeParse(registration.body).success).toBe(true);
   });
 
-  test("validates admin MFA input and limits the session cookie lifetime", async () => {
+  test("requests an admin email code without setting a session and validates login", async () => {
+    const codeResponse = await request(app.getHttpServer())
+      .post("/auth/admin/login/code")
+      .send({ email: "admin@example.com", password: "password" })
+      .expect(200);
+    expect(codeResponse.headers["set-cookie"]).toBeUndefined();
+    expect(auth.requestAdminLoginCode).toHaveBeenCalledWith("admin@example.com", "password");
     await request(app.getHttpServer())
       .post("/auth/admin/login")
       .send({ email: "admin@example.com", password: "password", code: "12345" })

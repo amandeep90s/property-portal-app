@@ -43,7 +43,7 @@ import {
 @ApiTags("Admin catalog")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
 @ApiForbiddenResponse({
-  description: "An admin MFA session and applicable configuration permission are required.",
+  description: "An admin session and applicable configuration permission are required.",
 })
 export class AdminCatalogController {
   constructor(private readonly catalog: AdminCatalogService) {}

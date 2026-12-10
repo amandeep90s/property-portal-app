@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
-import { adminLoginSchema, type AdminLoginInput } from "@repo/contracts";
+import { adminLoginSchema, loginSchema, type AdminLoginInput } from "@repo/contracts";
 import { FormInput } from "@/components/form/form-input";
 import { FormInputOTP } from "@/components/form/form-input-otp";
 import { FormPasswordInput } from "@/components/form/form-password-input";
@@ -22,6 +23,7 @@ export function AdminLoginForm() {
   const t = useTranslations("AdminAuth");
   const authT = useTranslations("Auth");
   const router = useRouter();
+  const [codeSent, setCodeSent] = useState(false);
   const form = useForm<AdminLoginInput>({
     defaultValues: { email: "", password: "", code: "" },
   });
@@ -33,11 +35,19 @@ export function AdminLoginForm() {
       router.refresh();
     },
   });
+  const codeMutation = useMutation({
+    mutationFn: adminAuthApi.requestCode,
+    onSuccess: () => {
+      form.resetField("code");
+      setCodeSent(true);
+    },
+  });
 
   function submit(values: AdminLoginInput) {
     form.clearErrors();
     mutation.reset();
-    const result = adminLoginSchema.safeParse(values);
+    codeMutation.reset();
+    const result = codeSent ? adminLoginSchema.safeParse(values) : loginSchema.safeParse(values);
     if (!result.success) {
       const emailIssue = getFieldIssue(result.error.issues, "email");
       const passwordIssue = getFieldIssue(result.error.issues, "password");
@@ -69,15 +79,21 @@ export function AdminLoginForm() {
       return;
     }
 
-    mutation.mutate(result.data);
+    if (codeSent) {
+      const login = adminLoginSchema.safeParse(values);
+      if (login.success) mutation.mutate(login.data);
+    } else {
+      codeMutation.mutate({ email: values.email, password: values.password });
+    }
   }
 
+  const error = mutation.error ?? codeMutation.error;
   const requestError =
-    mutation.error instanceof ApiClientError && mutation.error.status === 401
+    error instanceof ApiClientError && error.status === 401
       ? t("errors.invalidCredentials")
-      : mutation.error instanceof ApiClientError && mutation.error.status === 429
+      : error instanceof ApiClientError && error.status === 429
         ? t("errors.rateLimited")
-        : mutation.error
+        : error
           ? t("errors.requestFailed")
           : undefined;
 
@@ -102,6 +118,7 @@ export function AdminLoginForm() {
             autoComplete="username"
             type="email"
             placeholder="admin@example.com"
+            readOnly={codeSent}
           />
           <FormPasswordInput
             control={form.control}
@@ -110,22 +127,54 @@ export function AdminLoginForm() {
             requiredIndicator
             required
             autoComplete="current-password"
+            readOnly={codeSent}
           />
-          <FormInputOTP
-            control={form.control}
-            name="code"
-            label={t("authenticatorCode")}
-            requiredIndicator
-            required
-            maxLength={6}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-          />
+          {codeSent && (
+            <FormInputOTP
+              control={form.control}
+              name="code"
+              label={t("emailCode")}
+              requiredIndicator
+              required
+              maxLength={6}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+            />
+          )}
         </FieldGroup>
+        {codeSent && !codeMutation.isError && <AuthMessage variant="success">{t("codeSent")}</AuthMessage>}
         {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
-          {mutation.isPending ? t("submitting") : t("signIn")}
+        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || codeMutation.isPending}>
+          {mutation.isPending || codeMutation.isPending ? t("submitting") : codeSent ? t("signIn") : t("sendCode")}
         </Button>
+        {codeSent && (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutation.isPending || codeMutation.isPending}
+              onClick={() => {
+                mutation.reset();
+                codeMutation.mutate({ email: form.getValues("email"), password: form.getValues("password") });
+              }}
+            >
+              {t("resendCode")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={mutation.isPending || codeMutation.isPending}
+              onClick={() => {
+                setCodeSent(false);
+                form.resetField("code");
+                mutation.reset();
+                codeMutation.reset();
+              }}
+            >
+              {t("changeCredentials")}
+            </Button>
+          </div>
+        )}
       </form>
     </AuthPageShell>
   );

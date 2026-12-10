@@ -49,20 +49,6 @@ BEGIN
     CURRENT_TIMESTAMP
   );
 
-  INSERT INTO "admin_mfa_credentials" (
-    "user_id",
-    "secret_ciphertext",
-    "enabled_at",
-    "created_at",
-    "updated_at"
-  ) VALUES (
-    admin_id,
-    current_setting('app.admin_seed_mfa_ciphertext'),
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP
-  );
-
   INSERT INTO "user_roles" ("user_id", "role")
   VALUES (admin_id, 'ADMIN');
 

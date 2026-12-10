@@ -123,7 +123,7 @@ Shared contracts live in `packages/contracts`. Authentication uses per-IP,
 per-process in-memory rate limits; trusted proxy configuration and shared
 rate-limit storage are still needed for deployment.
 
-Admin TOTP authentication and offline bootstrap are a development foundation,
+Admin email-code authentication and offline bootstrap are a development foundation,
 not a release-ready admin system. See [Admin authentication and permissions](docs/API.md#admin-authentication-and-permissions)
 for provisioning, security requirements and outstanding validation.
 Verification approval remains disabled; real document collection is not yet

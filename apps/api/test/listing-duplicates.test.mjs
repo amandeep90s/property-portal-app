@@ -123,7 +123,7 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     await app.init();
   });
 
-  test("admin operations require an MFA principal before accessing the repository", async () => {
+  test("admin operations require an admin principal before accessing the repository", async () => {
     const repository = { listCandidates: jest.fn(), resolveCandidate: jest.fn() };
     const service = new ListingDuplicatesService(repository);
     await expect(service.candidates({ userId }, { page: 1, pageSize: 20 })).rejects.toThrow();

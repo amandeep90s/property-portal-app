@@ -9,16 +9,15 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import type { MessageResponse } from "@repo/contracts";
 import * as argon2 from "argon2";
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import { verify } from "otplib";
+import { createHash, createHmac, randomBytes, randomInt, randomUUID } from "node:crypto";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_LOGIN_CODE_TTL_MS,
   ADMIN_SESSION_TTL_MS,
   EMAIL_TOKEN_TTL_MS,
   PASSWORD_RESET_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
 } from "@/auth/auth.constants.js";
-import { decryptAdminMfaSecret } from "@/auth/admin-mfa-crypto.js";
 import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import type { AccessTokenPayload, AuthPrincipal, SessionTokens, SessionUser } from "@/auth/auth.types.js";
@@ -111,7 +110,7 @@ export class AuthService {
     return this.createSession(user, secret);
   }
 
-  async adminLogin(emailInput: string, password: string, code: string): Promise<SessionTokens> {
+  private async authenticateAdminPassword(emailInput: string, password: string) {
     const signingSecret = this.accessTokenSecret();
     const email = emailInput.trim().toLowerCase();
     const identityHash = createHmac("sha256", signingSecret).update(email).digest("hex");
@@ -129,6 +128,7 @@ export class AuthService {
       !user ||
       !passwordMatches ||
       !user.passwordHash ||
+      !user.email ||
       user.status !== "ACTIVE" ||
       !user.emailVerifiedAt ||
       !hasAdminRole(user) ||
@@ -137,24 +137,32 @@ export class AuthService {
       throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
     }
 
-    const credential = await this.authRepository.findAdminMfaCredential(user.id);
-    if (!credential?.enabledAt) {
-      throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
-    }
-    const secret = decryptAdminMfaSecret(
-      user.id,
-      credential.secretCiphertext,
-      this.config.get<string>("ADMIN_MFA_ENCRYPTION_KEY"),
-    );
-    const result = await verify({
-      secret,
-      token: code,
-      epochTolerance: [30, 0],
-    });
-    if (!result.valid || !("timeStep" in result)) {
-      throw new UnauthorizedException(INVALID_ADMIN_CREDENTIALS_MESSAGE);
-    }
+    return { user, signingSecret, passwordHash: user.passwordHash, adminEmail: user.email };
+  }
 
+  async requestAdminLoginCode(email: string, password: string): Promise<MessageResponse> {
+    this.email.assertConfigured();
+    const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
+    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+    const codeHash = adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code);
+    await this.authRepository.replaceAdminLoginCode(
+      user.id,
+      adminEmail,
+      passwordHash,
+      codeHash,
+      new Date(Date.now() + ADMIN_LOGIN_CODE_TTL_MS),
+    );
+    try {
+      await this.email.sendAdminLoginCode(adminEmail, code);
+    } catch (error) {
+      await this.authRepository.deleteAdminLoginCode(user.id, codeHash);
+      throw error;
+    }
+    return { message: "A sign-in code has been sent to your email address." };
+  }
+
+  async adminLogin(email: string, password: string, code: string): Promise<SessionTokens> {
+    const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
     const sessionId = randomUUID();
     const refreshToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + ADMIN_SESSION_TTL_MS);
@@ -166,9 +174,9 @@ export class AuthService {
       user.id,
       sessionId,
       hashToken(refreshToken),
-      user.passwordHash,
-      credential.secretCiphertext,
-      new Date(result.timeStep * 30_000),
+      adminEmail,
+      passwordHash,
+      adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code),
       expiresAt,
     );
     return { accessToken, refreshToken, user: toSessionResponse(user) };
@@ -183,7 +191,7 @@ export class AuthService {
     if (
       !storedToken ||
       storedToken.revokedAt ||
-      storedToken.isAdminMfa ||
+      storedToken.isAdminSession ||
       storedToken.expiresAt <= now ||
       storedToken.user.status !== "ACTIVE" ||
       !storedToken.user.emailVerifiedAt ||
@@ -355,6 +363,12 @@ export class AuthService {
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+function adminLoginCodeHash(secret: string, userId: string, email: string, passwordHash: string, code: string): string {
+  return createHmac("sha256", secret)
+    .update(JSON.stringify(["admin-email-login", userId, email, passwordHash, code]))
+    .digest("hex");
 }
 
 function hasAdminRole(user: { roles: { role: string }[] }): boolean {

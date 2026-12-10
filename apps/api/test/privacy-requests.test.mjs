@@ -80,7 +80,7 @@ describe("privacy request API", () => {
     expect(repository.listMine).toHaveBeenCalledWith(userId, { page: 1, pageSize: 20 });
   });
 
-  test("requires an admin MFA session and validates the support queue and transitions", async () => {
+  test("requires an admin session and validates the support queue and transitions", async () => {
     await request(app.getHttpServer()).get("/admin/privacy-requests").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId });
     await request(app.getHttpServer()).get("/admin/privacy-requests")

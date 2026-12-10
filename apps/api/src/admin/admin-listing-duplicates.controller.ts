@@ -42,7 +42,7 @@ import { ListingDuplicatesService } from "@/listings/listing-duplicates.service.
 @UseGuards(AccessTokenGuard)
 @ApiTags("Admin duplicate review")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
-@ApiForbiddenResponse({ description: "An admin MFA session is required." })
+@ApiForbiddenResponse({ description: "An admin session is required." })
 export class AdminListingDuplicatesController {
   constructor(private readonly duplicates: ListingDuplicatesService) {}
 

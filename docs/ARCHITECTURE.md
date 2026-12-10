@@ -130,7 +130,7 @@ local testing should use the same host for the web app and API.
 ## Authentication and authorization
 
 Regular user sessions use HTTP-only cookies and access/refresh token routes.
-Admin authentication is a separate MFA-backed session flow. Admin operations
+Admin authentication is a separate password and email-code session flow. Admin operations
 check active grants and resource location scope in database queries or
 mutations; the caller's grant-introspection endpoint is informational and is
 not itself an authorization decision. Writes and sensitive reads use
@@ -271,7 +271,7 @@ remains future work.
 
 Authenticated customers can submit and view requests through
 `POST /api/v1/privacy-requests` and `GET /api/v1/privacy-requests/me`.
-Administrators with an active MFA session and global `USER_SUPPORT` grant can
+Administrators with an active email-code session and global `USER_SUPPORT` grant can
 list and update request status through `/api/v1/admin/privacy-requests`.
 Request creation, queue reads and status updates are audited transactionally.
 The existing `PrivacyRequest` model and `User` relationship are used; no
@@ -308,7 +308,7 @@ are provided. Runtime and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 
-MFA-protected moderators can list and resolve reports through
+Authenticated moderators can list and resolve reports through
 `GET /api/v1/admin/reports` and `POST /api/v1/admin/reports/:id/resolve`, and
 list or change review status through `GET /api/v1/admin/reviews` and
 `PATCH /api/v1/admin/reviews/:id/status`. Listing-linked records use city

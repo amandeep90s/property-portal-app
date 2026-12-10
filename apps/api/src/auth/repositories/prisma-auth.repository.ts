@@ -88,13 +88,6 @@ export class PrismaAuthRepository {
     });
   }
 
-  async findAdminMfaCredential(userId: string) {
-    return this.prisma.client.adminMfaCredential.findUnique({
-      where: { userId },
-      select: { secretCiphertext: true, enabledAt: true },
-    });
-  }
-
   async countAdminLoginAttempt(identityHash: string): Promise<number> {
     const rows = await this.prisma.client.$queryRaw<{ attempts: number }[]>`
       INSERT INTO "admin_login_limits" ("identity_hash", "attempts", "window_start")
@@ -122,58 +115,81 @@ export class PrismaAuthRepository {
       where: {
         id: sessionId,
         userId,
-        isAdminMfa: true,
+        isAdminSession: true,
         revokedAt: null,
         expiresAt: { gt: now },
-        user: { adminMfaCredential: { is: { enabledAt: { not: null } } } },
       },
       select: { id: true },
     });
+  }
+
+  async replaceAdminLoginCode(
+    userId: string,
+    email: string,
+    passwordHash: string,
+    codeHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
+      await transaction.adminLoginCode.upsert({
+        where: { userId },
+        create: { userId, codeHash, expiresAt },
+        update: { codeHash, expiresAt },
+      });
+    });
+  }
+
+  async deleteAdminLoginCode(userId: string, codeHash: string): Promise<void> {
+    await this.prisma.client.adminLoginCode.deleteMany({ where: { userId, codeHash } });
+  }
+
+  private async lockAdminLoginUser(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+    email: string,
+    passwordHash: string,
+  ): Promise<void> {
+    const users = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users"
+      WHERE "id" = ${userId}::uuid AND "email" = ${email} AND "password_hash" = ${passwordHash}
+        AND "status" = 'ACTIVE' AND "email_verified_at" IS NOT NULL
+      FOR UPDATE
+    `;
+    if (users.length !== 1) {
+      throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+    }
+    const admins = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid
+        AND EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" = 'ADMIN')
+        AND NOT EXISTS (SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" <> 'ADMIN')
+    `;
+    if (admins.length !== 1) {
+      throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+    }
   }
 
   async createAdminSession(
     userId: string,
     sessionId: string,
     tokenHash: string,
+    email: string,
     passwordHash: string,
-    secretCiphertext: string,
-    timeStep: Date,
+    codeHash: string,
     expiresAt: Date,
   ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
-      const users = await transaction.$queryRaw<{ id: string }[]>`
-        SELECT "id" FROM "users"
-        WHERE "id" = ${userId}::uuid AND "password_hash" = ${passwordHash}
-        FOR UPDATE
-      `;
-      if (users.length !== 1) {
-        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
-      }
-
-      const consumed = await transaction.adminMfaCredential.updateMany({
-        where: {
-          userId,
-          secretCiphertext,
-          enabledAt: { not: null },
-          OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: timeStep } }],
-          user: {
-            status: "ACTIVE",
-            emailVerifiedAt: { not: null },
-            roles: {
-              some: { role: "ADMIN" },
-              none: { role: { in: ["OWNER", "DEALER", "SERVICE_PROVIDER"] } },
-            },
-          },
-        },
-        data: { lastUsedAt: timeStep },
+      await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
+      const consumed = await transaction.adminLoginCode.deleteMany({
+        where: { userId, codeHash, expiresAt: { gt: new Date() } },
       });
 
       if (consumed.count !== 1) {
-        throw new ApplicationError("SESSION_INVALID", "Email, password or authentication code is incorrect");
+        throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
       }
 
       await transaction.refreshToken.create({
-        data: { id: sessionId, userId, tokenHash, expiresAt, isAdminMfa: true },
+        data: { id: sessionId, userId, tokenHash, expiresAt, isAdminSession: true },
       });
       await transaction.auditLog.create({
         data: {
@@ -235,7 +251,7 @@ export class PrismaAuthRepository {
     await this.prisma.client.$transaction(async (transaction) => {
       await lockActiveSessionUser(transaction, userId, sessionVersion);
       const revoked = await transaction.refreshToken.updateMany({
-        where: { id: tokenId, userId, isAdminMfa: false, revokedAt: null, expiresAt: { gt: now } },
+        where: { id: tokenId, userId, isAdminSession: false, revokedAt: null, expiresAt: { gt: now } },
         data: { revokedAt: now },
       });
 

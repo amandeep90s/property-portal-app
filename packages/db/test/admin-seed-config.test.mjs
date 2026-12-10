@@ -11,7 +11,6 @@ function validEnvironment(overrides = {}) {
     ADMIN_SEED_EMAIL: "Admin@example.test",
     ADMIN_SEED_PASSWORD: "a-secure-local-password",
     ADMIN_SEED_GRANTOR_EMAIL: "operator@example.test",
-    ADMIN_MFA_ENCRYPTION_KEY: "a".repeat(64),
     ADMIN_SEED_PERMISSION: "USER_SUPPORT",
     ADMIN_SEED_SCOPE_TYPE: "GLOBAL",
     ...overrides,
@@ -120,7 +119,6 @@ test("admin seed SQL safely quotes values and validates generated credentials", 
     auditId: "33333333-3333-4333-8333-333333333333",
     email: "admin'o@example.test",
     passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$hash",
-    mfaCiphertext: "v1.a.b.c",
     grantorEmail: "operator@example.test",
     permission: "USER_SUPPORT",
     scopeType: "GLOBAL",
@@ -130,9 +128,8 @@ test("admin seed SQL safely quotes values and validates generated credentials", 
   });
 
   assert.match(sql, /admin''o@example\.test/);
-  assert.match(sql, /app\.admin_seed_mfa_ciphertext/);
   assert.match(sql, /app\.admin_seed_audit_id/);
-  assert.equal((sql.match(/set_config\(/g) ?? []).length, 12);
+  assert.equal((sql.match(/set_config\(/g) ?? []).length, 11);
   assert.throws(
     () =>
       renderAdminSeedSql(template, {

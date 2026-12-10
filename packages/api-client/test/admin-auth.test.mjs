@@ -21,7 +21,7 @@ const access = {
   ],
 };
 
-test("admin auth API uses MFA login, access, and logout contracts", async () => {
+test("admin auth API requests email codes, logs in, and accesses grants", async () => {
   const requests = [];
   const client = createApiClient({
     baseUrl: "https://api.example.test/api/v1",
@@ -39,6 +39,7 @@ test("admin auth API uses MFA login, access, and logout contracts", async () => 
   });
   const adminAuth = createAdminAuthApi(client);
 
+  await adminAuth.requestCode({ email: "admin@example.com", password: "admin-password" });
   await adminAuth.login({
     email: "admin@example.com",
     password: "admin-password",
@@ -50,21 +51,22 @@ test("admin auth API uses MFA login, access, and logout contracts", async () => 
   assert.deepEqual(
     requests.map(({ url }) => url),
     [
+      "https://api.example.test/api/v1/auth/admin/login/code",
       "https://api.example.test/api/v1/auth/admin/login",
       "https://api.example.test/api/v1/admin/access/me",
       "https://api.example.test/api/v1/auth/logout",
     ],
   );
-  assert.deepEqual(JSON.parse(requests[0].init.body), {
+  assert.deepEqual(JSON.parse(requests[1].init.body), {
     email: "admin@example.com",
     password: "admin-password",
     code: "123456",
   });
   assert.equal(requests[0].init.credentials, "include");
-  assert.equal(requests[1].init.cache, "no-store");
+  assert.equal(requests[2].init.cache, "no-store");
 });
 
-test("admin auth API rejects malformed MFA codes before sending a request", async () => {
+test("admin auth API rejects malformed email codes before sending a request", async () => {
   let requestCount = 0;
   const adminAuth = createAdminAuthApi(
     createApiClient({

@@ -12,7 +12,7 @@ data model.
 The schema groups records around these areas:
 
 - **Accounts and access:** `User`, `UserRole`, `UserProfile`, admin access
-  scopes, invitations, MFA credentials and recovery-code records.
+  scopes and invitations.
 - **Seller trust:** `UserVerification`, `VerificationDocument` and
   `ListingAuthorization` represent identity/business verification and
   listing-specific authority evidence.
@@ -24,8 +24,8 @@ The schema groups records around these areas:
   listings/searches, viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
   audit logs, outbox events and idempotency keys.
-- **Authentication support:** OTP requests, refresh tokens, admin login limits
-  and authentication tokens.
+- **Authentication support:** phone OTP requests, admin email-code challenges,
+  refresh tokens, admin login limits and authentication tokens.
 - **Commercial models:** plans, subscriptions, promotions, payments and
   refunds are represented in the schema; their presence does not mean the
   corresponding customer-facing workflows are implemented.
@@ -109,7 +109,12 @@ pnpm db:studio      # open Prisma Studio
 production mode. It is separate from the repeatable demo seed, requires the
 admin seed variables in the root `.env`, and refuses to overwrite an existing
 admin email. See [Local development admin seed](./API.md#local-development-admin-seed)
-for the required values, MFA setup and API build prerequisite.
+for the required values and email delivery setup.
+
+The admin authentication migration history was rewritten for development.
+Recreate a disposable development database before applying these migrations;
+rerunning the seed alone does not update an existing schema. Do not apply this
+rewritten history to a database whose existing data must be retained.
 The seed is development data, not a production catalog. It seeds 39 active
 Pathankot localities and creates 24 synthetic, publicly visible listings and
 seller profiles by default. Previous demo-only locality rows are deactivated,

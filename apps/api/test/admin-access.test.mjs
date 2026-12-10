@@ -52,7 +52,7 @@ describe("admin access HTTP boundary", () => {
     await app.close();
   });
 
-  test("requires an admin MFA session and returns only its grants", async () => {
+  test("requires an admin session and returns only its grants", async () => {
     await request(app.getHttpServer()).get("/admin/access/me").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: "owner-1" });
     await request(app.getHttpServer())

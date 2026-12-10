@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { generateSecret, generateURI } from "otplib";
-import { encryptAdminMfaSecret } from "../dist/auth/admin-mfa-crypto.js";
 import {
   readAdminSeedConfig,
   renderAdminSeedSql,
@@ -13,26 +11,10 @@ import {
 } from "../../../packages/db/scripts/local-db.mjs";
 
 assertLocalDatabase();
-if (!process.stdout.isTTY) {
-  throw new Error(
-    "Run the admin seed from an interactive terminal to protect its one-time authenticator URI.",
-  );
-}
 const config = readAdminSeedConfig(process.env);
 const userId = randomUUID();
 const scopeId = randomUUID();
 const auditId = randomUUID();
-const totpSecret = generateSecret();
-const mfaCiphertext = encryptAdminMfaSecret(
-  userId,
-  totpSecret,
-  config.encryptionKey,
-);
-const authenticatorUri = generateURI({
-  issuer: "Property Portal",
-  label: config.email,
-  secret: totpSecret,
-});
 const requireApiDependency = createRequire(
   new URL("../package.json", import.meta.url),
 );
@@ -50,7 +32,6 @@ const seedSql = renderAdminSeedSql(seedTemplate, {
   auditId,
   email: config.email,
   passwordHash,
-  mfaCiphertext,
   grantorEmail: config.grantorEmail,
   permission: config.permission,
   scopeType: config.scopeType,
@@ -61,10 +42,4 @@ const seedSql = renderAdminSeedSql(seedTemplate, {
 
 runPrisma(["db", "execute", "--stdin"], { input: seedSql });
 
-console.log(
-  "Admin seed completed. Add this URI to a private authenticator app now:",
-);
-console.log(authenticatorUri);
-console.log(
-  "Treat the URI as a secret. Do not save it to files, logs, or screenshots; clear the terminal after enrollment.",
-);
+console.log("Admin seed completed. Sign in using the configured email address and password.");
