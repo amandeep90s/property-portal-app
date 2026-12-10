@@ -604,6 +604,23 @@ correction, deletion or consent changes. Such handling remains subject to the
 privacy, retention and legal launch gates. Requests are associated with the
 authenticated account, so anonymous submission is not supported.
 
+## Verification foundation
+
+`GET /verifications/requirements` requires an authenticated account and returns
+the account-type verification requirement matrix. An optional
+`accountType` filter accepts `OWNER`, `DEALER`, `BUILDER_DEVELOPER` or
+`SERVICE_PROVIDER`. Builder/developer support is descriptive foundation only;
+it does not activate a new role or account capability.
+
+The foundation keeps these verification dimensions separate:
+`IDENTITY_VERIFICATION`, `BUSINESS_VERIFICATION`,
+`OWNERSHIP_VERIFICATION`, `LISTING_AUTHORITY_VERIFICATION` and
+`PROFESSIONAL_CREDENTIAL_VERIFICATION`. Status transitions are enforced in
+backend verification services. Existing persistence values remain backward
+compatible (`NOT_SUBMITTED`/`UNDER_REVIEW`) while foundation responses and
+transition rules include the proposed `NOT_STARTED`/`IN_REVIEW` aliases.
+This foundation does not mark a user verified or activate automated eKYC.
+
 ## Verification documents
 
 This is a synthetic-data-only development foundation, not a production
