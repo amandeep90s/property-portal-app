@@ -47,6 +47,12 @@ users, with an optional description and guidance not to include personal
 information. Reports enter the existing moderation queue; submission does not
 automatically alter the listing. Runtime and browser validation remain outstanding.
 
+The admin `/admin/moderation` workspace lists authorized reports with status
+filters and supports reason-required resolution or dismissal. Resolving a report
+does not modify its target. The API enforces the moderator's listing scope and
+requires a global grant for non-listing targets. PostgreSQL/API, authenticated
+browser and responsive validation remain outstanding.
+
 The API now supports authenticated privacy-request submission and personal
 request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It
 records request types and workflow status only; it does not execute data

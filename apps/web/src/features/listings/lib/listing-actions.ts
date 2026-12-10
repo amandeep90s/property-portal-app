@@ -40,13 +40,11 @@ export async function getPropertyTypesAction(input?: unknown) {
 export async function getLocalitiesAction(input: unknown) {
   return runApiAction(() => {
     const query = localityQuerySchema.parse({
-      countryCode: "IN",
-      stateCode: "PB",
-      cityName: input,
+      ...localityQuerySchema.omit({ page: true, pageSize: true }).parse(input),
       page: 1,
       pageSize: 50,
     });
-    return getLocalities(query.cityName);
+    return getLocalities(query);
   });
 }
 

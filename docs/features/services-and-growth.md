@@ -46,6 +46,12 @@ enquiry and starts in moderation; public reads and rating aggregates include
 approved reviews only. Public profile-review lists and provider/service review
 workflows remain outstanding in the web UI.
 
+The admin `/admin/moderation` workspace lists authorized reviews and supports
+reason-required approval, rejection and hiding according to API transitions.
+The API enforces city or global moderation scope and audits queue reads and
+decisions. PostgreSQL/API, authenticated browser and responsive validation
+remain outstanding.
+
 The listing detail web page lets signed-in customers submit a 1–5 rating and
 optional written review for the listing. The API verifies the recorded enquiry,
 enforces one review per customer and target, and returns a pending-moderation
