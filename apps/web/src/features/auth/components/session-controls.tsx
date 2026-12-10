@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { CircleUserRound, House, LogOut, Menu, UserRound } from "lucide-react";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { getInitials } from "@/lib/utils";
 
@@ -36,6 +37,9 @@ export function SessionControls() {
     getServerPortalTargetSnapshot,
   );
   const router = useRouter();
+  const pathname = usePathname();
+  const browseActive = isPublicNavigationActive(pathname, "/");
+  const browseCurrent = pathname === "/" ? "page" : browseActive ? "location" : undefined;
   const queryClient = useQueryClient();
 
   const sessionQuery = useQuery({
@@ -88,11 +92,17 @@ export function SessionControls() {
               <DropdownMenuLabel className="truncate px-2 py-1.5 font-medium">{displayName}</DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/" />}>
+            <DropdownMenuItem
+              className={browseActive ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/" aria-current={browseCurrent} />}
+            >
               <House aria-hidden="true" />
               {homeT("browse")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/account" />}>
+            <DropdownMenuItem
+              className={pathname === "/account" ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/account" aria-current={pathname === "/account" ? "page" : undefined} />}
+            >
               <UserRound aria-hidden="true" />
               {t("links.account")}
             </DropdownMenuItem>
@@ -118,10 +128,21 @@ export function SessionControls() {
   return (
     <>
       <nav aria-label={t("brand")} className="hidden flex-wrap items-center justify-end gap-2 md:flex">
-        <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+        <Link
+          href="/login"
+          aria-current={pathname === "/login" ? "page" : undefined}
+          className={buttonVariants({
+            variant: "ghost",
+            className: pathname === "/login" ? "bg-accent text-accent-foreground underline underline-offset-4" : "",
+          })}
+        >
           {t("links.login")}
         </Link>
-        <Link href="/register" className={buttonVariants()}>
+        <Link
+          href="/register"
+          aria-current={pathname === "/register" ? "page" : undefined}
+          className={buttonVariants({ className: pathname === "/register" ? "underline underline-offset-4" : "" })}
+        >
           {t("links.register")}
         </Link>
       </nav>
@@ -132,10 +153,25 @@ export function SessionControls() {
             <span className="sr-only">{t("openMenu")}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem render={<Link href="/" />}>{homeT("browse")}</DropdownMenuItem>
+            <DropdownMenuItem
+              className={browseActive ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/" aria-current={browseCurrent} />}
+            >
+              {homeT("browse")}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/login" />}>{t("links.login")}</DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/register" />}>{t("links.register")}</DropdownMenuItem>
+            <DropdownMenuItem
+              className={pathname === "/login" ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/login" aria-current={pathname === "/login" ? "page" : undefined} />}
+            >
+              {t("links.login")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={pathname === "/register" ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/register" aria-current={pathname === "/register" ? "page" : undefined} />}
+            >
+              {t("links.register")}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

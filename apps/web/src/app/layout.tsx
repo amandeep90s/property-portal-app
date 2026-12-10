@@ -9,6 +9,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cn } from "@/lib/utils";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { Toaster } from "@/components/ui/toast";
 
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 const jetbrainsMono = JetBrains_Mono({
@@ -36,13 +37,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <body>
         <NuqsAdapter>
-          <QueryProvider>
-            <NextIntlClientProvider>
+          <NextIntlClientProvider>
+            <QueryProvider>
               <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                {children}
+                <Toaster>{children}</Toaster>
               </ThemeProvider>
-            </NextIntlClientProvider>
-          </QueryProvider>
+            </QueryProvider>
+          </NextIntlClientProvider>
         </NuqsAdapter>
       </body>
     </html>

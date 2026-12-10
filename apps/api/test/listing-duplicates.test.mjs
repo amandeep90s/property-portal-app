@@ -103,6 +103,7 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     auth = { verifyAccessToken: jest.fn().mockResolvedValue(admin) };
     service = {
       candidates: jest.fn().mockResolvedValue({ items: [], page: 1, pageSize: 20, hasMore: false }),
+      comparison: jest.fn().mockResolvedValue({ candidateId }),
       startReview: jest.fn(),
       resolveCandidate: jest.fn().mockResolvedValue({ id: candidateId, status: "DUPLICATE" }),
       appeals: jest.fn(),
@@ -124,13 +125,15 @@ describe("duplicate review and appeal HTTP boundaries", () => {
   });
 
   test("admin operations require an admin principal before accessing the repository", async () => {
-    const repository = { listCandidates: jest.fn(), resolveCandidate: jest.fn() };
+    const repository = { listCandidates: jest.fn(), comparison: jest.fn(), resolveCandidate: jest.fn() };
     const service = new ListingDuplicatesService(repository);
     await expect(service.candidates({ userId }, { page: 1, pageSize: 20 })).rejects.toThrow();
+    expect(() => service.comparison({ userId }, candidateId)).toThrow();
     expect(() => service.resolveCandidate({ userId }, candidateId, {
       status: "NOT_DUPLICATE", reason: "test",
     })).toThrow();
     expect(repository.listCandidates).not.toHaveBeenCalled();
+    expect(repository.comparison).not.toHaveBeenCalled();
     expect(repository.resolveCandidate).not.toHaveBeenCalled();
   });
   afterEach(async () => app.close());
@@ -147,6 +150,15 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     expect(service.resolveCandidate).toHaveBeenCalledWith(admin, candidateId, {
       status: "DUPLICATE", listingId, reason: "test",
     });
+  });
+
+  test("requires authentication and a valid candidate ID for comparison", async () => {
+    await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`).expect(401);
+    await request(app.getHttpServer()).get("/admin/listing-duplicate-candidates/not-a-uuid/comparison")
+      .set("Cookie", "property_access=admin").expect(400);
+    await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`)
+      .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
+    expect(service.comparison).toHaveBeenCalledWith(admin, candidateId);
   });
 
   test("validates appeals and passes the authenticated seller identity", async () => {

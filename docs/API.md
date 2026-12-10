@@ -442,6 +442,15 @@ moderator's own listings are excluded. Soft-deleted counterparts remain
 visible to authorized reviewers so existing appeals can be handled, but
 cannot be used to start review or confirm a duplicate.
 
+`GET /admin/listing-duplicate-candidates/:id/comparison` returns both listings
+in candidate order, including their status, deletion flag, property details,
+address and photo count. It applies the same active session, both-city grant
+and self-review checks as the queue, returns 404 when unavailable, disables
+caching and audits successful reads. It does not return separate seller contact
+details, verification evidence, storage keys or signed image URLs. Listing
+text and addresses are moderator-only and may contain seller-entered content.
+Scoped photo review for both sides of a candidate remains outstanding.
+
 `POST /admin/listing-duplicate-candidates/:id/start-review` accepts
 `listingId` and a required `reason` and moves a published listing in a pending
 pair to `PENDING_REVIEW`. `POST /admin/listing-duplicate-candidates/:id/resolve`
@@ -470,8 +479,8 @@ page 1–10,000 and page size 1–50, defaulting to 1 and 20. Reasons are trimme
 and limited to 500 characters. Missing, out-of-scope, ineligible or already
 resolved resources return 404. Reads and changes are transactionally audited.
 The existing listing-review endpoint only returns pending or under-review
-listings. A scoped comparison endpoint is still needed to inspect both
-members of a candidate pair, including published or rejected listings.
+listings. The comparison endpoint also covers published, rejected and
+soft-deleted pair members, but cannot yet provide their photos for review.
 
 #### Verification review
 

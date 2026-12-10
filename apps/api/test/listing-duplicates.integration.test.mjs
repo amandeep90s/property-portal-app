@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { createPrismaClient } from "@repo/db";
+import { duplicateCandidateComparisonResponseSchema } from "@repo/contracts";
 import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prisma-listing-duplicates.repository.js";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 
@@ -72,9 +73,35 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       const publication = new PrismaListingPublicationRepository({ client: { $transaction: (callback) => callback(tx) } });
       expect((await repository.listCandidates(principal, { page: 1, pageSize: 20 })).map((row) => row.id))
         .toContain(candidateId);
+      const comparison = await repository.comparison(principal, candidateId);
+      expect(duplicateCandidateComparisonResponseSchema.parse(comparison)).toEqual(comparison);
+      expect([comparison.listing.id, comparison.candidateListing.id]).toEqual([first, second]);
+      expect(comparison.listing.status).toBe("PUBLISHED");
+      expect(comparison.candidateListing.status).toBe("PUBLISHED");
+      expect(comparison.listing).not.toHaveProperty("sellerUserId");
+      expect(comparison.listing).not.toHaveProperty("storageKey");
+      expect(await tx.auditLog.count({ where: {
+        actorUserId: adminId, action: "ADMIN_DUPLICATE_COMPARISON_VIEWED", entityId: candidateId,
+      } })).toBe(1);
+      await tx.listing.update({ where: { id: other.id }, data: { status: "REJECTED", deletedAt: new Date() } });
+      const deletedComparison = await repository.comparison(principal, candidateId);
+      const deletedListing = [deletedComparison.listing, deletedComparison.candidateListing].find((item) => item.id === other.id);
+      expect(deletedListing).toMatchObject({ status: "REJECTED", isDeleted: true });
+      await tx.listing.update({ where: { id: other.id }, data: { status: "PUBLISHED", deletedAt: null } });
+      await tx.listing.update({ where: { id: other.id }, data: { sellerUserId: adminId } });
+      await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await tx.listing.update({ where: { id: other.id }, data: { sellerUserId: otherSellerId } });
+      await expect(repository.comparison(principal, randomUUID())).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await tx.refreshToken.update({ where: { id: sessionId }, data: { revokedAt: new Date() } });
+      await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await tx.refreshToken.update({ where: { id: sessionId }, data: { revokedAt: null } });
       await tx.listing.update({ where: { id: other.id }, data: { cityName: `Test-${randomUUID()}` } });
       expect((await repository.listCandidates(principal, { page: 1, pageSize: 20 })).map((row) => row.id))
         .not.toContain(candidateId);
+      await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(await tx.auditLog.count({ where: {
+        actorUserId: adminId, action: "ADMIN_DUPLICATE_COMPARISON_VIEWED", entityId: candidateId,
+      } })).toBe(2);
       await expect(repository.startReview(principal, candidateId, { listingId: listing.id, reason: "out of scope" }))
         .rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.listing.update({ where: { id: other.id }, data: { cityName: city } });
@@ -103,6 +130,7 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       expect((await tx.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe("REJECTED");
       const appeal = await repository.createAppeal(sellerId, listing.id, { candidateId, reason: "additional evidence" });
       await tx.$executeRaw`UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second' WHERE "id" = ${grantId}::uuid`;
+      await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
       await expect(repository.resolveAppeal(principal, appeal.id, {
         status: "OVERTURNED", outcome: "NOT_DUPLICATE", reason: "different unit",
       })).rejects.toMatchObject({ code: "NOT_FOUND" });

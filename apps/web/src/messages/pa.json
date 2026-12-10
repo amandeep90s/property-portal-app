@@ -1,4 +1,8 @@
 {
+  "Notifications": {
+    "success": "ਕਾਰਵਾਈ ਸਫਲਤਾਪੂਰਵਕ ਪੂਰੀ ਹੋਈ।",
+    "close": "ਸੂਚਨਾ ਬੰਦ ਕਰੋ"
+  },
   "Services": {
     "title": "ਸੇਵਾ ਲੱਭੋ",
     "description": "ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਦੀਆਂ ਉਪਲਬਧ ਸੇਵਾਵਾਂ ਵੇਖੋ।",
@@ -66,6 +70,7 @@
     "allLocations": "ਸਾਰੀਆਂ ਥਾਵਾਂ",
     "localityLabel": "ਇਲਾਕਾ",
     "anyLocality": "ਕੋਈ ਵੀ ਇਲਾਕਾ",
+    "noLocalitiesAvailable": "ਇਸ ਸ਼ਹਿਰ ਲਈ ਹਾਲੇ ਕੋਈ ਇਲਾਕਾ ਵਿਕਲਪ ਦਰਜ ਨਹੀਂ ਹਨ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਪੂਰੇ ਸ਼ਹਿਰ ਵਿੱਚ ਖੋਜ ਕਰ ਸਕਦੇ ਹੋ।",
     "minPriceLabel": "ਘੱਟੋ-ਘੱਟ ਕੀਮਤ (INR)",
     "maxPriceLabel": "ਵੱਧ ਤੋਂ ਵੱਧ ਕੀਮਤ (INR)",
     "minAreaLabel": "ਘੱਟੋ-ਘੱਟ ਖੇਤਰ (ਵਰਗ ਮੀਟਰ)",

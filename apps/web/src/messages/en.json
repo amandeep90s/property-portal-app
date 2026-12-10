@@ -1,4 +1,8 @@
 {
+  "Notifications": {
+    "success": "Action completed successfully.",
+    "close": "Close notification"
+  },
   "Services": {
     "title": "Find a service",
     "description": "Browse available services from providers.",
@@ -66,6 +70,7 @@
     "allLocations": "All locations",
     "localityLabel": "Locality",
     "anyLocality": "Any locality",
+    "noLocalitiesAvailable": "No locality options are configured for this city yet. You can still search across the whole city.",
     "minPriceLabel": "Minimum price (INR)",
     "maxPriceLabel": "Maximum price (INR)",
     "minAreaLabel": "Minimum area (sq m)",

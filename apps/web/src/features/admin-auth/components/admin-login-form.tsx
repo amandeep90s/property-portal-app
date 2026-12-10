@@ -45,6 +45,7 @@ export function AdminLoginForm() {
   });
   const resumeMutation = useMutation({
     mutationFn: () => adminAuthApi.refresh({ activity: true }),
+    meta: { showSuccessToast: false },
     onSuccess: () => {
       router.replace("/admin");
       router.refresh();

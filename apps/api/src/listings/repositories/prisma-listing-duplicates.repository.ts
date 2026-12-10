@@ -7,9 +7,11 @@ import type {
   DuplicateAppealQuery,
   DuplicateAppealResponse,
   DuplicateCandidateDecision,
+  DuplicateCandidateComparisonResponse,
   DuplicateCandidateDecisionResponse,
   DuplicateCandidateListResponse,
   DuplicateCandidateQuery,
+  DuplicateComparisonListing,
   DuplicateListingReviewResponse,
   DuplicatePageQuery,
   DuplicateSellerDecisionListResponse,
@@ -90,6 +92,47 @@ async function lockCandidate(transaction: Transaction, principal: AdminPrincipal
 @Injectable()
 export class PrismaListingDuplicatesRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async comparison(principal: AdminPrincipal, id: string): Promise<DuplicateCandidateComparisonResponse> {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<DuplicateComparisonListing[]>(Prisma.sql`
+        WITH authorized_candidate AS (
+          SELECT candidate."listing_id" AS first_id, candidate."candidate_listing_id" AS second_id
+          FROM "listing_duplicate_candidates" AS candidate ${joins}
+          WHERE candidate."id" = ${id}::uuid AND ${candidateAccess(principal)}
+        )
+        SELECT listing."id", listing."slug", listing."title", listing."description",
+          listing."purpose", listing."status", property_type."name" AS "propertyType",
+          listing."country_code" AS "countryCode", listing."state_code" AS "stateCode",
+          listing."city_name" AS "cityName", locality."name" AS "locality", listing."address",
+          listing."price"::text AS "price", listing."price_type" AS "priceType", listing."negotiable",
+          listing."area_value"::text AS "areaValue", listing."area_unit" AS "areaUnit",
+          listing."area_basis" AS "areaBasis", listing."bedrooms", listing."bathrooms", listing."furnishing",
+          (SELECT count(*)::int FROM "listing_images" AS image WHERE image."listing_id" = listing."id") AS "photoCount",
+          (listing."deleted_at" IS NOT NULL) AS "isDeleted"
+        FROM authorized_candidate AS pair
+        JOIN "listings" AS listing ON listing."id" IN (pair.first_id, pair.second_id)
+        JOIN "property_types" AS property_type ON property_type."id" = listing."property_type_id"
+        LEFT JOIN "localities" AS locality ON locality."id" = listing."locality_id"
+        ORDER BY CASE WHEN listing."id" = pair.first_id THEN 0 ELSE 1 END
+      `);
+      if (rows.length === 0) throw new ApplicationError("NOT_FOUND", "Duplicate candidate not found or unavailable");
+      const [listing, candidateListing] = rows;
+      if (!listing || !candidateListing || rows.length !== 2) {
+        throw new Error("Duplicate candidate comparison is incomplete");
+      }
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_DUPLICATE_COMPARISON_VIEWED",
+          entityType: "LISTING_DUPLICATE_CANDIDATE",
+          entityId: id,
+          metadata: { listingIds: [listing.id, candidateListing.id] },
+        },
+      });
+      return { candidateId: id, listing, candidateListing };
+    });
+  }
 
   async listCandidates(principal: AdminPrincipal, query: DuplicateCandidateQuery): Promise<CandidateRow[]> {
     return this.prisma.client.$transaction(async (transaction) => {

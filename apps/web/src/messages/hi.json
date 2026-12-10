@@ -1,4 +1,8 @@
 {
+  "Notifications": {
+    "success": "कार्रवाई सफलतापूर्वक पूरी हुई।",
+    "close": "सूचना बंद करें"
+  },
   "Services": {
     "title": "सेवा खोजें",
     "description": "सेवा प्रदाताओं की उपलब्ध सेवाएँ देखें।",
@@ -66,6 +70,7 @@
     "allLocations": "सभी स्थान",
     "localityLabel": "इलाका",
     "anyLocality": "कोई भी इलाका",
+    "noLocalitiesAvailable": "इस शहर के लिए अभी कोई इलाके के विकल्प दर्ज नहीं हैं। फिर भी आप पूरे शहर में खोज सकते हैं।",
     "minPriceLabel": "न्यूनतम कीमत (INR)",
     "maxPriceLabel": "अधिकतम कीमत (INR)",
     "minAreaLabel": "न्यूनतम क्षेत्रफल (वर्ग मीटर)",
