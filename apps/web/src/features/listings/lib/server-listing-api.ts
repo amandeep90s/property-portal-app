@@ -18,6 +18,7 @@ import {
   publicListingResponseSchema,
   publicListingSlugSchema,
   type LocalityListResponse,
+  type LocalityQuery,
   type PropertyTypeListResponse,
   type PublicListingQuery,
 } from "@repo/contracts";
@@ -103,11 +104,9 @@ export async function getPropertyTypes(purpose?: string) {
   return items;
 }
 
-export async function getLocalities(cityName: string) {
+export async function getLocalities(location: Pick<LocalityQuery, "countryCode" | "stateCode" | "cityName">) {
   const query = localityQuerySchema.parse({
-    countryCode: "IN",
-    stateCode: "PB",
-    cityName,
+    ...location,
     page: 1,
     pageSize: 50,
   });

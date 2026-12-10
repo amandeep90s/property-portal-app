@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useMemo } from "react";
+import { City, State } from "country-state-city";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import {
   savedSearchCreateSchema,
   savedSearchUpdateSchema,
-  type PublicListingCriteria,
   type SavedSearchCreateInput,
   type SavedSearchResponse,
   type SavedSearchUpdateInput,
@@ -19,25 +19,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { getLocalities, getPropertyTypes } from "../lib/listing-api";
+import { withCurrentOption } from "../lib/discovery-search";
+import {
+  criteriaFromForm,
+  formValuesFromCriteria,
+  formValuesFromFilters,
+  type SavedSearchFormValues,
+} from "../lib/saved-search-criteria";
 import type { SearchFilters } from "../lib/search-state";
-
-type SavedSearchFormValues = {
-  purpose: string;
-  propertyTypeId: string;
-  countryCode: string;
-  stateCode: string;
-  cityName: string;
-  localityId: string;
-  minPrice: string;
-  maxPrice: string;
-  minAreaSqm: string;
-  maxAreaSqm: string;
-  bedrooms: string;
-  sort: string;
-  alertFrequency: "OFF" | "DAILY" | "WEEKLY";
-};
 
 type SavedSearchFormProps = {
   search?: SavedSearchResponse;
@@ -51,88 +41,45 @@ const purposes = ["SALE", "RENT", "LEASE", "PG"] as const;
 const sorts = ["newest", "price_asc", "price_desc"] as const;
 const frequencies = ["OFF", "DAILY", "WEEKLY"] as const;
 
-function formValuesFromCriteria(
-  criteria: PublicListingCriteria,
-  alertFrequency: SavedSearchFormValues["alertFrequency"],
-): SavedSearchFormValues {
-  return {
-    purpose: criteria.purpose ?? "",
-    propertyTypeId: criteria.propertyTypeId ?? "",
-    countryCode: criteria.countryCode ?? "",
-    stateCode: criteria.stateCode ?? "",
-    cityName: criteria.cityName ?? "",
-    localityId: criteria.localityId ?? "",
-    minPrice: criteria.minPrice ?? "",
-    maxPrice: criteria.maxPrice ?? "",
-    minAreaSqm: criteria.minAreaSqm ?? "",
-    maxAreaSqm: criteria.maxAreaSqm ?? "",
-    bedrooms: criteria.bedrooms === undefined ? "" : String(criteria.bedrooms),
-    sort: criteria.sort,
-    alertFrequency,
-  };
-}
-
-function formValuesFromFilters(filters: SearchFilters): SavedSearchFormValues {
-  return {
-    purpose: filters.purpose,
-    propertyTypeId: filters.propertyTypeId,
-    countryCode: "IN",
-    stateCode: "PB",
-    cityName: filters.cityName,
-    localityId: filters.localityId,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    minAreaSqm: filters.minAreaSqm,
-    maxAreaSqm: filters.maxAreaSqm,
-    bedrooms: filters.bedrooms,
-    sort: filters.sort,
-    alertFrequency: "OFF",
-  };
-}
-
-function criteriaFromForm(values: SavedSearchFormValues): Record<string, string | number> {
-  return {
-    sort: values.sort || "newest",
-    ...(values.purpose ? { purpose: values.purpose } : {}),
-    ...(values.propertyTypeId ? { propertyTypeId: values.propertyTypeId } : {}),
-    ...(values.countryCode ? { countryCode: values.countryCode } : {}),
-    ...(values.stateCode ? { stateCode: values.stateCode } : {}),
-    ...(values.cityName.trim() ? { cityName: values.cityName.trim() } : {}),
-    ...(values.localityId ? { localityId: values.localityId } : {}),
-    ...(values.minPrice ? { minPrice: values.minPrice } : {}),
-    ...(values.maxPrice ? { maxPrice: values.maxPrice } : {}),
-    ...(values.minAreaSqm ? { minAreaSqm: values.minAreaSqm } : {}),
-    ...(values.maxAreaSqm ? { maxAreaSqm: values.maxAreaSqm } : {}),
-    ...(values.bedrooms !== "" ? { bedrooms: Number(values.bedrooms) } : {}),
-  };
-}
-
 export function SavedSearchForm({ search, initialFilters, isPending, onSave, onCancelEdit }: SavedSearchFormProps) {
   const t = useTranslations("SavedSearches");
   const listingsT = useTranslations("Listings");
-  const cityInputId = useId();
   const defaults = search
     ? formValuesFromCriteria(search.criteria, search.alertFrequency)
     : formValuesFromFilters(initialFilters);
   const form = useForm<SavedSearchFormValues>({ defaultValues: defaults });
   const purpose = useWatch({ control: form.control, name: "purpose" });
+  const countryCode = useWatch({ control: form.control, name: "countryCode" });
+  const stateCode = useWatch({ control: form.control, name: "stateCode" });
   const cityName = useWatch({ control: form.control, name: "cityName" }).trim();
-  const [catalogCity, setCatalogCity] = useState(cityName);
   const propertyTypeId = useWatch({ control: form.control, name: "propertyTypeId" });
   const localityId = useWatch({ control: form.control, name: "localityId" });
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setCatalogCity(cityName), 300);
-    return () => window.clearTimeout(timeout);
-  }, [cityName]);
+  const states = useMemo(() => State.getStatesOfCountry("IN"), []);
+  const cities = useMemo(() => City.getCitiesOfState(countryCode || "IN", stateCode), [countryCode, stateCode]);
+  const indianStateOptions = states.map((state) => ({ value: state.isoCode, label: state.name }));
+  const stateOptions =
+    countryCode && countryCode !== "IN" && stateCode
+      ? [
+          {
+            value: stateCode,
+            label: `${State.getStatesOfCountry(countryCode).find((state) => state.isoCode === stateCode)?.name ?? stateCode} (${countryCode})`,
+          },
+          ...indianStateOptions.filter((option) => option.value !== stateCode),
+        ]
+      : withCurrentOption(indianStateOptions, stateCode);
+  const cityOptions = withCurrentOption(
+    [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city })),
+    cityName,
+  );
   const propertyTypesQuery = useQuery({
     queryKey: ["listing-property-types", purpose || undefined],
     queryFn: () => getPropertyTypes(purpose || undefined),
     retry: false,
   });
   const localitiesQuery = useQuery({
-    queryKey: ["listing-localities", catalogCity],
-    queryFn: () => getLocalities(catalogCity),
-    enabled: cityName.length > 0 && cityName === catalogCity,
+    queryKey: ["listing-localities", countryCode, stateCode, cityName],
+    queryFn: () => getLocalities({ countryCode, stateCode, cityName }),
+    enabled: Boolean(countryCode && stateCode && cityName),
     retry: false,
   });
 
@@ -196,7 +143,7 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
   }
 
   const propertyTypesUnavailable = propertyTypesQuery.isError;
-  const localitiesUnavailable = cityName === catalogCity && localitiesQuery.isError;
+  const localitiesUnavailable = Boolean(countryCode && stateCode && cityName) && localitiesQuery.isError;
 
   return (
     <Card className="gap-0 rounded-xl py-0 shadow-none">
@@ -207,6 +154,42 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
         <form onSubmit={form.handleSubmit(submit)} className="space-y-5">
           <p className="text-sm leading-6 text-muted-foreground">{t("filterRequired")}</p>
           <FieldGroup className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            <FormCombobox
+              control={form.control}
+              name="stateCode"
+              label={listingsT("stateLabel")}
+              placeholder={listingsT("allStates")}
+              emptyMessage={listingsT("noFilterOptions")}
+              options={[{ value: "", label: listingsT("allStates") }, ...stateOptions]}
+              onValueChange={() => {
+                form.setValue("countryCode", "IN", { shouldDirty: true });
+                form.setValue("cityName", "", { shouldDirty: true });
+                form.setValue("localityId", "", { shouldDirty: true });
+              }}
+            />
+            <FormCombobox
+              control={form.control}
+              name="cityName"
+              label={listingsT("cityLabel")}
+              placeholder={listingsT("allCities")}
+              emptyMessage={listingsT("noFilterOptions")}
+              options={[{ value: "", label: listingsT("allCities") }, ...cityOptions]}
+              readOnly={!stateCode}
+              onValueChange={() => form.setValue("localityId", "", { shouldDirty: true })}
+            />
+            <FormCombobox
+              control={form.control}
+              name="localityId"
+              label={listingsT("localityLabel")}
+              placeholder={
+                countryCode && stateCode && cityName && localitiesQuery.isPending
+                  ? listingsT("loading")
+                  : listingsT("anyLocality")
+              }
+              emptyMessage={listingsT("noFilterOptions")}
+              options={[{ value: "", label: listingsT("anyLocality") }, ...localityOptions]}
+              readOnly={!countryCode || !stateCode || !cityName || localitiesQuery.isPending}
+            />
             <FormSelect
               control={form.control}
               name="purpose"
@@ -225,39 +208,7 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
               placeholder={propertyTypesQuery.isPending ? listingsT("loading") : listingsT("anyPropertyType")}
               emptyMessage={listingsT("noFilterOptions")}
               options={[{ value: "", label: listingsT("anyPropertyType") }, ...propertyTypeOptions]}
-              disabled={propertyTypesQuery.isPending}
-            />
-            <div className="grid gap-2">
-              <label htmlFor={cityInputId} className="text-sm font-medium">
-                {t("cityLabel")}
-              </label>
-              <Input
-                id={cityInputId}
-                maxLength={120}
-                autoComplete="address-level2"
-                {...form.register("cityName", {
-                  onChange: () => {
-                    form.setValue("localityId", "");
-                    form.setValue("countryCode", "IN");
-                    form.setValue("stateCode", "PB");
-                  },
-                })}
-              />
-            </div>
-            <FormCombobox
-              control={form.control}
-              name="localityId"
-              label={listingsT("localityLabel")}
-              placeholder={
-                !cityName
-                  ? listingsT("anyLocality")
-                  : localitiesQuery.isPending
-                    ? listingsT("loading")
-                    : listingsT("anyLocality")
-              }
-              emptyMessage={listingsT("noFilterOptions")}
-              options={[{ value: "", label: listingsT("anyLocality") }, ...localityOptions]}
-              disabled={!cityName || cityName !== catalogCity || localitiesQuery.isPending}
+              readOnly={propertyTypesQuery.isPending}
             />
             <FormInput
               control={form.control}
@@ -331,7 +282,7 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
                   size="sm"
                   onClick={() => {
                     if (propertyTypesUnavailable) void propertyTypesQuery.refetch();
-                    if (localitiesUnavailable && cityName === catalogCity) void localitiesQuery.refetch();
+                    if (localitiesUnavailable) void localitiesQuery.refetch();
                   }}
                 >
                   {listingsT("retry")}

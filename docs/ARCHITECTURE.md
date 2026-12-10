@@ -67,9 +67,13 @@ for rate limiting. Configure the same independently generated 32+ byte secret
 in the web and API server environments. The web app loads the repository-root
 `.env` as a fallback after its own Next.js environment files; process and
 web-local values take precedence. Restart the web server after changes.
-Public discovery defaults to Pathankot but can search across Punjab or another
-city in Punjab. Comprehensive Punjab geographic data remains outstanding;
-district-level browsing is outside the approved scope.
+Public discovery defaults to Punjab and Pathankot. Search and saved-search
+forms offer Indian state and dependent city options from `country-state-city`,
+with product-managed localities scoped to the selected country, state and city.
+State and city filters are shareable in discovery URLs, and changing a state
+clears the dependent city and locality. Catalog coverage and verified inventory
+outside the pilot market are not implied; comprehensive Punjab geographic data
+remains outstanding and district-level browsing is outside the approved scope.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
@@ -346,9 +350,14 @@ and calculate their aggregate count and average from that approved set.
 The public listing detail page submits duplicate reports through a validated
 feature-owned server action and server-only API client. The optional description
 is retained on request errors and the interface does not claim that reporting
-automatically removes a listing. Customer review screens and the web report
-moderation queue remain unimplemented; browser and runtime validation remain
-outstanding.
+automatically removes a listing. The web `/admin/moderation` workspace provides
+grant-aware, paginated report and review queues, with status filters and
+reason-required decisions through validated feature-owned server actions and
+the server-only API client. The API remains authoritative for scope and
+transitions; report resolution does not change the reported target. The listing
+detail page supports review submission, while public listing review reads are
+not available. PostgreSQL/API, authenticated browser and responsive validation
+of the moderation workspace remain outstanding.
 
 ## Duplicate review and appeals
 

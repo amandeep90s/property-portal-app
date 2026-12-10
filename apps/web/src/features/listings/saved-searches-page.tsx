@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { State } from "country-state-city";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
@@ -203,16 +204,24 @@ function SavedSearchCard({
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
   const criteria = search.criteria;
-  const searchLocation = criteria.cityName ?? listingsT("allPunjab");
+  const stateName = criteria.stateCode
+    ? (State.getStatesOfCountry(criteria.countryCode ?? "IN").find((state) => state.isoCode === criteria.stateCode)
+        ?.name ?? criteria.stateCode)
+    : "";
+  const searchLocation = criteria.cityName
+    ? [criteria.cityName, stateName].filter(Boolean).join(", ")
+    : criteria.countryCode === "IN" && criteria.stateCode === "PB"
+      ? listingsT("allPunjab")
+      : stateName
+        ? listingsT("allState", { state: stateName })
+        : listingsT("allLocations");
   const numberFormat = new Intl.NumberFormat(locale);
   const summary = [
     criteria.purpose ? t(`purposes.${criteria.purpose}`) : null,
-    criteria.cityName ? (
-      <span key="city" className="inline-flex items-center gap-1">
-        <MapPin className="size-3.5" aria-hidden="true" />
-        {criteria.cityName}
-      </span>
-    ) : null,
+    <span key="city" className="inline-flex items-center gap-1">
+      <MapPin className="size-3.5" aria-hidden="true" />
+      {searchLocation}
+    </span>,
     criteria.minPrice !== undefined
       ? t("minPriceSummary", { price: numberFormat.format(Number(criteria.minPrice)) })
       : null,
@@ -242,12 +251,6 @@ function SavedSearchCard({
               <li key={typeof item === "string" ? `${item}-${index}` : index}>{item}</li>
             ))}
           </ul>
-          {criteria.cityName === undefined &&
-            criteria.countryCode === "IN" &&
-            criteria.stateCode === "PB" &&
-            criteria.propertyTypeId === undefined && (
-              <p className="text-xs text-muted-foreground">{listingsT("allPunjab")}</p>
-            )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={isEditing} onClick={onEdit}>

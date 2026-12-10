@@ -109,6 +109,10 @@ export async function getSellerLocalitiesAction(cityName: unknown) {
       page: 1,
       pageSize: 50,
     });
-    return getLocalities(query.cityName);
+    return getLocalities({
+      countryCode: query.countryCode,
+      stateCode: query.stateCode,
+      cityName: query.cityName,
+    });
   });
 }

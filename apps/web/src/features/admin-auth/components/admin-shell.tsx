@@ -10,6 +10,7 @@ import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
 import {
   ClipboardCheckIcon,
   CopyCheckIcon,
+  FlagIcon,
   LayoutDashboardIcon,
   Settings2Icon,
   ShieldCheckIcon,
@@ -170,6 +171,17 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <CopyCheckIcon aria-hidden="true" />
                     <span>{t("duplicateReview")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canModerateListings && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/moderation")}
+                    render={<Link href="/admin/moderation" />}
+                  >
+                    <FlagIcon aria-hidden="true" />
+                    <span>{t("contentModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

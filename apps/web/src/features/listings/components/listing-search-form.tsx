@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type FormEvent } from "react";
+import { useId, useMemo, type FormEvent } from "react";
+import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
 import { Search, TriangleAlert } from "lucide-react";
 import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contracts";
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { matchesLocality } from "../lib/discovery-search";
+import { matchesLocality, withCurrentOption } from "../lib/discovery-search";
 import {
   defaultFilters,
   purposes,
@@ -145,6 +146,16 @@ export function ListingSearchForm({
 }: ListingSearchFormProps) {
   const t = useTranslations("Listings");
   const hasCity = filters.cityName.trim().length > 0;
+  const states = useMemo(() => State.getStatesOfCountry("IN"), []);
+  const cities = useMemo(() => City.getCitiesOfState("IN", filters.stateCode), [filters.stateCode]);
+  const stateOptions = withCurrentOption(
+    states.map((state) => ({ value: state.isoCode, label: state.name })),
+    filters.stateCode,
+  );
+  const cityOptions = withCurrentOption(
+    [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city })),
+    filters.cityName,
+  );
 
   return (
     <Card className="mb-10 gap-0 overflow-hidden rounded-xl border-border bg-card py-0 shadow-xs">
@@ -159,6 +170,37 @@ export function ListingSearchForm({
       <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
         <form noValidate onSubmit={onSubmit} aria-busy={isSearching} className="space-y-6">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            <FilterCombobox
+              label={t("stateLabel")}
+              value={filters.stateCode}
+              onValueChange={(value) => onChange("stateCode", value)}
+              options={[{ value: "", label: t("allStates") }, ...stateOptions]}
+            />
+
+            <FilterCombobox
+              label={t("cityLabel")}
+              value={filters.cityName}
+              onValueChange={(value) => onChange("cityName", value)}
+              disabled={!filters.stateCode}
+              options={[{ value: "", label: t("allCities") }, ...cityOptions]}
+            />
+
+            <FilterCombobox
+              label={t("localityLabel")}
+              value={filters.localityId}
+              onValueChange={(value) => onChange("localityId", value)}
+              filter={matchesLocality}
+              disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
+              options={[
+                { value: "", label: t("anyLocality") },
+                ...(localities?.map((locality) => ({
+                  value: locality.id,
+                  label: locality.name,
+                  aliases: locality.aliases,
+                })) ?? []),
+              ]}
+            />
+
             <FilterCombobox
               label={t("purposeLabel")}
               value={filters.purpose}
@@ -177,46 +219,6 @@ export function ListingSearchForm({
               options={[
                 { value: "", label: t("anyPropertyType") },
                 ...(propertyTypes?.map((propertyType) => ({ value: propertyType.id, label: propertyType.name })) ?? []),
-              ]}
-            />
-
-            <div className="grid gap-2">
-              <Label htmlFor="listing-city">{t("cityLabel")}</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="listing-city"
-                  maxLength={120}
-                  value={filters.cityName}
-                  onChange={(event) => onChange("cityName", event.currentTarget.value)}
-                  autoComplete="address-level2"
-                  placeholder={t("allPunjab")}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0"
-                  disabled={!hasCity || isSearching}
-                  onClick={() => onChange("cityName", "")}
-                >
-                  {t("allPunjab")}
-                </Button>
-              </div>
-            </div>
-
-            <FilterCombobox
-              label={t("localityLabel")}
-              value={filters.localityId}
-              onValueChange={(value) => onChange("localityId", value)}
-              filter={matchesLocality}
-              disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
-              options={[
-                { value: "", label: t("anyLocality") },
-                ...(localities?.map((locality) => ({
-                  value: locality.id,
-                  label: locality.name,
-                  aliases: locality.aliases,
-                })) ?? []),
               ]}
             />
 

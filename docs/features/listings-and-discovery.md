@@ -178,14 +178,14 @@ Listing detail, seller profile and metadata use server-only listing methods.
 Both paths use the shared typed API client on the web server; browser code
 does not know the API origin or send API requests directly.
 
-Purpose, property type, locality and sort use searchable shadcn comboboxes
+State, city, purpose, property type, locality and sort use searchable shadcn comboboxes
 instead of native selects. Optional filters retain their "Any" choice;
 clearing sort restores newest-first order. Catalog loading and locality
 availability still disable the corresponding controls, and no-match feedback
 is localized in Punjabi, English and Hindi. In public discovery, locality
 matching includes the catalog's configured aliases as well as the displayed
 name; selecting an alias still applies the corresponding locality ID. The
-save-search link preserves an explicitly empty city as an all-Punjab search
+save-search link preserves the selected state and an explicitly empty city
 rather than reverting to the Pathankot default.
 
 ### Seller listing drafts (WEB-08)
@@ -250,10 +250,14 @@ immutable after creation. All catalog reads and writes go through the
 server-only API client and feature-owned server actions. Authenticated,
 responsive and browser validation remain outstanding.
 
-Discovery defaults to Pathankot; clearing the city searches Punjab rather than
-all states. A city entered by the user can load its configured locality
-catalog; that catalog is limited to cities recognized by `country-state-city`
-and may be empty. Coverage for places outside that catalog and validated
+Discovery and saved-search forms default to Punjab and Pathankot and use
+`country-state-city` for Indian state and dependent city choices. Users can
+choose all cities in a state or all Indian states. Changing state clears the
+city and locality; changing city clears the locality. Existing locations absent
+from the catalog remain visible when editing or revisiting a search. Localities
+come from the product-managed catalog for the selected location and may be
+empty. The ability to select other states does not establish inventory or
+validated geographic coverage there; coverage outside the catalog and validated
 Punjab-wide location data remain outstanding.
 
 Public pages should be mobile-friendly, index only eligible listings, use

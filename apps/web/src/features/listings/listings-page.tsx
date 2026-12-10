@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { State } from "country-state-city";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -9,12 +10,11 @@ import { Bookmark, MapPin, Search } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
-import { savedSearchHref } from "./lib/discovery-search";
+import { savedSearchHref, toListingQueryInput, updateSearchFilter } from "./lib/discovery-search";
 import {
   defaultFilters,
   isPurpose,
   searchParsers,
-  toListingQueryInput,
   type SearchFilters,
   type SearchFilterErrors,
 } from "./lib/search-state";
@@ -47,18 +47,13 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     queryFn: () => getPropertyTypes(activePurpose),
   });
 
-  const [catalogCity, setCatalogCity] = useState(filters.cityName);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setCatalogCity(filters.cityName.trim()), 300);
-    return () => window.clearTimeout(timeout);
-  }, [filters.cityName]);
-
+  const catalogCity = filters.cityName.trim();
+  const catalogState = filters.stateCode;
   const localitiesQuery = useQuery({
-    queryKey: ["listing-localities", catalogCity],
-    queryFn: () => getLocalities(catalogCity),
-    enabled: catalogCity.length > 0,
+    queryKey: ["listing-localities", "IN", catalogState, catalogCity],
+    queryFn: () => getLocalities({ countryCode: "IN", stateCode: catalogState, cityName: catalogCity }),
+    enabled: Boolean(catalogState && catalogCity),
   });
-  const isCurrentCatalogCity = filters.cityName.trim() === catalogCity;
 
   const parsedQuery = useMemo(
     () => publicListingQuerySchema.safeParse(toListingQueryInput(urlFilters, 1)),
@@ -81,12 +76,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   const listings = listingsQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   function updateFilter(key: keyof SearchFilters, value: string) {
-    setFilters((current) => ({
-      ...current,
-      [key]: value,
-      ...(key === "purpose" ? { propertyTypeId: "" } : {}),
-      ...(key === "cityName" ? { localityId: "" } : {}),
-    }));
+    setFilters((current) => updateSearchFilter(current, key, value));
     setFilterErrors((current) => {
       const next = { ...current };
       delete next[key];
@@ -129,6 +119,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     void setUrlFilters({
       purpose: filters.purpose,
       propertyTypeId: filters.propertyTypeId,
+      stateCode: filters.stateCode,
       cityName: filters.cityName.trim(),
       localityId: filters.localityId,
       minPrice: filters.minPrice,
@@ -147,6 +138,17 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     setFilterErrors({});
   }
 
+  const stateName =
+    State.getStatesOfCountry("IN").find((state) => state.isoCode === urlFilters.stateCode)?.name ??
+    urlFilters.stateCode;
+  const locationLabel =
+    urlFilters.cityName.trim() ||
+    (urlFilters.stateCode === "PB"
+      ? t("allPunjab")
+      : urlFilters.stateCode
+        ? t("allState", { state: stateName })
+        : t("allStates"));
+
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -159,7 +161,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           <div className="flex flex-1 flex-col gap-4 lg:items-end">
             <div className="inline-flex w-fit items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground">
               <MapPin className="size-4" aria-hidden="true" />
-              <span>{urlFilters.cityName.trim() || t("allPunjab")}</span>
+              <span>{locationLabel}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
@@ -198,16 +200,18 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           onClear={clearSearch}
           onRetryFilterOptions={() => {
             void propertyTypesQuery.refetch();
-            if (isCurrentCatalogCity && catalogCity.length > 0) {
+            if (catalogState && catalogCity) {
               void localitiesQuery.refetch();
             }
           }}
           propertyTypes={propertyTypesQuery.data}
-          localities={isCurrentCatalogCity ? localitiesQuery.data : undefined}
+          localities={localitiesQuery.data}
           filterErrors={filterErrors}
           propertyTypesLoading={propertyTypesQuery.isPending}
-          localitiesLoading={!isCurrentCatalogCity || localitiesQuery.isPending}
-          filterOptionsError={propertyTypesQuery.isError || (isCurrentCatalogCity && localitiesQuery.isError)}
+          localitiesLoading={localitiesQuery.isPending}
+          filterOptionsError={
+            propertyTypesQuery.isError || (Boolean(catalogState && catalogCity) && localitiesQuery.isError)
+          }
           validationError={validationError}
           isSearching={listingsQuery.isFetching && !listingsQuery.isFetchingNextPage}
         />
