@@ -672,7 +672,8 @@
     },
     "errors": {
       "invalidCredentials": "The email or password is incorrect, or the email has not been verified.",
-      "invalidToken": "This link is invalid or has expired. Request a new email and try again."
+      "invalidToken": "This link is invalid or has expired. Request a new email and try again.",
+      "signOutFailed": "Could not sign out. Please try again."
     },
     "validation": {
       "invalidEmail": "Enter a valid email address.",

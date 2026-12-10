@@ -50,14 +50,14 @@ export async function AdminListingsPage() {
 
   if (grants.length === 0) {
     return (
-      <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
+      <section className="flex w-full flex-1 flex-col gap-6">
         <AccessDenied />
       </section>
     );
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("queueTitle")}</h2>
@@ -84,14 +84,14 @@ export async function AdminListingReviewPage({ id }: { id: string }) {
 
   if (grants.length === 0) {
     return (
-      <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
+      <section className="flex w-full flex-1 flex-col gap-6">
         <AccessDenied />
       </section>
     );
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
         <ul className="flex flex-wrap gap-2" aria-label={t("scopeLabel")}>

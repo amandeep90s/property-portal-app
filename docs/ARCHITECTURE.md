@@ -85,6 +85,17 @@ marketplace and authentication routes remain under `(site)`. Login returns to
 `/dashboard`, which links to implemented account and seller workflows without
 displaying sample marketplace metrics or records. Route UI remains a
 convenience; the API continues to enforce session and capability permissions.
+Protected account, seller and admin pages use the full available workspace
+width rather than the public `max-w-7xl` constraint. Next.js Proxy checks for
+access or refresh cookie presence on protected routes and redirects signed-out
+visitors to `/login` or `/admin/login`; it excludes public and sign-in pages.
+This is an optimistic route gate, not session validation or authorization.
+The account shell also redirects after an API session check returns 401.
+Successful sign-out clears React Query state and replaces the route with the
+appropriate sign-in page. API failures retain the session UI and show an error.
+The admin shell reuses the shared theme and locale controls and shows avatar
+menus in its header and sidebar footer. Identity comes from the existing
+admin-only session renewal response; credentials are never exposed.
 The user menu links to account details, settings, password recovery and sign out.
 Settings reuse the current language and theme controls and link to profile and
 privacy-request workflows.

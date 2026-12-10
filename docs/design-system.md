@@ -62,9 +62,10 @@ a surface token, not a text color on the page canvas; use `text-foreground` or
 
 ## Layout, spacing, and surfaces
 
-- Design mobile-first. Use the shared `max-w-7xl` content width with
-  `px-4 sm:px-6 lg:px-8` page gutters unless a feature needs a narrower form
-  or reading measure.
+- Design mobile-first. Public pages use the shared `max-w-7xl` content width.
+  Protected account, seller and admin pages use the full available workspace
+  width with `px-4 sm:px-6 lg:px-8` page gutters. Individual forms and text may
+  retain narrower reading measures without constraining the page shell.
 - The shared spacing unit is `0.25rem`; use the Tailwind spacing scale
   consistently. Give page titles and primary actions room, then group related
   fields and content with smaller, regular gaps.

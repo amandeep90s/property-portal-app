@@ -133,7 +133,7 @@ function AccountFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("Account");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link href="/" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />
           {t("backToMarketplace")}

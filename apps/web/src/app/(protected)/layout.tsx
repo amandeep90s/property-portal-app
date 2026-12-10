@@ -3,6 +3,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { ProtectedSessionGuard } from "@/features/auth/components/protected-session-guard";
 
 export default function ProtectedLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -15,10 +16,12 @@ export default function ProtectedLayout({ children }: Readonly<{ children: React
       }
     >
       <AppSidebar />
-      <SidebarInset className="flex min-h-dvh flex-col">
+      <SidebarInset className="flex min-h-dvh min-w-0 flex-col">
         <SiteHeader />
-        <div className="flex flex-1 flex-col">{children}</div>
-        <SiteFooter />
+        <ProtectedSessionGuard>
+          <div className="flex flex-1 flex-col">{children}</div>
+        </ProtectedSessionGuard>
+        <SiteFooter fullWidth />
       </SidebarInset>
     </SidebarProvider>
   );

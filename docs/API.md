@@ -490,17 +490,21 @@ records without a location snapshot are accessible only to global reviewers.
 For local development only, the separate `pnpm db:seed:admin` command creates a
 new admin user and its initial access data from the root `.env`. It is limited
 to loopback database URLs and refuses production mode. Set
-`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `ADMIN_SEED_GRANTOR_EMAIL`,
-`ADMIN_SEED_PERMISSION` and `ADMIN_SEED_SCOPE_TYPE`. The grantor must be a
+`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` and `ADMIN_SEED_GRANTOR_EMAIL`.
+The local seed defaults to all permissions with global scope. Optional
+`ADMIN_SEED_PERMISSION` and `ADMIN_SEED_SCOPE_TYPE` overrides restrict access.
+The grantor must be a
 different existing active, email-verified account. For `CITY` scope, also set
 `ADMIN_SEED_COUNTRY_CODE`, `ADMIN_SEED_STATE_CODE` and `ADMIN_SEED_CITY_NAME`;
 leave them empty for `GLOBAL` scope. Use one of `USER_SUPPORT`,
 `LISTING_MODERATION`, `SELLER_VERIFICATION`, `PRIVACY_REVIEW`, `BILLING`,
-`CONFIGURATION` or `AUDIT_READ`; `USER_SUPPORT` requires `GLOBAL`. The
-permission and scope have no defaults.
+`CONFIGURATION` or `AUDIT_READ`, or `ALL` (the default).
+`ALL` and `USER_SUPPORT` require `GLOBAL`; scope defaults to `GLOBAL`.
 
 The seed hashes the configured password and creates the user, `ADMIN` role,
-initial scope and audit record in one transaction. It refuses to overwrite an
+initial scopes and an audit record listing all granted permissions in one transaction.
+`ALL` expands the database permission enum, including every current permission.
+It refuses to overwrite an
 existing account. The default demo seed does not create an admin. For shared
 or deployed environments, provision admins offline with a verified email,
 the ADMIN role, only the necessary scopes and an audit record.
