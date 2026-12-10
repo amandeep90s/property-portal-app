@@ -130,6 +130,13 @@ local testing should use the same host for the web app and API.
 ## Authentication and authorization
 
 Regular user sessions use HTTP-only cookies and access/refresh token routes.
+Refresh token rotation retains a stable database session ID, and access tokens
+are checked against the live session on every request. Database time determines
+session expiry; regular sessions have a 30-day idle and absolute limit, while
+admin sessions have a 24-hour idle limit and 30-day absolute limit. Admin web
+pages renew active sessions through an admin-only server action and can resume
+a session after the short-lived access cookie expires. Applying the
+session-lifetime migration signs out existing sessions.
 Admin authentication is a separate password and email-code session flow. Admin operations
 check active grants and resource location scope in database queries or
 mutations; the caller's grant-introspection endpoint is informational and is

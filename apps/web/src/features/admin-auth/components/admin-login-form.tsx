@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -24,6 +24,7 @@ export function AdminLoginForm() {
   const authT = useTranslations("Auth");
   const router = useRouter();
   const [codeSent, setCodeSent] = useState(false);
+  const [resumeError, setResumeError] = useState(false);
   const form = useForm<AdminLoginInput>({
     defaultValues: { email: "", password: "", code: "" },
   });
@@ -42,6 +43,27 @@ export function AdminLoginForm() {
       setCodeSent(true);
     },
   });
+  const resumeMutation = useMutation({
+    mutationFn: () => adminAuthApi.refresh({ activity: true }),
+    onSuccess: () => {
+      router.replace("/admin");
+      router.refresh();
+    },
+    onError: (error: unknown) => {
+      sessionStorage.removeItem("admin-resume-attempted");
+      if (!(error instanceof ApiClientError) || error.status !== 401) setResumeError(true);
+    },
+  });
+  const resumeAdminSession = resumeMutation.mutate;
+  useEffect(() => {
+    if (
+      new URLSearchParams(window.location.search).get("resume") !== "1" ||
+      sessionStorage.getItem("admin-resume-attempted")
+    )
+      return;
+    sessionStorage.setItem("admin-resume-attempted", "1");
+    resumeAdminSession();
+  }, [resumeAdminSession, router]);
 
   function submit(values: AdminLoginInput) {
     form.clearErrors();
@@ -143,9 +165,20 @@ export function AdminLoginForm() {
           )}
         </FieldGroup>
         {codeSent && !codeMutation.isError && <AuthMessage variant="success">{t("codeSent")}</AuthMessage>}
-        {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
-        <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || codeMutation.isPending}>
-          {mutation.isPending || codeMutation.isPending ? t("submitting") : codeSent ? t("signIn") : t("sendCode")}
+        {(requestError || resumeError) && (
+          <AuthMessage variant="error">{requestError ?? t("errors.requestFailed")}</AuthMessage>
+        )}
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={resumeMutation.isPending || mutation.isPending || codeMutation.isPending}
+        >
+          {resumeMutation.isPending || mutation.isPending || codeMutation.isPending
+            ? t("submitting")
+            : codeSent
+              ? t("signIn")
+              : t("sendCode")}
         </Button>
         {codeSent && (
           <div className="flex flex-wrap gap-2">

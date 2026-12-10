@@ -17,6 +17,7 @@ import {
   EMAIL_TOKEN_TTL_MS,
   PASSWORD_RESET_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
+  SESSION_MAX_TTL_MS,
 } from "@/auth/auth.constants.js";
 import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
@@ -165,9 +166,11 @@ export class AuthService {
     const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
     const sessionId = randomUUID();
     const refreshToken = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + ADMIN_SESSION_TTL_MS);
+    const now = await this.authRepository.databaseTime();
+    const expiresAt = new Date(now.getTime() + ADMIN_SESSION_TTL_MS);
+    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
     const accessToken = await this.jwt.signAsync(
-      { sub: user.id, tokenUse: "access", adminSessionId: sessionId } satisfies AccessTokenPayload,
+      { sub: user.id, tokenUse: "access", sessionId, sessionVersion: user.sessionVersion } satisfies AccessTokenPayload,
       { secret: signingSecret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     );
     await this.authRepository.createAdminSession(
@@ -178,45 +181,45 @@ export class AuthService {
       passwordHash,
       adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code),
       expiresAt,
+      absoluteExpiresAt,
     );
-    return { accessToken, refreshToken, user: toSessionResponse(user) };
+    return { accessToken, refreshToken, refreshTtlMs: ADMIN_SESSION_TTL_MS, user: toSessionResponse(user) };
   }
 
-  async refresh(rawRefreshToken: string): Promise<SessionTokens> {
+  async refresh(rawRefreshToken: string, isAdminSession = false, activity = true): Promise<SessionTokens> {
     const secret = this.accessTokenSecret();
     const tokenHash = hashToken(rawRefreshToken);
     const storedToken = await this.authRepository.findRefreshToken(tokenHash);
-    const now = new Date();
-
     if (
       !storedToken ||
       storedToken.revokedAt ||
-      storedToken.isAdminSession ||
-      storedToken.expiresAt <= now ||
+      storedToken.isAdminSession !== isAdminSession ||
       storedToken.user.status !== "ACTIVE" ||
       !storedToken.user.emailVerifiedAt ||
-      hasAdminRole(storedToken.user)
+      hasAdminRole(storedToken.user) !== isAdminSession ||
+      (isAdminSession && storedToken.user.roles.some(({ role }) => role !== "ADMIN"))
     ) {
       throw new UnauthorizedException("Refresh session is invalid or expired");
     }
 
     const nextRefreshToken = randomBytes(32).toString("base64url");
     const nextRefreshTokenHash = hashToken(nextRefreshToken);
-    const nextExpiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
-    const accessToken = await this.createAccessToken(storedToken.user, secret);
+    const accessToken = await this.createAccessToken(storedToken.user, secret, storedToken.id);
 
-    await this.authRepository.rotateRefreshToken(
-      storedToken.id,
-      storedToken.userId,
-      nextRefreshTokenHash,
-      nextExpiresAt,
-      now,
-      storedToken.user.sessionVersion,
-    );
+    const refreshTtlMs = await this.authRepository.rotateRefreshToken({
+      tokenId: storedToken.id,
+      userId: storedToken.userId,
+      currentHash: tokenHash,
+      nextHash: nextRefreshTokenHash,
+      sessionVersion: storedToken.user.sessionVersion,
+      isAdminSession,
+      activity,
+    });
 
     return {
       accessToken,
       refreshToken: nextRefreshToken,
+      refreshTtlMs,
       user: toSessionResponse(storedToken.user),
     };
   }
@@ -277,22 +280,17 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    if (hasAdminRole(user)) {
-      if (
-        user.roles.some(({ role }) => role !== "ADMIN") ||
-        typeof payload.adminSessionId !== "string" ||
-        !(await this.authRepository.findAdminSession(user.id, payload.adminSessionId, new Date()))
-      ) {
-        throw new UnauthorizedException("Access session is invalid or expired");
-      }
-    } else if (
-      payload.adminSessionId !== undefined ||
-      (payload.sessionVersion === undefined ? 0 : payload.sessionVersion) !== user.sessionVersion
+    const isAdmin = hasAdminRole(user);
+    if (
+      typeof payload.sessionId !== "string" ||
+      payload.sessionVersion !== user.sessionVersion ||
+      (isAdmin && user.roles.some(({ role }) => role !== "ADMIN")) ||
+      !(await this.authRepository.findActiveSession(user.id, payload.sessionId, isAdmin))
     ) {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return hasAdminRole(user) ? { userId: user.id, adminSessionId: payload.adminSessionId } : { userId: user.id };
+    return isAdmin ? { userId: user.id, adminSessionId: payload.sessionId } : { userId: user.id };
   }
 
   private async sendEmailToken(
@@ -321,28 +319,35 @@ export class AuthService {
 
   private async createSession(user: SessionUser, secret: string): Promise<SessionTokens> {
     const refreshToken = randomBytes(32).toString("base64url");
-    const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
-    const accessToken = await this.createAccessToken(user, secret);
+    const sessionId = randomUUID();
+    const now = await this.authRepository.databaseTime();
+    const refreshExpiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
+    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
+    const accessToken = await this.createAccessToken(user, secret, sessionId);
 
     await this.authRepository.createRefreshToken(
       user.id,
+      sessionId,
       hashToken(refreshToken),
       refreshExpiresAt,
+      absoluteExpiresAt,
       user.sessionVersion,
     );
 
     return {
       accessToken,
       refreshToken,
+      refreshTtlMs: REFRESH_TOKEN_TTL_MS,
       user: toSessionResponse(user),
     };
   }
 
-  private async createAccessToken(user: SessionUser, secret: string): Promise<string> {
+  private async createAccessToken(user: SessionUser, secret: string, sessionId: string): Promise<string> {
     return this.jwt.signAsync(
       {
         sub: user.id,
         tokenUse: "access",
+        sessionId,
         sessionVersion: user.sessionVersion,
       } satisfies AccessTokenPayload,
       { secret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },

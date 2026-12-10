@@ -2,6 +2,7 @@ import { unwrapApiAction } from "@/lib/api-action-result";
 import {
   adminLoginAction,
   adminLogoutAction,
+  adminRefreshAction,
   requestAdminLoginCodeAction,
 } from "@/features/admin-auth/lib/admin-auth-actions";
 
@@ -15,5 +16,7 @@ export const adminAuthApi = {
     unwrapApiAction(await requestAdminLoginCodeAction(input)),
   login: async (input: Parameters<typeof adminLoginAction>[0]) =>
     withSessionLock(async () => unwrapApiAction(await adminLoginAction(input))),
+  refresh: async (input: Parameters<typeof adminRefreshAction>[0]) =>
+    withSessionLock(async () => unwrapApiAction(await adminRefreshAction(input))),
   logout: async () => withSessionLock(async () => unwrapApiAction(await adminLogoutAction())),
 };

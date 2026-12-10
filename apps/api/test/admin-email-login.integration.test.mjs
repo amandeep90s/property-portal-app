@@ -27,7 +27,7 @@ databaseTest("admin email codes expire, are replaced and can be consumed only on
       await repository.replaceAdminLoginCode(userId, email, passwordHash, "a".repeat(64), expiry);
       await repository.replaceAdminLoginCode(userId, email, passwordHash, "b".repeat(64), expiry);
       const createSession = (codeHash) => repository.createAdminSession(
-        userId, randomUUID(), randomUUID(), email, passwordHash, codeHash, expiry,
+        userId, randomUUID(), randomUUID(), email, passwordHash, codeHash, expiry, expiry,
       );
       await expect(createSession("a".repeat(64))).rejects.toMatchObject({ code: "SESSION_INVALID" });
       await createSession("b".repeat(64));

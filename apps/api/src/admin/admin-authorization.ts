@@ -27,6 +27,7 @@ export function validAdminSession(principal: AdminPrincipal): Prisma.Sql {
         AND admin_session."is_admin_session" = true
         AND admin_session."revoked_at" IS NULL
         AND admin_session."expires_at" > statement_timestamp()
+        AND admin_session."absolute_expires_at" > statement_timestamp()
       WHERE admin_user."id" = ${principal.userId}::uuid
         AND admin_user."status" = 'ACTIVE'
         AND admin_user."email_verified_at" IS NOT NULL

@@ -17,7 +17,7 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `GET /health/ready`.
 - **Authentication:** `POST /auth/register`, `/auth/verify-email`,
   `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login/code`, `/auth/admin/login`,
-  `/auth/refresh`, `/auth/logout`, `/auth/forgot-password` and
+  `/auth/refresh`, `/auth/admin/refresh`, `/auth/logout`, `/auth/forgot-password` and
   `/auth/reset-password`.
 - **Phone verification:** `POST /auth/otp/request`,
   `/auth/otp/verify`.
@@ -111,7 +111,7 @@ not implemented API contracts.
 | Owner / dealer         | View and update enquiry response status: `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`                                                                                                                                            | Implemented                                                                                                                                                                         |
 | Owner / dealer         | Receive an email notification when an enquiry is submitted                                                                                                                                                                                        | Implemented through the transactional outbox and worker; Resend configuration is required                                                                                           |
 | Owner / dealer         | Appeal a duplicate-listing decision: `POST /listings/:id/duplicate-appeals` and seller decision/appeal lists                                                                                                                                      | Source implemented; migration, build and PostgreSQL/API validation required                                                                                                         |
-| Admin                  | Email-code login and inspect own grants: `POST /auth/admin/login`, `GET /admin/access/me`                                                                                                                                                         | Implemented                                                                                                                                                                         |
+| Admin                  | Email-code login, refresh and inspect own grants: `POST /auth/admin/login`, `POST /auth/admin/refresh`, `GET /admin/access/me`                                                                                                                    | Implemented                                                                                                                                                                         |
 | Admin                  | Dashboard and basic marketplace metrics: `GET /admin/dashboard`                                                                                                                                                                                   | Partially implemented; scoped verification, listing and enquiry counts and global user totals are in source; valid-enquiry, active-inventory and other analytics remain outstanding |
 | Admin                  | List users and suspend/reactivate accounts: `GET /admin/users`, `PATCH /admin/users/:id/status`                                                                                                                                                   | Implemented; apply the documented session-version migration before enabling status changes                                                                                          |
 | Admin                  | Manage property types and localities: `GET/POST /admin/property-types`, `PATCH /admin/property-types/:id`, `GET/POST /admin/localities`, `PATCH /admin/localities/:id`                                                                            | Implemented                                                                                                                                                                         |
@@ -341,7 +341,16 @@ email address. `POST /auth/admin/login` verifies email, password and the
 emailed code. Codes expire after ten minutes, are stored as keyed hashes, and
 are consumed atomically; requesting a new code replaces the previous one.
 Account or role changes invalidate pending codes.
-Successful verification creates a 15-minute session that cannot be refreshed.
+Successful verification creates a session with a 24-hour sliding inactivity
+limit and a 30-day absolute limit. Access cookies last 15 minutes.
+`POST /auth/admin/refresh` accepts `{ "activity": boolean }` and rotates the
+refresh token; only a request reporting activity extends the inactivity limit,
+never beyond the absolute limit. Regular sessions have a 30-day inactivity
+limit and the same 30-day absolute limit; `/auth/refresh` accepts only regular
+sessions. Expiry is enforced using the database clock. Every access token is
+bound to its live session, so revocation also invalidates existing access
+tokens. The session-lifetime migration revokes all pre-existing sessions;
+apply it and regenerate the Prisma client before deploying the new code.
 Signing out, changing the email, account status or password, or changing
 the ADMIN role revokes the session. Password-only login, existing access
 tokens and regular refresh tokens cannot be used while the account has the

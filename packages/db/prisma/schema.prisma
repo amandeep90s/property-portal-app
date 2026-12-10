@@ -516,8 +516,8 @@ model User {
   listings                       Listing[]                   @relation("ListingSeller")
   customerEnquiries              Enquiry[]                   @relation("EnquiryCustomer")
   sellerEnquiries                Enquiry[]                   @relation("EnquirySeller")
-  customerServiceEnquiries       ServiceEnquiry[]             @relation("ServiceEnquiryCustomer")
-  providerServiceEnquiries       ServiceEnquiry[]             @relation("ServiceEnquiryProvider")
+  customerServiceEnquiries       ServiceEnquiry[]            @relation("ServiceEnquiryCustomer")
+  providerServiceEnquiries       ServiceEnquiry[]            @relation("ServiceEnquiryProvider")
   listingViews                   ListingView[]
   savedListings                  SavedListing[]
   savedSearches                  SavedSearch[]
@@ -886,10 +886,10 @@ model ListingDuplicateCandidate {
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
 
   // Store each UUID pair in canonical order to prevent mirrored duplicates.
-  listing          Listing @relation("DuplicateSource", fields: [listingId], references: [id], onDelete: Cascade)
-  candidateListing Listing @relation("DuplicateTarget", fields: [candidateListingId], references: [id], onDelete: Cascade)
-  reviewer         User?   @relation("DuplicateCandidateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
-  rejectedListing  Listing? @relation("DuplicateRejectedListing", fields: [rejectedListingId], references: [id], onDelete: Restrict)
+  listing          Listing                  @relation("DuplicateSource", fields: [listingId], references: [id], onDelete: Cascade)
+  candidateListing Listing                  @relation("DuplicateTarget", fields: [candidateListingId], references: [id], onDelete: Cascade)
+  reviewer         User?                    @relation("DuplicateCandidateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  rejectedListing  Listing?                 @relation("DuplicateRejectedListing", fields: [rejectedListingId], references: [id], onDelete: Restrict)
   appeals          ListingDuplicateAppeal[]
 
   @@unique([listingId, candidateListingId])
@@ -900,16 +900,16 @@ model ListingDuplicateCandidate {
 }
 
 model ListingDuplicateAppeal {
-  id          String                @id @default(uuid(7)) @db.Uuid
-  candidateId String                @map("candidate_id") @db.Uuid
-  listingId   String                @map("listing_id") @db.Uuid
-  sellerId    String                @map("seller_id") @db.Uuid
-  reason      String                @db.Text
-  status      DuplicateAppealStatus @default(PENDING)
-  reviewedById String?              @map("reviewed_by") @db.Uuid
-  reviewReason String?              @map("review_reason") @db.Text
-  reviewedAt  DateTime?             @map("reviewed_at") @db.Timestamptz(6)
-  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  id           String                @id @default(uuid(7)) @db.Uuid
+  candidateId  String                @map("candidate_id") @db.Uuid
+  listingId    String                @map("listing_id") @db.Uuid
+  sellerId     String                @map("seller_id") @db.Uuid
+  reason       String                @db.Text
+  status       DuplicateAppealStatus @default(PENDING)
+  reviewedById String?               @map("reviewed_by") @db.Uuid
+  reviewReason String?               @map("review_reason") @db.Text
+  reviewedAt   DateTime?             @map("reviewed_at") @db.Timestamptz(6)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
 
   candidate ListingDuplicateCandidate @relation(fields: [candidateId], references: [id], onDelete: Restrict)
   listing   Listing                   @relation(fields: [listingId], references: [id], onDelete: Restrict)
@@ -1116,9 +1116,9 @@ model Service {
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt      DateTime?        @map("deleted_at") @db.Timestamptz(6)
 
-  provider User            @relation("ServiceProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
-  category ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  reviews  Review[]
+  provider  User             @relation("ServiceProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
+  category  ServiceCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews   Review[]
   enquiries ServiceEnquiry[]
 
   @@index([providerUserId, status])
@@ -1137,9 +1137,9 @@ model ServiceEnquiry {
   consentNoticeVersion String   @map("consent_notice_version") @db.VarChar(80)
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  provider  User    @relation("ServiceEnquiryProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
-  customer  User    @relation("ServiceEnquiryCustomer", fields: [customerUserId], references: [id], onDelete: Restrict)
+  service  Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  provider User    @relation("ServiceEnquiryProvider", fields: [providerUserId], references: [id], onDelete: Restrict)
+  customer User    @relation("ServiceEnquiryCustomer", fields: [customerUserId], references: [id], onDelete: Restrict)
 
   @@index([providerUserId, createdAt])
   @@index([serviceId, customerUserId, createdAt])
@@ -1367,14 +1367,15 @@ model OtpRequest {
 }
 
 model RefreshToken {
-  id              String    @id @default(uuid(7)) @db.Uuid
-  userId          String    @map("user_id") @db.Uuid
-  tokenHash       String    @unique @map("token_hash") @db.VarChar(255)
-  deviceLabel     String?   @map("device_label") @db.VarChar(160)
-  isAdminSession  Boolean   @default(false) @map("is_admin_session")
-  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
-  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash") @db.VarChar(255)
+  deviceLabel       String?   @map("device_label") @db.VarChar(160)
+  isAdminSession    Boolean   @default(false) @map("is_admin_session")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  absoluteExpiresAt DateTime  @default(dbgenerated("(CURRENT_TIMESTAMP + '30 days'::interval)")) @map("absolute_expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

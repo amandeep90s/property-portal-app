@@ -3,6 +3,7 @@ import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
   adminLoginSchema,
+  adminRefreshSchema,
   emailSchemaBody,
   loginSchema,
   registerSchema,
@@ -11,6 +12,7 @@ import {
   messageResponseSchema,
   sessionResponseSchema,
   type AdminLoginInput,
+  type AdminRefreshInput,
   type EmailInput,
   type LoginInput,
   type MessageResponse,
@@ -24,7 +26,6 @@ import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decora
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
-  ADMIN_SESSION_TTL_MS,
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_TTL_MS,
 } from "@/auth/auth.constants.js";
@@ -98,7 +99,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
     const session = await this.authService.login(body.email, body.password);
-    this.setSessionCookies(response, session.accessToken, session.refreshToken);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken, session.refreshTtlMs);
     return { user: session.user };
   }
 
@@ -131,7 +132,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
     const session = await this.authService.adminLogin(body.email, body.password, body.code);
-    this.setSessionCookies(response, session.accessToken, session.refreshToken, ADMIN_SESSION_TTL_MS);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken, session.refreshTtlMs);
     return { user: session.user };
   }
 
@@ -153,7 +154,28 @@ export class AuthController {
     }
 
     const session = await this.authService.refresh(rawRefreshToken);
-    this.setSessionCookies(response, session.accessToken, session.refreshToken);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken, session.refreshTtlMs);
+    return { user: session.user };
+  }
+
+  @Post("admin/refresh")
+  @ApiOperation({ summary: "Refresh an administrator session" })
+  @ApiCookieAuth("refresh-token")
+  @ApiZodResponse(sessionResponseSchema, HttpStatus.OK, "Administrator session refreshed.")
+  @ApiUnauthorizedResponse({ description: "Refresh session is missing, invalid, or expired." })
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async refreshAdmin(
+    @ApiValidatedBody(adminRefreshSchema) body: AdminRefreshInput,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionResponse> {
+    const rawRefreshToken = request.cookies?.[REFRESH_TOKEN_COOKIE];
+    if (typeof rawRefreshToken !== "string") {
+      throw new UnauthorizedException("Refresh session is invalid or expired");
+    }
+    const session = await this.authService.refresh(rawRefreshToken, true, body.activity);
+    this.setSessionCookies(response, session.accessToken, session.refreshToken, session.refreshTtlMs);
     return { user: session.user };
   }
 

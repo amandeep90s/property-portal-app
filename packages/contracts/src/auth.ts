@@ -18,6 +18,10 @@ export const adminLoginSchema = loginSchema.extend({
   code: z.string().regex(/^\d{6}$/),
 });
 
+export const adminRefreshSchema = z.object({
+  activity: z.boolean(),
+});
+
 export const emailSchemaBody = z.object({
   email: emailSchema,
 });
@@ -53,6 +57,7 @@ export const sessionResponseSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
+export type AdminRefreshInput = z.infer<typeof adminRefreshSchema>;
 export type EmailInput = z.infer<typeof emailSchemaBody>;
 export type TokenInput = z.infer<typeof tokenSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

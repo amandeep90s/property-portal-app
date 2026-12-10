@@ -56,11 +56,13 @@ describe("authentication and profile HTTP boundaries", () => {
       login: jest.fn().mockResolvedValue({
         accessToken: "access",
         refreshToken: "refresh",
+        refreshTtlMs: 2_592_000_000,
         user: sessionUser,
       }),
       adminLogin: jest.fn().mockResolvedValue({
         accessToken: "admin-access",
         refreshToken: "admin-refresh",
+        refreshTtlMs: 86_400_000,
         user: { ...sessionUser, roles: ["ADMIN"] },
       }),
       requestAdminLoginCode: jest.fn().mockResolvedValue({ message: "Code sent" }),
@@ -72,6 +74,7 @@ describe("authentication and profile HTTP boundaries", () => {
       refresh: jest.fn().mockResolvedValue({
         accessToken: "access",
         refreshToken: "refresh",
+        refreshTtlMs: 2_592_000_000,
         user: sessionUser,
       }),
       logout: jest.fn().mockResolvedValue({ message: "Signed out" }),
@@ -145,10 +148,23 @@ describe("authentication and profile HTTP boundaries", () => {
       .send({ email: "admin@example.com", password: "password", code: "123456" })
       .expect(200);
     expect(response.headers["set-cookie"]).toHaveLength(2);
-    expect(response.headers["set-cookie"].every((cookie) => cookie.includes("Max-Age=900"))).toBe(
-      true,
-    );
+    expect(response.headers["set-cookie"][0]).toContain("Max-Age=900");
+    expect(response.headers["set-cookie"][1]).toContain("Max-Age=86400");
     expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
+  });
+
+  test("validates admin refresh activity and keeps it separate from customer refresh", async () => {
+    await request(app.getHttpServer())
+      .post("/auth/admin/refresh")
+      .set("Cookie", "property_refresh=admin-refresh")
+      .send({})
+      .expect(400);
+    await request(app.getHttpServer())
+      .post("/auth/admin/refresh")
+      .set("Cookie", "property_refresh=admin-refresh")
+      .send({ activity: false })
+      .expect(200);
+    expect(auth.refresh).toHaveBeenCalledWith("admin-refresh", true, false);
   });
 
   test.each([
@@ -200,10 +216,11 @@ describe("session and capability rules", () => {
         emailVerifiedAt: new Date(),
         roles: [],
       }),
+      findActiveSession: jest.fn().mockResolvedValue({ id: "session" }),
     };
     const jwt = { verifyAsync: jest.fn().mockResolvedValue({ sub: "user-1", tokenUse: "access" }) };
     const service = new AuthService(repository, jwt, { get: () => "x".repeat(32) }, {});
-    await expect(service.verifyAccessToken("legacy")).resolves.toEqual({ userId: "user-1" });
+    await expect(service.verifyAccessToken("legacy")).rejects.toBeInstanceOf(UnauthorizedException);
     repository.findAccessUser.mockResolvedValue({
       id: "user-1",
       status: "ACTIVE",
@@ -212,10 +229,12 @@ describe("session and capability rules", () => {
       roles: [],
     });
     await expect(service.verifyAccessToken("legacy")).rejects.toBeInstanceOf(UnauthorizedException);
-    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionVersion: 0 });
+    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 0 });
     await expect(service.verifyAccessToken("stale")).rejects.toBeInstanceOf(UnauthorizedException);
-    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionVersion: 1 });
+    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 1 });
     await expect(service.verifyAccessToken("new")).resolves.toEqual({ userId: "user-1" });
+    repository.findActiveSession.mockResolvedValue(null);
+    await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   test("does not create or rotate a session from a stale user snapshot", async () => {
@@ -226,9 +245,9 @@ describe("session and capability rules", () => {
     const repository = new PrismaAuthRepository({
       client: { $transaction: (callback) => callback(transaction) },
     });
-    await expect(repository.createRefreshToken("user-1", "hash", new Date(), 0))
+    await expect(repository.createRefreshToken("user-1", "session", "hash", new Date(), new Date(), 0))
       .rejects.toMatchObject({ code: "SESSION_INVALID" });
-    await expect(repository.rotateRefreshToken("token-1", "user-1", "hash", new Date(), new Date(), 0))
+    await expect(repository.rotateRefreshToken({ tokenId: "token-1", userId: "user-1", currentHash: "old", nextHash: "new", sessionVersion: 0, isAdminSession: false, activity: true }))
       .rejects.toMatchObject({ code: "SESSION_INVALID" });
     expect(transaction.refreshToken.create).not.toHaveBeenCalled();
     expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
@@ -239,6 +258,7 @@ describe("session and capability rules", () => {
       id: "token-1",
       userId: "user-1",
       revokedAt: null,
+      isAdminSession: false,
       expiresAt: new Date(Date.now() + 60_000),
       user: {
         ...sessionUser,
@@ -250,7 +270,7 @@ describe("session and capability rules", () => {
     };
     const repository = {
       findRefreshToken: jest.fn().mockResolvedValue(storedToken),
-      rotateRefreshToken: jest.fn().mockResolvedValue(undefined),
+      rotateRefreshToken: jest.fn().mockResolvedValue(60_000),
     };
     const jwt = { signAsync: jest.fn().mockResolvedValue("new-access") };
     const config = { get: jest.fn().mockReturnValue("x".repeat(32)) };
@@ -260,23 +280,14 @@ describe("session and capability rules", () => {
     const oldHash = createHash("sha256").update("old-refresh").digest("hex");
     const newHash = createHash("sha256").update(result.refreshToken).digest("hex");
     expect(repository.findRefreshToken).toHaveBeenCalledWith(oldHash);
-    expect(repository.rotateRefreshToken).toHaveBeenCalledWith(
-      "token-1",
-      "user-1",
-      newHash,
-      expect.any(Date),
-      expect.any(Date),
-      0,
-    );
+    expect(repository.rotateRefreshToken).toHaveBeenCalledWith({
+      tokenId: "token-1", userId: "user-1", currentHash: oldHash, nextHash: newHash,
+      sessionVersion: 0, isAdminSession: false, activity: true,
+    });
     expect(result.refreshToken).not.toBe("old-refresh");
     expect(sessionResponseSchema.safeParse({ user: result.user }).success).toBe(true);
 
     repository.findRefreshToken.mockResolvedValue({ ...storedToken, revokedAt: new Date() });
-    await expect(service.refresh("old-refresh")).rejects.toBeInstanceOf(UnauthorizedException);
-    repository.findRefreshToken.mockResolvedValue({
-      ...storedToken,
-      expiresAt: new Date(Date.now() - 1),
-    });
     await expect(service.refresh("old-refresh")).rejects.toBeInstanceOf(UnauthorizedException);
     expect(repository.rotateRefreshToken).toHaveBeenCalledTimes(1);
   });

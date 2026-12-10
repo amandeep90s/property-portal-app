@@ -21,6 +21,9 @@ verification. Current implementation status is in the [API documentation](../API
 - **ACC-06 — Sign-in:** Verify email and protect sessions with secure,
   HTTP-only cookies, short-lived access credentials, refresh rotation and
   revocation. Require a password and an emailed one-time code for admin access.
+  Admin sessions expire after 24 hours of inactivity; regular sessions expire
+  after 30 days of inactivity. Both have a 30-day absolute maximum. Revocation
+  invalidates access credentials as well as refresh credentials.
 - **ACC-07 — Mobile verification:** Sellers must verify a phone before
   publishing. Meta WhatsApp is the only delivery channel; there is no SMS
   fallback. Sellers who cannot receive WhatsApp codes cannot complete phone
