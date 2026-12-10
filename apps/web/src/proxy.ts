@@ -20,6 +20,7 @@ export const config = {
     "/saved-searches/:path*",
     "/viewing-requests/:path*",
     "/seller/:path*",
+    "/provider/:path*",
     "/admin",
     "/admin/((?!login(?:/|$)).*)",
   ],

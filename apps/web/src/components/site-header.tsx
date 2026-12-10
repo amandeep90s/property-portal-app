@@ -24,6 +24,7 @@ const routeTitles = [
 export function SiteHeader() {
   const pathname = usePathname();
   const t = useTranslations("ProtectedNav");
+  const servicesT = useTranslations("Services");
   const titleKey = routeTitles.find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1];
 
   return (
@@ -31,7 +32,9 @@ export function SiteHeader() {
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3 sm:px-4">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-4" />
-        <h1 className="truncate text-sm font-semibold sm:text-base">{t(titleKey ?? "dashboard")}</h1>
+        <h1 className="truncate text-sm font-semibold sm:text-base">
+          {pathname.startsWith("/provider/service-enquiries") ? servicesT("inboxTitle") : t(titleKey ?? "dashboard")}
+        </h1>
       </div>
       <div className="flex shrink-0 items-center gap-1 px-3 sm:gap-2 sm:px-4">
         <LanguageSwitcher />

@@ -47,6 +47,7 @@ const sellerLinks = [
 
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const t = useTranslations("ProtectedNav");
+  const servicesT = useTranslations("Services");
   const pathname = usePathname();
 
   return (
@@ -92,6 +93,21 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{servicesT("providerTools")}</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={servicesT("inboxTitle")}
+                isActive={pathname === "/provider/service-enquiries"}
+                render={<Link href="/provider/service-enquiries" />}
+              >
+                <ClipboardListIcon aria-hidden="true" />
+                <span>{servicesT("inboxTitle")}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

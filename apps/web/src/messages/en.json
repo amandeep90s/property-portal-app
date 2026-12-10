@@ -1,4 +1,35 @@
 {
+  "Services": {
+    "title": "Find a service",
+    "description": "Browse available services from providers.",
+    "browse": "Browse services",
+    "empty": "No services are available on this page.",
+    "about": "About this service",
+    "priceOnRequest": "Price on request",
+    "priceTypes": {
+      "FIXED": "{amount} fixed",
+      "STARTING_AT": "From {amount}",
+      "QUOTE": "Quote: {amount}",
+      "HOURLY": "{amount} per hour",
+      "DAILY": "{amount} per day"
+    },
+    "pagination": "Service pages",
+    "previous": "Previous",
+    "next": "Next",
+    "loading": "Loading...",
+    "errorTitle": "Unable to load services",
+    "requestFailed": "Could not complete the request. Please try again.",
+    "retry": "Retry",
+    "notFound": "This service is unavailable.",
+    "providerTools": "Provider tools",
+    "inboxTitle": "Service enquiries",
+    "inboxDescription": "Enquiries shared with you by customers who consented to share their contact information.",
+    "inboxEmpty": "You have no service enquiries yet.",
+    "providerRequired": "An active service-provider capability and profile are required to view enquiries.",
+    "manageAccount": "Manage account",
+    "signIn": "Sign in",
+    "loadMore": "Load more"
+  },
   "Metadata": {
     "description": "Property search and discovery starts here."
   },
