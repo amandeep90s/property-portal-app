@@ -425,14 +425,15 @@ only accepts currently published, unexpired listings with active sellers,
 rejects reports by the listing owner, and is throttled to five submissions per
 minute per IP. It creates an open `DUPLICATE_LISTING` report and a corresponding
 audit record in one transaction. The response contains the report ID, `OPEN`
-status and creation time. Review submission and public review reads remain
-unimplemented.
+status and creation time. Review submission and approved profile-review reads
+are implemented as described in the Reviews section. Public listing-context
+review reads are not currently provided.
 
 #### Duplicate review and seller appeals
 
 The routes below require the duplicate-appeals database migration and a
-regenerated Prisma client. They review **existing** candidate rows; no
-candidate detection or generation is implemented. Scores never cause
+regenerated Prisma client. Listing submission generates candidate rows;
+material-edit regeneration is not implemented. Scores never cause
 automatic rejection. `GET /admin/listing-duplicate-candidates` returns the
 matched-signal summaries and accepts `page`, `pageSize` and optional `status`;
 both listings must fall within the moderator's active `LISTING_MODERATION`
@@ -468,7 +469,9 @@ decision leaves the listing rejected; an overturned one returns it to
 page 1–10,000 and page size 1–50, defaulting to 1 and 20. Reasons are trimmed
 and limited to 500 characters. Missing, out-of-scope, ineligible or already
 resolved resources return 404. Reads and changes are transactionally audited.
-Automatic duplicate-candidate creation remains outstanding.
+The existing listing-review endpoint only returns pending or under-review
+listings. A scoped comparison endpoint is still needed to inspect both
+members of a candidate pair, including published or rejected listings.
 
 #### Verification review
 

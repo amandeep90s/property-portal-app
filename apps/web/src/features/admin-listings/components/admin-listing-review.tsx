@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AdminListingReviewResponse, ListingImageListResponse } from "@repo/contracts";
 import { adminListingRejectSchema } from "@repo/contracts";
@@ -25,12 +24,16 @@ import { adminListingsApi } from "../lib/admin-listings-api";
 type ReviewData = AdminListingReviewResponse;
 type ReviewPhoto = ListingImageListResponse["items"][number];
 type RejectForm = { reason: string };
+type CompletedDecision = "approved" | "rejected";
 
 export function AdminListingReview({ id }: { id: string }) {
   const t = useTranslations("AdminListings");
+  const [completion, setCompletion] = useState<{ id: string; decision: CompletedDecision } | null>(null);
+  const completedDecision = completion?.id === id ? completion.decision : null;
   const query = useQuery({
     queryKey: ["admin-listings", "review", id],
     queryFn: () => adminListingsApi.getReview(id),
+    enabled: completedDecision === null,
     gcTime: 0,
     retry: false,
   });
@@ -44,7 +47,13 @@ export function AdminListingReview({ id }: { id: string }) {
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
         {t("backToQueue")}
       </Link>
-      {query.isPending ? (
+      {completedDecision ? (
+        <Alert role="status">
+          <AlertDescription>
+            {t(completedDecision === "approved" ? "approvalSuccess" : "rejectionSuccess")}
+          </AlertDescription>
+        </Alert>
+      ) : query.isPending ? (
         <div role="status" aria-label={t("loadingReview")} className="space-y-4">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -52,13 +61,23 @@ export function AdminListingReview({ id }: { id: string }) {
       ) : query.isError ? (
         <LoadError message={t(reviewErrorTranslationKey(query.error))} onRetry={() => void query.refetch()} />
       ) : (
-        <ReviewContent key={`${query.data.id}-${query.data.status}`} listing={query.data} />
+        <ReviewContent
+          key={`${query.data.id}-${query.data.status}`}
+          listing={query.data}
+          onDecision={(decision) => setCompletion({ id, decision })}
+        />
       )}
     </div>
   );
 }
 
-function ReviewContent({ listing }: { listing: ReviewData }) {
+function ReviewContent({
+  listing,
+  onDecision,
+}: {
+  listing: ReviewData;
+  onDecision: (decision: CompletedDecision) => void;
+}) {
   const t = useTranslations("AdminListings");
   const locale = useLocale();
   const images = useQuery({
@@ -136,7 +155,7 @@ function ReviewContent({ listing }: { listing: ReviewData }) {
 
         <ListingReviewGallery title={listing.title} query={images} />
       </div>
-      <ReviewDecisionPanel listing={listing} />
+      <ReviewDecisionPanel listing={listing} onDecision={onDecision} />
     </div>
   );
 }
@@ -152,7 +171,6 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function ListingReviewGallery({ title, query }: { title: string; query: UseQueryResult<ListingImageListResponse> }) {
   const t = useTranslations("AdminListings");
-  const [failedIds, setFailedIds] = useState<string[]>([]);
   const orderedImages = [...(query.data?.items ?? [])].sort(
     (left, right) => Number(right.isCover) - Number(left.isCover) || left.sortOrder - right.sortOrder,
   );
@@ -170,10 +188,7 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
             variant="outline"
             size="sm"
             disabled={query.isFetching}
-            onClick={() => {
-              setFailedIds([]);
-              void query.refetch();
-            }}
+            onClick={() => void query.refetch()}
           >
             {t("refreshPhotos")}
           </Button>
@@ -199,8 +214,6 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
                   image={image}
                   alt={t("photoLabel", { title, index: index + 1, count: orderedImages.length })}
                   first={index === 0}
-                  failed={failedIds.includes(image.id)}
-                  onError={() => setFailedIds((ids) => [...ids, image.id])}
                 />
               </li>
             ))}
@@ -211,20 +224,9 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
   );
 }
 
-function ReviewPhoto({
-  image,
-  alt,
-  first,
-  failed,
-  onError,
-}: {
-  image: ReviewPhoto;
-  alt: string;
-  first: boolean;
-  failed: boolean;
-  onError: () => void;
-}) {
+function ReviewPhoto({ image, alt, first }: { image: ReviewPhoto; alt: string; first: boolean }) {
   const t = useTranslations("AdminListings");
+  const [failed, setFailed] = useState(false);
   return (
     <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
       {failed ? (
@@ -240,40 +242,45 @@ function ReviewPhoto({
           loading={first ? "eager" : "lazy"}
           referrerPolicy="no-referrer"
           className="object-contain"
-          onError={onError}
+          onError={() => setFailed(true)}
         />
       )}
     </div>
   );
 }
 
-function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
+function ReviewDecisionPanel({
+  listing,
+  onDecision,
+}: {
+  listing: ReviewData;
+  onDecision: (decision: CompletedDecision) => void;
+}) {
   const t = useTranslations("AdminListings");
   const queryClient = useQueryClient();
-  const router = useRouter();
   const [showRejectForm, setShowRejectForm] = useState(false);
   const rejectForm = useForm<RejectForm>({ defaultValues: { reason: "" } });
   const startMutation = useMutation({
     mutationFn: () => adminListingsApi.startReview(listing.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
-      router.refresh();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin-listings", "review", listing.id] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-listings", "queue"] }),
+      ]);
     },
   });
   const approveMutation = useMutation({
     mutationFn: () => adminListingsApi.approve(listing.id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
-      router.replace("/admin/listings");
-      router.refresh();
+    onSuccess: () => {
+      onDecision("approved");
+      void queryClient.invalidateQueries({ queryKey: ["admin-listings", "queue"] });
     },
   });
   const rejectMutation = useMutation({
     mutationFn: (input: { reason: string }) => adminListingsApi.reject(listing.id, input),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
-      router.replace("/admin/listings");
-      router.refresh();
+    onSuccess: () => {
+      onDecision("rejected");
+      void queryClient.invalidateQueries({ queryKey: ["admin-listings", "queue"] });
     },
   });
 
@@ -281,8 +288,14 @@ function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
   const decisionError = startMutation.error ?? approveMutation.error ?? rejectMutation.error;
   const pending = startMutation.isPending || approveMutation.isPending || rejectMutation.isPending;
 
-  const submitRejection: SubmitHandler<RejectForm> = (values) => {
+  const clearDecisionErrors = () => {
+    startMutation.reset();
+    approveMutation.reset();
     rejectMutation.reset();
+  };
+
+  const submitRejection: SubmitHandler<RejectForm> = (values) => {
+    clearDecisionErrors();
     const parsed = adminListingRejectSchema.safeParse(values);
     if (!parsed.success) {
       rejectForm.setError("reason", { message: t("reasonRequired") });
@@ -325,12 +338,28 @@ function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
           </Alert>
         )}
         {!underReview ? (
-          <Button type="button" className="w-full" disabled={pending} onClick={() => startMutation.mutate()}>
+          <Button
+            type="button"
+            className="w-full"
+            disabled={pending}
+            onClick={() => {
+              clearDecisionErrors();
+              startMutation.mutate();
+            }}
+          >
             {startMutation.isPending ? t("startingReview") : t("startReview")}
           </Button>
         ) : (
           <div className="space-y-3">
-            <Button type="button" className="w-full" disabled={pending} onClick={() => approveMutation.mutate()}>
+            <Button
+              type="button"
+              className="w-full"
+              disabled={pending}
+              onClick={() => {
+                clearDecisionErrors();
+                approveMutation.mutate();
+              }}
+            >
               {approveMutation.isPending ? t("approving") : t("approve")}
             </Button>
             {showRejectForm ? (
@@ -348,7 +377,9 @@ function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
                     disabled={pending}
                     aria-invalid={Boolean(rejectForm.formState.errors.reason)}
                     aria-describedby={rejectForm.formState.errors.reason ? "admin-listing-rejection-error" : undefined}
-                    {...rejectForm.register("reason")}
+                    {...rejectForm.register("reason", {
+                      onChange: () => rejectForm.clearErrors("reason"),
+                    })}
                   />
                 </label>
                 {rejectForm.formState.errors.reason && (
@@ -371,7 +402,10 @@ function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
                 variant="outline"
                 className="w-full"
                 disabled={pending}
-                onClick={() => setShowRejectForm(true)}
+                onClick={() => {
+                  clearDecisionErrors();
+                  setShowRejectForm(true);
+                }}
               >
                 {t("reject")}
               </Button>

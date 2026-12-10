@@ -47,9 +47,11 @@ API documentation.
 Listings reference the configured property-type and locality catalogs and
 store property-specific details separately. Seller drafts are private to their
 owner; deletion is soft deletion. Publication and moderation use explicit
-listing status transitions. Verification and listing-authority review records
-are separate so that identity verification is not conflated with permission
-to advertise a particular property.
+listing status transitions, including `UNDER_REVIEW`. Apply the
+`20261210150000_listing_under_review` migration and regenerate the Prisma
+client before deploying the moderation workflow. Verification and
+listing-authority review records are separate so that identity verification is
+not conflated with permission to advertise a particular property.
 
 Provider services reference their provider account and service category.
 Their service-area locality UUIDs are stored in the `service_area` JSONB value

@@ -29,8 +29,8 @@ freshness. Current API behavior is documented in
 
 ## Lifecycle and moderation
 
-Valid statuses include `DRAFT`, `PENDING_REVIEW`, `PUBLISHED`, `REJECTED`,
-`PAUSED`, `SOLD`, `RENTED`, `LEASED`, `EXPIRED` and `ARCHIVED`.
+Valid statuses include `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
+`REJECTED`, `PAUSED`, `SOLD`, `RENTED`, `LEASED`, `EXPIRED` and `ARCHIVED`.
 
 - Require moderator approval before initial publication.
 - Moderation covers scams/spam, duplicates, misleading prices, location,
@@ -66,6 +66,23 @@ location/category, normalized text, area and image hashes, but does not
 automatically reject or merge listings. Matching thresholds still require
 calibration against reviewed local inventory, and regeneration after material
 edits is not yet implemented.
+
+Visitors and signed-in users can report a possible duplicate from the public
+listing detail page. The optional description may include a link to the other
+listing and is limited to 2,000 characters; the form advises against sharing
+personal information. Reports use a feature-owned server action and the shared
+API client. The API checks listing eligibility, rejects reports by the seller,
+and applies rate limits. The interface confirms submission without claiming
+that a listing has been removed. Runtime and browser validation remain
+outstanding; customer reviews and moderator report queues are separate work.
+
+The admin `/admin/duplicates` workspace provides read-only, grant-scoped
+candidate and appeal queues with filters and advisory signals. It does not
+permit decisions: the current API does not provide both listings' review
+details for published and rejected listings. A scoped comparison API,
+database migration and PostgreSQL/API validation are required before the
+decision workflow can be completed. Browser and responsive validation of the
+queues remain outstanding.
 
 ## Discovery
 
@@ -165,7 +182,11 @@ Purpose, property type, locality and sort use searchable shadcn comboboxes
 instead of native selects. Optional filters retain their "Any" choice;
 clearing sort restores newest-first order. Catalog loading and locality
 availability still disable the corresponding controls, and no-match feedback
-is localized in Punjabi, English and Hindi.
+is localized in Punjabi, English and Hindi. In public discovery, locality
+matching includes the catalog's configured aliases as well as the displayed
+name; selecting an alias still applies the corresponding locality ID. The
+save-search link preserves an explicitly empty city as an all-Punjab search
+rather than reverting to the Pathankot default.
 
 ### Seller listing drafts (WEB-08)
 
@@ -207,10 +228,15 @@ audits reads and decisions, and rechecks publication prerequisites. Seller
 contact details and verification documents are not displayed. All browser
 requests use feature-owned server actions and the server-only API client.
 Signed photo URLs are refreshed while the review is active and are not
-persistently cached.
+persistently cached; failed photos can be retried on a later refresh. Empty
+queue pages retain navigation to earlier pages. Successful approval or rejection
+shows confirmation before returning to the queue; failed decisions leave the
+review and any rejection reason available for retry.
 Punjabi, English and Hindi messages and loading, empty, retry and permission
 states are included. Runtime, responsive and authenticated browser validation
-remain outstanding.
+remain outstanding. The `20261210150000_listing_under_review` database
+migration and regenerated Prisma client are required for moderation queries
+and review transitions.
 
 ### Administrator catalog configuration (WEB-16)
 

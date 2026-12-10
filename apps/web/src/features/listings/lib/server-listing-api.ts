@@ -1,11 +1,14 @@
 import "server-only";
 
 import {
+  duplicateIdSchema,
   enquiryCreateResponseSchema,
   enquiryCreateSchema,
+  listingDuplicateReportCreateSchema,
+  listingDuplicateReportResponseSchema,
+  listingImageListResponseSchema,
   localityListResponseSchema,
   localityQuerySchema,
-  listingImageListResponseSchema,
   profileResponseSchema,
   profileUsernameSchema,
   propertyTypeListResponseSchema,
@@ -61,6 +64,20 @@ export async function createListingEnquiry(slug: string, input: unknown) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(parsedInput),
   });
+}
+
+export async function createListingDuplicateReport(id: string, input: unknown) {
+  const parsedId = duplicateIdSchema.parse({ id }).id;
+  const parsedInput = listingDuplicateReportCreateSchema.parse(input);
+  return apiClient.request(
+    `listings/${encodeURIComponent(parsedId)}/duplicate-reports`,
+    listingDuplicateReportResponseSchema,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsedInput),
+    },
+  );
 }
 
 export async function getPropertyTypes(purpose?: string) {
