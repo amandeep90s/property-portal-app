@@ -20,14 +20,20 @@ approval remains subject to the existing legal/privacy gate. Service categories
 are managed by administrators with global `CONFIGURATION` permission.
 WEB-16 adds a paginated admin catalog workspace at `/admin/configuration` for
 creating and editing service categories, including activation state. Category
-management does not imply that provider onboarding, public discovery or
-enquiries are available in the web app.
+management does not imply that provider onboarding or enquiry submission are
+available in the web app.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email
 notification is delivered through the outbox worker. Customer-facing service
-discovery/enquiry UI, provider-service UI, service photos and review screens
-remain outstanding.
+enquiry UI, provider-service management, service photos and review screens
+remain outstanding. The web app now has a paginated, read-only public service
+list at `/services`, UUID-based detail pages and a protected
+`/provider/service-enquiries` inbox for consented leads. The API remains
+responsible for public eligibility and provider access. Category/locality
+filters, service enquiry submission, provider onboarding and service draft
+management have not yet been implemented in the web app. Authenticated API,
+responsive and browser validation remain outstanding.
 
 ## Reviews (P1; API implemented, UI pending)
 

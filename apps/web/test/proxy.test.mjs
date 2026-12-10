@@ -20,7 +20,7 @@ test("proxy matches protected routes but leaves public and sign-in routes access
   for (const url of [
     "/dashboard", "/account", "/account/settings", "/account/privacy-requests",
     "/saved-listings", "/saved-searches", "/viewing-requests",
-    "/seller/listings/new", "/seller/onboarding", "/admin", "/admin/support",
+    "/seller/listings/new", "/seller/onboarding", "/provider/service-enquiries", "/admin", "/admin/support",
     "/admin/configuration", "/admin/listings/example", "/admin/login-other",
   ]) {
     assert.equal(unstable_doesProxyMatch({ config, url }), true, url);
@@ -34,6 +34,7 @@ test("signed-out requests redirect to the matching sign-in page without retainin
   for (const [path, destination] of [
     ["/account/settings?next=https://example.test", "/login"],
     ["/seller/listings", "/login"],
+    ["/provider/service-enquiries", "/login"],
     ["/admin", "/admin/login"],
     ["/admin/support", "/admin/login"],
   ]) {

@@ -34,6 +34,7 @@ interface ListingsPageContentProps {
 
 function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentProps) {
   const t = useTranslations("Listings");
+  const servicesT = useTranslations("Services");
   const [filters, setFilters] = useState<SearchFilters>(() => ({
     ...urlFilters,
   }));
@@ -164,6 +165,9 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
               <span>{locationLabel}</span>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                {servicesT("browse")}
+              </Link>
               <Link
                 href="/saved-listings"
                 className={buttonVariants({
