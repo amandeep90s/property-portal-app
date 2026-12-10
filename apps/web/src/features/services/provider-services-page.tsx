@@ -8,6 +8,7 @@ import { ApiClientError } from "@repo/api-client";
 import { serviceCreateSchema, type ServiceCreateInput } from "@repo/contracts";
 import { Archive, ArrowRight, BriefcaseBusiness, CalendarDays, MapPin, Plus, Search, Tag } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { FormField } from "@/components/form/form-field";
 import { FormInput } from "@/components/form/form-input";
 import { FormSelect } from "@/components/form/form-select";
@@ -191,12 +192,14 @@ export function ProviderServicesPage() {
 
                 <div className="space-y-4">
                   <p className="text-xs font-semibold tracking-wide text-muted-foreground">{t("providerBasics")}</p>
-                  <FormSelect
+                  <FormCombobox
                     control={form.control}
                     name="categoryId"
                     label={t("categoryFilter")}
                     placeholder={t("selectCategory")}
+                    emptyMessage={t("providerCategoryNoMatches")}
                     requiredIndicator
+                    aria-required
                     disabled={create.isPending || categories.isPending || categories.isError}
                     options={(categories.data ?? []).map((category) => ({
                       value: category.id,

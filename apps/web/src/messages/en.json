@@ -41,6 +41,7 @@
     "providerBasics": "Service details",
     "providerPricing": "Pricing",
     "selectCategory": "Choose a service category",
+    "providerCategoryNoMatches": "No matching service categories.",
     "providerServiceTitle": "Service title",
     "providerTitlePlaceholder": "For example, home inspection",
     "providerServiceDescription": "Description",

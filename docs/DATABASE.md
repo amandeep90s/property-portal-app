@@ -118,9 +118,11 @@ Recreate a disposable development database before applying these migrations;
 rerunning the seed alone does not update an existing schema. Do not apply this
 rewritten history to a database whose existing data must be retained.
 The seed is development data, not a production catalog. It seeds 39 active
-Pathankot localities and creates 24 synthetic, publicly visible listings and
-seller profiles by default. Previous demo-only locality rows are deactivated,
-and demo listings use the seeded Pathankot localities. Set
+Pathankot localities and active home-service categories, and creates 24
+synthetic, publicly visible listings and seller profiles by default. Rerunning
+the seed restores the starter categories' names and active status without
+changing their IDs or removing other categories. Previous demo-only locality
+rows are deactivated, and demo listings use the seeded Pathankot localities. Set
 `DEMO_LISTING_COUNT` to a whole number from 1 to 500 before `pnpm db:seed` to
 choose the number of demo listings; sellers are generated as needed, with up
 to three listings each. Re-running the seed updates its reserved demo records.

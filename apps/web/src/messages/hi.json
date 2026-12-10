@@ -60,6 +60,7 @@
     "providerBasics": "सेवा विवरण",
     "providerPricing": "मूल्य निर्धारण",
     "selectCategory": "सेवा श्रेणी चुनें",
+    "providerCategoryNoMatches": "कोई मेल खाती सेवा श्रेणी नहीं मिली।",
     "providerServiceTitle": "सेवा शीर्षक",
     "providerTitlePlaceholder": "उदाहरण: घर का निरीक्षण",
     "providerServiceDescription": "विवरण",
