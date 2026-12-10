@@ -59,11 +59,14 @@ decisions. PostgreSQL/API, authenticated browser and responsive validation
 remain outstanding.
 
 The listing detail web page lets signed-in customers submit a 1–5 rating and
-optional written review for the listing. The API verifies the recorded enquiry,
+required written review for the listing. The API verifies the recorded enquiry,
 enforces one review per customer and target, and returns a pending-moderation
 status; the interface does not claim pending reviews are public. The API
 currently has no public endpoint to read listing-context reviews, so the web
-page does not display a listing review list or aggregate.
+page does not display a listing review list or aggregate. The rating input uses
+the shared editable star rating control, integrated with React Hook Form and
+the same 1–5 validation contract. The web form requires non-empty written text
+and limits it to 2,000 characters.
 
 ## Monetization (post-pilot)
 

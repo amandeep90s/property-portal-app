@@ -228,7 +228,7 @@
     "rating": "Rating",
     "chooseRating": "Choose a rating",
     "ratingOption": "{rating} out of 5",
-    "review": "Written review (optional)",
+    "review": "Written review",
     "reviewHint": "Do not include private contact or sensitive personal information. Maximum 2,000 characters.",
     "submit": "Submit review",
     "submitting": "Submitting review...",
@@ -243,6 +243,7 @@
     "rateLimited": "Too many review requests were submitted. Please try again later.",
     "validation": {
       "rating": "Choose a rating from 1 to 5.",
+      "reviewRequired": "Enter a written review to continue.",
       "review": "Keep your written review within 2,000 characters."
     }
   },
