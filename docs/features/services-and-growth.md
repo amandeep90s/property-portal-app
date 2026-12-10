@@ -18,6 +18,10 @@ discovery, provider submission and scoped admin moderation. Submission and
 public visibility require a current verified identity; identity verification
 approval remains subject to the existing legal/privacy gate. Service categories
 are managed by administrators with global `CONFIGURATION` permission.
+WEB-16 adds a paginated admin catalog workspace at `/admin/configuration` for
+creating and editing service categories, including activation state. Category
+management does not imply that provider onboarding, public discovery or
+enquiries are available in the web app.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email

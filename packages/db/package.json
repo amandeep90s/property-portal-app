@@ -22,6 +22,7 @@
     "db:migrate": "prisma migrate dev",
     "db:setup": "node scripts/setup-local-db.mjs",
     "db:seed": "prisma db seed",
+    "db:seed:admin": "node ../../apps/api/scripts/seed-admin.mjs",
     "db:reset": "node scripts/reset-local-db.mjs",
     "db:studio": "prisma studio",
     "db:migrate:deploy": "prisma migrate deploy",

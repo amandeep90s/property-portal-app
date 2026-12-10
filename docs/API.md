@@ -471,10 +471,36 @@ grant scoped to the immutable submission location. Self-review is denied.
 Queue reads and successful transitions are audited transactionally. Existing
 records without a location snapshot are accessible only to global reviewers.
 
+#### Local development admin seed
+
+For local development only, the separate `pnpm db:seed:admin` command creates a
+new admin user and its initial access data from the root `.env`. It is limited
+to loopback database URLs and refuses production mode. Set
+`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `ADMIN_SEED_GRANTOR_EMAIL`,
+`ADMIN_SEED_PERMISSION` and `ADMIN_SEED_SCOPE_TYPE`. The grantor must be a
+different existing active, email-verified account. For `CITY` scope, also set
+`ADMIN_SEED_COUNTRY_CODE`, `ADMIN_SEED_STATE_CODE` and `ADMIN_SEED_CITY_NAME`;
+leave them empty for `GLOBAL` scope. Use one of `USER_SUPPORT`,
+`LISTING_MODERATION`, `SELLER_VERIFICATION`, `PRIVACY_REVIEW`, `BILLING`,
+`CONFIGURATION` or `AUDIT_READ`; `USER_SUPPORT` requires `GLOBAL`. The
+permission and scope have no defaults.
+
+Set `ADMIN_MFA_ENCRYPTION_KEY` in the root `.env`; use the identical value in
+the API environment (`apps/.env` or its process environment). Build the API
+before running the seed because the script uses its compiled MFA encryption
+helper. The seed hashes the configured password, generates and encrypts a TOTP
+secret, creates the user, `ADMIN` role, MFA credential, initial scope and audit
+record in one transaction. It refuses to overwrite an existing account. The
+authenticator URI is printed after the transaction succeeds; enroll it in a
+private authenticator app and then clear the terminal. Never persist or share
+the URI. The seed requires an interactive terminal and the default demo seed
+does not create an admin.
+
 #### Offline MFA bootstrap
 
-The first admin and MFA credential must be provisioned by a trusted operator
-offline; there is no password-only enrollment endpoint. Use
+For shared or deployed environments, the first admin and MFA credential must
+be provisioned by a trusted operator offline; there is no password-only
+enrollment endpoint. Use
 `ADMIN_MFA_ENCRYPTION_KEY`, a random 32-byte key encoded as 64 hex characters,
 from a secrets manager. Keep it separate from database backups and consistent
 across API instances. Losing it requires re-enrollment; rotation requires
@@ -886,7 +912,11 @@ remain unimplemented.
 - `GET /listings/:slug` returns one currently published listing, including a
   nullable `seller` reference with only the public profile's `username` and
   `fullName`. A missing profile produces `seller: null`; seller IDs, contacts,
-  storage keys and verification evidence are not included. The list-summary
+  storage keys and verification evidence are not included. The nullable
+  `details` object contains availability date, deposit, maintenance and
+  brokerage information, plus PG price basis, sharing capacity and meal
+  options. It exposes only these approved fields; tenant preferences, RERA
+  registration numbers and other draft details are excluded. The list-summary
   contract is unchanged. This additive detail-contract change requires the
   updated API and shared contracts to be deployed with the web client; no
   database migration is needed.
@@ -898,9 +928,10 @@ customer-facing discovery, alert delivery and viewing-request UI remain
 separate work.
 
 The web app now has public detail and seller-profile routes, with server-side
-metadata and a client gallery. Public detail does not yet expose the
-additional draft-only property-details fields or current verification statuses;
-the web app does not infer them from publication.
+metadata and a client gallery. Listing detail renders supplied availability,
+rental-cost and PG details without exposing tenant preferences or other
+private draft details. Current verification statuses are not exposed and the
+web app does not infer them from publication.
 
 ### Saved listings
 

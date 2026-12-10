@@ -12,6 +12,7 @@
     "db:migrate": "pnpm --filter @repo/db db:migrate",
     "db:setup": "pnpm --filter @repo/db db:setup",
     "db:seed": "pnpm --filter @repo/db db:seed",
+    "db:seed:admin": "pnpm --filter @repo/db db:seed:admin",
     "db:reset": "pnpm --filter @repo/db db:reset",
     "db:studio": "turbo run db:studio"
   },

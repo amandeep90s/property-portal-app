@@ -51,7 +51,9 @@ export function ListingResults({
           <h2 id="listing-results-title" className="text-2xl font-semibold tracking-tight">
             {t("resultsTitle")}
           </h2>
-          <p className="text-sm text-muted-foreground">{t("resultsCount", { count: resultCount })}</p>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {t("resultsCount", { count: resultCount })}
+          </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <ArrowDownUp className="size-4" aria-hidden="true" />

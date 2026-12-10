@@ -1,20 +1,37 @@
 import type { Metadata } from "next";
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "./components/public-page-layout";
 import { loadPublicSellerProfile } from "./lib/public-page-data";
 
 export async function getSellerMetadata(username: string): Promise<Metadata> {
   const [profile, t] = await Promise.all([loadPublicSellerProfile(username), getTranslations("SellerProfile")]);
-  return { title: t("pageTitle", { name: profile.fullName }), description: profile.bio?.slice(0, 160) };
+  const title = t("pageTitle", { name: profile.fullName });
+  const description = profile.bio?.slice(0, 160);
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary", title, description },
+  };
 }
 
 export async function SellerProfilePage({ username }: { username: string }) {
-  const [profile, t] = await Promise.all([loadPublicSellerProfile(username), getTranslations("SellerProfile")]);
+  const [profile, t, listingT] = await Promise.all([
+    loadPublicSellerProfile(username),
+    getTranslations("SellerProfile"),
+    getTranslations("ListingDetail"),
+  ]);
 
   return (
     <PublicPageLayout>
+      <Link href="/" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
+        <ArrowLeft aria-hidden="true" />
+        {listingT("browse")}
+      </Link>
       <header className="space-y-4 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8">
         <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
         <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.fullName}</h1>

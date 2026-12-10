@@ -2,10 +2,11 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "./public-page-layout";
 
 export function PublicPageError({ reset }: { reset: () => void }) {
@@ -22,7 +23,7 @@ export function PublicPageError({ reset }: { reset: () => void }) {
         </AlertTitle>
         <AlertDescription>{t("errorDescription")}</AlertDescription>
       </Alert>
-      <div>
+      <div className="flex flex-wrap gap-3">
         <Button
           type="button"
           disabled={isPending}
@@ -35,6 +36,9 @@ export function PublicPageError({ reset }: { reset: () => void }) {
         >
           {t("retry")}
         </Button>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          {t("browse")}
+        </Link>
       </div>
     </PublicPageLayout>
   );

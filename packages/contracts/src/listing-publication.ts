@@ -308,6 +308,23 @@ export const publicListingResponseSchema = publicListingSummarySchema.extend({
       fullName: z.string(),
     })
     .nullable(),
+  details: z
+    .strictObject({
+      availabilityDate: z.iso.date().nullable(),
+      depositAmountInr: z.string().refine(isWholeInrAmount).nullable(),
+      maintenanceAmountInr: z.string().refine(isWholeInrAmount).nullable(),
+      maintenanceIncluded: z.boolean().nullable(),
+      brokerageAmountInr: z.string().refine(isWholeInrAmount).nullable(),
+      brokerageDisclosure: z.enum(["NONE", "AMOUNT", "NEGOTIABLE", "UNKNOWN"]),
+      pgPriceBasis: z
+        .enum(["PER_BED", "PER_ROOM", "WHOLE_PROPERTY"])
+        .nullable(),
+      pgSharingCapacity: z.number().int().min(1).nullable(),
+      pgMeals: z
+        .enum(["INCLUDED", "OPTIONAL", "NOT_PROVIDED", "UNKNOWN"])
+        .nullable(),
+    })
+    .nullable(),
   furnishing: z
     .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
     .nullable(),

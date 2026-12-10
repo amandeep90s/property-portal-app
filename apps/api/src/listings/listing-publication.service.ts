@@ -186,6 +186,19 @@ export class ListingPublicationService {
       ...toPublicListingSummary(row),
       description: row.description,
       furnishing: row.furnishing,
+      details: row.details
+        ? {
+            availabilityDate: row.details.availabilityDate?.toISOString().slice(0, 10) ?? null,
+            depositAmountInr: row.details.depositAmountInr?.toString() ?? null,
+            maintenanceAmountInr: row.details.maintenanceAmountInr?.toString() ?? null,
+            maintenanceIncluded: row.details.maintenanceIncluded,
+            brokerageAmountInr: row.details.brokerageAmountInr?.toString() ?? null,
+            brokerageDisclosure: row.details.brokerageDisclosure,
+            pgPriceBasis: row.details.pgPriceBasis,
+            pgSharingCapacity: row.details.pgSharingCapacity,
+            pgMeals: row.details.pgMeals,
+          }
+        : null,
       seller: row.seller.profile
         ? { username: row.seller.profile.username, fullName: row.seller.profile.fullName }
         : null,

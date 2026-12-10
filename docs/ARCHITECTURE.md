@@ -281,6 +281,13 @@ changes; those actions remain gated by approved privacy and retention policy.
 The Web account area links to a privacy-request page for submitting a request
 type and viewing the authenticated user's paginated statuses. Its server
 actions use the shared API client and validate inputs against the contracts.
+The admin web workspace adds a global-`USER_SUPPORT`-gated, paginated privacy
+queue with status filters and reason-required status updates. It displays
+account identifiers and timestamps only and does not execute the requested
+data operation. The admin dashboard renders only non-null API metrics granted
+to the current administrator. Account status is read-only in the UI; adding
+suspension or reactivation controls depends on the session-version migration
+and deployment of updated authentication code to every API instance.
 
 ## Admin dashboard metrics
 
@@ -290,6 +297,14 @@ for `LISTING_MODERATION`, alongside existing verification and listing counts.
 Reads are audited. These use existing `User`, `Listing` and `Enquiry` records;
 no table or relationship is added. Counts do not establish valid, unique
 enquiries or active inventory. See [Dashboard and user support](./API.md#dashboard-and-user-support).
+
+The admin web workspace provides `/admin/listings` to moderators with an
+active `LISTING_MODERATION` grant. It uses server actions and the server-only
+API client for the paginated queue, scoped detail and signed-photo reads, and
+start-review, approve and reasoned-reject actions. The API remains authoritative
+for resource scope and publication prerequisites; the UI does not expose seller
+contact details or verification documents. Punjabi, English and Hindi messages
+are provided. Runtime and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 

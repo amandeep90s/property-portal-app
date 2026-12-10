@@ -17,7 +17,13 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { defaultFilters, purposes, sortOptions, type SearchFilters } from "../lib/search-state";
+import {
+  defaultFilters,
+  purposes,
+  sortOptions,
+  type SearchFilters,
+  type SearchFilterErrors,
+} from "../lib/search-state";
 
 type FilterOption = {
   value: string;
@@ -63,8 +69,48 @@ function FilterCombobox({ label, options, value, onValueChange, disabled = false
   );
 }
 
+type NumericFilterInputProps = {
+  label: string;
+  value: string;
+  min: string;
+  step: string;
+  inputMode: "numeric" | "decimal";
+  error?: string;
+  max?: string;
+  onChange: (value: string) => void;
+};
+
+function NumericFilterInput({ label, value, min, step, inputMode, error, max, onChange }: NumericFilterInputProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        inputMode={inputMode}
+        value={value}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      />
+      {error && (
+        <p id={errorId} role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type ListingSearchFormProps = {
   filters: SearchFilters;
+  filterErrors: SearchFilterErrors;
   onChange: (key: keyof SearchFilters, value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onClear: () => void;
@@ -75,10 +121,12 @@ type ListingSearchFormProps = {
   localitiesLoading: boolean;
   filterOptionsError: boolean;
   validationError: boolean;
+  isSearching: boolean;
 };
 
 export function ListingSearchForm({
   filters,
+  filterErrors,
   onChange,
   onSubmit,
   onClear,
@@ -89,6 +137,7 @@ export function ListingSearchForm({
   localitiesLoading,
   filterOptionsError,
   validationError,
+  isSearching,
 }: ListingSearchFormProps) {
   const t = useTranslations("Listings");
   const hasCity = filters.cityName.trim().length > 0;
@@ -104,7 +153,7 @@ export function ListingSearchForm({
         </CardTitle>
       </CardHeader>
       <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
-        <form onSubmit={onSubmit} className="space-y-6">
+        <form noValidate onSubmit={onSubmit} aria-busy={isSearching} className="space-y-6">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             <FilterCombobox
               label={t("purposeLabel")}
@@ -127,16 +176,29 @@ export function ListingSearchForm({
               ]}
             />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("cityLabel")}
-              <Input
-                maxLength={120}
-                value={filters.cityName}
-                onChange={(event) => onChange("cityName", event.currentTarget.value)}
-                autoComplete="address-level2"
-                placeholder={t("allPunjab")}
-              />
-            </label>
+            <div className="grid gap-2">
+              <Label htmlFor="listing-city">{t("cityLabel")}</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="listing-city"
+                  maxLength={120}
+                  value={filters.cityName}
+                  onChange={(event) => onChange("cityName", event.currentTarget.value)}
+                  autoComplete="address-level2"
+                  placeholder={t("allPunjab")}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={!hasCity || isSearching}
+                  onClick={() => onChange("cityName", "")}
+                >
+                  {t("allPunjab")}
+                </Button>
+              </div>
+            </div>
 
             <FilterCombobox
               label={t("localityLabel")}
@@ -149,66 +211,56 @@ export function ListingSearchForm({
               ]}
             />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("minPriceLabel")}
-              <Input
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={filters.minPrice}
-                onChange={(event) => onChange("minPrice", event.currentTarget.value)}
-              />
-            </label>
+            <NumericFilterInput
+              label={t("minPriceLabel")}
+              value={filters.minPrice}
+              min="0"
+              step="1"
+              inputMode="numeric"
+              error={filterErrors.minPrice ? t(filterErrors.minPrice) : undefined}
+              onChange={(value) => onChange("minPrice", value)}
+            />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("maxPriceLabel")}
-              <Input
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={filters.maxPrice}
-                onChange={(event) => onChange("maxPrice", event.currentTarget.value)}
-              />
-            </label>
+            <NumericFilterInput
+              label={t("maxPriceLabel")}
+              value={filters.maxPrice}
+              min="0"
+              step="1"
+              inputMode="numeric"
+              error={filterErrors.maxPrice ? t(filterErrors.maxPrice) : undefined}
+              onChange={(value) => onChange("maxPrice", value)}
+            />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("minAreaLabel")}
-              <Input
-                type="number"
-                min="0.01"
-                step="0.01"
-                inputMode="decimal"
-                value={filters.minAreaSqm}
-                onChange={(event) => onChange("minAreaSqm", event.currentTarget.value)}
-              />
-            </label>
+            <NumericFilterInput
+              label={t("minAreaLabel")}
+              value={filters.minAreaSqm}
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              error={filterErrors.minAreaSqm ? t(filterErrors.minAreaSqm) : undefined}
+              onChange={(value) => onChange("minAreaSqm", value)}
+            />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("maxAreaLabel")}
-              <Input
-                type="number"
-                min="0.01"
-                step="0.01"
-                inputMode="decimal"
-                value={filters.maxAreaSqm}
-                onChange={(event) => onChange("maxAreaSqm", event.currentTarget.value)}
-              />
-            </label>
+            <NumericFilterInput
+              label={t("maxAreaLabel")}
+              value={filters.maxAreaSqm}
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              error={filterErrors.maxAreaSqm ? t(filterErrors.maxAreaSqm) : undefined}
+              onChange={(value) => onChange("maxAreaSqm", value)}
+            />
 
-            <label className="grid gap-2 text-sm font-medium">
-              {t("bedroomsLabel")}
-              <Input
-                type="number"
-                min="0"
-                max="50"
-                step="1"
-                inputMode="numeric"
-                value={filters.bedrooms}
-                onChange={(event) => onChange("bedrooms", event.currentTarget.value)}
-              />
-            </label>
+            <NumericFilterInput
+              label={t("bedroomsLabel")}
+              value={filters.bedrooms}
+              min="0"
+              max="50"
+              step="1"
+              inputMode="numeric"
+              error={filterErrors.bedrooms ? t(filterErrors.bedrooms) : undefined}
+              onChange={(value) => onChange("bedrooms", value)}
+            />
 
             <FilterCombobox
               label={t("sortLabel")}
@@ -241,9 +293,9 @@ export function ListingSearchForm({
             <Button type="button" variant="outline" onClick={onClear}>
               {t("clear")}
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={isSearching}>
               <Search aria-hidden="true" />
-              {t("search")}
+              {isSearching ? t("loading") : t("search")}
             </Button>
           </div>
         </form>

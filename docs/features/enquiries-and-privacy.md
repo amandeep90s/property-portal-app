@@ -48,6 +48,15 @@ records request types and workflow status only; it does not execute data
 access, correction, deletion or consent changes. Those operations remain
 blocked on approved privacy, retention and legal policies.
 
+The admin web workspace provides a paginated, global-`USER_SUPPORT`-gated
+queue with status filters and reason-required, audited status updates. It also
+shows account identifiers and request timestamps only; it does not execute the
+requested data operation. User account status changes remain unavailable in
+the UI; adding suspension or reactivation controls depends on the
+session-version migration and updated authentication code being deployed to
+every API instance. Runtime and authenticated browser validation remain
+outstanding.
+
 The account page links to `/account/privacy-requests`, where signed-in users
 can submit a request type and review their own paginated request statuses and
 timestamps. The web form collects no additional personal details and explains
@@ -73,7 +82,8 @@ optional email/message, affirmative contact consent and separate marketing
 choice before calling a feature-owned Next.js server action. Seller phone and
 WhatsApp details render only after the API confirms and persists the enquiry.
 Localized loading, validation, rate-limit, unavailable and request-error states
-are included. Runtime and browser verification remain outstanding.
+are included. Field-level validation errors clear when the corresponding input
+changes. Runtime and browser verification remain outstanding.
 The unavailable state covers both an ineligible listing and unavailable seller
 contact details. Local demo-seeded sellers have no phone or phone verification,
 so their listings support discovery previews but cannot complete contact reveal.

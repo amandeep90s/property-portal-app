@@ -100,10 +100,16 @@ pnpm db:setup       # apply checked-in migrations and seed local data
 pnpm db:generate    # regenerate Prisma client
 pnpm db:migrate     # create/apply a development migration
 pnpm db:seed        # rerun the development seed
+pnpm db:seed:admin  # optional local-only admin account bootstrap
 pnpm db:studio      # open Prisma Studio
 ```
 
 `pnpm db:setup` and `pnpm db:seed` are restricted to loopback database URLs.
+`pnpm db:seed:admin` is also restricted to a loopback database and refuses
+production mode. It is separate from the repeatable demo seed, requires the
+admin seed variables in the root `.env`, and refuses to overwrite an existing
+admin email. See [Local development admin seed](./API.md#local-development-admin-seed)
+for the required values, MFA setup and API build prerequisite.
 The seed is development data, not a production catalog. It seeds 39 active
 Pathankot localities and creates 24 synthetic, publicly visible listings and
 seller profiles by default. Previous demo-only locality rows are deactivated,
@@ -156,8 +162,10 @@ never call or message them. They have no seeded listings. The public demo
 listing sellers remain separate, cannot sign in and have no verified phones,
 so contact reveal for those listings remains unavailable. Identity or dealer
 business verification does not grant listing authority: new listings still
-need separate authority approval, photos and moderation. There is no seeded
-admin login; admin access requires the separate MFA bootstrap described in the
+need separate authority approval, photos and moderation. The default demo
+seed does not create an admin login. A separate local-only admin seed is
+available when explicitly configured; production admin access uses the
+trusted-operator bootstrap described in the
 [API documentation](./API.md#admin-authentication-and-permissions).
 
 For integration validation, apply the migrations to a **disposable** loopback

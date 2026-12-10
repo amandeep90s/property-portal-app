@@ -1,0 +1,417 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AdminListingReviewResponse, ListingImageListResponse } from "@repo/contracts";
+import { adminListingRejectSchema } from "@repo/contracts";
+import { ApiClientError } from "@repo/api-client";
+import { ArrowLeftIcon, ImageOffIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useForm } from "react-hook-form";
+import type { SubmitHandler } from "react-hook-form";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { formatInrAmount } from "@/lib/format-inr";
+import { adminListingsApi } from "../lib/admin-listings-api";
+
+type ReviewData = AdminListingReviewResponse;
+type ReviewPhoto = ListingImageListResponse["items"][number];
+type RejectForm = { reason: string };
+
+export function AdminListingReview({ id }: { id: string }) {
+  const t = useTranslations("AdminListings");
+  const query = useQuery({
+    queryKey: ["admin-listings", "review", id],
+    queryFn: () => adminListingsApi.getReview(id),
+    gcTime: 0,
+    retry: false,
+  });
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/admin/listings"
+        className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-foreground underline underline-offset-4"
+      >
+        <ArrowLeftIcon aria-hidden="true" className="size-4" />
+        {t("backToQueue")}
+      </Link>
+      {query.isPending ? (
+        <div role="status" aria-label={t("loadingReview")} className="space-y-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      ) : query.isError ? (
+        <LoadError message={t(reviewErrorTranslationKey(query.error))} onRetry={() => void query.refetch()} />
+      ) : (
+        <ReviewContent key={`${query.data.id}-${query.data.status}`} listing={query.data} />
+      )}
+    </div>
+  );
+}
+
+function ReviewContent({ listing }: { listing: ReviewData }) {
+  const t = useTranslations("AdminListings");
+  const locale = useLocale();
+  const images = useQuery({
+    queryKey: ["admin-listings", "images", listing.id],
+    queryFn: () => adminListingsApi.getImages(listing.id),
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: 40_000,
+    refetchOnWindowFocus: "always",
+    retry: false,
+  });
+
+  return (
+    <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-6">
+        <Card className="shadow-none">
+          <CardHeader>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-2">
+                <Badge variant={listing.status === "PENDING_REVIEW" ? "secondary" : "outline"}>
+                  {t(`statuses.${listing.status}`)}
+                </Badge>
+                <CardTitle className="text-xl sm:text-2xl">{listing.title}</CardTitle>
+                <CardDescription>
+                  {[listing.locality, listing.cityName, listing.stateCode, listing.countryCode]
+                    .filter(Boolean)
+                    .join(", ")}
+                </CardDescription>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {t("submittedAt", { date: new Date(listing.submittedAt).toLocaleString(locale) })}
+              </p>
+            </div>
+          </CardHeader>
+          <CardContent className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <Detail label={t("propertyType")} value={listing.propertyType} />
+            <Detail label={t("purpose")} value={t(`purposes.${listing.purpose}`)} />
+            <Detail
+              label={t("price")}
+              value={
+                listing.price === null
+                  ? t("priceOnRequest")
+                  : `${formatInrAmount(listing.price, locale)} · ${t(`priceTypes.${listing.priceType}`)}`
+              }
+            />
+            <Detail label={t("negotiable")} value={listing.negotiable ? t("yes") : t("no")} />
+            <Detail
+              label={t("area")}
+              value={
+                listing.areaValue === null
+                  ? t("notProvided")
+                  : `${listing.areaValue} ${listing.areaUnit ? t(`areaUnits.${listing.areaUnit}`) : ""} · ${t(`areaBases.${listing.areaBasis}`)}`
+              }
+            />
+            <Detail
+              label={t("bedrooms")}
+              value={listing.bedrooms === null ? t("notProvided") : String(listing.bedrooms)}
+            />
+            <Detail
+              label={t("bathrooms")}
+              value={listing.bathrooms === null ? t("notProvided") : String(listing.bathrooms)}
+            />
+            <Detail
+              label={t("furnishing")}
+              value={listing.furnishing ? t(`furnishings.${listing.furnishing}`) : t("notProvided")}
+            />
+            <Detail label={t("address")} value={listing.address ?? t("notProvided")} />
+            <Detail label={t("photoCount")} value={String(listing.photoCount)} />
+            <div className="space-y-1 sm:col-span-2">
+              <p className="text-xs font-medium text-muted-foreground">{t("descriptionLabel")}</p>
+              <p className="break-words whitespace-pre-wrap text-sm leading-6">{listing.description}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <ListingReviewGallery title={listing.title} query={images} />
+      </div>
+      <ReviewDecisionPanel listing={listing} />
+    </div>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="break-words text-sm">{value}</p>
+    </div>
+  );
+}
+
+function ListingReviewGallery({ title, query }: { title: string; query: UseQueryResult<ListingImageListResponse> }) {
+  const t = useTranslations("AdminListings");
+  const [failedIds, setFailedIds] = useState<string[]>([]);
+  const orderedImages = [...(query.data?.items ?? [])].sort(
+    (left, right) => Number(right.isCover) - Number(left.isCover) || left.sortOrder - right.sortOrder,
+  );
+
+  return (
+    <Card className="shadow-none">
+      <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <CardTitle>{t("photosTitle")}</CardTitle>
+          <CardDescription>{t("galleryPrivacyNote")}</CardDescription>
+        </div>
+        {!query.isPending && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={query.isFetching}
+            onClick={() => {
+              setFailedIds([]);
+              void query.refetch();
+            }}
+          >
+            {t("refreshPhotos")}
+          </Button>
+        )}
+      </CardHeader>
+      <CardContent>
+        {query.isPending ? (
+          <div role="status" aria-label={t("loadingPhotos")}>
+            <Skeleton className="aspect-4/3 w-full" />
+          </div>
+        ) : query.isError ? (
+          <LoadError message={t("photosFailed")} onRetry={() => void query.refetch()} />
+        ) : orderedImages.length === 0 ? (
+          <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border p-5 text-center">
+            <ImageOffIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">{t("noPhotos")}</p>
+          </div>
+        ) : (
+          <ul className="grid min-w-0 gap-3 sm:grid-cols-2">
+            {orderedImages.map((image, index) => (
+              <li key={`${image.id}-${query.dataUpdatedAt}`} className="min-w-0">
+                <ReviewPhoto
+                  image={image}
+                  alt={t("photoLabel", { title, index: index + 1, count: orderedImages.length })}
+                  first={index === 0}
+                  failed={failedIds.includes(image.id)}
+                  onError={() => setFailedIds((ids) => [...ids, image.id])}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function ReviewPhoto({
+  image,
+  alt,
+  first,
+  failed,
+  onError,
+}: {
+  image: ReviewPhoto;
+  alt: string;
+  first: boolean;
+  failed: boolean;
+  onError: () => void;
+}) {
+  const t = useTranslations("AdminListings");
+  return (
+    <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+      {failed ? (
+        <p role="status" className="px-4 text-center text-sm text-muted-foreground">
+          {t("photoFailed")}
+        </p>
+      ) : (
+        <Image
+          src={image.url}
+          alt={alt}
+          fill
+          unoptimized
+          loading={first ? "eager" : "lazy"}
+          referrerPolicy="no-referrer"
+          className="object-contain"
+          onError={onError}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReviewDecisionPanel({ listing }: { listing: ReviewData }) {
+  const t = useTranslations("AdminListings");
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [showRejectForm, setShowRejectForm] = useState(false);
+  const rejectForm = useForm<RejectForm>({ defaultValues: { reason: "" } });
+  const startMutation = useMutation({
+    mutationFn: () => adminListingsApi.startReview(listing.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
+      router.refresh();
+    },
+  });
+  const approveMutation = useMutation({
+    mutationFn: () => adminListingsApi.approve(listing.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
+      router.replace("/admin/listings");
+      router.refresh();
+    },
+  });
+  const rejectMutation = useMutation({
+    mutationFn: (input: { reason: string }) => adminListingsApi.reject(listing.id, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-listings"] });
+      router.replace("/admin/listings");
+      router.refresh();
+    },
+  });
+
+  const underReview = listing.status === "UNDER_REVIEW";
+  const decisionError = startMutation.error ?? approveMutation.error ?? rejectMutation.error;
+  const pending = startMutation.isPending || approveMutation.isPending || rejectMutation.isPending;
+
+  const submitRejection: SubmitHandler<RejectForm> = (values) => {
+    rejectMutation.reset();
+    const parsed = adminListingRejectSchema.safeParse(values);
+    if (!parsed.success) {
+      rejectForm.setError("reason", { message: t("reasonRequired") });
+      return;
+    }
+    rejectForm.clearErrors();
+    rejectMutation.mutate(parsed.data);
+  };
+
+  return (
+    <Card className="h-fit shadow-none">
+      <CardHeader>
+        <CardTitle>{t("decisionTitle")}</CardTitle>
+        <CardDescription>{t("decisionDescription")}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <ul className="space-y-2 rounded-lg border border-border p-3 text-sm">
+          <CheckRow
+            label={t("identityCheck")}
+            value={listing.identityVerified ? t("verified") : t("notVerified")}
+            passed={listing.identityVerified}
+          />
+          <CheckRow
+            label={t("authorityCheck")}
+            value={listing.authorityStatus ? t(`authorityStatuses.${listing.authorityStatus}`) : t("notProvided")}
+            passed={listing.authorityStatus === "APPROVED"}
+          />
+          <CheckRow label={t("photoCount")} value={String(listing.photoCount)} passed={listing.photoCount > 0} />
+        </ul>
+        <Alert>
+          <AlertDescription>{t("approvalNote")}</AlertDescription>
+        </Alert>
+        {decisionError && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>
+              {decisionError instanceof ApiClientError && (decisionError.status === 401 || decisionError.status === 403)
+                ? t("permissionRequired")
+                : t("decisionFailed")}
+            </AlertDescription>
+          </Alert>
+        )}
+        {!underReview ? (
+          <Button type="button" className="w-full" disabled={pending} onClick={() => startMutation.mutate()}>
+            {startMutation.isPending ? t("startingReview") : t("startReview")}
+          </Button>
+        ) : (
+          <div className="space-y-3">
+            <Button type="button" className="w-full" disabled={pending} onClick={() => approveMutation.mutate()}>
+              {approveMutation.isPending ? t("approving") : t("approve")}
+            </Button>
+            {showRejectForm ? (
+              <form
+                noValidate
+                onSubmit={rejectForm.handleSubmit(submitRejection)}
+                className="space-y-3 border-t border-border pt-3"
+              >
+                <label htmlFor="admin-listing-rejection-reason" className="grid gap-1 text-sm font-medium">
+                  <span>{t("rejectionReason")}</span>
+                  <Textarea
+                    id="admin-listing-rejection-reason"
+                    rows={4}
+                    maxLength={500}
+                    disabled={pending}
+                    aria-invalid={Boolean(rejectForm.formState.errors.reason)}
+                    aria-describedby={rejectForm.formState.errors.reason ? "admin-listing-rejection-error" : undefined}
+                    {...rejectForm.register("reason")}
+                  />
+                </label>
+                {rejectForm.formState.errors.reason && (
+                  <p id="admin-listing-rejection-error" className="text-sm text-destructive" role="alert">
+                    {rejectForm.formState.errors.reason.message}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" variant="destructive" disabled={pending}>
+                    {rejectMutation.isPending ? t("rejecting") : t("confirmReject")}
+                  </Button>
+                  <Button type="button" variant="outline" disabled={pending} onClick={() => setShowRejectForm(false)}>
+                    {t("cancelReject")}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={pending}
+                onClick={() => setShowRejectForm(true)}
+              >
+                {t("reject")}
+              </Button>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function CheckRow({ label, value, passed }: { label: string; value: string; passed: boolean }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2">
+      <span className="text-muted-foreground">{label}</span>
+      <Badge variant={passed ? "outline" : "secondary"}>{value}</Badge>
+    </li>
+  );
+}
+
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const t = useTranslations("AdminListings");
+  return (
+    <Alert variant="destructive" role="alert">
+      <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+        <span>{message}</span>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          {t("retry")}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+function reviewErrorTranslationKey(error: unknown): "permissionRequired" | "reviewNotFound" | "reviewLoadFailed" {
+  if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
+    return "permissionRequired";
+  }
+  if (error instanceof ApiClientError && error.status === 404) {
+    return "reviewNotFound";
+  }
+  return "reviewLoadFailed";
+}
