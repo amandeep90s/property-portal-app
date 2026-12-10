@@ -322,7 +322,9 @@ API client for the paginated queue, scoped detail and signed-photo reads, and
 start-review, approve and reasoned-reject actions. The API remains authoritative
 for resource scope and publication prerequisites; the UI does not expose seller
 contact details or verification documents. Punjabi, English and Hindi messages
-are provided. Runtime and authenticated browser validation remain outstanding.
+are provided. The review shows explicit decision confirmation, refreshed
+signed photos can recover from display failures, and empty queue pages remain
+navigable. Runtime and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 
@@ -341,6 +343,12 @@ after a matching recorded enquiry.
 Database uniqueness enforces one review per customer and target. Submissions
 start pending, while public profile review reads include only approved records
 and calculate their aggregate count and average from that approved set.
+The public listing detail page submits duplicate reports through a validated
+feature-owned server action and server-only API client. The optional description
+is retained on request errors and the interface does not claim that reporting
+automatically removes a listing. Customer review screens and the web report
+moderation queue remain unimplemented; browser and runtime validation remain
+outstanding.
 
 ## Duplicate review and appeals
 
@@ -362,6 +370,12 @@ area and listing-image perceptual hashes. The score and matched signals only
 prioritize moderator review; they never make a listing decision. Material-edit
 regeneration and threshold calibration against reviewed local inventory remain
 outstanding. Customer duplicate reporting is implemented separately.
+The web `/admin/duplicates` workspace displays read-only candidate and appeal
+queues through server actions using these shared contracts. It does not expose
+decision actions: the current listing-review endpoint only returns listings
+in pending or under-review states, so moderators cannot reliably inspect both
+published and rejected members of a pair. A scoped comparison API and database
+migration/API validation remain prerequisites for the complete workflow.
 
 ## Development topology
 

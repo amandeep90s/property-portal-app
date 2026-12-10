@@ -42,6 +42,11 @@ Current API implementation and known gaps are in the
 - Treat consent copy, retention policy, deletion workflow and grievance
   information as release gates for real personal-data processing.
 
+Public listing details provide a duplicate-report form for visitors and signed-in
+users, with an optional description and guidance not to include personal
+information. Reports enter the existing moderation queue; submission does not
+automatically alter the listing. Runtime and browser validation remain outstanding.
+
 The API now supports authenticated privacy-request submission and personal
 request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It
 records request types and workflow status only; it does not execute data

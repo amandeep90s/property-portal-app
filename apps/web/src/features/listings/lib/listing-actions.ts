@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  duplicateIdSchema,
+  listingDuplicateReportCreateSchema,
   localityQuerySchema,
   propertyTypeQuerySchema,
   publicListingQuerySchema,
@@ -8,6 +10,7 @@ import {
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
 import {
+  createListingDuplicateReport,
   createListingEnquiry,
   getLocalities,
   getPropertyTypes,
@@ -49,4 +52,10 @@ export async function getLocalitiesAction(input: unknown) {
 
 export async function createListingEnquiryAction(slug: unknown, input: unknown) {
   return runApiAction(() => createListingEnquiry(publicListingSlugSchema.parse(slug), input));
+}
+
+export async function createListingDuplicateReportAction(id: unknown, input: unknown) {
+  return runApiAction(() =>
+    createListingDuplicateReport(duplicateIdSchema.parse({ id }).id, listingDuplicateReportCreateSchema.parse(input)),
+  );
 }

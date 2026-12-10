@@ -43,7 +43,15 @@ remain outstanding.
 The API now implements authenticated submission for all three contexts and
 public, paginated profile reads. Submission requires a matching recorded
 enquiry and starts in moderation; public reads and rating aggregates include
-approved reviews only. Customer-facing review screens remain outstanding.
+approved reviews only. Public profile-review lists and provider/service review
+workflows remain outstanding in the web UI.
+
+The listing detail web page lets signed-in customers submit a 1–5 rating and
+optional written review for the listing. The API verifies the recorded enquiry,
+enforces one review per customer and target, and returns a pending-moderation
+status; the interface does not claim pending reviews are public. The API
+currently has no public endpoint to read listing-context reviews, so the web
+page does not display a listing review list or aggregate.
 
 ## Monetization (post-pilot)
 

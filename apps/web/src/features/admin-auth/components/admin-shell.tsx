@@ -7,7 +7,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
-import { ClipboardCheckIcon, LayoutDashboardIcon, Settings2Icon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import {
+  ClipboardCheckIcon,
+  CopyCheckIcon,
+  LayoutDashboardIcon,
+  Settings2Icon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from "lucide-react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { AdminUserMenu } from "@/features/admin-auth/components/admin-user-menu";
@@ -152,6 +159,17 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <ClipboardCheckIcon aria-hidden="true" />
                     <span>{t("listingModeration")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canModerateListings && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/duplicates")}
+                    render={<Link href="/admin/duplicates" />}
+                  >
+                    <CopyCheckIcon aria-hidden="true" />
+                    <span>{t("duplicateReview")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

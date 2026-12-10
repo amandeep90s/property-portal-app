@@ -1,4 +1,5 @@
 import {
+  createListingDuplicateReportAction,
   createListingEnquiryAction,
   getLocalitiesAction,
   getPropertyTypesAction,
@@ -6,7 +7,7 @@ import {
   searchPublicListingsAction,
 } from "@/features/listings/lib/listing-actions";
 import { unwrapApiAction } from "@/lib/api-action-result";
-import type { PublicListingQuery } from "@repo/contracts";
+import type { ListingDuplicateReportCreate, PublicListingQuery } from "@repo/contracts";
 
 export async function searchPublicListings(query: PublicListingQuery) {
   return unwrapApiAction(await searchPublicListingsAction(query));
@@ -26,4 +27,8 @@ export async function getLocalities(cityName: string) {
 
 export async function createListingEnquiry(slug: string, input: unknown) {
   return unwrapApiAction(await createListingEnquiryAction(slug, input));
+}
+
+export async function createListingDuplicateReport(id: string, input: ListingDuplicateReportCreate) {
+  return unwrapApiAction(await createListingDuplicateReportAction(id, input));
 }

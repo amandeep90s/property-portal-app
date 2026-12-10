@@ -57,17 +57,19 @@ export function AdminListingsWorkspace() {
           <LoadError message={t(errorTranslationKey(query.error))} onRetry={() => void query.refetch()} />
         )}
         {query.data && query.data.items.length === 0 && (
-          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("queueEmpty")}</p>
+          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+            {t(page === 1 ? "queueEmpty" : "queuePageEmpty")}
+          </p>
         )}
         {query.data && query.data.items.length > 0 && (
-          <>
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {query.data.items.map((item) => (
-                <ListingQueueRow key={item.id} item={item} />
-              ))}
-            </ul>
-            <Pagination page={page} hasMore={query.data.hasMore} isPending={query.isFetching} onPageChange={setPage} />
-          </>
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {query.data.items.map((item) => (
+              <ListingQueueRow key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+        {query.data && (
+          <Pagination page={page} hasMore={query.data.hasMore} isPending={query.isFetching} onPageChange={setPage} />
         )}
       </CardContent>
     </Card>

@@ -67,6 +67,23 @@ automatically reject or merge listings. Matching thresholds still require
 calibration against reviewed local inventory, and regeneration after material
 edits is not yet implemented.
 
+Visitors and signed-in users can report a possible duplicate from the public
+listing detail page. The optional description may include a link to the other
+listing and is limited to 2,000 characters; the form advises against sharing
+personal information. Reports use a feature-owned server action and the shared
+API client. The API checks listing eligibility, rejects reports by the seller,
+and applies rate limits. The interface confirms submission without claiming
+that a listing has been removed. Runtime and browser validation remain
+outstanding; customer reviews and moderator report queues are separate work.
+
+The admin `/admin/duplicates` workspace provides read-only, grant-scoped
+candidate and appeal queues with filters and advisory signals. It does not
+permit decisions: the current API does not provide both listings' review
+details for published and rejected listings. A scoped comparison API,
+database migration and PostgreSQL/API validation are required before the
+decision workflow can be completed. Browser and responsive validation of the
+queues remain outstanding.
+
 ## Discovery
 
 P0 search covers purpose, type, city/locality, price, area and relevant
@@ -207,7 +224,10 @@ audits reads and decisions, and rechecks publication prerequisites. Seller
 contact details and verification documents are not displayed. All browser
 requests use feature-owned server actions and the server-only API client.
 Signed photo URLs are refreshed while the review is active and are not
-persistently cached.
+persistently cached; failed photos can be retried on a later refresh. Empty
+queue pages retain navigation to earlier pages. Successful approval or rejection
+shows confirmation before returning to the queue; failed decisions leave the
+review and any rejection reason available for retry.
 Punjabi, English and Hindi messages and loading, empty, retry and permission
 states are included. Runtime, responsive and authenticated browser validation
 remain outstanding.

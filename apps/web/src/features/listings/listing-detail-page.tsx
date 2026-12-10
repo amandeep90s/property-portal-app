@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { PublicPageLayout } from "./components/public-page-layout";
 import { ListingGallery } from "./components/listing-gallery";
 import { ListingEnquiryDialog } from "./components/listing-enquiry-dialog";
+import { ListingDuplicateReportDialog } from "./components/listing-duplicate-report-dialog";
+import { ListingReviewForm } from "@/features/reviews/components/listing-review-form";
 import { CreateViewingRequestControl } from "@/features/viewing-requests";
 import { formatListingPrice } from "./lib/format-price";
 import { loadPublicListing } from "./lib/public-page-data";
@@ -185,6 +187,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               {listing.description || t("notProvided")}
             </p>
           </section>
+          <ListingReviewForm listingId={listing.id} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
           <Card className="overflow-hidden rounded-xl border-border shadow-xs">
@@ -228,6 +231,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               <p className="text-sm leading-6 text-muted-foreground">{t("trustNotice")}</p>
             </CardContent>
           </Card>
+          <ListingDuplicateReportDialog key={listing.id} listingId={listing.id} />
         </aside>
       </div>
     </PublicPageLayout>
