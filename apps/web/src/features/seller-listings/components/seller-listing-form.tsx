@@ -476,7 +476,13 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
           </form>
         </CardContent>
       </Card>
-      {draft && <SellerDraftPhotos draftId={draft.id} title={draft.title} />}
+      {draft ? (
+        <SellerDraftPhotos draftId={draft.id} title={draft.title} />
+      ) : (
+        <Alert>
+          <AlertDescription>{t("saveDraftForPhotos")}</AlertDescription>
+        </Alert>
+      )}
       <Alert>
         <AlertDescription>{t("authorityEvidenceUnavailable")}</AlertDescription>
       </Alert>

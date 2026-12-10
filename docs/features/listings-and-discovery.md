@@ -88,10 +88,13 @@ Browser and responsive validation of the queues also remain outstanding.
 ## Discovery
 
 P0 search covers purpose, type, city/locality, price, area and relevant
-property-specific fields; sorting includes newest and price order. Invalid
-price, area and bedroom filters show localized, field-level feedback. Distinct
-trust filters must not conflate identity, dealer business and listing
+property-specific fields; sorting includes newest and price order. Price sorts
+keep listings without an asking price after listings with a numeric price.
+Invalid price, area and bedroom filters show localized, field-level feedback.
+Distinct trust filters must not conflate identity, dealer business and listing
 authority. Support common locality spellings and transliterations.
+Field-level validation also applies to invalid numeric values loaded from a
+shared search URL; invalid criteria must not trigger a results request.
 
 P1: saved listings, saved searches/alerts, and seller-confirmed viewing
 requests. Viewing requests are not reservations and must not accept deposits.
@@ -137,7 +140,9 @@ Darkmatter theme and semantic tokens. Listing results do not invent property
 photography or other data that the public listing summary does not provide.
 View-listing actions use the primary button style in public and saved results.
 Listing detail uses emphasized secondary actions for the seller profile and
-the customer's viewing requests.
+the customer's viewing requests. The asking price, consented enquiry and
+viewing-request actions appear ahead of the gallery and detailed information,
+including on mobile; the viewing action uses a secondary outline style.
 
 ### Public listing and seller pages
 
@@ -211,8 +216,10 @@ pages. Listing-authority evidence upload is intentionally unavailable in the
 web UI while real evidence processing remains gated by privacy, legal and
 operational safeguards. The editor reports localized field-specific errors
 for title, property type, city, price, area and room counts; field errors and
-save feedback clear when a seller edits the form. Browser and configured-
-storage validation remain outstanding.
+save feedback clear when a seller edits the form. Before a draft is created,
+the editor explains that saving it enables photo uploads. The upload control
+has a visible focus-within outline. Browser, keyboard and configured-storage
+validation remain outstanding.
 
 ### Seller listing lifecycle (WEB-09)
 

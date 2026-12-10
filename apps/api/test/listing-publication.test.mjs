@@ -12,6 +12,8 @@ import { AuthService } from "@/auth/auth.service.js";
 
 const { ListingPublicationService } = await import("@/listings/listing-publication.service.js");
 const { ListingPublicationController } = await import("@/listings/listing-publication.controller.js");
+const { PrismaListingPublicationRepository } =
+  await import("@/listings/repositories/prisma-listing-publication.repository.js");
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 
 const listingId = "018f0000-0000-7000-8000-000000000001";
@@ -21,6 +23,26 @@ test("validates seller listing pagination defaults", () => {
   expect(sellerListingListQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 });
   expect(sellerListingListQuerySchema.safeParse({ page: 0 }).success).toBe(false);
   expect(sellerListingListQuerySchema.safeParse({ unexpected: true }).success).toBe(false);
+});
+
+test("keeps price-on-request listings after priced results in both price sorts", async () => {
+  for (const [sort, direction] of [
+    ["price_asc", "asc"],
+    ["price_desc", "desc"],
+  ]) {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const repository = new PrismaListingPublicationRepository({
+      client: { listing: { findMany } },
+    });
+
+    await repository.listPublic({ page: 1, pageSize: 12, sort });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [{ price: { sort: direction, nulls: "last" } }, { id: "asc" }],
+      }),
+    );
+  }
 });
 
 test("returns only public rental details for a published listing", async () => {
@@ -171,9 +193,9 @@ describe("seller listing lifecycle HTTP boundary", () => {
       .set("Cookie", "property_access=valid")
       .expect("Cache-Control", "no-store")
       .expect(200);
-    expect(publication.listSellerListings).toHaveBeenCalledWith(
-      "018f0000-0000-7000-8000-000000000003",
-      { page: 1, pageSize: 20 },
-    );
+    expect(publication.listSellerListings).toHaveBeenCalledWith("018f0000-0000-7000-8000-000000000003", {
+      page: 1,
+      pageSize: 20,
+    });
   });
 });

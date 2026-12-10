@@ -842,9 +842,9 @@ export class PrismaListingPublicationRepository {
     };
     const orderBy: Prisma.ListingOrderByWithRelationInput[] =
       query.sort === "price_asc"
-        ? [{ price: "asc" }, { id: "asc" }]
+        ? [{ price: { sort: "asc", nulls: "last" } }, { id: "asc" }]
         : query.sort === "price_desc"
-          ? [{ price: "desc" }, { id: "asc" }]
+          ? [{ price: { sort: "desc", nulls: "last" } }, { id: "asc" }]
           : [{ publishedAt: "desc" }, { id: "desc" }];
     return this.prisma.client.listing.findMany({
       where,

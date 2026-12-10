@@ -216,6 +216,9 @@ transitions can be validated.
 
 ## WEB-03 implementation notes
 
+- Listing detail places price, consented enquiry and viewing-request actions
+  before the gallery and detailed content, with an outline viewing action.
+  Responsive, keyboard and authenticated browser verification remain pending.
 - Public routes are `/listings/:slug` and `/sellers/:username`, with thin route
   entrypoints and feature-owned screens, metadata, loading and error states.
 - API reads keep addresses, coordinates, contact details and evidence private.
@@ -230,6 +233,14 @@ transitions can be validated.
 - Build/type checks, focused API tests and desktop/mobile browser checks have
   not been run for the current checkout. WEB-03 remains in progress pending
   coordinated API/contract deployment, storage configuration and validation.
+
+## UX improvement notes
+
+- The public header exposes property and service discovery in the visitor
+  menu below the desktop breakpoint and in the signed-in account menu.
+- The new-listing editor explains that a draft must be saved before photos can
+  be added; its photo-upload control has a focus-within outline. WEB-08 remains
+  in progress pending the existing evidence gate and browser validation.
 
 ## Source references
 

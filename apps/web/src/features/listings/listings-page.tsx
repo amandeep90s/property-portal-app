@@ -10,7 +10,7 @@ import { Bookmark, MapPin, Search } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
-import { savedSearchHref, toListingQueryInput, updateSearchFilter } from "./lib/discovery-search";
+import { savedSearchHref, searchFilterErrors, toListingQueryInput, updateSearchFilter } from "./lib/discovery-search";
 import {
   defaultFilters,
   isPurpose,
@@ -35,11 +35,17 @@ interface ListingsPageContentProps {
 function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentProps) {
   const t = useTranslations("Listings");
   const servicesT = useTranslations("Services");
+  const parsedQuery = useMemo(
+    () => publicListingQuerySchema.safeParse(toListingQueryInput(urlFilters, 1)),
+    [urlFilters],
+  );
   const [filters, setFilters] = useState<SearchFilters>(() => ({
     ...urlFilters,
   }));
   const [validationError, setValidationError] = useState(false);
-  const [filterErrors, setFilterErrors] = useState<SearchFilterErrors>({});
+  const [filterErrors, setFilterErrors] = useState<SearchFilterErrors>(() =>
+    parsedQuery.success ? {} : searchFilterErrors(parsedQuery.error.issues),
+  );
   const activePurpose = isPurpose(filters.purpose) ? filters.purpose : undefined;
   const saveSearchLink = useMemo(() => savedSearchHref(urlFilters), [urlFilters]);
 
@@ -55,11 +61,6 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     queryFn: () => getLocalities({ countryCode: "IN", stateCode: catalogState, cityName: catalogCity }),
     enabled: Boolean(catalogState && catalogCity),
   });
-
-  const parsedQuery = useMemo(
-    () => publicListingQuerySchema.safeParse(toListingQueryInput(urlFilters, 1)),
-    [urlFilters],
-  );
 
   const listingsQuery = useInfiniteQuery({
     queryKey: ["public-listings", parsedQuery.success ? parsedQuery.data : urlFilters],
@@ -99,17 +100,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     const candidate = publicListingQuerySchema.safeParse(toListingQueryInput(filters, 1));
 
     if (!candidate.success) {
-      const errors: SearchFilterErrors = {};
-      for (const issue of candidate.error.issues) {
-        const field = issue.path[0];
-        if (field === "minPrice" || field === "maxPrice") {
-          errors[field] = "invalidPrice";
-        } else if (field === "minAreaSqm" || field === "maxAreaSqm") {
-          errors[field] = "invalidArea";
-        } else if (field === "bedrooms") {
-          errors.bedrooms = "invalidBedrooms";
-        }
-      }
+      const errors = searchFilterErrors(candidate.error.issues);
       setFilterErrors(errors);
       setValidationError(Object.keys(errors).length === 0);
       return;

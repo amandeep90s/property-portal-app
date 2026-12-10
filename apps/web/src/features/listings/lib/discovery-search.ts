@@ -1,4 +1,25 @@
-import type { SearchFilters } from "./search-state";
+import type { SearchFilterErrors, SearchFilters } from "./search-state";
+
+type SearchValidationIssue = {
+  path: readonly unknown[];
+};
+
+export function searchFilterErrors(issues: readonly SearchValidationIssue[]): SearchFilterErrors {
+  const errors: SearchFilterErrors = {};
+
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (field === "minPrice" || field === "maxPrice") {
+      errors[field] = "invalidPrice";
+    } else if (field === "minAreaSqm" || field === "maxAreaSqm") {
+      errors[field] = "invalidArea";
+    } else if (field === "bedrooms") {
+      errors.bedrooms = "invalidBedrooms";
+    }
+  }
+
+  return errors;
+}
 
 export function savedSearchHref(filters: SearchFilters): string {
   const search = new URLSearchParams();

@@ -151,6 +151,28 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
         </div>
       </header>
 
+      <section
+        aria-labelledby="listing-price-title"
+        className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      >
+        <div className="space-y-2">
+          <h2 id="listing-price-title" className="text-sm font-medium text-muted-foreground">
+            {t("askingPrice")}
+          </h2>
+          <p className="text-2xl font-semibold tracking-tight text-primary wrap-anywhere">
+            {formatListingPrice(listing.price, locale, listingsT("priceOnRequest"))}
+          </p>
+          {listing.price !== null && (
+            <p className="text-sm text-muted-foreground">{listingsT(`priceTypes.${listing.priceType}`)}</p>
+          )}
+          {listing.negotiable && <Badge variant="secondary">{t("negotiable")}</Badge>}
+        </div>
+        <div className="grid gap-3 sm:min-w-56">
+          {listing.seller && <ListingEnquiryDialog slug={listing.slug} />}
+          <CreateViewingRequestControl listingId={listing.id} />
+        </div>
+      </section>
+
       <div className="grid min-w-0 items-start gap-7 lg:grid-cols-[minmax(0,1.8fr)_minmax(18rem,0.8fr)]">
         <div className="flex min-w-0 flex-col gap-7">
           <ListingGallery slug={listing.slug} title={listing.title} />
@@ -210,20 +232,6 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
         <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
           <Card className="overflow-hidden rounded-xl border-border shadow-xs">
             <CardHeader className="border-b border-border bg-muted/40">
-              <h2 className="text-lg font-semibold">{t("askingPrice")}</h2>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-2xl font-semibold tracking-tight text-primary wrap-anywhere">
-                {formatListingPrice(listing.price, locale, listingsT("priceOnRequest"))}
-              </p>
-              {listing.price !== null && (
-                <p className="text-sm text-muted-foreground">{listingsT(`priceTypes.${listing.priceType}`)}</p>
-              )}
-              {listing.negotiable && <Badge variant="secondary">{t("negotiable")}</Badge>}
-            </CardContent>
-          </Card>
-          <Card className="overflow-hidden rounded-xl border-border shadow-xs">
-            <CardHeader className="border-b border-border bg-muted/40">
               <h2 className="text-lg font-semibold">{t("seller")}</h2>
               <CardDescription>{t("contactPrivacy")}</CardDescription>
             </CardHeader>
@@ -233,7 +241,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
                   <p className="font-medium wrap-anywhere">{listing.seller.fullName}</p>
                   <Link
                     href={`/sellers/${encodeURIComponent(listing.seller.username)}`}
-                    className={buttonVariants({ variant: "secondary" })}
+                    className={buttonVariants({ variant: "secondary", className: "w-full" })}
                   >
                     {t("viewSeller")}
                   </Link>
@@ -241,8 +249,6 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               ) : (
                 <p className="text-sm text-muted-foreground">{t("sellerUnavailable")}</p>
               )}
-              {listing.seller && <ListingEnquiryDialog slug={listing.slug} />}
-              <CreateViewingRequestControl listingId={listing.id} />
               <Link href="/viewing-requests" className={buttonVariants({ variant: "secondary", className: "w-full" })}>
                 {t("myViewingRequests")}
               </Link>

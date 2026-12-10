@@ -108,7 +108,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
 
   if (sessionQuery.isPending) {
     return (
-      <Button type="button" className="w-full" disabled>
+      <Button type="button" variant="outline" className="h-auto min-h-10 w-full py-2 whitespace-normal" disabled>
         {t("checkingSignIn")}
       </Button>
     );
@@ -128,7 +128,10 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   }
   if (!sessionQuery.data) {
     return (
-      <Link href="/login" className={buttonVariants({ className: "w-full" })}>
+      <Link
+        href="/login"
+        className={buttonVariants({ variant: "outline", className: "h-auto min-h-10 w-full py-2 whitespace-normal" })}
+      >
         {t("signInToRequest")}
       </Link>
     );
@@ -136,7 +139,9 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button className="w-full" />}>{t("requestViewing")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" className="h-auto min-h-10 w-full py-2 whitespace-normal" />}>
+        {t("requestViewing")}
+      </DialogTrigger>
       <DialogContent className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("createTitle")}</DialogTitle>
