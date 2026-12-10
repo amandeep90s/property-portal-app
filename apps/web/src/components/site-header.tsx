@@ -33,7 +33,11 @@ export function SiteHeader() {
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-4" />
         <h1 className="truncate text-sm font-semibold sm:text-base">
-          {pathname.startsWith("/provider/service-enquiries") ? servicesT("inboxTitle") : t(titleKey ?? "dashboard")}
+          {pathname.startsWith("/provider/service-enquiries")
+            ? servicesT("inboxTitle")
+            : pathname.startsWith("/provider/services")
+              ? servicesT("providerServicesTitle")
+              : t(titleKey ?? "dashboard")}
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-1 px-3 sm:gap-2 sm:px-4">

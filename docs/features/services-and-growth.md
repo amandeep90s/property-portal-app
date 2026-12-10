@@ -20,20 +20,26 @@ approval remains subject to the existing legal/privacy gate. Service categories
 are managed by administrators with global `CONFIGURATION` permission.
 WEB-16 adds a paginated admin catalog workspace at `/admin/configuration` for
 creating and editing service categories, including activation state. Category
-management does not imply that provider onboarding or enquiry submission are
-available in the web app.
+management does not bypass the provider onboarding and identity requirements.
+The web implementation now also adds `/provider/services` for authenticated
+provider-owned service drafts, submission and archiving, and `/admin/services`
+for scoped pending-service moderation. Public `/services` discovery includes
+category and locality URL filters, and published service detail includes a
+consented enquiry dialog. Provider service creation uses React Hook Form,
+shared service contracts and localized price-type labels. The management page
+provides searchable service-area selection, status-aware service cards and
+loading, empty, error and retry states. Runtime/API validation remains
+outstanding.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email
-notification is delivered through the outbox worker. Customer-facing service
-enquiry UI, provider-service management, service photos and review screens
-remain outstanding. The web app now has a paginated, read-only public service
-list at `/services`, UUID-based detail pages and a protected
-`/provider/service-enquiries` inbox for consented leads. The API remains
-responsible for public eligibility and provider access. Category/locality
-filters, service enquiry submission, provider onboarding and service draft
-management have not yet been implemented in the web app. Authenticated API,
-responsive and browser validation remain outstanding.
+notification is delivered through the outbox worker. The web app has a
+paginated, read-only public service list at `/services`, UUID-based detail
+pages, a protected `/provider/service-enquiries` inbox and provider service
+draft management. The API remains responsible for public eligibility and
+provider access. Provider onboarding and identity verification remain gated;
+service photos and provider/service review workflows remain outstanding.
+Authenticated API, responsive and browser validation remain outstanding.
 
 ## Reviews (P1; API implemented, UI pending)
 

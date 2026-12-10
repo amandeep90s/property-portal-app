@@ -14,6 +14,7 @@ import {
   SettingsIcon,
   ShieldCheckIcon,
   UserRoundIcon,
+  WrenchIcon,
 } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
 import {
@@ -98,6 +99,16 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
         <SidebarGroup>
           <SidebarGroupLabel>{servicesT("providerTools")}</SidebarGroupLabel>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={servicesT("providerServicesTitle")}
+                isActive={pathname === "/provider/services"}
+                render={<Link href="/provider/services" />}
+              >
+                <WrenchIcon aria-hidden="true" />
+                <span>{servicesT("providerServicesTitle")}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip={servicesT("inboxTitle")}

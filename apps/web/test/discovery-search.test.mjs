@@ -11,7 +11,12 @@ import {
 
 test("invalid URL filter values map to localized field errors", () => {
   assert.deepEqual(
-    searchFilterErrors([{ path: ["minPrice"] }, { path: ["maxAreaSqm"] }, { path: ["bedrooms"] }, { path: ["sort"] }]),
+    searchFilterErrors([
+      { path: ["minPrice"] },
+      { path: ["maxAreaSqm"] },
+      { path: ["bedrooms"] },
+      { path: ["sort"] },
+    ]),
     {
       minPrice: "invalidPrice",
       maxAreaSqm: "invalidArea",

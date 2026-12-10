@@ -12,8 +12,9 @@ import { AuthService } from "@/auth/auth.service.js";
 
 const { ListingPublicationService } = await import("@/listings/listing-publication.service.js");
 const { ListingPublicationController } = await import("@/listings/listing-publication.controller.js");
-const { PrismaListingPublicationRepository } =
-  await import("@/listings/repositories/prisma-listing-publication.repository.js");
+const { PrismaListingPublicationRepository } = await import(
+  "@/listings/repositories/prisma-listing-publication.repository.js"
+);
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 
 const listingId = "018f0000-0000-7000-8000-000000000001";
@@ -193,9 +194,9 @@ describe("seller listing lifecycle HTTP boundary", () => {
       .set("Cookie", "property_access=valid")
       .expect("Cache-Control", "no-store")
       .expect(200);
-    expect(publication.listSellerListings).toHaveBeenCalledWith("018f0000-0000-7000-8000-000000000003", {
-      page: 1,
-      pageSize: 20,
-    });
+    expect(publication.listSellerListings).toHaveBeenCalledWith(
+      "018f0000-0000-7000-8000-000000000003",
+      { page: 1, pageSize: 20 },
+    );
   });
 });
