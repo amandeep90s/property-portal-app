@@ -5,7 +5,7 @@ import { enquiryCreateSchema, type EnquiryCreateResponse } from "@repo/contracts
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormInput } from "@/components/form/form-input";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { createListingEnquiry } from "@/features/listings/lib/listing-api";
+import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 
 const consentNoticeVersion = "listing-contact-consent-v1";
 
@@ -48,6 +49,16 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
       marketingOptIn: false,
     },
   });
+  const { clearErrors, subscribe } = form;
+  useEffect(() => {
+    const unsubscribe = subscribe({
+      formState: { values: true },
+      callback: ({ name, values }) => {
+        if (isOwnFormFieldName(name, values)) clearErrors(name);
+      },
+    });
+    return unsubscribe;
+  }, [clearErrors, subscribe]);
   const mutation = useMutation({
     mutationFn: (values: EnquiryFormValues) =>
       createListingEnquiry(slug, {

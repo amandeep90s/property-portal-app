@@ -29,6 +29,9 @@ export type SearchFilters = {
   sort: string;
 };
 
+export type SearchFilterErrorKey = "invalidPrice" | "invalidArea" | "invalidBedrooms";
+export type SearchFilterErrors = Partial<Record<keyof SearchFilters, SearchFilterErrorKey>>;
+
 export const defaultFilters: SearchFilters = {
   purpose: "",
   propertyTypeId: "",

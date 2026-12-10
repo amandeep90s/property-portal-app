@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -43,12 +43,29 @@ function ListingPhoto({ image, alt, first }: { image: GalleryImage; alt: string;
   );
 }
 
-function GalleryNavigation() {
-  const { scrollPrev, scrollNext, canScrollPrev, canScrollNext } = useCarousel();
+function GalleryNavigation({ title, count }: { title: string; count: number }) {
+  const { api, scrollPrev, scrollNext, canScrollPrev, canScrollNext } = useCarousel();
   const t = useTranslations("ListingDetail");
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!api) return () => {};
+      api.on("select", onChange);
+      api.on("reInit", onChange);
+      return () => {
+        api.off("select", onChange);
+        api.off("reInit", onChange);
+      };
+    },
+    [api],
+  );
+  const getSelected = useCallback(() => (api ? api.selectedScrollSnap() + 1 : 0), [api]);
+  const selected = useSyncExternalStore(subscribe, getSelected, () => 0);
 
   return (
     <div className="mt-4 flex justify-end gap-2">
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {selected > 0 && selected <= count && t("photoLabel", { title, index: selected, count })}
+      </span>
       <Button
         type="button"
         variant="outline"
@@ -146,7 +163,7 @@ export function ListingGallery({ slug, title }: { slug: string; title: string })
                 );
               })}
             </CarouselContent>
-            {images.length > 1 && <GalleryNavigation />}
+            {images.length > 1 && <GalleryNavigation title={title} count={images.length} />}
           </Carousel>
         )}
       </CardContent>

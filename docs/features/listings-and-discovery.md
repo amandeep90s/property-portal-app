@@ -70,7 +70,8 @@ edits is not yet implemented.
 ## Discovery
 
 P0 search covers purpose, type, city/locality, price, area and relevant
-property-specific fields; sorting includes newest and price order. Distinct
+property-specific fields; sorting includes newest and price order. Invalid
+price, area and bedroom filters show localized, field-level feedback. Distinct
 trust filters must not conflate identity, dealer business and listing
 authority. Support common locality spellings and transliterations.
 
@@ -121,14 +122,19 @@ photography or other data that the public listing summary does not provide.
 
 Search result cards link to `/listings/:slug`. Listing detail and
 `/sellers/:username` public profile pages use server-side, non-cached API reads
-for their HTML and metadata. Invalid identifiers and API 404 responses use
-localized unavailable pages; other failures use an error boundary with retry.
+for their HTML and metadata. Listing and seller metadata includes Open Graph
+and Twitter title/description previews; short-lived signed gallery URLs are not
+used as social images. Invalid identifiers and API 404 responses use localized
+unavailable pages; other failures use an error boundary with retry.
 Loading states, responsive layouts and Punjabi, English and Hindi copy are
-included. Only fields supplied by the public contracts are shown: listing
-price and basis, negotiability, area and basis, bedrooms, bathrooms,
-furnishing, description, coarse location and publication date. Unknown
-amounts are not rendered as zero. Additional draft-only amenities, rental/PG
-charges and availability fields are not yet exposed by the public API.
+included. Seller profiles and unavailable/error pages provide a link back to
+public discovery. Only fields supplied by the public contracts are shown:
+listing price and basis, negotiability, area and basis, bedrooms, bathrooms,
+furnishing, description, coarse location, publication date, and available
+rental/PG details such as deposit, maintenance, brokerage, availability,
+sharing and meals. Unknown amounts are not rendered as zero; absent and unknown
+optional values are omitted. Tenant preferences and other private draft details
+are not exposed.
 
 The detail API now includes a nullable public seller reference containing only
 username and display name. Public profiles show the existing public name,
@@ -140,13 +146,15 @@ publication or roles.
 
 The client gallery uses the public image endpoint, orders the cover first,
 supports swipe and keyboard navigation, and provides empty, unavailable,
-failed-image and retry states. Signed image URLs are fetched with `no-store`,
-are not passed through the Next.js image optimizer, are refreshed every
-40 seconds while the page is active and on window focus, and are removed
+failed-image and retry states. A polite live announcement identifies the
+selected photo when the gallery has multiple images. Signed image URLs are
+fetched with `no-store`, are not passed through the Next.js image optimizer,
+are refreshed every 40 seconds while the page is active and on window focus, and are removed
 from the React Query cache when unused. The gallery requires the existing
-listing-image storage configuration. No contact-reveal action is enabled;
-that consented workflow remains WEB-06. Full type/build, API test and browser
-verification remain outstanding in the dependency-free local checkout.
+listing-image storage configuration. The detail page also provides the
+consented enquiry flow described in [Enquiries and privacy](./enquiries-and-privacy.md).
+Full type/build, API test and browser verification remain outstanding in the
+dependency-free local checkout.
 
 Public search and gallery requests call listing-owned Next.js server actions.
 Listing detail, seller profile and metadata use server-only listing methods.
@@ -170,8 +178,10 @@ cover image; signed image URLs are refreshed while the editor is open.
 Exact addresses remain in the private draft API and are not rendered on public
 pages. Listing-authority evidence upload is intentionally unavailable in the
 web UI while real evidence processing remains gated by privacy, legal and
-operational safeguards. Browser and configured-storage validation remain
-outstanding.
+operational safeguards. The editor reports localized field-specific errors
+for title, property type, city, price, area and room counts; field errors and
+save feedback clear when a seller edits the form. Browser and configured-
+storage validation remain outstanding.
 
 ### Seller listing lifecycle (WEB-09)
 
@@ -184,6 +194,35 @@ returns the listing to a private draft for review and resubmission; it never
 publishes directly. Publication remains moderator-controlled. Submission
 requirements are shown before sellers start the action. All browser calls use
 seller-listing server actions and the server-only API client.
+
+### Administrator listing moderation (WEB-18)
+
+The admin workspace exposes `/admin/listings` to accounts with an active
+`LISTING_MODERATION` grant. The paginated queue filters pending and under-review
+listings; each review page shows the API-authorized listing details, private
+address, verification/authority checks and temporary signed listing photos.
+The UI permits starting review, approving a listing under review, or rejecting
+it with a required reason. The API independently enforces city/global scope,
+audits reads and decisions, and rechecks publication prerequisites. Seller
+contact details and verification documents are not displayed. All browser
+requests use feature-owned server actions and the server-only API client.
+Signed photo URLs are refreshed while the review is active and are not
+persistently cached.
+Punjabi, English and Hindi messages and loading, empty, retry and permission
+states are included. Runtime, responsive and authenticated browser validation
+remain outstanding.
+
+### Administrator catalog configuration (WEB-16)
+
+The admin workspace at `/admin/configuration` manages property types and
+localities used by listing forms and search. It lists active and inactive
+records, supports creation and edits, and uses deactivation rather than
+deletion. Property-type changes are available only with a global
+`CONFIGURATION` grant; locality lists and writes remain scoped by the API to
+global or matching city grants. Locality city identifiers and slugs are
+immutable after creation. All catalog reads and writes go through the
+server-only API client and feature-owned server actions. Authenticated,
+responsive and browser validation remain outstanding.
 
 Discovery defaults to Pathankot; clearing the city searches Punjab rather than
 all states. A city entered by the user can load its configured locality

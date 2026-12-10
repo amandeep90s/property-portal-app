@@ -95,6 +95,18 @@ export interface SellerListingRow {
 type SellerListingLifecycleAction =
   "renew" | "mark-sold" | "mark-rented" | "mark-leased" | "pause" | "confirm-availability";
 
+const publicListingDetailsSelect = {
+  availabilityDate: true,
+  depositAmountInr: true,
+  maintenanceAmountInr: true,
+  maintenanceIncluded: true,
+  brokerageAmountInr: true,
+  brokerageDisclosure: true,
+  pgPriceBasis: true,
+  pgSharingCapacity: true,
+  pgMeals: true,
+} as const;
+
 const listingCity = {
   countryCode: Prisma.sql`listing."country_code"`,
   stateCode: Prisma.sql`listing."state_code"`,
@@ -851,6 +863,7 @@ export class PrismaListingPublicationRepository {
       },
       select: {
         ...publicListingSelect,
+        details: { select: publicListingDetailsSelect },
         seller: { select: { profile: { select: { username: true, fullName: true } } } },
       },
     });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldGroup } from "@/components/ui/field";
+import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 import { sellerListingsApi } from "../lib/seller-listings-api";
 import { SellerDraftPhotos } from "./seller-draft-photos";
 
@@ -86,13 +87,30 @@ function parseFormValues(values: ListingFormValues) {
   });
 }
 
-function fieldErrors(error: z.ZodError) {
-  return error.issues.flatMap((issue) => (typeof issue.path[0] === "string" ? [issue.path[0]] : []));
+function getFieldErrors(error: z.ZodError) {
+  return error.issues.filter((issue) => issue.path.length > 0);
+}
+
+function isListingFormField(
+  field: PropertyKey | undefined,
+  values: ListingFormValues,
+): field is keyof ListingFormValues {
+  return typeof field === "string" && Object.prototype.hasOwnProperty.call(values, field);
 }
 
 export function SellerListingForm({ draft }: { draft: ListingDraftResponse | null }) {
   const t = useTranslations("SellerListings");
   const listingsT = useTranslations("Listings");
+  const validationMessages: Partial<Record<keyof ListingFormValues, string>> = {
+    title: t("validation.title"),
+    propertyTypeId: t("validation.propertyType"),
+    cityName: t("validation.city"),
+    price: t("validation.price"),
+    areaValue: t("validation.area"),
+    areaUnit: t("validation.area"),
+    bedrooms: t("validation.wholeNumber"),
+    bathrooms: t("validation.wholeNumber"),
+  };
   const router = useRouter();
   const queryClient = useQueryClient();
   const locale = useLocale();
@@ -155,15 +173,30 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
       if (!draft) router.replace(`/seller/listings/${encodeURIComponent(savedDraft.id)}`);
     },
   });
+  const { clearErrors, subscribe } = form;
+  const resetSaveMutation = saveMutation.reset;
+  useEffect(() => {
+    const unsubscribe = subscribe({
+      formState: { values: true },
+      callback: ({ name, values }) => {
+        if (isOwnFormFieldName(name, values)) {
+          clearErrors(name);
+          resetSaveMutation();
+        }
+      },
+    });
+    return unsubscribe;
+  }, [clearErrors, resetSaveMutation, subscribe]);
 
   function submit(values: ListingFormValues) {
     form.clearErrors();
-    saveMutation.reset();
+    resetSaveMutation();
     const parsed = parseFormValues(values);
     if (!parsed.success) {
-      for (const field of fieldErrors(parsed.error)) {
-        if (field in values) {
-          form.setError(field as keyof ListingFormValues, { message: t("invalidField") });
+      for (const issue of getFieldErrors(parsed.error)) {
+        const field = issue.path[0];
+        if (isListingFormField(field, values)) {
+          form.setError(field, { message: validationMessages[field] ?? t("invalidField") });
         }
       }
       return;

@@ -9,7 +9,14 @@ import { Bookmark, MapPin, Search } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
-import { defaultFilters, isPurpose, searchParsers, toListingQueryInput, type SearchFilters } from "./lib/search-state";
+import {
+  defaultFilters,
+  isPurpose,
+  searchParsers,
+  toListingQueryInput,
+  type SearchFilters,
+  type SearchFilterErrors,
+} from "./lib/search-state";
 import { ListingResults } from "./components/listing-results";
 import { ListingSearchForm } from "./components/listing-search-form";
 
@@ -30,6 +37,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     ...urlFilters,
   }));
   const [validationError, setValidationError] = useState(false);
+  const [filterErrors, setFilterErrors] = useState<SearchFilterErrors>({});
   const activePurpose = isPurpose(filters.purpose) ? filters.purpose : undefined;
   const savedSearchHref = useMemo(() => {
     const search = new URLSearchParams();
@@ -84,6 +92,20 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
       ...(key === "purpose" ? { propertyTypeId: "" } : {}),
       ...(key === "cityName" ? { localityId: "" } : {}),
     }));
+    setFilterErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      if (key === "minPrice" || key === "maxPrice") {
+        delete next.minPrice;
+        delete next.maxPrice;
+      }
+      if (key === "minAreaSqm" || key === "maxAreaSqm") {
+        delete next.minAreaSqm;
+        delete next.maxAreaSqm;
+      }
+      return next;
+    });
+    setValidationError(false);
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -91,11 +113,24 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     const candidate = publicListingQuerySchema.safeParse(toListingQueryInput(filters, 1));
 
     if (!candidate.success) {
-      setValidationError(true);
+      const errors: SearchFilterErrors = {};
+      for (const issue of candidate.error.issues) {
+        const field = issue.path[0];
+        if (field === "minPrice" || field === "maxPrice") {
+          errors[field] = "invalidPrice";
+        } else if (field === "minAreaSqm" || field === "maxAreaSqm") {
+          errors[field] = "invalidArea";
+        } else if (field === "bedrooms") {
+          errors.bedrooms = "invalidBedrooms";
+        }
+      }
+      setFilterErrors(errors);
+      setValidationError(Object.keys(errors).length === 0);
       return;
     }
 
     setValidationError(false);
+    setFilterErrors({});
     void setUrlFilters({
       purpose: filters.purpose,
       propertyTypeId: filters.propertyTypeId,
@@ -114,6 +149,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     void setUrlFilters(defaultFilters);
     setFilters(defaultFilters);
     setValidationError(false);
+    setFilterErrors({});
   }
 
   return (
@@ -173,10 +209,12 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           }}
           propertyTypes={propertyTypesQuery.data}
           localities={isCurrentCatalogCity ? localitiesQuery.data : undefined}
+          filterErrors={filterErrors}
           propertyTypesLoading={propertyTypesQuery.isPending}
           localitiesLoading={!isCurrentCatalogCity || localitiesQuery.isPending}
           filterOptionsError={propertyTypesQuery.isError || (isCurrentCatalogCity && localitiesQuery.isError)}
           validationError={validationError}
+          isSearching={listingsQuery.isFetching && !listingsQuery.isFetchingNextPage}
         />
 
         <ListingResults

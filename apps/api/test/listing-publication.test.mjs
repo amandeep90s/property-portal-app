@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import request from "supertest";
 import { Test } from "@nestjs/testing";
 import {
+  publicListingResponseSchema,
   sellerListingListQuerySchema,
   sellerListingListResponseSchema,
 } from "@repo/contracts";
@@ -20,6 +21,65 @@ test("validates seller listing pagination defaults", () => {
   expect(sellerListingListQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 });
   expect(sellerListingListQuerySchema.safeParse({ page: 0 }).success).toBe(false);
   expect(sellerListingListQuerySchema.safeParse({ unexpected: true }).success).toBe(false);
+});
+
+test("returns only public rental details for a published listing", async () => {
+  const row = {
+    id: listingId,
+    slug: "pathankot-pg",
+    title: "Paying guest accommodation",
+    description: "Furnished accommodation near the city centre.",
+    purpose: "PG",
+    propertyType: { name: "Paying guest" },
+    countryCode: "IN",
+    countryName: "India",
+    stateCode: "PB",
+    stateName: "Punjab",
+    cityName: "Pathankot",
+    locality: { name: "Model Town" },
+    price: 15000n,
+    priceType: "PER_BED_MONTH",
+    negotiable: false,
+    areaValue: "50",
+    areaUnit: "SQM",
+    areaBasis: "CARPET",
+    bedrooms: 1,
+    bathrooms: 1,
+    furnishing: "FURNISHED",
+    publishedAt: new Date("2026-12-01T10:00:00.000Z"),
+    details: {
+      availabilityDate: new Date("2026-12-15T00:00:00.000Z"),
+      depositAmountInr: 10000n,
+      maintenanceAmountInr: 500n,
+      maintenanceIncluded: false,
+      brokerageAmountInr: 1000n,
+      brokerageDisclosure: "AMOUNT",
+      pgPriceBasis: "PER_BED",
+      pgSharingCapacity: 2,
+      pgMeals: "OPTIONAL",
+      tenantPreferences: { private: "data" },
+    },
+    seller: { profile: { username: "local-seller", fullName: "Local Seller" } },
+  };
+  const repository = { findPublic: jest.fn().mockResolvedValue(row) };
+  const service = new ListingPublicationService(repository, { get: jest.fn() });
+
+  const response = await service.findPublic(row.slug);
+
+  expect(publicListingResponseSchema.safeParse(response).success).toBe(true);
+  expect(response.details).toEqual({
+    availabilityDate: "2026-12-15",
+    depositAmountInr: "10000",
+    maintenanceAmountInr: "500",
+    maintenanceIncluded: false,
+    brokerageAmountInr: "1000",
+    brokerageDisclosure: "AMOUNT",
+    pgPriceBasis: "PER_BED",
+    pgSharingCapacity: 2,
+    pgMeals: "OPTIONAL",
+  });
+  expect(response.details).not.toHaveProperty("tenantPreferences");
+  expect(response.seller).toEqual({ username: "local-seller", fullName: "Local Seller" });
 });
 
 test("serializes seller lifecycle summaries and paginates without private fields", async () => {

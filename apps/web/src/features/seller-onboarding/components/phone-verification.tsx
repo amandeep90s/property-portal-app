@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 import { sellerOnboardingApi } from "../lib/seller-onboarding-api";
 
 type RequestFormValues = {
@@ -36,6 +37,8 @@ export function PhoneVerification() {
     defaultValues: { phone: "", whatsappOptIn: false },
   });
   const codeForm = useForm<CodeFormValues>({ defaultValues: { code: "" } });
+  const { clearErrors: clearRequestErrors, subscribe: subscribeRequest } = requestForm;
+  const { clearErrors: clearCodeErrors, subscribe: subscribeCode } = codeForm;
 
   const requestMutation = useMutation({
     mutationFn: (input: z.infer<typeof phoneVerificationRequestSchema>) =>
@@ -59,10 +62,36 @@ export function PhoneVerification() {
       await queryClient.invalidateQueries({ queryKey: ["seller-verifications"] });
     },
   });
+  const resetRequestMutation = requestMutation.reset;
+  const resetVerifyMutation = verifyMutation.reset;
+  useEffect(() => {
+    const unsubscribeRequest = subscribeRequest({
+      formState: { values: true },
+      callback: ({ name, values }) => {
+        if (isOwnFormFieldName(name, values)) {
+          clearRequestErrors(name);
+          resetRequestMutation();
+        }
+      },
+    });
+    const unsubscribeCode = subscribeCode({
+      formState: { values: true },
+      callback: ({ name, values }) => {
+        if (isOwnFormFieldName(name, values)) {
+          clearCodeErrors(name);
+          resetVerifyMutation();
+        }
+      },
+    });
+    return () => {
+      unsubscribeRequest();
+      unsubscribeCode();
+    };
+  }, [clearCodeErrors, clearRequestErrors, resetRequestMutation, resetVerifyMutation, subscribeCode, subscribeRequest]);
 
   function submitPhone(values: RequestFormValues) {
     requestForm.clearErrors();
-    requestMutation.reset();
+    resetRequestMutation();
     const parsed = phoneVerificationRequestSchema.safeParse({
       phone: values.phone.trim(),
       whatsappOptIn: values.whatsappOptIn ? true : false,
@@ -83,7 +112,7 @@ export function PhoneVerification() {
   function submitCode(values: CodeFormValues) {
     if (!requestId) return;
     codeForm.clearErrors();
-    verifyMutation.reset();
+    resetVerifyMutation();
     const parsed = phoneVerificationConfirmSchema.safeParse({
       requestId,
       code: values.code.trim(),
@@ -93,6 +122,15 @@ export function PhoneVerification() {
       return;
     }
     verifyMutation.mutate(parsed.data);
+  }
+
+  function resendCode() {
+    const whatsappOptIn = requestForm.getValues("whatsappOptIn");
+    if (!requestedPhone || !whatsappOptIn) return;
+
+    resetRequestMutation();
+    resetVerifyMutation();
+    requestMutation.mutate({ phone: requestedPhone, whatsappOptIn });
   }
 
   const requestError =
@@ -138,17 +176,25 @@ export function PhoneVerification() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
-                disabled={verifyMutation.isPending}
+                disabled={verifyMutation.isPending || requestMutation.isPending}
               />
             </FieldGroup>
-            {codeError && (
+            {(requestError || codeError) && (
               <Alert variant="destructive">
-                <AlertDescription>{codeError}</AlertDescription>
+                <AlertDescription>{requestError ?? codeError}</AlertDescription>
               </Alert>
             )}
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button type="submit" disabled={verifyMutation.isPending}>
+              <Button type="submit" disabled={verifyMutation.isPending || requestMutation.isPending}>
                 {verifyMutation.isPending ? t("verifying") : t("verifyCode")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={verifyMutation.isPending || requestMutation.isPending}
+                onClick={resendCode}
+              >
+                {requestMutation.isPending ? t("sendingCode") : t("resendCode")}
               </Button>
               <Button
                 type="button"
@@ -157,6 +203,10 @@ export function PhoneVerification() {
                 onClick={() => {
                   setRequestId(null);
                   setExpiresAt(null);
+                  setRequestedPhone(null);
+                  resetRequestMutation();
+                  resetVerifyMutation();
+                  requestForm.reset({ phone: "", whatsappOptIn: false });
                   codeForm.reset({ code: "" });
                 }}
               >

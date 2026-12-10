@@ -14,7 +14,13 @@ import { loadPublicListing } from "./lib/public-page-data";
 
 export async function getListingMetadata(slug: string): Promise<Metadata> {
   const listing = await loadPublicListing(slug);
-  return { title: listing.title, description: listing.description.slice(0, 160) };
+  const description = listing.description.slice(0, 160);
+  return {
+    title: listing.title,
+    description,
+    openGraph: { title: listing.title, description, type: "website" },
+    twitter: { card: "summary", title: listing.title, description },
+  };
 }
 
 export async function ListingDetailPage({ slug }: { slug: string }) {
@@ -40,6 +46,61 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
     { label: t("bathrooms"), value: listing.bathrooms?.toLocaleString(locale) ?? null },
     { label: t("furnishing"), value: listing.furnishing ? t(`furnishings.${listing.furnishing}`) : null },
   ];
+  const propertyDetails = listing.details;
+  const formatAmount = (amount: string | null) =>
+    amount === null ? null : formatListingPrice(amount, locale, listingsT("priceOnRequest"));
+  const availabilityDate = propertyDetails?.availabilityDate
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
+        new Date(`${propertyDetails.availabilityDate}T00:00:00.000Z`),
+      )
+    : null;
+  const brokerage =
+    propertyDetails?.brokerageDisclosure === "NONE"
+      ? t("noBrokerage")
+      : propertyDetails?.brokerageDisclosure === "NEGOTIABLE"
+        ? t("negotiable")
+        : propertyDetails?.brokerageDisclosure === "AMOUNT"
+          ? formatAmount(propertyDetails.brokerageAmountInr)
+          : null;
+  const rentalDetails =
+    listing.purpose === "SALE"
+      ? []
+      : [
+          { label: t("availableFrom"), value: availabilityDate },
+          { label: t("deposit"), value: formatAmount(propertyDetails?.depositAmountInr ?? null) },
+          { label: t("maintenanceAmount"), value: formatAmount(propertyDetails?.maintenanceAmountInr ?? null) },
+          {
+            label: t("maintenance"),
+            value:
+              propertyDetails?.maintenanceIncluded === null || propertyDetails?.maintenanceIncluded === undefined
+                ? null
+                : t(propertyDetails.maintenanceIncluded ? "includedInRent" : "notIncludedInRent"),
+          },
+          { label: t("brokerage"), value: brokerage },
+        ].filter(({ value }) => value !== null);
+  const pgDetails =
+    listing.purpose !== "PG"
+      ? []
+      : [
+          {
+            label: t("pgPriceBasis"),
+            value: propertyDetails?.pgPriceBasis ? t(`pgPriceBases.${propertyDetails.pgPriceBasis}`) : null,
+          },
+          {
+            label: t("sharingCapacity"),
+            value:
+              propertyDetails?.pgSharingCapacity !== null && propertyDetails?.pgSharingCapacity !== undefined
+                ? new Intl.NumberFormat(locale).format(propertyDetails.pgSharingCapacity)
+                : null,
+          },
+          {
+            label: t("pgMeals"),
+            value:
+              propertyDetails?.pgMeals && propertyDetails.pgMeals !== "UNKNOWN"
+                ? t(`pgMealOptions.${propertyDetails.pgMeals}`)
+                : null,
+          },
+        ].filter(({ value }) => value !== null);
 
   return (
     <PublicPageLayout>
@@ -86,6 +147,36 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               ))}
             </dl>
           </section>
+          {rentalDetails.length > 0 && (
+            <section aria-labelledby="listing-rental-details-title" className="space-y-4">
+              <h2 id="listing-rental-details-title" className="text-lg font-semibold">
+                {t("rentalDetails")}
+              </h2>
+              <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                {rentalDetails.map(({ label, value }) => (
+                  <div key={label} className="space-y-1">
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
+                    <dd className="text-sm font-medium wrap-anywhere">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {pgDetails.length > 0 && (
+            <section aria-labelledby="listing-pg-details-title" className="space-y-4 border-t border-border pt-5">
+              <h2 id="listing-pg-details-title" className="text-lg font-semibold">
+                {t("pgDetails")}
+              </h2>
+              <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                {pgDetails.map(({ label, value }) => (
+                  <div key={label} className="space-y-1">
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
+                    <dd className="text-sm font-medium wrap-anywhere">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           <section aria-labelledby="listing-description-title" className="space-y-4">
             <h2 id="listing-description-title" className="text-lg font-semibold">
               {t("description")}

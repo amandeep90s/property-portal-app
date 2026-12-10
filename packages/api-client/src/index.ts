@@ -6,6 +6,7 @@ import {
 import type { ZodType } from "zod";
 
 export { createAuthApi } from "./auth.js";
+export { createAdminAuthApi } from "./admin-auth.js";
 
 export interface ApiClientOptions {
   baseUrl: string;

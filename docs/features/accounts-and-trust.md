@@ -37,8 +37,12 @@ state. Feature server actions call the API through the server-only proxy
 client; the browser does not receive the API origin or session tokens. The
 proxy forwards API session cookies to the API and stores returned cookies as
 HttpOnly application cookies. It signs the forwarded client IP with the shared
-`AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator MFA login uses its separate API
-flow and is not part of these pages. Registration collects email and password;
+`AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator
+sign-in is separate from customer authentication. The Web `/admin/login` flow
+requires email, password and a six-digit authenticator code; access and refresh
+credentials remain in HttpOnly cookies. The `/admin` workspace checks the
+current administrator grants server-side before rendering; the API remains
+authoritative for every operation. Registration collects email and password;
 profile details and seller capabilities are collected later. Authentication
 pages use a shared responsive Card layout with clear hierarchy, semantic
 tokens from the shared design system, standard Button and form controls,
@@ -85,11 +89,13 @@ enabled and cannot be removed in the web UI because the current API exposes
 activation only. The customer account remains the same while capabilities are
 added. The API owns authorization and rejects invalid or unauthorized changes;
 the UI does not represent capability activation as identity, business or
-listing-authority verification. First-time profile and capability workflows
-use the shared contracts, server-only API client and account-owned server
-actions. The account page uses a consistent form-led layout with shared
-semantic theme tokens. User-facing account content is localized in English,
-Punjabi and Hindi. Authenticated browser validation remains outstanding.
+listing-authority verification. Profile validation reports localized,
+field-specific guidance for invalid usernames, names, locations and optional
+profile details. First-time profile and capability workflows use the shared
+contracts, server-only API client and account-owned server actions. The account
+page uses a consistent form-led layout with shared semantic theme tokens.
+User-facing account content is localized in English, Punjabi and Hindi.
+Authenticated browser validation remains outstanding.
 Account and seller routes are grouped under `(protected)` and share a
 responsive shadcn sidebar with direct links to implemented workspace pages.
 The dashboard is the post-login landing page and links to real workflows
@@ -126,6 +132,10 @@ and reads the signed-in seller's identity/business verification statuses from
 OTP request response because the API does not expose a phone-status read or
 return the verified number. The web flow does not collect or upload identity,
 business or listing-authority evidence; real evidence processing remains gated.
+Sellers can request a replacement WhatsApp code for the same number; the API
+enforces the documented cooldown and request limits. Switching numbers clears
+the previous number and consent so the seller must explicitly opt in again.
+Validation errors clear when the corresponding phone or code field is edited.
 
 ## Verification policy
 

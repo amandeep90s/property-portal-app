@@ -51,8 +51,25 @@ function getFieldErrors(error: { issues: Array<{ path: PropertyKey[]; message: s
   return error.issues.filter((issue) => issue.path.length > 0);
 }
 
+function isProfileField(field: PropertyKey, values: ProfileFormValues): field is keyof ProfileFormValues {
+  return typeof field === "string" && Object.prototype.hasOwnProperty.call(values, field);
+}
+
 export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) {
   const t = useTranslations("Account");
+  const validationMessages: Record<keyof ProfileFormValues, string> = {
+    username: t("validation.username"),
+    fullName: t("validation.fullName"),
+    bio: t("validation.bio"),
+    countryCode: t("validation.country"),
+    countryName: t("validation.country"),
+    stateCode: t("validation.state"),
+    stateName: t("validation.state"),
+    cityName: t("validation.city"),
+    businessName: t("validation.businessName"),
+    businessType: t("validation.businessType"),
+    preferredLanguage: t("validation.preferredLanguage"),
+  };
   const queryClient = useQueryClient();
   const router = useRouter();
   const form = useForm<ProfileFormValues>({ defaultValues: toFormValues(profile) });
@@ -75,9 +92,9 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
     if (!parsed.success) {
       for (const issue of getFieldErrors(parsed.error)) {
         const field = issue.path[0];
-        if (typeof field === "string" && field in values) {
+        if (isProfileField(field, values)) {
           const visibleField = field === "countryName" ? "countryCode" : field === "stateName" ? "stateCode" : field;
-          form.setError(visibleField as keyof ProfileFormValues, { message: t("validation.invalidField") });
+          form.setError(visibleField, { message: validationMessages[field] });
         }
       }
       return;
