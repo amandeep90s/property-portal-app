@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { matchesLocality } from "../lib/discovery-search";
 import {
   defaultFilters,
   purposes,
@@ -28,6 +29,7 @@ import {
 type FilterOption = {
   value: string;
   label: string;
+  aliases?: string[];
 };
 
 type FilterComboboxProps = {
@@ -36,9 +38,10 @@ type FilterComboboxProps = {
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  filter?: (option: FilterOption, query: string) => boolean;
 };
 
-function FilterCombobox({ label, options, value, onValueChange, disabled = false }: FilterComboboxProps) {
+function FilterCombobox({ label, options, value, onValueChange, disabled = false, filter }: FilterComboboxProps) {
   const id = useId();
   const t = useTranslations("Listings");
 
@@ -51,6 +54,7 @@ function FilterCombobox({ label, options, value, onValueChange, disabled = false
         onValueChange={(option) => onValueChange(option?.value ?? "")}
         itemToStringLabel={(option) => option.label}
         isItemEqualToValue={(left, right) => left.value === right.value}
+        filter={filter}
         disabled={disabled}
       >
         <ComboboxInput id={id} className="w-full" disabled={disabled} />
@@ -204,10 +208,15 @@ export function ListingSearchForm({
               label={t("localityLabel")}
               value={filters.localityId}
               onValueChange={(value) => onChange("localityId", value)}
+              filter={matchesLocality}
               disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
               options={[
                 { value: "", label: t("anyLocality") },
-                ...(localities?.map((locality) => ({ value: locality.id, label: locality.name })) ?? []),
+                ...(localities?.map((locality) => ({
+                  value: locality.id,
+                  label: locality.name,
+                  aliases: locality.aliases,
+                })) ?? []),
               ]}
             />
 

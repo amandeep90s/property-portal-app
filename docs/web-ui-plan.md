@@ -201,7 +201,13 @@ WEB-02 purpose, property-type, locality and sorting controls use searchable
 shadcn comboboxes with localized no-match states. Optional "Any" choices,
 dependent-filter resets and catalog loading/disabled behavior are preserved;
 clearing sort resets to newest-first. The unused native-select primitive has
-been removed. Keyboard/mobile browser verification remains outstanding.
+been removed. Locality search matches configured aliases, and the save-search
+link preserves an explicitly selected All Punjab scope. Geographic catalog
+coverage and keyboard/mobile browser verification remain outstanding.
+
+WEB-18 requires the `20261210150000_listing_under_review` database migration
+and a regenerated Prisma client before its moderation queue and review
+transitions can be validated.
 
 ## WEB-03 implementation notes
 

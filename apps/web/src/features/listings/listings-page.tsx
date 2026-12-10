@@ -9,6 +9,7 @@ import { Bookmark, MapPin, Search } from "lucide-react";
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
+import { savedSearchHref } from "./lib/discovery-search";
 import {
   defaultFilters,
   isPurpose,
@@ -39,13 +40,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   const [validationError, setValidationError] = useState(false);
   const [filterErrors, setFilterErrors] = useState<SearchFilterErrors>({});
   const activePurpose = isPurpose(filters.purpose) ? filters.purpose : undefined;
-  const savedSearchHref = useMemo(() => {
-    const search = new URLSearchParams();
-    for (const [key, value] of Object.entries(urlFilters)) {
-      if (value) search.set(key, value);
-    }
-    return `/saved-searches?${search.toString()}`;
-  }, [urlFilters]);
+  const saveSearchLink = useMemo(() => savedSearchHref(urlFilters), [urlFilters]);
 
   const propertyTypesQuery = useQuery({
     queryKey: ["listing-property-types", activePurpose],
@@ -189,7 +184,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
                 <Search aria-hidden="true" />
                 {t("savedSearchesLink")}
               </Link>
-              <Link href={savedSearchHref} className={buttonVariants({ size: "sm" })}>
+              <Link href={saveSearchLink} className={buttonVariants({ size: "sm" })}>
                 {t("saveSearch")}
               </Link>
             </div>

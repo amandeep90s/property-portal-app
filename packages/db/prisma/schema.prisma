@@ -164,6 +164,7 @@ enum Furnishing {
 enum ListingStatus {
   DRAFT
   PENDING_REVIEW
+  UNDER_REVIEW
   PUBLISHED
   REJECTED
   PAUSED

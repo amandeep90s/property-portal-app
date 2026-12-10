@@ -29,8 +29,8 @@ freshness. Current API behavior is documented in
 
 ## Lifecycle and moderation
 
-Valid statuses include `DRAFT`, `PENDING_REVIEW`, `PUBLISHED`, `REJECTED`,
-`PAUSED`, `SOLD`, `RENTED`, `LEASED`, `EXPIRED` and `ARCHIVED`.
+Valid statuses include `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
+`REJECTED`, `PAUSED`, `SOLD`, `RENTED`, `LEASED`, `EXPIRED` and `ARCHIVED`.
 
 - Require moderator approval before initial publication.
 - Moderation covers scams/spam, duplicates, misleading prices, location,
@@ -182,7 +182,11 @@ Purpose, property type, locality and sort use searchable shadcn comboboxes
 instead of native selects. Optional filters retain their "Any" choice;
 clearing sort restores newest-first order. Catalog loading and locality
 availability still disable the corresponding controls, and no-match feedback
-is localized in Punjabi, English and Hindi.
+is localized in Punjabi, English and Hindi. In public discovery, locality
+matching includes the catalog's configured aliases as well as the displayed
+name; selecting an alias still applies the corresponding locality ID. The
+save-search link preserves an explicitly empty city as an all-Punjab search
+rather than reverting to the Pathankot default.
 
 ### Seller listing drafts (WEB-08)
 
@@ -230,7 +234,9 @@ shows confirmation before returning to the queue; failed decisions leave the
 review and any rejection reason available for retry.
 Punjabi, English and Hindi messages and loading, empty, retry and permission
 states are included. Runtime, responsive and authenticated browser validation
-remain outstanding.
+remain outstanding. The `20261210150000_listing_under_review` database
+migration and regenerated Prisma client are required for moderation queries
+and review transitions.
 
 ### Administrator catalog configuration (WEB-16)
 
