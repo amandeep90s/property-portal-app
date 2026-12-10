@@ -26,7 +26,7 @@ export function PublicNavigation() {
             aria-current={active ? (pathname === href ? "page" : "location") : undefined}
             className={cn(
               "rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              active ? "bg-accent text-accent-foreground underline underline-offset-4" : "text-muted-foreground",
+              active ? "bg-accent text-primary" : "text-muted-foreground",
             )}
           >
             {label}

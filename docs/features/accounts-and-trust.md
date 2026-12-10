@@ -67,9 +67,11 @@ A localized full-viewport spinner is shown while
 the initial session check is pending, before the header renders account
 actions. Verification resend is shown on the login page only after a sign-in
 request fails, rather than as an unconditional link.
-On mobile, Browse properties and the session actions are grouped in an
-accessible dropdown menu; language and theme controls remain directly
-available in the header.
+Below the desktop breakpoint, property and service discovery and the visitor
+session actions are grouped in a dropdown menu; signed-in users can find both
+discovery links in their account menu. Language and theme controls remain
+directly available in the header. Responsive and keyboard validation of this
+navigation remains outstanding.
 Public header links indicate the current discovery section, and sign-in and
 registration links indicate the current page. Completed user-initiated
 mutations show a localized success toast in addition to existing detailed

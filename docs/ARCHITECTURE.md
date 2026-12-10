@@ -233,8 +233,13 @@ events are persisted transactionally. Providers can read only their own
 consented leads; contact fields are limited to verified email/phone, reads are
 audited and responses are not cacheable. The
 `20261208140000_service_enquiries` migration adds the consent-bearing
-`ServiceEnquiry` model. Customer-facing discovery/enquiry UI, provider-service
-UI, service photos and customer-facing review screens are deferred.
+`ServiceEnquiry` model. The web app now provides public `/services` discovery
+with category and locality URL
+filters, UUID detail pages and consented service enquiries. Providers manage
+their own service drafts at `/provider/services` and read consented leads at
+`/provider/service-enquiries`. Service creation uses the shared contracts and
+React Hook Form; onboarding and identity verification remain gated, and service
+photos are not supported.
 
 ## Saved listings
 

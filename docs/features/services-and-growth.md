@@ -22,6 +22,15 @@ WEB-16 adds a paginated admin catalog workspace at `/admin/configuration` for
 creating and editing service categories, including activation state. Category
 management does not imply that provider onboarding or enquiry submission are
 available in the web app.
+The local development seed supplies active home-service categories covering
+construction, repairs, installations and household services for the provider
+form and public filters. Re-running it restores the seeded names and active
+status while preserving category IDs and unrelated categories.
+The web implementation now also adds `/provider/services` for authenticated
+provider-owned service drafts, submission and archiving, and `/admin/services`
+for scoped pending-service moderation. Public `/services` discovery includes
+category and locality URL filters, and published service detail includes a
+consented enquiry dialog. Runtime/API validation remains outstanding.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email

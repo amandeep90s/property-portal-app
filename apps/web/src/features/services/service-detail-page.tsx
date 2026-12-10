@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatInrAmount } from "@/lib/format-inr";
 import { getPublicService } from "./lib/server-services-api";
+import { ServiceEnquiryDialog } from "./components/service-enquiry-dialog";
 
 export async function ServiceDetailPage({ id }: { id: string }) {
   if (!serviceIdSchema.safeParse({ id }).success) notFound();
@@ -36,6 +37,7 @@ export async function ServiceDetailPage({ id }: { id: string }) {
                 amount: formatInrAmount(String(service.startingPrice), locale),
               })}
         </p>
+        <ServiceEnquiryDialog serviceId={service.id} />
       </header>
       <section className="max-w-3xl space-y-3">
         <h2 className="text-lg font-semibold">{t("about")}</h2>

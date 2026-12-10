@@ -118,7 +118,9 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button className="w-full" />}>{t("open")}</DialogTrigger>
+      <DialogTrigger render={<Button className="h-auto min-h-10 w-full py-2 whitespace-normal" />}>
+        {t("open")}
+      </DialogTrigger>
       <DialogContent className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>

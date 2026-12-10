@@ -64,7 +64,7 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
         <CardDescription>{t("photosDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
-        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-muted has-disabled:cursor-not-allowed has-disabled:opacity-50">
+        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50">
           {uploadMutation.isPending ? t("uploadingPhoto") : t("uploadPhoto")}
           <input
             type="file"

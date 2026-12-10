@@ -15,6 +15,7 @@ import {
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
+  WrenchIcon,
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -182,6 +183,17 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <FlagIcon aria-hidden="true" />
                     <span>{t("contentModeration")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canModerateListings && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/services")}
+                    render={<Link href="/admin/services" />}
+                  >
+                    <WrenchIcon aria-hidden="true" />
+                    <span>{t("serviceModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

@@ -63,7 +63,7 @@ export function ListingDuplicateReportDialog({ listingId }: { listingId: string 
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !mutation.isPending && setOpen(nextOpen)}>
-      <DialogTrigger render={<Button variant="outline" className="w-full" />}>{t("open")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="destructive" className="w-full" />}>{t("open")}</DialogTrigger>
       <DialogContent
         className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-lg"
         showCloseButton={!mutation.isPending}

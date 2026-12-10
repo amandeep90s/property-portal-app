@@ -28,12 +28,16 @@ export function SiteHeader() {
   const titleKey = routeTitles.find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1];
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3 sm:px-4">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-4" />
         <h1 className="truncate text-sm font-semibold sm:text-base">
-          {pathname.startsWith("/provider/service-enquiries") ? servicesT("inboxTitle") : t(titleKey ?? "dashboard")}
+          {pathname.startsWith("/provider/service-enquiries")
+            ? servicesT("inboxTitle")
+            : pathname.startsWith("/provider/services")
+              ? servicesT("providerServicesTitle")
+              : t(titleKey ?? "dashboard")}
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-1 px-3 sm:gap-2 sm:px-4">

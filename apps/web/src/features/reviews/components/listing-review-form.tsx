@@ -7,24 +7,25 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-import { FormSelect } from "@/components/form/form-select";
+import { FormField } from "@/components/form/form-field";
 import { FormTextarea } from "@/components/form/form-textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { Rating } from "@/components/ui/rating";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { reviewsApi } from "../lib/reviews-api";
 
 type ReviewFormValues = {
-  rating: string;
+  rating: number;
   review: string;
 };
 
 export function ListingReviewForm({ listingId }: { listingId: string }) {
   const t = useTranslations("ListingReview");
   const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
-  const form = useForm<ReviewFormValues>({ defaultValues: { rating: "5", review: "" } });
+  const form = useForm<ReviewFormValues>({ defaultValues: { rating: 0, review: "" } });
   const mutation = useMutation({
     mutationFn: (input: CreateReviewInput) => reviewsApi.create(input),
   });
@@ -33,12 +34,20 @@ export function ListingReviewForm({ listingId }: { listingId: string }) {
   function submit(values: ReviewFormValues) {
     mutation.reset();
     form.clearErrors();
+    if (values.rating === 0) {
+      form.setError("rating", { type: "required", message: t("validation.rating") }, { shouldFocus: true });
+      return;
+    }
     const text = values.review.trim();
+    if (!text) {
+      form.setError("review", { type: "required", message: t("validation.reviewRequired") }, { shouldFocus: true });
+      return;
+    }
     const parsed = createReviewSchema.safeParse({
       contextType: "LISTING",
       contextId: listingId,
-      rating: Number(values.rating),
-      ...(text ? { review: text } : {}),
+      rating: values.rating,
+      review: text,
     });
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -117,25 +126,41 @@ export function ListingReviewForm({ listingId }: { listingId: string }) {
                   </Alert>
                 )}
                 <FieldGroup>
-                  <FormSelect
+                  <FormField
                     control={form.control}
                     name="rating"
                     label={t("rating")}
                     requiredIndicator
-                    placeholder={t("chooseRating")}
                     disabled={mutation.isPending}
-                    options={[1, 2, 3, 4, 5].map((rating) => ({
-                      value: String(rating),
-                      label: t("ratingOption", { rating }),
-                    }))}
-                  />
+                    group
+                    description={t("chooseRating")}
+                  >
+                    {({ field, fieldState, id, describedBy }) => (
+                      <Rating
+                        rating={field.value}
+                        onRatingChange={(rating) => {
+                          form.clearErrors("rating");
+                          field.onChange(rating);
+                        }}
+                        onBlur={field.onBlur}
+                        editable
+                        disabled={mutation.isPending}
+                        getStarLabel={(rating) => t("ratingOption", { rating })}
+                        aria-labelledby={`${id}-label`}
+                        aria-describedby={describedBy}
+                        aria-invalid={fieldState.invalid}
+                      />
+                    )}
+                  </FormField>
                   <FormTextarea
                     control={form.control}
                     name="review"
                     label={t("review")}
+                    requiredIndicator
                     description={t("reviewHint")}
                     maxLength={2000}
                     rows={4}
+                    required
                     disabled={mutation.isPending}
                   />
                 </FieldGroup>

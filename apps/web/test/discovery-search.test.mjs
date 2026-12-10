@@ -3,10 +3,27 @@ import test from "node:test";
 import {
   matchesLocality,
   savedSearchHref,
+  searchFilterErrors,
   toListingQueryInput,
   updateSearchFilter,
   withCurrentOption,
 } from "../src/features/listings/lib/discovery-search.ts";
+
+test("invalid URL filter values map to localized field errors", () => {
+  assert.deepEqual(
+    searchFilterErrors([
+      { path: ["minPrice"] },
+      { path: ["maxAreaSqm"] },
+      { path: ["bedrooms"] },
+      { path: ["sort"] },
+    ]),
+    {
+      minPrice: "invalidPrice",
+      maxAreaSqm: "invalidArea",
+      bedrooms: "invalidBedrooms",
+    },
+  );
+});
 
 test("saved search links preserve an explicitly empty city and other active filters", () => {
   const filters = {
