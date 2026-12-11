@@ -25,7 +25,11 @@ export function SellerListingsPage() {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [appealReasons, setAppealReasons] = useState<Record<string, string>>({});
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const profileQuery = useQuery({
     queryKey: ["account-profile"],
     queryFn: async () => {
@@ -204,7 +208,11 @@ export function SellerListingsPage() {
               event.preventDefault();
               const reason = appealReasons[listing.id]?.trim() ?? "";
               if (!listing.duplicateCandidateId || reason.length === 0 || reason.length > 500) return;
-              appealMutation.mutate({ id: listing.id, candidateId: listing.duplicateCandidateId, reason });
+              appealMutation.mutate({
+                id: listing.id,
+                candidateId: listing.duplicateCandidateId,
+                reason,
+              });
             }
 
             return (
@@ -218,7 +226,9 @@ export function SellerListingsPage() {
                           {t(`status.${listing.status}`)}
                         </Badge>
                         <span className="text-sm text-muted-foreground">
-                          {t("updatedAt", { date: new Date(listing.updatedAt).toLocaleDateString(locale) })}
+                          {t("updatedAt", {
+                            date: new Date(listing.updatedAt).toLocaleDateString(locale),
+                          })}
                         </span>
                       </div>
                       <h2 className="text-lg font-semibold tracking-tight">{listing.title || t("untitled")}</h2>
@@ -229,7 +239,9 @@ export function SellerListingsPage() {
                         <span>{formatListingPrice(listing.price, locale, t("priceOnRequest"))}</span>
                         {listing.expiresAt && (
                           <span>
-                            {t("expiresAt", { date: new Date(listing.expiresAt).toLocaleDateString(locale) })}
+                            {t("expiresAt", {
+                              date: new Date(listing.expiresAt).toLocaleDateString(locale),
+                            })}
                           </span>
                         )}
                         {listing.lastConfirmedAvailableAt && (
@@ -343,7 +355,10 @@ export function SellerListingsPage() {
                           rows={3}
                           value={appealReasons[listing.id] ?? ""}
                           onChange={(event) =>
-                            setAppealReasons((current) => ({ ...current, [listing.id]: event.target.value }))
+                            setAppealReasons((current) => ({
+                              ...current,
+                              [listing.id]: event.target.value,
+                            }))
                           }
                         />
                         <p className="text-xs text-muted-foreground">{t("appealReasonHint")}</p>

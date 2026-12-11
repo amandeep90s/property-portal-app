@@ -52,7 +52,11 @@ const requirementMatrix: VerificationRequirementsResponse["items"] = [
         required: true,
         documentTypes: ["PROPERTY_TAX_RECORD", "UTILITY_BILL", "SALE_DEED_EXCERPT", "ALLOTMENT_LETTER"],
       },
-      { dimension: "LISTING_AUTHORITY_VERIFICATION", required: true, documentTypes: ["OWNER_AUTHORIZATION"] },
+      {
+        dimension: "LISTING_AUTHORITY_VERIFICATION",
+        required: true,
+        documentTypes: ["OWNER_AUTHORIZATION"],
+      },
     ],
   },
   {
@@ -68,7 +72,11 @@ const requirementMatrix: VerificationRequirementsResponse["items"] = [
         required: true,
         documentTypes: ["BUSINESS_REGISTRATION", "RERA_CERTIFICATE"],
       },
-      { dimension: "LISTING_AUTHORITY_VERIFICATION", required: true, documentTypes: ["OWNER_AUTHORIZATION"] },
+      {
+        dimension: "LISTING_AUTHORITY_VERIFICATION",
+        required: true,
+        documentTypes: ["OWNER_AUTHORIZATION"],
+      },
     ],
   },
   {
@@ -84,7 +92,11 @@ const requirementMatrix: VerificationRequirementsResponse["items"] = [
         required: true,
         documentTypes: ["BUSINESS_REGISTRATION", "RERA_CERTIFICATE"],
       },
-      { dimension: "PROFESSIONAL_CREDENTIAL_VERIFICATION", required: true, documentTypes: ["RERA_CERTIFICATE"] },
+      {
+        dimension: "PROFESSIONAL_CREDENTIAL_VERIFICATION",
+        required: true,
+        documentTypes: ["RERA_CERTIFICATE"],
+      },
     ],
   },
   {
@@ -95,7 +107,11 @@ const requirementMatrix: VerificationRequirementsResponse["items"] = [
         required: true,
         documentTypes: ["PAN", "VOTER_ID", "DRIVING_LICENCE", "PASSPORT"],
       },
-      { dimension: "BUSINESS_VERIFICATION", required: false, documentTypes: ["BUSINESS_REGISTRATION"] },
+      {
+        dimension: "BUSINESS_VERIFICATION",
+        required: false,
+        documentTypes: ["BUSINESS_REGISTRATION"],
+      },
       {
         dimension: "PROFESSIONAL_CREDENTIAL_VERIFICATION",
         required: false,

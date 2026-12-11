@@ -97,9 +97,10 @@ export function PublicReviewList({ target }: { target: ReviewListTarget }) {
                     {target.type === "profile" && <Badge variant="outline">{t(`context.${review.contextType}`)}</Badge>}
                   </div>
                   <time dateTime={review.createdAt} className="text-sm text-muted-foreground">
-                    {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-                      new Date(review.createdAt),
-                    )}
+                    {new Intl.DateTimeFormat(locale, {
+                      dateStyle: "medium",
+                      timeZone: "UTC",
+                    }).format(new Date(review.createdAt))}
                   </time>
                 </div>
                 <span role="img" aria-label={t("ratingOption", { rating: review.rating })}>

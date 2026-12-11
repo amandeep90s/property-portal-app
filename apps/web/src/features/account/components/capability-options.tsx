@@ -32,7 +32,12 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
     mutationFn: (capability: Capability) => accountApi.activateCapability(capability),
     onSuccess: async ({ capabilities }) => {
       queryClient.setQueryData<ProfileResponse | null>(["account-profile"], (current) =>
-        current ? { ...current, capabilities: capabilities.filter((capability) => capability !== "ADMIN") } : current,
+        current
+          ? {
+              ...current,
+              capabilities: capabilities.filter((capability) => capability !== "ADMIN"),
+            }
+          : current,
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["account-profile"] }),

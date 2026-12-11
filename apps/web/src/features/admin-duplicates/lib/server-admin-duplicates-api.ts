@@ -70,7 +70,12 @@ export async function startDuplicateReview(id: string, input: DuplicateStartRevi
   return apiClient.request(
     `admin/listing-duplicate-candidates/${encodeURIComponent(parsedId.id)}/start-review`,
     duplicateListingReviewResponseSchema,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" },
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
   );
 }
 
@@ -80,7 +85,12 @@ export async function resolveDuplicateCandidate(id: string, input: DuplicateCand
   return apiClient.request(
     `admin/listing-duplicate-candidates/${encodeURIComponent(parsedId.id)}/resolve`,
     duplicateCandidateDecisionResponseSchema,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" },
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
   );
 }
 
@@ -90,6 +100,11 @@ export async function resolveDuplicateAppeal(id: string, input: DuplicateAppealD
   return apiClient.request(
     `admin/listing-duplicate-appeals/${encodeURIComponent(parsedId.id)}/resolve`,
     duplicateAppealResponseSchema,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" },
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
   );
 }

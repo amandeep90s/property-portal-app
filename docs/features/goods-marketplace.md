@@ -121,9 +121,54 @@ property-specific fields and enums.
 ## Release planning
 
 This is a proposed follow-on vertical, separate from P0 property launch scope.
-Before implementation, product planning should select the initial goods
-categories, confirm whether sale and rent launch together, define required
-category attributes and rental terms, and identify the applicable trust,
-moderation, privacy and operational gates. The first implementation plan should
-then be recorded in `docs/web-ui-plan.md` and the corresponding API/database
-work tracked with the feature.
+The initial API scope includes cars, motorcycles/scooters, tractors, furniture,
+appliances, electronics and tools for sale and rent. Rental rates are per day,
+week or month, with an optional deposit. Publication requires an owner or
+dealer capability, a verified phone and human moderation. These are goods
+publication requirements, not a claim that the checks are implemented yet.
+Privacy, consent, retention, moderation operations and release approval remain
+gates before processing real data or launching the vertical.
+
+### API implementation
+
+1. **Started:** shared version-1 category attributes and sale/rental offer
+   contracts, plus `GET /goods/categories`. The initial catalog is
+   code-defined; administrative category management is not implemented.
+   Version 1 accepts optional make, model, year, mileage in kilometres and
+   power type for each vehicle category; optional brand and dimensions for
+   furniture; and optional brand and working condition for appliances,
+   electronics and tools. Unknown fields and other schema versions are
+   rejected. Sale asking prices and rental rates/deposits are non-negative
+   whole-INR strings; rental rates require a period.
+2. **Started:** goods-specific draft persistence and owner/dealer-scoped
+   create, list, read, update and soft-delete APIs. Stored category attributes
+   and offers are validated on writes and reads; mutations are audited.
+   Apply the goods drafts migration and regenerate the Prisma client before
+   deploying. Database/API validation remains outstanding. An administrable
+   category catalog, photos and submission are pending; verified-phone and
+   moderation checks must be enforced before publication is implemented.
+3. **Pending:** scoped human moderation, duplicate handling, audit records,
+   seller lifecycle and expiry; then isolated public search and detail.
+4. **Pending:** consented contact reveal, abuse controls, seller-scoped leads
+   and transactional notifications. Integrate privacy and retention policy
+   before real-data release.
+
+The category endpoint persists no data. Drafts are private, and there is no
+goods publication or contact-reveal endpoint yet. Local type-check, migration
+and API tests require installed workspace dependencies and remain unverified
+in this environment.
+
+### Web implementation
+
+The protected `/seller/goods` workspace provides owner/dealer draft listing,
+creation, editing and deletion through feature-owned server actions. It uses
+the goods category and draft contracts, supports the version-1 optional
+category attributes and both offer types, and keeps drafts private. New drafts
+use a city-level location; editing preserves an existing locality when the
+location is unchanged. The screen does not offer photos or publication.
+Punjabi, English and Hindi copy is included. Authenticated API, responsive,
+accessibility and browser validation remain outstanding; the goods migration
+and regenerated Prisma client are required for the API.
+
+The UI delivery sequence and dependency gates are tracked under WEB-29 in
+[Web UI plan](../web-ui-plan.md).

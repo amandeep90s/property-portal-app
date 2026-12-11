@@ -153,7 +153,12 @@ export function ActiveCheckbox({
   label,
   checked,
   onChange,
-}: Readonly<{ id: string; label: string; checked: boolean; onChange: (checked: boolean) => void }>) {
+}: Readonly<{
+  id: string;
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}>) {
   return (
     <label htmlFor={id} className="inline-flex min-h-9 items-center gap-2 text-sm">
       <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value === true)} />

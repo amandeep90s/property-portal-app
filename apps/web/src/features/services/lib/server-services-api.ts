@@ -27,8 +27,14 @@ export async function listPublicServiceCategories() {
 }
 
 export async function listPublicServices(input: unknown) {
-  const query = serviceListQuerySchema.parse({ ...(typeof input === "object" && input ? input : {}), pageSize: 20 });
-  const search = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
+  const query = serviceListQuerySchema.parse({
+    ...(typeof input === "object" && input ? input : {}),
+    pageSize: 20,
+  });
+  const search = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
   if (query.categoryId) search.set("categoryId", query.categoryId);
   if (query.localityId) search.set("localityId", query.localityId);
   return apiClient.request(`services?${search}`, publicServiceListResponseSchema, {
@@ -47,7 +53,10 @@ export async function getPublicService(id: string) {
 
 export async function listProviderServiceEnquiries(input: unknown) {
   const query = providerServiceEnquiryQuerySchema.parse(input);
-  const search = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
+  const search = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
   return apiClient.request(`provider/service-enquiries?${search}`, providerServiceEnquiryListResponseSchema, {
     cache: "no-store",
   });
@@ -66,8 +75,13 @@ export async function createServiceEnquiry(id: string, input: unknown) {
 
 export async function listProviderServices(input: unknown) {
   const query = servicePageQuerySchema.parse(input);
-  const search = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
-  return apiClient.request(`provider/services?${search}`, providerServiceListResponseSchema, { cache: "no-store" });
+  const search = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
+  return apiClient.request(`provider/services?${search}`, providerServiceListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function createProviderService(input: unknown) {

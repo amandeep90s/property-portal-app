@@ -43,7 +43,11 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   const t = useTranslations("ViewingRequests");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const form = useForm<ViewingWindowForm>({
     defaultValues: { requestedTimeWindows: [{ startAt: "", endAt: "" }] },
   });
@@ -64,23 +68,31 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
       const start = Date.parse(window.startAt);
       const end = Date.parse(window.endAt);
       if (!Number.isFinite(start)) {
-        form.setError(`requestedTimeWindows.${index}.startAt`, { message: t("validation.required") });
+        form.setError(`requestedTimeWindows.${index}.startAt`, {
+          message: t("validation.required"),
+        });
         hasError = true;
       } else if (start <= now) {
         form.setError(`requestedTimeWindows.${index}.startAt`, { message: t("validation.future") });
         hasError = true;
       } else if (start > latestAllowed) {
-        form.setError(`requestedTimeWindows.${index}.startAt`, { message: t("validation.within30Days") });
+        form.setError(`requestedTimeWindows.${index}.startAt`, {
+          message: t("validation.within30Days"),
+        });
         hasError = true;
       }
       if (!Number.isFinite(end)) {
         form.setError(`requestedTimeWindows.${index}.endAt`, { message: t("validation.required") });
         hasError = true;
       } else if (Number.isFinite(start) && end <= start) {
-        form.setError(`requestedTimeWindows.${index}.endAt`, { message: t("validation.endAfterStart") });
+        form.setError(`requestedTimeWindows.${index}.endAt`, {
+          message: t("validation.endAfterStart"),
+        });
         hasError = true;
       } else if (end > latestAllowed) {
-        form.setError(`requestedTimeWindows.${index}.endAt`, { message: t("validation.within30Days") });
+        form.setError(`requestedTimeWindows.${index}.endAt`, {
+          message: t("validation.within30Days"),
+        });
         hasError = true;
       }
       return {
@@ -130,7 +142,10 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
     return (
       <Link
         href="/login"
-        className={buttonVariants({ variant: "outline", className: "h-auto min-h-10 w-full py-2 whitespace-normal" })}
+        className={buttonVariants({
+          variant: "outline",
+          className: "h-auto min-h-10 w-full py-2 whitespace-normal",
+        })}
       >
         {t("signInToRequest")}
       </Link>

@@ -26,8 +26,14 @@ export async function AdminDashboardPage() {
     ? [
         ...(dashboard.verificationQueue
           ? [
-              { label: t("metrics.verificationPending"), value: dashboard.verificationQueue.pending },
-              { label: t("metrics.verificationUnderReview"), value: dashboard.verificationQueue.underReview },
+              {
+                label: t("metrics.verificationPending"),
+                value: dashboard.verificationQueue.pending,
+              },
+              {
+                label: t("metrics.verificationUnderReview"),
+                value: dashboard.verificationQueue.underReview,
+              },
             ]
           : []),
         ...(dashboard.listings
@@ -41,7 +47,10 @@ export async function AdminDashboardPage() {
           ? [
               { label: t("metrics.enquiriesTotal"), value: dashboard.enquiries.total },
               { label: t("metrics.enquiriesSpam"), value: dashboard.enquiries.spam },
-              { label: t("metrics.enquiriesContactRevealed"), value: dashboard.enquiries.contactRevealed },
+              {
+                label: t("metrics.enquiriesContactRevealed"),
+                value: dashboard.enquiries.contactRevealed,
+              },
             ]
           : []),
       ]

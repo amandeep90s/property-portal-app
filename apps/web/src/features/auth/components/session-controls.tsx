@@ -149,7 +149,9 @@ export function SessionControls() {
         <Link
           href="/register"
           aria-current={pathname === "/register" ? "page" : undefined}
-          className={buttonVariants({ className: pathname === "/register" ? "underline underline-offset-4" : "" })}
+          className={buttonVariants({
+            className: pathname === "/register" ? "underline underline-offset-4" : "",
+          })}
         >
           {t("links.register")}
         </Link>

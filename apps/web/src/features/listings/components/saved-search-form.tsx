@@ -83,11 +83,17 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
     retry: false,
   });
 
-  const propertyTypeOptions = (propertyTypesQuery.data ?? []).map(({ id, name }) => ({ value: id, label: name }));
+  const propertyTypeOptions = (propertyTypesQuery.data ?? []).map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }));
   if (propertyTypeId && !propertyTypeOptions.some(({ value }) => value === propertyTypeId)) {
     propertyTypeOptions.unshift({ value: propertyTypeId, label: t("previouslySelected") });
   }
-  const localityOptions = (localitiesQuery.data ?? []).map(({ id, name }) => ({ value: id, label: name }));
+  const localityOptions = (localitiesQuery.data ?? []).map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }));
   if (localityId && !localityOptions.some(({ value }) => value === localityId)) {
     localityOptions.unshift({ value: localityId, label: t("previouslySelected") });
   }

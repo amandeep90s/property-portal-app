@@ -150,7 +150,10 @@ export class PrismaListingImagesRepository {
         WHERE "id" = ${listingId}::uuid
       `;
       if (image.isCover) {
-        const next = await tx.listingImage.findFirst({ where: { listingId }, orderBy: { sortOrder: "asc" } });
+        const next = await tx.listingImage.findFirst({
+          where: { listingId },
+          orderBy: { sortOrder: "asc" },
+        });
         if (next) await tx.listingImage.update({ where: { id: next.id }, data: { isCover: true } });
       }
       await tx.auditLog.create({
@@ -169,9 +172,15 @@ export class PrismaListingImagesRepository {
   async cover(userId: string, listingId: string, imageId: string): Promise<void> {
     await this.prisma.client.$transaction(async (tx) => {
       await lockDraft(tx, userId, listingId);
-      const image = await tx.listingImage.findFirst({ where: { id: imageId, listingId }, select: { id: true } });
+      const image = await tx.listingImage.findFirst({
+        where: { id: imageId, listingId },
+        select: { id: true },
+      });
       if (!image) throw new ApplicationError("NOT_FOUND", "Listing image not found");
-      await tx.listingImage.updateMany({ where: { listingId, isCover: true }, data: { isCover: false } });
+      await tx.listingImage.updateMany({
+        where: { listingId, isCover: true },
+        data: { isCover: false },
+      });
       await tx.listingImage.update({ where: { id: imageId }, data: { isCover: true } });
       await tx.auditLog.create({
         data: {

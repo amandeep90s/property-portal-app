@@ -15,7 +15,11 @@ import { authApi } from "@/features/auth/lib/auth-api";
 
 export function AccountSettingsPage() {
   const t = useTranslations("AccountSettings");
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
 
   if (sessionQuery.isPending) {
     return (

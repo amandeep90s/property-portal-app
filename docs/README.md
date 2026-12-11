@@ -9,6 +9,8 @@ feature requirements.
   verification and access controls.
 - [Listings and discovery](./features/listings-and-discovery.md) — listing
   lifecycle, property details, moderation, search and freshness.
+- [Goods marketplace](./features/goods-marketplace.md) — separate goods
+  discovery, seller workflows and contact-led introductions.
 - [Enquiries and privacy](./features/enquiries-and-privacy.md) — contact reveal,
   seller leads, consent and privacy requests.
 - [Services and growth](./features/services-and-growth.md) — provider directory,

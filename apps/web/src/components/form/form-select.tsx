@@ -9,12 +9,14 @@ export function FormSelect<T extends FieldValues, N extends FieldPathByValue<T, 
   placeholder,
   onValueChange,
   readOnly = false,
+  "aria-required": ariaRequired,
   ...props
 }: FormFieldProps<T, N> & {
   options: FormOption[];
   placeholder: string;
   onValueChange?: (value: string) => void;
   readOnly?: boolean;
+  "aria-required"?: boolean;
 }) {
   return (
     <FormField<T, N> {...props}>
@@ -35,6 +37,7 @@ export function FormSelect<T extends FieldValues, N extends FieldPathByValue<T, 
             ref={field.ref}
             onBlur={field.onBlur}
             aria-invalid={fieldState.invalid}
+            aria-required={ariaRequired}
             aria-describedby={describedBy}
             className="w-full"
           >

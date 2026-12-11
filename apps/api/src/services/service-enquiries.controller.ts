@@ -54,7 +54,9 @@ export class ServiceEnquiriesController {
 @UseGuards(ThrottlerGuard, AccessTokenGuard)
 @ApiTags("Service enquiries")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
-@ApiForbiddenResponse({ description: "An active service-provider capability and profile are required." })
+@ApiForbiddenResponse({
+  description: "An active service-provider capability and profile are required.",
+})
 export class ProviderServiceEnquiriesController {
   constructor(private readonly enquiries: ServiceEnquiriesService) {}
 

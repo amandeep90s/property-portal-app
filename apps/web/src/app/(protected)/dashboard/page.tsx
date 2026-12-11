@@ -28,7 +28,11 @@ const destinations = [
 
 export default function DashboardPage() {
   const t = useTranslations("Dashboard");
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
 
   if (sessionQuery.isPending) {
     return (

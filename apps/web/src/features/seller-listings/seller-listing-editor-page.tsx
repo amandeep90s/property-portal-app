@@ -17,7 +17,11 @@ import { SellerListingForm } from "./components/seller-listing-form";
 
 export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
   const t = useTranslations("SellerListings");
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const profileQuery = useQuery({
     queryKey: ["account-profile"],
     queryFn: async () => {

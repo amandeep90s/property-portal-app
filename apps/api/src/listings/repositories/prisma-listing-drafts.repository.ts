@@ -11,6 +11,7 @@ import { Prisma } from "@repo/db";
 import { randomUUID } from "node:crypto";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
+import { lockSellerCapability } from "@/common/lock-seller-capability.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 import { duplicateMaterialChanges } from "@/listings/duplicate-material-changes.js";
 
@@ -89,25 +90,6 @@ function draftInput(row: ListingDraftRow): ListingDraftInput {
     bathrooms: row.bathrooms,
     furnishing: row.furnishing,
   };
-}
-
-async function lockSeller(transaction: Transaction, userId: string): Promise<void> {
-  const users = await transaction.$queryRaw<{ status: string; emailVerifiedAt: Date | null }[]>`
-    SELECT "status", "email_verified_at" AS "emailVerifiedAt"
-    FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
-  `;
-  if (!users[0] || users[0].status !== "ACTIVE" || !users[0].emailVerifiedAt) {
-    throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
-  }
-  const roles = await transaction.$queryRaw<{ role: string }[]>`
-    SELECT "role" FROM "user_roles" WHERE "user_id" = ${userId}::uuid FOR SHARE
-  `;
-  if (
-    roles.some((item) => item.role === "ADMIN") ||
-    !roles.some((item) => item.role === "OWNER" || item.role === "DEALER")
-  ) {
-    throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
-  }
 }
 
 async function lockDraft(transaction: Transaction, userId: string, id: string): Promise<void> {
@@ -213,7 +195,7 @@ export class PrismaListingDraftsRepository {
 
   async create(userId: string, input: ListingDraftInput): Promise<ListingDraftRow> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       const location = await validateReferences(transaction, input);
       const id = randomUUID();
       const titlePart =
@@ -248,7 +230,7 @@ export class PrismaListingDraftsRepository {
 
   async list(userId: string, page: number, pageSize: number): Promise<ListingDraftRow[]> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       return transaction.listing.findMany({
         where: { sellerUserId: userId, status: "DRAFT", deletedAt: null },
         select: draftSelect,
@@ -261,7 +243,7 @@ export class PrismaListingDraftsRepository {
 
   async find(userId: string, id: string): Promise<ListingDraftRow> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       const row = await transaction.listing.findFirst({
         where: { id, sellerUserId: userId, status: "DRAFT", deletedAt: null },
         select: draftSelect,
@@ -273,7 +255,7 @@ export class PrismaListingDraftsRepository {
 
   async update(userId: string, id: string, patch: ListingDraftPatch): Promise<ListingDraftRow> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       await lockDraft(transaction, userId, id);
       const current = await transaction.listing.findUniqueOrThrow({
         where: { id },
@@ -336,7 +318,7 @@ export class PrismaListingDraftsRepository {
 
   async remove(userId: string, id: string): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       await lockDraft(transaction, userId, id);
       await transaction.listing.update({
         where: { id },
@@ -356,7 +338,7 @@ export class PrismaListingDraftsRepository {
 
   async findDetails(userId: string, id: string): Promise<ListingDetailsRow | null> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       const listing = await transaction.listing.findFirst({
         where: { id, sellerUserId: userId, status: "DRAFT", deletedAt: null },
         select: { details: { select: detailsSelect } },
@@ -368,7 +350,7 @@ export class PrismaListingDraftsRepository {
 
   async updateDetails(userId: string, id: string, patch: ListingDetailsPatch): Promise<ListingDetailsRow> {
     return this.prisma.client.$transaction(async (transaction) => {
-      await lockSeller(transaction, userId);
+      await lockSellerCapability(transaction, userId);
       await lockDraft(transaction, userId, id);
       const { availabilityDate, depositAmountInr, maintenanceAmountInr, brokerageAmountInr, ...other } = patch;
       const data = {

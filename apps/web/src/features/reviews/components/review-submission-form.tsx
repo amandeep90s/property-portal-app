@@ -35,7 +35,11 @@ export function ReviewSubmissionForm({
   translationNamespace: ReviewNamespace;
 }) {
   const t = useTranslations(translationNamespace);
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const form = useForm<ReviewFormValues>({ defaultValues: { rating: 0, review: "" } });
   const mutation = useMutation({
     mutationFn: (input: CreateReviewInput) => reviewsApi.create(input),
@@ -53,8 +57,18 @@ export function ReviewSubmissionForm({
     const review = values.review.trim();
     const input: CreateReviewInput =
       contextType === "LISTING"
-        ? { contextType: "LISTING", contextId, rating: values.rating, ...(review ? { review } : {}) }
-        : { contextType: "SERVICE", contextId, rating: values.rating, ...(review ? { review } : {}) };
+        ? {
+            contextType: "LISTING",
+            contextId,
+            rating: values.rating,
+            ...(review ? { review } : {}),
+          }
+        : {
+            contextType: "SERVICE",
+            contextId,
+            rating: values.rating,
+            ...(review ? { review } : {}),
+          };
     const parsed = createReviewSchema.safeParse(input);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {

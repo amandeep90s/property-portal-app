@@ -42,7 +42,9 @@ export class ListingImagesController {
   @UseGuards(ThrottlerGuard, AccessTokenGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseInterceptors(
-    FileInterceptor("file", { limits: { fileSize: MAX_LISTING_IMAGE_BYTES, files: 1, fields: 0, parts: 2 } }),
+    FileInterceptor("file", {
+      limits: { fileSize: MAX_LISTING_IMAGE_BYTES, files: 1, fields: 0, parts: 2 },
+    }),
   )
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Upload an image to an owned listing draft" })
@@ -50,7 +52,11 @@ export class ListingImagesController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiConsumes("multipart/form-data")
   @ApiBody({
-    schema: { type: "object", required: ["file"], properties: { file: { type: "string", format: "binary" } } },
+    schema: {
+      type: "object",
+      required: ["file"],
+      properties: { file: { type: "string", format: "binary" } },
+    },
   })
   @ApiZodResponse(listingImageUploadResponseSchema, 201)
   upload(

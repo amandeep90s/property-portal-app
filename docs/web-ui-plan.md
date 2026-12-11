@@ -75,7 +75,7 @@ browser is not access control.
 | WEB-26 | Customer, owner/dealer                                  | Protected workspace sidebar and post-login dashboard                                  | P0         | In progress | Protected account and seller routes share a responsive sidebar shell; login opens a localized dashboard with links to implemented workflows. Demo-only rows and metrics are excluded. Responsive/browser and authenticated runtime validation remain outstanding.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer shows session identity and links to account, settings, email password recovery and sign out. Settings expose the current language, theme, profile and privacy-request controls. A direct signed-in password-change API is unavailable; responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                        |
-| WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | P0 candidate | Deferred    | Requirement: [Goods marketplace](./features/goods-marketplace.md). Separate sale/rent discovery and seller workflows from property and provider-service listings. Customers contact owners through a consented contact-reveal flow; the portal does not process payments, bookings, delivery or transaction completion. Select initial categories, category attributes, rental terms and release priority before implementation. |
+| WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | Follow-on | Blocked     | Requirement: [Goods marketplace](./features/goods-marketplace.md). `/seller/goods` supports localized private draft creation, editing and deletion via server actions. The goods migration, generated client, API integration, browser and responsive validation remain outstanding. Photo, submission, moderation, discovery and contact APIs are pending; release also depends on privacy and operational gates. |
 
 Status audit (2026-12-11): WEB-01, WEB-24 and WEB-25 have documented
 acceptance and validation evidence supporting **Complete**. No other feature
@@ -154,6 +154,17 @@ Browser, responsive and authenticated action validation remain outstanding.
 Do not implement WEB-23 until plans, entitlements, payment provider, refunds,
 support ownership and launch controls are approved in
 [payments and subscriptions](./features/payments-and-subscriptions.md).
+
+### Separate follow-on — Goods marketplace (WEB-29)
+
+1. Complete goods persistence, seller drafts, images, submission and scoped
+   moderation APIs before building localized seller and administrator screens.
+2. Complete isolated goods discovery APIs before building category, location,
+   offer, price and attribute filters with shareable URL state and detail pages.
+3. Complete consented contact reveal, seller leads and lifecycle APIs before
+   connecting those journeys. Do not add checkout, booking or fulfilment.
+4. Validate Punjabi, English and Hindi journeys, mobile and keyboard access,
+   privacy, authorization and operational readiness before release.
 
 ## Acceptance checklist for every feature
 

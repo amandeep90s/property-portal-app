@@ -13,7 +13,11 @@ import { listProviderServiceEnquiriesAction } from "./lib/service-actions";
 export function ProviderEnquiriesPage() {
   const t = useTranslations("Services");
   const locale = useLocale();
-  const session = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const session = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const enquiries = useInfiniteQuery({
     queryKey: ["provider-service-enquiries"],
     queryFn: async ({ pageParam }) =>

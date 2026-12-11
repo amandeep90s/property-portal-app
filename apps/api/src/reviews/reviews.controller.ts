@@ -102,7 +102,8 @@ export class PublicListingReviewsController {
   @ApiNotFoundResponse({ description: "Public listing not found." })
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   list(
-    @Param(new ZodValidationPipe(publicListingReviewListParamsSchema)) params: { listingId: string },
+    @Param(new ZodValidationPipe(publicListingReviewListParamsSchema))
+    params: { listingId: string },
     @ApiValidatedQuery(publicReviewQuerySchema) query: PublicReviewQuery,
   ) {
     return this.reviews.listApprovedForListing(params.listingId, query);
@@ -130,7 +131,8 @@ export class PublicServiceReviewsController {
   @ApiNotFoundResponse({ description: "Public service not found." })
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   async list(
-    @Param(new ZodValidationPipe(publicServiceReviewListParamsSchema)) params: { serviceId: string },
+    @Param(new ZodValidationPipe(publicServiceReviewListParamsSchema))
+    params: { serviceId: string },
     @ApiValidatedQuery(publicReviewQuerySchema) query: PublicReviewQuery,
   ) {
     await this.services.getPublic(params.serviceId);

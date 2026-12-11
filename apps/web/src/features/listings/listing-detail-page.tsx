@@ -48,7 +48,10 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
     { label: t("areaBasis"), value: t(`areaBases.${listing.areaBasis}`) },
     { label: t("bedrooms"), value: listing.bedrooms?.toLocaleString(locale) ?? null },
     { label: t("bathrooms"), value: listing.bathrooms?.toLocaleString(locale) ?? null },
-    { label: t("furnishing"), value: listing.furnishing ? t(`furnishings.${listing.furnishing}`) : null },
+    {
+      label: t("furnishing"),
+      value: listing.furnishing ? t(`furnishings.${listing.furnishing}`) : null,
+    },
   ];
   const propertyDetails = listing.details;
   const formatAmount = (amount: string | null) =>
@@ -88,7 +91,10 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
       : [
           { label: t("availableFrom"), value: availabilityDate },
           { label: t("deposit"), value: formatAmount(propertyDetails?.depositAmountInr ?? null) },
-          { label: t("maintenanceAmount"), value: formatAmount(propertyDetails?.maintenanceAmountInr ?? null) },
+          {
+            label: t("maintenanceAmount"),
+            value: formatAmount(propertyDetails?.maintenanceAmountInr ?? null),
+          },
           {
             label: t("maintenance"),
             value:
@@ -144,9 +150,10 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
           </p>
           <p className="text-sm text-muted-foreground">
             {t("published", {
-              date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-                new Date(listing.publishedAt),
-              ),
+              date: new Intl.DateTimeFormat(locale, {
+                dateStyle: "medium",
+                timeZone: "UTC",
+              }).format(new Date(listing.publishedAt)),
             })}
           </p>
         </div>

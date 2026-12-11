@@ -8,6 +8,7 @@ import { AdminModule } from "@/admin/admin.module.js";
 import { AuthModule } from "@/auth/auth.module.js";
 import { AppController } from "@/app.controller.js";
 import { HealthController } from "@/health/health.controller.js";
+import { GoodsModule } from "@/goods/goods.module.js";
 import { ListingsModule } from "@/listings/listings.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
@@ -66,6 +67,7 @@ import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interce
     ProfilesModule,
     VerificationsModule,
     ListingsModule,
+    GoodsModule,
     ServicesModule,
     ReviewsModule,
     PrivacyModule,

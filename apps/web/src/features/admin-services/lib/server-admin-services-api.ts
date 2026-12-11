@@ -13,8 +13,13 @@ import { apiClient } from "@/lib/server-api-client";
 
 export async function getAdminServices(query: AdminServicesQuery) {
   const parsed = adminServicesQuerySchema.parse(query);
-  const search = new URLSearchParams({ page: String(parsed.page), pageSize: String(parsed.pageSize) });
-  return apiClient.request(`admin/services?${search}`, adminServiceListResponseSchema, { cache: "no-store" });
+  const search = new URLSearchParams({
+    page: String(parsed.page),
+    pageSize: String(parsed.pageSize),
+  });
+  return apiClient.request(`admin/services?${search}`, adminServiceListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function decideAdminService(id: string, decision: AdminServiceDecision) {
