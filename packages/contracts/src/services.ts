@@ -61,9 +61,14 @@ export const serviceUpdateSchema = z
   );
 
 export const servicePageQuerySchema = z.strictObject(pagination);
+const optionalServiceFilterIdSchema = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.uuid().optional(),
+);
+
 export const serviceListQuerySchema = servicePageQuerySchema.extend({
-  categoryId: z.uuid().optional(),
-  localityId: z.uuid().optional(),
+  categoryId: optionalServiceFilterIdSchema,
+  localityId: optionalServiceFilterIdSchema,
 });
 
 const serviceCategorySchema = z.strictObject({

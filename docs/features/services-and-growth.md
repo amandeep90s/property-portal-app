@@ -39,13 +39,14 @@ their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email
 notification is delivered through the outbox worker. Customer-facing service
 enquiry UI, provider-service management, service photos and review screens
-remain outstanding. The web app now has a paginated, read-only public service
-list at `/services`, UUID-based detail pages and a protected
-`/provider/service-enquiries` inbox for consented leads. The API remains
-responsible for public eligibility and provider access. Category/locality
-filters, service enquiry submission, provider onboarding and service draft
-management have not yet been implemented in the web app. Authenticated API,
-responsive and browser validation remain outstanding.
+remain outstanding. The web app now has a paginated, read-only public service list at `/services`
+with URL-backed category/locality filters and a clear-filters action, UUID
+detail pages with consented enquiries and approved reviews, provider-owned
+service draft management, and a protected `/provider/service-enquiries` inbox.
+The API remains responsible for public eligibility and provider access.
+Provider onboarding and identity verification remain gated, and service photos
+remain deferred. Authenticated API, responsive and browser validation remain
+outstanding.
 
 ## Reviews (P1; API implemented, UI pending)
 

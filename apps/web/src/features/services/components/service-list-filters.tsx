@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxContent,
@@ -38,7 +39,7 @@ function FilterCombobox({
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <input type="hidden" name={name} value={value} />
+      <input type="hidden" name={name} value={value} disabled={!value} />
       <Combobox<FilterOption>
         items={options}
         value={options.find((option) => option.value === value) ?? null}
@@ -103,9 +104,14 @@ export function ServiceListFilters({
         emptyMessage={t("noFilterOptions")}
         onValueChange={setSelectedLocalityId}
       />
-      <Button type="submit" className="self-end">
-        {t("applyFilters")}
-      </Button>
+      <div className="flex flex-wrap items-end gap-2">
+        <Link href="/services" className={buttonVariants({ variant: "outline" })}>
+          {t("clearFilters")}
+        </Link>
+        <Button type="submit" className="self-end">
+          {t("applyFilters")}
+        </Button>
+      </div>
     </form>
   );
 }
