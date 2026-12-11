@@ -71,17 +71,20 @@ browser is not access control.
 | WEB-22 | Service provider                                        | Provider onboarding, service drafts, submission and service lead inbox                | P1         | In progress | `/provider/service-enquiries` displays the signed-in provider's consented leads. `/provider/services` uses React Hook Form and shared service contracts for draft creation, with localized price types, searchable locality selection and status-aware service cards; submission and archiving remain available. Provider onboarding and identity verification remain gated; photos are deferred. Authenticated runtime/API/browser validation remains outstanding.                                                                                                                                                                                                 |
 | WEB-23 | Customer, owner/dealer, service provider, administrator | Payments, subscriptions, promotions and lead credits                                  | Post-pilot | Deferred    | Requires approved commercial policy, pricing, provider and operational readiness.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | WEB-24 | Visitor, customer, owner/dealer, service provider       | Responsive header navigation, language switcher and theme control                     | P0         | Complete    | Cookie-backed Punjabi, English and Hindi switching is implemented for the shared site header; profile preference remains separate. Browse and session links use a shadcn dropdown on mobile. Browser validation confirmed keyboard open/Escape behavior, language switching in all three locales, light/dark theme selection, Punjabi preference persistence after reload, and no horizontal overflow at 320, 390, 768 and 1440 px in each locale.                                                                                                                                                                                                                                      |
-| WEB-25 | Visitor, customer, owner/dealer                         | Cross-route visual design refresh                                                     | P0         | Complete    | Applied the shared Darkmatter visual system and Geist Mono / JetBrains Mono typography across all implemented web routes without changing product behavior. Responsive preview checks at 390, 768 and 1440 px found no horizontal overflow; root, authentication, public detail/profile, account, saved-item and seller journeys were reviewed. Current lint, type, build and web tests pass; targeted formatting passes, while the full check reports the installed theme CSS and an untouched test file.                                                                                                                                                          |
+| WEB-25 | Visitor, customer, owner/dealer                         | Cross-route visual design refresh                                                     | P0         | In progress | Replaced shared light/dark semantic tokens with the warm ivory and forest-green palette. Refreshed representative public discovery, filters, listing rows/detail, header, auth shell, account, seller listings and admin dashboard compositions. The implementation preserves server-data boundaries and avoids invented listing photos. The previous Darkmatter visual acceptance record is superseded; route-by-route review across all public, customer, seller and admin screens, responsive/browser review and rendered-page acceptance remain outstanding.                                                                                                                                                          |
 | WEB-26 | Customer, owner/dealer                                  | Protected workspace sidebar and post-login dashboard                                  | P0         | In progress | Protected account and seller routes share a responsive sidebar shell; login opens a localized dashboard with links to implemented workflows. Demo-only rows and metrics are excluded. Responsive/browser and authenticated runtime validation remain outstanding.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer shows session identity and links to account, settings, email password recovery and sign out. Settings expose the current language, theme, profile and privacy-request controls. A direct signed-in password-change API is unavailable; responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                        |
 | WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | Follow-on | Blocked     | Requirement: [Goods marketplace](./features/goods-marketplace.md). `/seller/goods` supports localized private draft creation, editing and deletion via server actions. The goods migration, generated client, API integration, browser and responsive validation remain outstanding. Photo, submission, moderation, discovery and contact APIs are pending; release also depends on privacy and operational gates. |
 
-Status audit (2026-12-11): WEB-01, WEB-24 and WEB-25 have documented
-acceptance and validation evidence supporting **Complete**. No other feature
-was promoted: remaining rows record outstanding authenticated/runtime or
-integration validation, incomplete acceptance outcomes, or explicit release
-gates. Web lint, type checks, production build and all 28 web tests pass.
+Status audit (2026-12-11): WEB-01 and WEB-24 retain their previously recorded
+acceptance status. WEB-25 has reopened for the new visual-system direction;
+its earlier Darkmatter review no longer validates the current design. No other
+feature was promoted: remaining rows record outstanding authenticated/runtime
+or integration validation, incomplete acceptance outcomes, or explicit release
+gates. Current web lint and type checks pass. The production build could not
+complete because the environment cannot reach Google Fonts; no web test script
+is defined in the web package.
 
 WEB-14 now uses password and emailed one-time codes and shares the full-viewport
 site layout used by customer sign-in. The developer confirmed that successful
@@ -168,7 +171,7 @@ support ownership and launch controls are approved in
 
 ## Acceptance checklist for every feature
 
-- Use the shared Darkmatter palette, Geist Mono / JetBrains Mono typography,
+- Use the shared warm ivory and forest-green palette, Geist Mono / JetBrains Mono typography,
   semantic light/dark tokens, and installed shadcn/ui `base-nova`/Base UI
   components with Tailwind CSS. Avoid page-specific palettes and decorative
   effects.
@@ -214,12 +217,9 @@ The approved visual system is defined in [design-system.md](./design-system.md)
 and implemented through semantic tokens in `apps/web/src/app/globals.css`.
 The cross-route refresh (WEB-25) changes presentation only; it does not alter
 feature scope, routes, API boundaries, authorization, privacy, or data behavior.
-All implemented routes were checked at mobile (390 px), tablet (768 px), and
-desktop (1440 px) widths for horizontal overflow. Discovery was visually
-inspected in light and dark modes; authentication, detail, and seller-profile
-pages were inspected in light mode. Punjabi mobile layout was also checked.
-The local preview did not have listing-image storage available, so the detail
-page showed its existing gallery error state rather than a property photo.
+Earlier visual checks apply to the superseded palette. The current visual
+system has not yet received a rendered-page review at mobile, tablet and
+desktop sizes; this remains an acceptance item for WEB-25.
 
 WEB-02 state, city, purpose, property-type, locality and sorting controls use searchable
 shadcn comboboxes with localized no-match states. Optional "Any" choices,
@@ -260,6 +260,10 @@ transitions can be validated.
 - The new-listing editor explains that a draft must be saved before photos can
   be added; its photo-upload control has a focus-within outline. WEB-08 remains
   in progress pending the existing evidence gate and browser validation.
+- WEB-25 now tracks the premium visual-system refresh across existing routes.
+  Shared tokens and representative public, account, seller and admin layouts
+  are updated; work remains in progress until all route groups receive
+  responsive, accessibility and rendered-page review.
 
 ## Source references
 

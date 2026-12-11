@@ -134,8 +134,8 @@ export function SellerListingsPage() {
     <SellerListingsFrame>
       <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
+          <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t("title")}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -216,7 +216,7 @@ export function SellerListingsPage() {
             }
 
             return (
-              <Card key={listing.id} className="rounded-xl border-border bg-card shadow-none">
+              <Card key={listing.id} className="rounded-lg border-border/80 bg-card shadow-none">
                 <CardContent className="grid gap-4 p-5 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 space-y-3">

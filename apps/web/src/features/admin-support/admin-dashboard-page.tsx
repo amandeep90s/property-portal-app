@@ -60,7 +60,7 @@ export async function AdminDashboardPage() {
     <section className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("dashboardTitle")}</h2>
+        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("dashboardTitle")}</h2>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("dashboardDescription")}</p>
       </header>
 
@@ -79,7 +79,7 @@ export async function AdminDashboardPage() {
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {metrics.map((metric) => (
-              <Card key={metric.label} className="shadow-none">
+              <Card key={metric.label} className="rounded-lg border-border/80 shadow-none">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">{metric.label}</CardTitle>
                 </CardHeader>

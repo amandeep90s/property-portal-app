@@ -52,7 +52,7 @@ export function AccountPage() {
     const needsSignIn = sessionQuery.error instanceof ApiClientError && sessionQuery.error.status === 401;
     return (
       <AccountFrame>
-        <Card className="mx-auto max-w-xl rounded-2xl border-border/70 shadow-sm">
+        <Card className="mx-auto max-w-xl rounded-lg border-border/80 shadow-none">
           <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center sm:px-10">
             <span className="flex size-12 items-center justify-center rounded-2xl border border-border bg-muted/50">
               <CircleUserRound className="size-5" aria-hidden="true" />
@@ -112,8 +112,8 @@ export function AccountPage() {
     <AccountFrame>
       <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
+          <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t("title")}</h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
         </div>
         <div className="flex w-fit items-center gap-2 text-sm text-muted-foreground">

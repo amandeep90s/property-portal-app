@@ -141,7 +141,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
             <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
             <Badge variant="outline">{listing.propertyType}</Badge>
           </div>
-          <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">
+          <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl lg:text-5xl">
             {listing.title}
           </h1>
           <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">
@@ -161,7 +161,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
 
       <section
         aria-labelledby="listing-price-title"
-        className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="flex flex-col gap-5 rounded-lg border border-border/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="space-y-2">
           <h2 id="listing-price-title" className="text-sm font-medium text-muted-foreground">
@@ -239,7 +239,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
           <ListingReviewForm listingId={listing.id} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
-          <Card className="overflow-hidden rounded-xl border-border shadow-xs">
+          <Card className="overflow-hidden rounded-lg border-border/80 shadow-none">
             <CardHeader className="border-b border-border bg-muted/40">
               <h2 className="text-lg font-semibold">{t("seller")}</h2>
               <CardDescription>{t("contactPrivacy")}</CardDescription>
