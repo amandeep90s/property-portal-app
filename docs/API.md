@@ -137,9 +137,9 @@ The table tracks their implementation status for visibility.
 | Customer                  | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                                                                 | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned       |
 | Customer                  | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                                                            | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                             |
 | Customer / owner / dealer | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status` | Implemented; customer cancel/complete, seller confirm/decline and transactional email notifications                      |
-| Customer                  | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`                                                                                                                     | Implemented (P1); recorded enquiry required, one review per target, and only approved reviews are public                 |
+| Customer                  | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`, `GET /listings/:listingId/reviews`, `GET /services/:serviceId/reviews`                                             | Implemented (P1); recorded enquiry required, one review per target, and only approved reviews are public                 |
 | Admin                     | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                                                      | Implemented (P1); moderation supports `USER`, `LISTING` and `SERVICE` contexts                                           |
-| Visitor                   | Discover services: `GET /services/categories`, `GET /services`, `GET /services/:id`                                                                                                             | API implemented (P1); UUID detail IDs, active providers/categories/localities and current identity verification required |
+| Visitor                   | Discover services: `GET /services/categories`, `GET /services`, `GET /services/:id`, `GET /services/:id/reviews`                                                                                | API implemented (P1); UUID detail IDs, active providers/categories/localities and current identity verification required |
 | Service provider          | Manage own services: `GET/POST /provider/services`, `PATCH/DELETE /provider/services/:id`, `POST /provider/services/:id/submit`                                                                 | API implemented (P1); submission requires a current verified identity; photos and provider management UI are deferred    |
 | Customer                  | Enquire about a service: `POST /services/:id/enquiries`                                                                                                                                         | Implemented; authentication and explicit, versioned consent required; customers must not contact their own service       |
 | Service provider          | View customer service enquiries: `GET /provider/service-enquiries`                                                                                                                              | Implemented; active provider profile required; verified customer contacts are returned only after recorded consent       |
@@ -180,6 +180,16 @@ The table tracks their implementation status for visibility.
   approved reviews only. Review reads and submissions use
   `Cache-Control: no-store`; submission is throttled to five requests per
   minute.
+- `GET /listings/:listingId/reviews` is public and paginated. It returns only
+  approved reviews when the listing is currently public and computes the count
+  and average from approved reviews for that listing only. Reviewer output is
+  limited to public profile name and username; the response uses
+  `Cache-Control: no-store` and is throttled to 60 requests per minute.
+- `GET /services/:serviceId/reviews` is public and paginated. It returns only
+  approved reviews when the service is currently public and computes the count
+  and average from approved reviews for that service only. Reviewer output is
+  limited to public profile name and username; the response uses
+  `Cache-Control: no-store` and is throttled to 60 requests per minute.
 
 ## Response conventions
 
@@ -425,15 +435,23 @@ only accepts currently published, unexpired listings with active sellers,
 rejects reports by the listing owner, and is throttled to five submissions per
 minute per IP. It creates an open `DUPLICATE_LISTING` report and a corresponding
 audit record in one transaction. The response contains the report ID, `OPEN`
-status and creation time. Review submission and approved profile-review reads
-are implemented as described in the Reviews section. Public listing-context
-review reads are not currently provided.
+status and creation time. Review submission and approved profile, listing and
+service review reads are implemented as described in the Reviews section.
 
 #### Duplicate review and seller appeals
 
-The routes below require the duplicate-appeals database migration and a
-regenerated Prisma client. Listing submission generates candidate rows;
-material-edit regeneration is not implemented. Scores never cause
+The routes below require the duplicate-appeals, duplicate-review generations
+and matching-revision database migrations and a regenerated Prisma client.
+Listing submission generates candidate rows and creates a new review
+generation after matching-field or photo changes. Existing pending candidates
+are retained, and historical decisions and appeals remain linked to their
+original generation. A pending appeal on a pair blocks the new generation and
+submission until resolved. A previously rejected duplicate returns to
+moderation when its new review starts; it is not automatically published.
+Superseded decisions cannot receive new appeals.
+Existing drafts with reviewed pairs are conservatively marked changed during
+the revision migration. PostgreSQL/API validation remains outstanding.
+Scores never cause
 automatic rejection. `GET /admin/listing-duplicate-candidates` returns the
 matched-signal summaries and accepts `page`, `pageSize` and optional `status`;
 both listings must fall within the moderator's active `LISTING_MODERATION`
@@ -449,7 +467,11 @@ and self-review checks as the queue, returns 404 when unavailable, disables
 caching and audits successful reads. It does not return separate seller contact
 details, verification evidence, storage keys or signed image URLs. Listing
 text and addresses are moderator-only and may contain seller-entered content.
-Scoped photo review for both sides of a candidate remains outstanding.
+
+`GET /admin/listing-duplicate-candidates/:id/images` uses the same pair scope
+and self-review checks, audits successful reads, and returns separate photo
+lists for both pair members. The response is not cached; URLs are short-lived
+and storage keys are never returned. Listing-image storage must be configured.
 
 `POST /admin/listing-duplicate-candidates/:id/start-review` accepts
 `listingId` and a required `reason` and moves a published listing in a pending
@@ -479,8 +501,8 @@ page 1–10,000 and page size 1–50, defaulting to 1 and 20. Reasons are trimme
 and limited to 500 characters. Missing, out-of-scope, ineligible or already
 resolved resources return 404. Reads and changes are transactionally audited.
 The existing listing-review endpoint only returns pending or under-review
-listings. The comparison endpoint also covers published, rejected and
-soft-deleted pair members, but cannot yet provide their photos for review.
+listings. The pair comparison and image endpoints also cover published,
+rejected and soft-deleted pair members.
 
 #### Verification review
 
@@ -633,7 +655,9 @@ Authenticated routes return `Cache-Control: no-store`:
 
 - `POST /verifications/drafts` accepts `verificationType` of `IDENTITY`,
   `DEALER_BUSINESS` or `RERA_AGENT_REGISTRATION` and creates a
-  `NOT_SUBMITTED` draft. Only one draft per type is allowed per account.
+  `NOT_SUBMITTED` draft. A new draft is refused while the same account has a
+  draft, pending request or request under review for that type. Different
+  types remain independent. A rejected request does not block a new draft.
 - `POST /verifications/:id/documents` accepts multipart form data with
   `documentType` and one file (maximum 5 MiB). Only the draft owner can upload.
   A subsequent upload replaces the current document while retaining older
@@ -645,8 +669,10 @@ Authenticated routes return `Cache-Control: no-store`:
   current matching document and a recognized profile location. The API checks
   the S3 object exists with the recorded size and AES256 encryption, and
   records a canonical immutable submission-location snapshot. The transition
-  and audit record commit together. Once submitted, a draft cannot be replaced
-  or submitted again.
+  and audit record commit together. Submission also refuses an existing
+  pending or under-review request of the same type, including one created
+  before this guard was introduced. Once submitted, a draft cannot be replaced
+  or submitted again. Retry limits are not implemented.
 - `GET /admin/verifications/:id/documents` lists metadata for a pending or
   under-review verification.
 - `POST /admin/verifications/:id/documents/:documentId/access` returns a

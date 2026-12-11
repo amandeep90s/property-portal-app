@@ -58,8 +58,12 @@ responsive and browser validation remain outstanding.
 The API now implements authenticated submission for all three contexts and
 public, paginated profile reads. Submission requires a matching recorded
 enquiry and starts in moderation; public reads and rating aggregates include
-approved reviews only. Public profile-review lists and provider/service review
-workflows remain outstanding in the web UI.
+approved reviews only. Public listing details and seller profiles display
+approved reviews with approved-only rating summaries. Service detail pages
+display their own paginated approved reviews and service-specific average/count
+through `GET /services/:serviceId/reviews`. Customers can submit a service
+rating with optional written feedback after a recorded, consented enquiry.
+Broader provider workflows remain outstanding.
 
 The admin `/admin/moderation` workspace lists authorized reviews and supports
 reason-required approval, rejection and hiding according to API transitions.
@@ -68,11 +72,13 @@ decisions. PostgreSQL/API, authenticated browser and responsive validation
 remain outstanding.
 
 The listing detail web page lets signed-in customers submit a 1–5 rating and
-optional written review for the listing. The API verifies the recorded enquiry,
+optional written review for the listing. Service detail pages provide the same
+submission flow for service enquiries. The API verifies the recorded enquiry,
 enforces one review per customer and target, and returns a pending-moderation
-status; the interface does not claim pending reviews are public. The API
-currently has no public endpoint to read listing-context reviews, so the web
-page does not display a listing review list or aggregate.
+status; the interface does not claim pending reviews are public. Listing detail
+pages display approved listing reviews with a paginated feed and approved-only
+aggregate. Public seller profiles display approved reviews across their review
+contexts, labeling seller, property and service reviews separately.
 
 ## Monetization (post-pilot)
 

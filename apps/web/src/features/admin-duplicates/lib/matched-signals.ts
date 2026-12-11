@@ -5,6 +5,16 @@ export type MatchedSignal =
   | { name: (typeof booleanSignals)[number]; value: boolean }
   | { name: (typeof similaritySignals)[number]; value: number };
 
+export function isMatchOutdated(input: unknown): boolean {
+  return (
+    typeof input === "object" &&
+    input !== null &&
+    !Array.isArray(input) &&
+    "matchOutdated" in input &&
+    input.matchOutdated === true
+  );
+}
+
 export function getMatchedSignals(input: unknown): MatchedSignal[] {
   if (typeof input !== "object" || input === null || Array.isArray(input)) return [];
   const values = new Map<string, unknown>(Object.entries(input));

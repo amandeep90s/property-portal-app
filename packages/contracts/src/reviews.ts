@@ -45,6 +45,14 @@ export const publicReviewListParamsSchema = z.strictObject({
   username: profileUsernameSchema,
 });
 
+export const publicListingReviewListParamsSchema = z.strictObject({
+  listingId: z.uuid(),
+});
+
+export const publicServiceReviewListParamsSchema = z.strictObject({
+  serviceId: z.uuid(),
+});
+
 export const publicReviewListResponseSchema = z.strictObject({
   items: z.array(
     z.strictObject({
@@ -71,9 +79,40 @@ export const publicReviewListResponseSchema = z.strictObject({
   averageRating: z.number().min(1).max(5).nullable(),
 });
 
+export const publicListingReviewListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      reviewer: z
+        .strictObject({
+          username: z.string(),
+          fullName: z.string(),
+        })
+        .nullable(),
+      rating: z.number().int().min(1).max(5),
+      review: z.string().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+  totalApproved: z.number().int().min(0),
+  averageRating: z.number().min(1).max(5).nullable(),
+});
+
+export const publicServiceReviewListResponseSchema =
+  publicListingReviewListResponseSchema;
+
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 export type PublicReviewQuery = z.infer<typeof publicReviewQuerySchema>;
 export type ReviewCreateResponse = z.infer<typeof reviewCreateResponseSchema>;
 export type PublicReviewListResponse = z.infer<
   typeof publicReviewListResponseSchema
+>;
+export type PublicListingReviewListResponse = z.infer<
+  typeof publicListingReviewListResponseSchema
+>;
+export type PublicServiceReviewListResponse = z.infer<
+  typeof publicServiceReviewListResponseSchema
 >;

@@ -139,6 +139,9 @@ databaseTest(
           expect(
             (await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).areaSqmNormalized,
           ).toBeNull();
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).duplicateMatchRevision).toBe(1);
+          await repository.update(ownerId, draft.id, { price: "1" });
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).duplicateMatchRevision).toBe(1);
           await tx.locality.update({ where: { id: localityId }, data: { isActive: false } });
           await expectListingError(
             repository.update(ownerId, draft.id, { title: "Inactive locality" }),
@@ -190,7 +193,12 @@ databaseTest(
             "LISTING_DETAILS_UPDATED",
             "LISTING_DRAFT_CREATED",
             "LISTING_DRAFT_UPDATED",
+            "LISTING_DRAFT_UPDATED",
           ]);
+          const draftAudits = audits.filter((entry) => entry.action === "LISTING_DRAFT_UPDATED");
+          expect(draftAudits.map((entry) => entry.metadata.duplicateMatchingFieldsChanged)).toEqual(
+            expect.arrayContaining([["title", "areaValue", "areaSqmNormalized", "areaUnit"], []]),
+          );
           expect(JSON.stringify(audits.map((entry) => entry.metadata))).not.toContain(
             "9223372036854775807",
           );

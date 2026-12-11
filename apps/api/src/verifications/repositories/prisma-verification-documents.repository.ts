@@ -49,11 +49,11 @@ export class PrismaVerificationDocumentsRepository {
         throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
       }
       const existing = await transaction.userVerification.findFirst({
-        where: { userId, verificationType, status: "NOT_SUBMITTED" },
+        where: { userId, verificationType, status: { in: ["NOT_SUBMITTED", "PENDING", "UNDER_REVIEW"] } },
         select: { id: true },
       });
       if (existing) {
-        throw new ApplicationError("CONFLICT", "A draft already exists for this verification type");
+        throw new ApplicationError("CONFLICT", "A verification is already in progress for this type");
       }
       return transaction.userVerification.create({
         data: { userId, verificationType, status: "NOT_SUBMITTED" },
@@ -198,6 +198,18 @@ export class PrismaVerificationDocumentsRepository {
         }
         if (verification.countryCode || verification.stateCode || verification.cityName) {
           throw new ApplicationError("CONFLICT", "This draft already has a submission location");
+        }
+        const inProgress = await transaction.userVerification.findFirst({
+          where: {
+            userId,
+            verificationType: verification.verificationType,
+            id: { not: verificationId },
+            status: { in: ["PENDING", "UNDER_REVIEW"] },
+          },
+          select: { id: true },
+        });
+        if (inProgress) {
+          throw new ApplicationError("CONFLICT", "A verification is already in progress for this type");
         }
         if (!user.phone || !user.phoneVerifiedAt) {
           throw new ApplicationError("CONFLICT", "Verify your phone number before submitting");

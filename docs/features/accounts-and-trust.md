@@ -158,6 +158,9 @@ and reads the signed-in seller's identity/business verification statuses from
 OTP request response because the API does not expose a phone-status read or
 return the verified number. The web flow does not collect or upload identity,
 business or listing-authority evidence; real evidence processing remains gated.
+The synthetic-only API refuses concurrent drafts or reviews of the same
+verification type for one account; rejected requests can be retried with a
+new draft. Configured retry limits and real-data consent are not implemented.
 Sellers can request a replacement WhatsApp code for the same number; the API
 enforces the documented cooldown and request limits. Switching numbers clears
 the previous number and consent so the seller must explicitly opt in again.

@@ -5,6 +5,9 @@ import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-aut
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 import { scoreDuplicateCandidate, type DuplicateMatchListing } from "@/listings/duplicate-matching.js";
+import { needsDuplicateRecheck } from "@/listings/duplicate-recheck.js";
+
+type VersionedMatchListing = DuplicateMatchListing & { duplicateMatchRevision: number };
 
 interface AdminListingQueueRow {
   id: string;
@@ -233,6 +236,12 @@ export class PrismaListingPublicationRepository {
         ) AS appeal ON TRUE
         WHERE candidate."rejected_listing_id" IN (${Prisma.join(listingIds.map((id) => Prisma.sql`${id}::uuid`))})
           AND candidate."review_status" = 'DUPLICATE'
+          AND NOT EXISTS (
+            SELECT 1 FROM "listing_duplicate_candidates" AS newer
+            WHERE newer."listing_id" = candidate."listing_id"
+              AND newer."candidate_listing_id" = candidate."candidate_listing_id"
+              AND newer."generation" > candidate."generation"
+          )
         ORDER BY candidate."reviewed_at" DESC NULLS LAST, candidate."id" DESC
       `);
       const duplicateByListing = new Map(duplicateDecisions.map((decision) => [decision.listingId, decision]));
@@ -364,7 +373,7 @@ export class PrismaListingPublicationRepository {
   }
 
   private async generateDuplicateCandidates(transaction: Prisma.TransactionClient, listingId: string): Promise<void> {
-    const currentRows = await transaction.$queryRaw<DuplicateMatchListing[]>`
+    const currentRows = await transaction.$queryRaw<VersionedMatchListing[]>`
       SELECT listing."id", listing."seller_user_id" AS "sellerUserId",
         listing."title", listing."description", listing."purpose"::text AS "purpose",
         listing."property_type_id" AS "propertyTypeId", listing."country_code" AS "countryCode",
@@ -372,6 +381,7 @@ export class PrismaListingPublicationRepository {
         listing."locality_id" AS "localityId", listing."area_value"::text AS "areaValue",
         listing."area_sqm_normalized"::text AS "areaSqmNormalized",
         listing."area_unit"::text AS "areaUnit", listing."area_basis"::text AS "areaBasis",
+        listing."duplicate_match_revision" AS "duplicateMatchRevision",
         ARRAY(
           SELECT image."perceptual_hash" FROM "listing_images" AS image
           WHERE image."listing_id" = listing."id" AND image."perceptual_hash" IS NOT NULL
@@ -382,7 +392,7 @@ export class PrismaListingPublicationRepository {
     const submitted = currentRows[0];
     if (!submitted) throw new Error("Submitted listing disappeared before duplicate matching");
 
-    const candidates = await transaction.$queryRaw<DuplicateMatchListing[]>`
+    const candidates = await transaction.$queryRaw<VersionedMatchListing[]>`
       SELECT listing."id", listing."seller_user_id" AS "sellerUserId",
         listing."title", listing."description", listing."purpose"::text AS "purpose",
         listing."property_type_id" AS "propertyTypeId", listing."country_code" AS "countryCode",
@@ -390,6 +400,7 @@ export class PrismaListingPublicationRepository {
         listing."locality_id" AS "localityId", listing."area_value"::text AS "areaValue",
         listing."area_sqm_normalized"::text AS "areaSqmNormalized",
         listing."area_unit"::text AS "areaUnit", listing."area_basis"::text AS "areaBasis",
+        listing."duplicate_match_revision" AS "duplicateMatchRevision",
         ARRAY(
           SELECT image."perceptual_hash" FROM "listing_images" AS image
           WHERE image."listing_id" = listing."id" AND image."perceptual_hash" IS NOT NULL
@@ -407,19 +418,112 @@ export class PrismaListingPublicationRepository {
       LIMIT 500
     `;
 
-    const rows = candidates.flatMap((candidate) => {
-      const match = scoreDuplicateCandidate(submitted, candidate);
-      if (!match) return [];
-      const [firstId, secondId] = [submitted.id, candidate.id].sort();
-      return [
-        {
-          listingId: firstId,
-          candidateListingId: secondId,
-          similarityScore: match.similarityScore,
-          matchedSignals: match.matchedSignals,
-        },
-      ];
-    });
+    await transaction.$queryRaw`
+      SELECT "id" FROM "listing_duplicate_candidates"
+      WHERE "listing_id" = ${listingId}::uuid OR "candidate_listing_id" = ${listingId}::uuid
+      ORDER BY "id" FOR UPDATE
+    `;
+    const history = await transaction.$queryRaw<
+      {
+        id: string;
+        listingId: string;
+        candidateListingId: string;
+        generation: number;
+        status: string;
+        rejectedListingId: string | null;
+        firstMatchRevision: number;
+        secondMatchRevision: number;
+        firstRevision: number;
+        secondRevision: number;
+        hasPendingAppeal: boolean;
+      }[]
+    >`
+      SELECT DISTINCT ON (candidate."listing_id", candidate."candidate_listing_id")
+        candidate."id", candidate."listing_id" AS "listingId", candidate."candidate_listing_id" AS "candidateListingId",
+        candidate."generation", candidate."review_status"::text AS "status",
+        candidate."rejected_listing_id" AS "rejectedListingId",
+        candidate."first_match_revision" AS "firstMatchRevision",
+        candidate."second_match_revision" AS "secondMatchRevision",
+        first_listing."duplicate_match_revision" AS "firstRevision",
+        second_listing."duplicate_match_revision" AS "secondRevision",
+        EXISTS (
+          SELECT 1 FROM "listing_duplicate_appeals" AS appeal
+          JOIN "listing_duplicate_candidates" AS prior ON prior."id" = appeal."candidate_id"
+          WHERE prior."listing_id" = candidate."listing_id"
+            AND prior."candidate_listing_id" = candidate."candidate_listing_id"
+            AND appeal."status" = 'PENDING'
+        ) AS "hasPendingAppeal"
+      FROM "listing_duplicate_candidates" AS candidate
+      JOIN "listings" AS first_listing ON first_listing."id" = candidate."listing_id"
+      JOIN "listings" AS second_listing ON second_listing."id" = candidate."candidate_listing_id"
+      WHERE candidate."listing_id" = ${listingId}::uuid OR candidate."candidate_listing_id" = ${listingId}::uuid
+      ORDER BY candidate."listing_id", candidate."candidate_listing_id", candidate."generation" DESC
+    `;
+    const pairKey = (first: string, second: string) => `${first}:${second}`;
+    const previous = new Map(history.map((item) => [pairKey(item.listingId, item.candidateListingId), item]));
+    const matches = new Map(
+      candidates.flatMap((candidate) => {
+        const match = scoreDuplicateCandidate(submitted, candidate);
+        if (!match) return [];
+        const [firstId, secondId] = [submitted.id, candidate.id].sort();
+        return [
+          [
+            pairKey(firstId, secondId),
+            {
+              listingId: firstId,
+              candidateListingId: secondId,
+              similarityScore: match.similarityScore,
+              matchedSignals: match.matchedSignals,
+              firstMatchRevision:
+                firstId === submitted.id ? submitted.duplicateMatchRevision : candidate.duplicateMatchRevision,
+              secondMatchRevision:
+                secondId === submitted.id ? submitted.duplicateMatchRevision : candidate.duplicateMatchRevision,
+            },
+          ] as const,
+        ];
+      }),
+    );
+
+    const rows: Prisma.ListingDuplicateCandidateCreateManyInput[] = [...matches].flatMap(([key, match]) =>
+      previous.has(key) ? [] : [{ ...match, generation: 0 }],
+    );
+    for (const prior of history) {
+      if (!needsDuplicateRecheck(prior)) continue;
+      if (prior.hasPendingAppeal) {
+        throw new ApplicationError(
+          "CONFLICT",
+          "A duplicate appeal must be resolved before this listing can be submitted",
+        );
+      }
+      if (prior.status === "DUPLICATE" && prior.rejectedListingId) {
+        const reopened = await transaction.$queryRaw<{ id: string }[]>`
+          UPDATE "listings" SET "status" = 'PENDING_REVIEW', "updated_at" = statement_timestamp()
+          WHERE "id" = ${prior.rejectedListingId}::uuid AND "status" = 'REJECTED' AND "deleted_at" IS NULL
+          RETURNING "id"
+        `;
+        if (reopened[0]) {
+          await transaction.auditLog.create({
+            data: {
+              actorUserId: submitted.sellerUserId,
+              action: "LISTING_SUBMITTED_FOR_REVIEW",
+              entityType: "LISTING",
+              entityId: reopened[0].id,
+              metadata: { source: "DUPLICATE_MATERIAL_REVIEW", candidateId: prior.id },
+            },
+          });
+        }
+      }
+      const match = matches.get(pairKey(prior.listingId, prior.candidateListingId));
+      rows.push({
+        listingId: prior.listingId,
+        candidateListingId: prior.candidateListingId,
+        generation: prior.generation + 1,
+        firstMatchRevision: prior.firstRevision,
+        secondMatchRevision: prior.secondRevision,
+        similarityScore: match?.similarityScore ?? 0,
+        matchedSignals: match?.matchedSignals ?? { matchOutdated: true },
+      });
+    }
 
     if (rows.length) {
       await transaction.listingDuplicateCandidate.createMany({

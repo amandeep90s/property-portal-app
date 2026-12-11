@@ -786,6 +786,7 @@ model Listing {
   areaUnit                 AreaUnit?                              @map("area_unit")
   areaBasis                AreaBasis                              @default(UNSPECIFIED) @map("area_basis")
   areaSqmNormalized        Decimal?                               @map("area_sqm_normalized") @db.Decimal(14, 4)
+  duplicateMatchRevision   Int                                    @default(0) @map("duplicate_match_revision")
   bedrooms                 Int?
   bathrooms                Int?
   furnishing               Furnishing?
@@ -877,6 +878,9 @@ model ListingDuplicateCandidate {
   id                 String                @id @default(uuid(7)) @db.Uuid
   listingId          String                @map("listing_id") @db.Uuid
   candidateListingId String                @map("candidate_listing_id") @db.Uuid
+  generation         Int                   @default(0)
+  firstMatchRevision Int                   @default(0) @map("first_match_revision")
+  secondMatchRevision Int                  @default(0) @map("second_match_revision")
   similarityScore    Decimal               @map("similarity_score") @db.Decimal(5, 4)
   matchedSignals     Json                  @default("{}") @map("matched_signals") @db.JsonB
   reviewStatus       DuplicateReviewStatus @default(PENDING) @map("review_status")
@@ -893,7 +897,7 @@ model ListingDuplicateCandidate {
   rejectedListing  Listing?                 @relation("DuplicateRejectedListing", fields: [rejectedListingId], references: [id], onDelete: Restrict)
   appeals          ListingDuplicateAppeal[]
 
-  @@unique([listingId, candidateListingId])
+  @@unique([listingId, candidateListingId, generation], map: "listing_duplicate_candidates_pair_generation_key")
   @@index([reviewStatus, createdAt])
   @@index([candidateListingId])
   @@index([rejectedListingId])

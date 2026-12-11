@@ -89,26 +89,26 @@ describe("admin email sign-in", () => {
     repository.findRefreshToken.mockResolvedValue({
       isAdminSession: true, revokedAt: null, expiresAt: new Date(Date.now() + 60_000), user,
     });
-
-    test("refreshes admin sessions only through the admin flow", async () => {
-      repository.findRefreshToken.mockResolvedValue({
-        id: "session", userId, isAdminSession: true, revokedAt: null, user,
-      });
-      const result = await service.refresh("admin", true, false);
-      expect(result.refreshTtlMs).toBe(60_000);
-      expect(repository.rotateRefreshToken).toHaveBeenCalledWith(expect.objectContaining({
-        tokenId: "session", isAdminSession: true, activity: false,
-      }));
-      repository.findRefreshToken.mockResolvedValue({
-        id: "session", userId, isAdminSession: false, revokedAt: null, user,
-      });
-      await expect(service.refresh("customer", true, true)).rejects.toBeInstanceOf(UnauthorizedException);
-    });
     await expect(service.refresh("admin")).rejects.toBeInstanceOf(UnauthorizedException);
     await service.logout("admin");
     expect(repository.revokeRefreshToken).toHaveBeenCalledWith(
       createHash("sha256").update("admin").digest("hex"), expect.any(Date),
     );
+  });
+
+  test("refreshes admin sessions only through the admin flow", async () => {
+    repository.findRefreshToken.mockResolvedValue({
+      id: "session", userId, isAdminSession: true, revokedAt: null, user,
+    });
+    const result = await service.refresh("admin", true, false);
+    expect(result.refreshTtlMs).toBe(60_000);
+    expect(repository.rotateRefreshToken).toHaveBeenCalledWith(expect.objectContaining({
+      tokenId: "session", isAdminSession: true, activity: false,
+    }));
+    repository.findRefreshToken.mockResolvedValue({
+      id: "session", userId, isAdminSession: false, revokedAt: null, user,
+    });
+    await expect(service.refresh("customer", true, true)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
 

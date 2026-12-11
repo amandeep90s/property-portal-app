@@ -27,7 +27,7 @@ export async function AdminDuplicatesPage() {
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </header>
       <Alert>
-        <AlertDescription>{t("readOnlyNotice")}</AlertDescription>
+        <AlertDescription>{t("reviewNotice")}</AlertDescription>
       </Alert>
       <AdminDuplicatesWorkspace />
     </section>

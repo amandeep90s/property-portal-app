@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import type { DuplicateAppealListResponse, DuplicateCandidateListResponse } from "@repo/contracts";
 import { useLocale, useTranslations } from "next-intl";
@@ -12,7 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
-import { getMatchedSignals } from "../lib/matched-signals";
+import { getMatchedSignals, isMatchOutdated } from "../lib/matched-signals";
+import { DuplicateComparison } from "./duplicate-comparison";
 
 const pageSize = 20;
 const maximumPage = 10_000;
@@ -22,17 +23,25 @@ type CandidateStatus = (typeof candidateStatuses)[number];
 type AppealStatus = (typeof appealStatuses)[number];
 type Candidate = DuplicateCandidateListResponse["items"][number];
 type Appeal = DuplicateAppealListResponse["items"][number];
+export type DuplicateSuccess = "reviewStarted" | "candidateSuccess" | "appealSuccess";
 
 export function AdminDuplicatesWorkspace() {
+  const t = useTranslations("AdminDuplicates");
+  const [success, setSuccess] = useState<DuplicateSuccess | null>(null);
   return (
     <div className="grid min-w-0 gap-6">
-      <CandidateQueue />
-      <AppealQueue />
+      {success && (
+        <Alert role="status">
+          <AlertDescription>{t(success)}</AlertDescription>
+        </Alert>
+      )}
+      <CandidateQueue onSuccess={setSuccess} />
+      <AppealQueue onSuccess={setSuccess} />
     </div>
   );
 }
 
-function CandidateQueue() {
+function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => void }) {
   const t = useTranslations("AdminDuplicates");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<CandidateStatus | "ALL">("PENDING");
@@ -86,7 +95,7 @@ function CandidateQueue() {
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
                 {query.data.items.map((candidate) => (
-                  <CandidateRow key={candidate.id} candidate={candidate} />
+                  <CandidateRow key={candidate.id} candidate={candidate} onSuccess={onSuccess} />
                 ))}
               </ul>
             )}
@@ -104,10 +113,19 @@ function CandidateQueue() {
   );
 }
 
-function CandidateRow({ candidate }: { candidate: Candidate }) {
+function CandidateRow({
+  candidate,
+  onSuccess,
+}: {
+  candidate: Candidate;
+  onSuccess: (message: DuplicateSuccess) => void;
+}) {
   const t = useTranslations("AdminDuplicates");
+  const [open, setOpen] = useState(false);
+  const pending = useIsMutating({ mutationKey: ["admin-duplicates", "decision", candidate.id] }) > 0;
   const locale = useLocale();
   const signals = getMatchedSignals(candidate.matchedSignals);
+  const outdated = isMatchOutdated(candidate.matchedSignals);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const score = Number(candidate.similarityScore);
 
@@ -126,14 +144,16 @@ function CandidateRow({ candidate }: { candidate: Candidate }) {
         <Field label={t("firstListing")} value={candidate.listingId} />
         <Field label={t("secondListing")} value={candidate.candidateListingId} />
         {candidate.rejectedListingId && <Field label={t("rejectedListing")} value={candidate.rejectedListingId} />}
-        {candidate.similarityScore.trim() !== "" && Number.isFinite(score) && score >= 0 && score <= 1 && (
+        {!outdated && candidate.similarityScore.trim() !== "" && Number.isFinite(score) && score >= 0 && score <= 1 && (
           <Field label={t("similarityScore")} value={percent.format(score)} />
         )}
         {candidate.reason && <Field label={t("decisionReason")} value={candidate.reason} />}
       </dl>
       <div className="space-y-1">
         <p className="text-xs font-medium text-muted-foreground">{t("signalsTitle")}</p>
-        {signals.length === 0 ? (
+        {outdated ? (
+          <p className="text-sm text-muted-foreground">{t("signalsOutdated")}</p>
+        ) : signals.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("signalsUnavailable")}</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
@@ -148,11 +168,20 @@ function CandidateRow({ candidate }: { candidate: Candidate }) {
           </ul>
         )}
       </div>
+      <Button type="button" variant="outline" aria-expanded={open} disabled={pending} onClick={() => setOpen(!open)}>
+        {t(open ? "closeComparison" : "openComparison")}
+      </Button>
+      {open && (
+        <DuplicateComparison
+          candidateId={candidate.id}
+          decision={candidate.status === "PENDING" ? { kind: "candidate", onSuccess } : undefined}
+        />
+      )}
     </li>
   );
 }
 
-function AppealQueue() {
+function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => void }) {
   const t = useTranslations("AdminDuplicates");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<AppealStatus | "ALL">("PENDING");
@@ -204,7 +233,7 @@ function AppealQueue() {
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
                 {query.data.items.map((appeal) => (
-                  <AppealRow key={appeal.id} appeal={appeal} />
+                  <AppealRow key={appeal.id} appeal={appeal} onSuccess={onSuccess} />
                 ))}
               </ul>
             )}
@@ -222,8 +251,10 @@ function AppealQueue() {
   );
 }
 
-function AppealRow({ appeal }: { appeal: Appeal }) {
+function AppealRow({ appeal, onSuccess }: { appeal: Appeal; onSuccess: (message: DuplicateSuccess) => void }) {
   const t = useTranslations("AdminDuplicates");
+  const [open, setOpen] = useState(false);
+  const pending = useIsMutating({ mutationKey: ["admin-duplicates", "decision", appeal.candidateId] }) > 0;
   const locale = useLocale();
   return (
     <li className="min-w-0 space-y-3 p-4">
@@ -242,6 +273,15 @@ function AppealRow({ appeal }: { appeal: Appeal }) {
         <Field label={t("sellerReason")} value={appeal.reason} />
         {appeal.reviewReason && <Field label={t("decisionReason")} value={appeal.reviewReason} />}
       </dl>
+      <Button type="button" variant="outline" aria-expanded={open} disabled={pending} onClick={() => setOpen(!open)}>
+        {t(open ? "closeComparison" : "openComparison")}
+      </Button>
+      {open && (
+        <DuplicateComparison
+          candidateId={appeal.candidateId}
+          decision={appeal.status === "PENDING" ? { kind: "appeal", appealId: appeal.id, onSuccess } : undefined}
+        />
+      )}
     </li>
   );
 }

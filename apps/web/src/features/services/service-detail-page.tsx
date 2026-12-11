@@ -8,6 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatInrAmount } from "@/lib/format-inr";
 import { getPublicService } from "./lib/server-services-api";
 import { ServiceEnquiryDialog } from "./components/service-enquiry-dialog";
+import { PublicReviewList } from "@/features/reviews/components/public-review-list";
+import { ServiceReviewForm } from "@/features/reviews/components/service-review-form";
 
 export async function ServiceDetailPage({ id }: { id: string }) {
   if (!serviceIdSchema.safeParse({ id }).success) notFound();
@@ -43,6 +45,10 @@ export async function ServiceDetailPage({ id }: { id: string }) {
         <h2 className="text-lg font-semibold">{t("about")}</h2>
         <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{service.description}</p>
       </section>
+      <div className="max-w-3xl space-y-7">
+        <PublicReviewList target={{ type: "service", serviceId: service.id }} />
+        <ServiceReviewForm serviceId={service.id} />
+      </div>
     </main>
   );
 }

@@ -44,6 +44,14 @@ const secondCity = {
   stateCode: Prisma.sql`second_listing."state_code"`,
   cityName: Prisma.sql`second_listing."city_name"`,
 };
+const latestCandidate = Prisma.sql`
+  NOT EXISTS (
+    SELECT 1 FROM "listing_duplicate_candidates" AS newer
+    WHERE newer."listing_id" = candidate."listing_id"
+      AND newer."candidate_listing_id" = candidate."candidate_listing_id"
+      AND newer."generation" > candidate."generation"
+  )
+`;
 
 function candidateAccess(principal: AdminPrincipal): Prisma.Sql {
   return Prisma.sql`
@@ -121,6 +129,7 @@ export class PrismaListingDuplicatesRepository {
       if (!listing || !candidateListing || rows.length !== 2) {
         throw new Error("Duplicate candidate comparison is incomplete");
       }
+
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -134,12 +143,77 @@ export class PrismaListingDuplicatesRepository {
     });
   }
 
+  async comparisonImages(principal: AdminPrincipal, id: string) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<
+        {
+          firstId: string;
+          secondId: string;
+          listingId: string | null;
+          id: string | null;
+          storageKey: string | null;
+          sortOrder: number | null;
+          isCover: boolean | null;
+          width: number | null;
+          height: number | null;
+        }[]
+      >(Prisma.sql`
+        SELECT candidate."listing_id" AS "firstId", candidate."candidate_listing_id" AS "secondId",
+          image."listing_id" AS "listingId", image."id", image."storage_key" AS "storageKey",
+          image."sort_order" AS "sortOrder", image."is_cover" AS "isCover",
+          image."width", image."height"
+        FROM "listing_duplicate_candidates" AS candidate ${joins}
+        LEFT JOIN "listing_images" AS image
+          ON image."listing_id" IN (candidate."listing_id", candidate."candidate_listing_id")
+        WHERE candidate."id" = ${id}::uuid AND ${candidateAccess(principal)}
+        ORDER BY image."sort_order" ASC
+      `);
+      const candidate = rows[0];
+      if (!candidate) throw new ApplicationError("NOT_FOUND", "Duplicate candidate not found or unavailable");
+      const images = rows.flatMap((row) => {
+        if (row.id === null) return [];
+        if (row.listingId === null || row.storageKey === null || row.sortOrder === null || row.isCover === null) {
+          throw new Error("Stored listing image is invalid");
+        }
+        return [
+          {
+            id: row.id,
+            listingId: row.listingId,
+            storageKey: row.storageKey,
+            sortOrder: row.sortOrder,
+            isCover: row.isCover,
+            width: row.width,
+            height: row.height,
+          },
+        ];
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: principal.userId,
+          action: "ADMIN_DUPLICATE_IMAGES_VIEWED",
+          entityType: "LISTING_DUPLICATE_CANDIDATE",
+          entityId: id,
+          metadata: { listingIds: [candidate.firstId, candidate.secondId] },
+        },
+      });
+      return {
+        listing: images.filter((image) => image.listingId === candidate.firstId),
+        candidateListing: images.filter((image) => image.listingId === candidate.secondId),
+      };
+    });
+  }
+
   async listCandidates(principal: AdminPrincipal, query: DuplicateCandidateQuery): Promise<CandidateRow[]> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<CandidateRow[]>(Prisma.sql`
         SELECT candidate."id", candidate."listing_id" AS "listingId",
           candidate."candidate_listing_id" AS "candidateListingId",
-          candidate."similarity_score"::text AS "similarityScore", candidate."matched_signals" AS "matchedSignals",
+          candidate."similarity_score"::text AS "similarityScore",
+          CASE WHEN candidate."review_status" = 'PENDING'
+            AND (candidate."first_match_revision" <> first_listing."duplicate_match_revision"
+              OR candidate."second_match_revision" <> second_listing."duplicate_match_revision")
+            THEN jsonb_build_object('matchOutdated', true)
+            ELSE candidate."matched_signals" END AS "matchedSignals",
           candidate."review_status" AS "status", candidate."rejected_listing_id" AS "rejectedListingId",
           candidate."review_reason" AS "reason", candidate."reviewed_by" AS "reviewedById",
           candidate."reviewed_at" AS "reviewedAt",
@@ -241,7 +315,9 @@ export class PrismaListingDuplicatesRepository {
         UPDATE "listing_duplicate_candidates" AS target
         SET "review_status" = ${input.status}::duplicate_review_status, "reviewed_by" = ${principal.userId}::uuid,
           "review_reason" = ${input.reason}, "reviewed_at" = statement_timestamp(),
-          "rejected_listing_id" = ${rejectedId}::uuid
+          "rejected_listing_id" = ${rejectedId}::uuid,
+          "first_match_revision" = (SELECT "duplicate_match_revision" FROM "listings" WHERE "id" = target."listing_id"),
+          "second_match_revision" = (SELECT "duplicate_match_revision" FROM "listings" WHERE "id" = target."candidate_listing_id")
         WHERE target."id" = ${id}::uuid AND target."review_status" = 'PENDING'
           AND EXISTS (SELECT 1 FROM "listing_duplicate_candidates" AS candidate ${joins}
             WHERE candidate."id" = target."id" AND ${candidateAccess(principal)})
@@ -270,7 +346,7 @@ export class PrismaListingDuplicatesRepository {
         FROM "listing_duplicate_candidates" AS candidate
         JOIN "listings" AS listing ON listing."id" = candidate."rejected_listing_id"
         WHERE candidate."review_status" = 'DUPLICATE' AND candidate."review_reason" IS NOT NULL
-          AND candidate."reviewed_at" IS NOT NULL AND ${sellerAccess(userId)}
+          AND candidate."reviewed_at" IS NOT NULL AND ${latestCandidate} AND ${sellerAccess(userId)}
         ORDER BY candidate."reviewed_at" DESC, candidate."id" DESC
         LIMIT ${query.pageSize + 1} OFFSET ${(query.page - 1) * query.pageSize}
       `);
@@ -297,7 +373,7 @@ export class PrismaListingDuplicatesRepository {
         JOIN "listings" AS listing ON listing."id" = candidate."rejected_listing_id"
         WHERE candidate."id" = ${input.candidateId}::uuid AND listing."id" = ${listingId}::uuid
           AND candidate."review_status" = 'DUPLICATE' AND listing."status" = 'REJECTED'
-          AND ${sellerAccess(userId)}
+          AND ${latestCandidate} AND ${sellerAccess(userId)}
         FOR UPDATE OF candidate
       `);
       if (!locked[0]) throw new ApplicationError("NOT_FOUND", "Duplicate decision not found or appeal unavailable");
@@ -317,7 +393,7 @@ export class PrismaListingDuplicatesRepository {
         JOIN "listings" AS listing ON listing."id" = candidate."rejected_listing_id"
         WHERE candidate."id" = ${input.candidateId}::uuid AND listing."id" = ${listingId}::uuid
           AND candidate."review_status" = 'DUPLICATE' AND listing."status" = 'REJECTED'
-          AND ${sellerAccess(userId)}
+          AND ${latestCandidate} AND ${sellerAccess(userId)}
           AND NOT EXISTS (SELECT 1 FROM "listing_duplicate_appeals" AS appeal
             WHERE appeal."candidate_id" = candidate."id" AND appeal."status" = 'PENDING')
         RETURNING "id", "candidate_id" AS "candidateId", "listing_id" AS "listingId", "status"
@@ -408,7 +484,7 @@ export class PrismaListingDuplicatesRepository {
         WHERE appeal."id" = ${id}::uuid AND appeal."status" = 'PENDING'
           AND candidate."review_status" = 'DUPLICATE'
           AND candidate."rejected_listing_id" = appeal."listing_id"
-          AND ${candidateAccess(principal)}
+          AND ${latestCandidate} AND ${candidateAccess(principal)}
         FOR UPDATE OF appeal
       `);
       const appeal = appeals[0];
@@ -426,7 +502,9 @@ export class PrismaListingDuplicatesRepository {
         const candidates = await transaction.$queryRaw<{ id: string }[]>(Prisma.sql`
           UPDATE "listing_duplicate_candidates" AS target
           SET "review_status" = ${input.outcome}::duplicate_review_status, "reviewed_by" = ${principal.userId}::uuid,
-            "review_reason" = ${input.reason}, "reviewed_at" = statement_timestamp()
+            "review_reason" = ${input.reason}, "reviewed_at" = statement_timestamp(),
+            "first_match_revision" = (SELECT "duplicate_match_revision" FROM "listings" WHERE "id" = target."listing_id"),
+            "second_match_revision" = (SELECT "duplicate_match_revision" FROM "listings" WHERE "id" = target."candidate_listing_id")
           WHERE target."id" = ${ref.candidateId}::uuid AND target."review_status" = 'DUPLICATE'
             AND EXISTS (SELECT 1 FROM "listing_duplicate_candidates" AS candidate ${joins}
               WHERE candidate."id" = target."id" AND ${candidateAccess(principal)})

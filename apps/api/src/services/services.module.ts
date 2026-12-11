@@ -23,5 +23,6 @@ import { PrismaServicesRepository } from "@/services/repositories/prisma-service
     ProviderServiceEnquiriesController,
   ],
   providers: [ServicesService, PrismaServicesRepository, ServiceEnquiriesService, PrismaServiceEnquiriesRepository],
+  exports: [ServicesService],
 })
 export class ServicesModule {}

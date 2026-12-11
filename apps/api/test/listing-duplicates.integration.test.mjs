@@ -80,6 +80,13 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       expect(comparison.candidateListing.status).toBe("PUBLISHED");
       expect(comparison.listing).not.toHaveProperty("sellerUserId");
       expect(comparison.listing).not.toHaveProperty("storageKey");
+      const images = await repository.comparisonImages(principal, candidateId);
+      expect(images.listing.length + images.candidateListing.length).toBe(1);
+      expect((first === listing.id ? images.listing : images.candidateListing)[0].listingId).toBe(listing.id);
+      expect((first === listing.id ? images.candidateListing : images.listing)).toEqual([]);
+      expect(await tx.auditLog.count({ where: {
+        actorUserId: adminId, action: "ADMIN_DUPLICATE_IMAGES_VIEWED", entityId: candidateId,
+      } })).toBe(1);
       expect(await tx.auditLog.count({ where: {
         actorUserId: adminId, action: "ADMIN_DUPLICATE_COMPARISON_VIEWED", entityId: candidateId,
       } })).toBe(1);
@@ -87,18 +94,22 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       const deletedComparison = await repository.comparison(principal, candidateId);
       const deletedListing = [deletedComparison.listing, deletedComparison.candidateListing].find((item) => item.id === other.id);
       expect(deletedListing).toMatchObject({ status: "REJECTED", isDeleted: true });
+      expect(await repository.comparisonImages(principal, candidateId)).toBeDefined();
       await tx.listing.update({ where: { id: other.id }, data: { status: "PUBLISHED", deletedAt: null } });
       await tx.listing.update({ where: { id: other.id }, data: { sellerUserId: adminId } });
       await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.comparisonImages(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.listing.update({ where: { id: other.id }, data: { sellerUserId: otherSellerId } });
       await expect(repository.comparison(principal, randomUUID())).rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.refreshToken.update({ where: { id: sessionId }, data: { revokedAt: new Date() } });
       await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.comparisonImages(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.refreshToken.update({ where: { id: sessionId }, data: { revokedAt: null } });
       await tx.listing.update({ where: { id: other.id }, data: { cityName: `Test-${randomUUID()}` } });
       expect((await repository.listCandidates(principal, { page: 1, pageSize: 20 })).map((row) => row.id))
         .not.toContain(candidateId);
       await expect(repository.comparison(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.comparisonImages(principal, candidateId)).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(await tx.auditLog.count({ where: {
         actorUserId: adminId, action: "ADMIN_DUPLICATE_COMPARISON_VIEWED", entityId: candidateId,
       } })).toBe(2);
@@ -145,6 +156,47 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       const overturned = sellerAppeals.find((item) => item.id === appeal.id);
       expect(overturned.status).toBe("OVERTURNED");
       expect(overturned).not.toHaveProperty("reviewReason");
+      const newCandidateId = randomUUID();
+      const newCandidate = {
+        id: newCandidateId,
+        listingId: first,
+        candidateListingId: second,
+        generation: 1,
+        similarityScore: "0.8500",
+      };
+      expect(await tx.listingDuplicateCandidate.createMany({
+        data: [{ ...newCandidate, id: randomUUID(), generation: 0 }],
+        skipDuplicates: true,
+      })).toEqual({ count: 0 });
+      expect(await tx.listingDuplicateCandidate.createMany({
+        data: [newCandidate],
+        skipDuplicates: true,
+      })).toEqual({ count: 1 });
+      expect(await tx.listingDuplicateCandidate.createMany({
+        data: [{ ...newCandidate, id: randomUUID(), generation: 2 }],
+        skipDuplicates: true,
+      })).toEqual({ count: 0 });
+      expect(await tx.listingDuplicateCandidate.createMany({
+        data: [{ ...newCandidate, id: randomUUID(), reviewStatus: "NOT_DUPLICATE" }],
+        skipDuplicates: true,
+      })).toEqual({ count: 0 });
+      expect(await tx.listingDuplicateAppeal.findUniqueOrThrow({ where: { id: appeal.id } }))
+        .toMatchObject({ candidateId, status: "OVERTURNED" });
+      expect(await tx.listingDuplicateCandidate.findUniqueOrThrow({ where: { id: candidateId } }))
+        .toMatchObject({ generation: 0, reviewStatus: "AUTHORIZED_CO_LISTING" });
+      await tx.listingDuplicateCandidate.update({
+        where: { id: candidateId },
+        data: { reviewStatus: "DUPLICATE", rejectedListingId: listing.id },
+      });
+      await tx.listing.update({ where: { id: listing.id }, data: { status: "REJECTED" } });
+      await expect(repository.createAppeal(sellerId, listing.id, { candidateId, reason: "old decision" }))
+        .rejects.toMatchObject({ code: "NOT_FOUND" });
+      await tx.listingDuplicateCandidate.update({
+        where: { id: candidateId },
+        data: { reviewStatus: "AUTHORIZED_CO_LISTING", rejectedListingId: listing.id },
+      });
+      await tx.listing.update({ where: { id: listing.id }, data: { status: "PENDING_REVIEW" } });
+      await tx.listingDuplicateCandidate.delete({ where: { id: newCandidateId } });
       await publication.startReview(principal, listing.id);
       await publication.approve(principal, listing.id, 90);
       expect((await tx.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe("PUBLISHED");
@@ -208,6 +260,60 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       expect(generatedCandidates.every((candidate) => candidate.reviewStatus === "PENDING")).toBe(true);
       expect(JSON.stringify(generatedCandidates.map((candidate) => candidate.matchedSignals)))
         .not.toContain("storageKey");
+      const reviewed = generatedCandidates.find((candidate) =>
+        [candidate.listingId, candidate.candidateListingId].includes(other.id));
+      const retained = generatedCandidates.find((candidate) => candidate.id !== reviewed.id);
+      await repository.resolveCandidate(principal, reviewed.id, { status: "NOT_DUPLICATE", reason: "different properties" });
+      await tx.listing.update({
+        where: { id: submitted.id },
+        data: { status: "DRAFT", title: "Completely different land", duplicateMatchRevision: { increment: 1 } },
+      });
+      await publication.submit(sellerId, submitted.id);
+      let related = await tx.listingDuplicateCandidate.findMany({
+        where: { listingId: reviewed.listingId, candidateListingId: reviewed.candidateListingId },
+        orderBy: { generation: "asc" },
+      });
+      expect(related).toHaveLength(2);
+      expect(related[0]).toMatchObject({ id: reviewed.id, reviewStatus: "NOT_DUPLICATE", reviewReason: "different properties" });
+      expect(related[1]).toMatchObject({ generation: 1, reviewStatus: "PENDING", matchedSignals: { matchOutdated: true } });
+      const queue = await repository.listCandidates(principal, { page: 1, pageSize: 50, status: "PENDING" });
+      expect(queue.find((item) => item.id === retained.id).matchedSignals).toEqual({ matchOutdated: true });
+      expect(await tx.listingDuplicateCandidate.count({
+        where: { listingId: retained.listingId, candidateListingId: retained.candidateListingId },
+      })).toBe(1);
+      await repository.resolveCandidate(principal, related[1].id, { status: "NOT_DUPLICATE", reason: "reviewed again" });
+      await tx.listing.update({ where: { id: submitted.id }, data: { status: "DRAFT" } });
+      await publication.submit(sellerId, submitted.id);
+      related = await tx.listingDuplicateCandidate.findMany({
+        where: { listingId: reviewed.listingId, candidateListingId: reviewed.candidateListingId },
+      });
+      expect(related).toHaveLength(2);
+      await repository.resolveCandidate(principal, retained.id, {
+        status: "DUPLICATE", listingId: submitted.id, reason: "same property",
+      });
+      const pendingAppeal = await repository.createAppeal(sellerId, submitted.id, {
+        candidateId: retained.id, reason: "different property",
+      });
+      await tx.listing.update({
+        where: { id: listing.id },
+        data: { status: "DRAFT", title: "Another property", duplicateMatchRevision: { increment: 1 } },
+      });
+      await expect(publication.submit(sellerId, listing.id)).rejects.toMatchObject({ code: "CONFLICT" });
+      await tx.listing.update({ where: { id: listing.id }, data: { status: "DRAFT" } });
+      await repository.resolveAppeal(principal, pendingAppeal.id, { status: "UPHELD", reason: "original decision stands" });
+      await publication.submit(sellerId, listing.id);
+      expect((await tx.listing.findUniqueOrThrow({ where: { id: submitted.id } })).status).toBe("PENDING_REVIEW");
+      expect(await tx.listingDuplicateCandidate.findUniqueOrThrow({ where: { id: retained.id } }))
+        .toMatchObject({ reviewStatus: "DUPLICATE", rejectedListingId: submitted.id });
+      expect(await tx.listingDuplicateAppeal.findUniqueOrThrow({ where: { id: pendingAppeal.id } }))
+        .toMatchObject({ candidateId: retained.id, status: "UPHELD" });
+      expect(await tx.listingDuplicateCandidate.findFirst({
+        where: { listingId: retained.listingId, candidateListingId: retained.candidateListingId, generation: 1 },
+      })).toMatchObject({ reviewStatus: "PENDING" });
+      expect(await tx.auditLog.count({ where: {
+        entityId: submitted.id, action: "LISTING_SUBMITTED_FOR_REVIEW",
+        metadata: { path: ["source"], equals: "DUPLICATE_MATERIAL_REVIEW" },
+      } })).toBe(1);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");
