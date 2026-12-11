@@ -189,7 +189,10 @@ export function AdminLoginForm() {
               disabled={mutation.isPending || codeMutation.isPending}
               onClick={() => {
                 mutation.reset();
-                codeMutation.mutate({ email: form.getValues("email"), password: form.getValues("password") });
+                codeMutation.mutate({
+                  email: form.getValues("email"),
+                  password: form.getValues("password"),
+                });
               }}
             >
               {t("resendCode")}

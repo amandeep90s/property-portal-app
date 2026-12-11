@@ -96,7 +96,9 @@ function ServiceCategoryForm({
   const mutation = useMutation({
     mutationFn: onSave,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-configuration", "service-categories"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-configuration", "service-categories"],
+      });
       form.reset();
       setSaved(true);
       onSaved?.();

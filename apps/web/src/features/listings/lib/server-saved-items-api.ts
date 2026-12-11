@@ -36,7 +36,9 @@ export async function saveListing(input: unknown) {
 
 export async function removeSavedListing(input: unknown) {
   const { listingId } = savedListingIdSchema.parse(input);
-  return apiClient.requestNoContent(`saved-listings/${encodeURIComponent(listingId)}`, { method: "DELETE" });
+  return apiClient.requestNoContent(`saved-listings/${encodeURIComponent(listingId)}`, {
+    method: "DELETE",
+  });
 }
 
 export async function getSavedSearches(query: SavedSearchListQuery) {
@@ -67,5 +69,7 @@ export async function updateSavedSearch(id: unknown, input: unknown) {
 
 export async function deleteSavedSearch(id: unknown) {
   const { id: parsedId } = savedSearchIdSchema.parse({ id });
-  return apiClient.requestNoContent(`saved-searches/${encodeURIComponent(parsedId)}`, { method: "DELETE" });
+  return apiClient.requestNoContent(`saved-searches/${encodeURIComponent(parsedId)}`, {
+    method: "DELETE",
+  });
 }

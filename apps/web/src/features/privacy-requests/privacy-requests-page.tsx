@@ -22,7 +22,11 @@ type RequestForm = { requestType: string };
 
 export function PrivacyRequestsPage() {
   const t = useTranslations("PrivacyRequests");
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
 
   if (sessionQuery.isPending) {
     return (
@@ -208,9 +212,17 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
                       <Badge variant="outline">{t(`statuses.${request.status}`)}</Badge>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-                      <span>{t("createdAt", { date: new Date(request.createdAt).toLocaleString(locale) })}</span>
+                      <span>
+                        {t("createdAt", {
+                          date: new Date(request.createdAt).toLocaleString(locale),
+                        })}
+                      </span>
                       {request.resolvedAt && (
-                        <span>{t("resolvedAt", { date: new Date(request.resolvedAt).toLocaleString(locale) })}</span>
+                        <span>
+                          {t("resolvedAt", {
+                            date: new Date(request.resolvedAt).toLocaleString(locale),
+                          })}
+                        </span>
                       )}
                     </div>
                   </li>

@@ -24,7 +24,9 @@ export async function getReports(query: AdminReportQuery) {
     pageSize: String(parsed.pageSize),
     ...(parsed.status ? { status: parsed.status } : {}),
   });
-  return apiClient.request(`admin/reports?${search}`, adminReportListResponseSchema, { cache: "no-store" });
+  return apiClient.request(`admin/reports?${search}`, adminReportListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function getReviews(query: AdminReviewQuery) {
@@ -34,7 +36,9 @@ export async function getReviews(query: AdminReviewQuery) {
     pageSize: String(parsed.pageSize),
     ...(parsed.status ? { status: parsed.status } : {}),
   });
-  return apiClient.request(`admin/reviews?${search}`, adminReviewListResponseSchema, { cache: "no-store" });
+  return apiClient.request(`admin/reviews?${search}`, adminReviewListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function resolveReport(id: string, input: AdminReportResolution) {

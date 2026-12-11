@@ -8,7 +8,11 @@ import { authApi } from "@/features/auth/lib/auth-api";
 
 export function ProtectedSessionGuard({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter();
-  const session = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const session = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const signedOut =
     !session.isPending &&
     ((!session.data && !session.error) || (session.error instanceof ApiClientError && session.error.status === 401));

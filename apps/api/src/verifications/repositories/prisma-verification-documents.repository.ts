@@ -49,7 +49,11 @@ export class PrismaVerificationDocumentsRepository {
         throw new ApplicationError("SESSION_INVALID", "Access session is invalid or expired");
       }
       const existing = await transaction.userVerification.findFirst({
-        where: { userId, verificationType, status: { in: ["NOT_SUBMITTED", "PENDING", "UNDER_REVIEW"] } },
+        where: {
+          userId,
+          verificationType,
+          status: { in: ["NOT_SUBMITTED", "PENDING", "UNDER_REVIEW"] },
+        },
         select: { id: true },
       });
       if (existing) {

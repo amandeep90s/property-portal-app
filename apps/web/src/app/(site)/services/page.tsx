@@ -4,7 +4,11 @@ import { parseServicePage } from "@/features/services/lib/service-pagination";
 export default async function ServicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[]; categoryId?: string | string[]; localityId?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    categoryId?: string | string[];
+    localityId?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const categoryId = typeof params.categoryId === "string" ? params.categoryId : undefined;

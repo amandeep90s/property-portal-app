@@ -44,7 +44,9 @@ export function DuplicateDecision({
   const t = useTranslations("AdminDuplicates");
   const id = useId();
   const queryClient = useQueryClient();
-  const form = useForm<FormValues>({ defaultValues: { action: "", listingId: "", outcome: "", reason: "" } });
+  const form = useForm<FormValues>({
+    defaultValues: { action: "", listingId: "", outcome: "", reason: "" },
+  });
   const action = useWatch({ control: form.control, name: "action" });
   const needsListing = action === "START_REVIEW" || action === "DUPLICATE";
   const eligible = needsListing ? eligibleDuplicateListings(listings, action) : [];
@@ -90,7 +92,10 @@ export function DuplicateDecision({
     }
     if (decision.kind === "candidate") {
       if (values.action === "START_REVIEW") {
-        const parsed = duplicateStartReviewSchema.safeParse({ listingId: values.listingId, reason: values.reason });
+        const parsed = duplicateStartReviewSchema.safeParse({
+          listingId: values.listingId,
+          reason: values.reason,
+        });
         if (parsed.success) mutation.mutate({ kind: "start", input: parsed.data });
         else form.setError("listingId", { message: t("listingRequired") });
         return;

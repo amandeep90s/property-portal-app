@@ -157,7 +157,11 @@ export class PrismaListingAuthorizationsRepository {
                 action: "LISTING_AUTHORITY_SUBMITTED",
                 entityType: "LISTING_AUTHORIZATION",
                 entityId: authorizationId,
-                metadata: { listingId, authorityType: document.authorityType, documentType: document.documentType },
+                metadata: {
+                  listingId,
+                  authorityType: document.authorityType,
+                  documentType: document.documentType,
+                },
               },
             });
             callbackCompleted = true;

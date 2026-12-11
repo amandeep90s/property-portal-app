@@ -236,7 +236,10 @@ export function ListingSearchForm({
               disabled={propertyTypesLoading}
               options={[
                 { value: "", label: t("anyPropertyType") },
-                ...(propertyTypes?.map((propertyType) => ({ value: propertyType.id, label: propertyType.name })) ?? []),
+                ...(propertyTypes?.map((propertyType) => ({
+                  value: propertyType.id,
+                  label: propertyType.name,
+                })) ?? []),
               ]}
             />
 

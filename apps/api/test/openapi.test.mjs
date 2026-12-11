@@ -18,6 +18,12 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["get", "/api/v1"],
       ["get", "/api/v1/health/live"],
       ["get", "/api/v1/health/ready"],
+      ["get", "/api/v1/goods/categories"],
+      ["post", "/api/v1/goods/drafts"],
+      ["get", "/api/v1/goods/drafts"],
+      ["get", "/api/v1/goods/drafts/{id}"],
+      ["patch", "/api/v1/goods/drafts/{id}"],
+      ["delete", "/api/v1/goods/drafts/{id}"],
       ...["register", "verify-email", "verify-email/resend", "login", "admin/login/code", "admin/login", "refresh",
         "logout", "forgot-password", "reset-password", "otp/request", "otp/verify"]
         .map((path) => ["post", `/api/v1/auth/${path}`]),

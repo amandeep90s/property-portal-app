@@ -90,13 +90,16 @@ export class ViewingRequestsController {
   @ApiConflictResponse({
     description: "Only a requested or confirmed viewing can be cancelled; completion requires confirmation.",
   })
-  @ApiNotFoundResponse({ description: "Viewing request not found or not owned by the current customer." })
+  @ApiNotFoundResponse({
+    description: "Viewing request not found or not owned by the current customer.",
+  })
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   updateCustomerStatus(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(viewingRequestIdSchema)) params: { id: string },
-    @ApiValidatedBody(viewingRequestCustomerStatusInputSchema) body: ViewingRequestCustomerStatusInput,
+    @ApiValidatedBody(viewingRequestCustomerStatusInputSchema)
+    body: ViewingRequestCustomerStatusInput,
   ) {
     return this.viewingRequests.updateCustomerStatus(principal.userId, params.id, body);
   }
@@ -124,7 +127,9 @@ export class ViewingRequestsController {
   @ApiZodResponse(viewingRequestStatusResponseSchema)
   @ApiConflictResponse({ description: "Only a requested viewing can be confirmed or declined." })
   @ApiForbiddenResponse({ description: "An active owner or dealer capability is required." })
-  @ApiNotFoundResponse({ description: "Viewing request not found or not owned by the current seller." })
+  @ApiNotFoundResponse({
+    description: "Viewing request not found or not owned by the current seller.",
+  })
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   updateStatus(

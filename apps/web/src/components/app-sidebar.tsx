@@ -10,6 +10,7 @@ import {
   CalendarClockIcon,
   ClipboardListIcon,
   LayoutDashboardIcon,
+  PackageIcon,
   SearchIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -42,6 +43,7 @@ const workspaceLinks = [
 const sellerLinks = [
   { href: "/seller/onboarding", key: "sellerOnboarding", icon: ClipboardListIcon },
   { href: "/seller/listings", key: "sellerListings", icon: Building2Icon },
+  { href: "/seller/goods", key: "sellerGoods", icon: PackageIcon },
   { href: "/seller/enquiries", key: "sellerEnquiries", icon: SearchIcon },
   { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarClockIcon },
 ] as const;

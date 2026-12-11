@@ -211,6 +211,20 @@ moderation. Seller changes and background expiry transitions are audited
 transactionally. `LISTING_LIFETIME_DAYS` defaults to 90 and accepts 60–90 days;
 the worker expiry scan defaults to once per minute.
 
+## Goods marketplace foundation
+
+The goods module exposes a code-defined, versioned category catalog and
+authenticated owner/dealer draft endpoints. Drafts use a separate
+`GoodsListing` model; mutations are audited, and category-specific attributes
+and sale/rental offers are validated on both writes and reads. Category
+administration, photos, submission, public listings, moderation and contact
+reveal are not implemented. Apply the goods drafts migration and regenerate
+the Prisma client before deploying. Database/API validation is outstanding.
+The protected web `/seller/goods` workspace uses feature-owned server actions
+and the server-only API client for category reads and private draft management.
+It does not offer goods photos, submission or public discovery; authenticated
+browser and responsive validation remain outstanding.
+
 ## Provider services
 
 Providers manage only their own service drafts through

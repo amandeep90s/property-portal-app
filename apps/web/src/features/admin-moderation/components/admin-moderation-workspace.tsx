@@ -317,7 +317,9 @@ function DecisionForm({
   onSubmit: (status: Decision, reason: string) => void;
 }) {
   const t = useTranslations("AdminModeration");
-  const form = useForm<{ status: Decision; reason: string }>({ defaultValues: { status: decisions[0], reason: "" } });
+  const form = useForm<{ status: Decision; reason: string }>({
+    defaultValues: { status: decisions[0], reason: "" },
+  });
   const reasonId = useId();
   const statusId = useId();
   const statusErrorId = useId();
@@ -352,7 +354,9 @@ function DecisionForm({
         {t("decisionReason")}
         <Textarea
           id={inputId}
-          {...form.register("reason", { validate: (value) => value.trim().length > 0 && value.trim().length <= 500 })}
+          {...form.register("reason", {
+            validate: (value) => value.trim().length > 0 && value.trim().length <= 500,
+          })}
           maxLength={500}
           disabled={pending}
           aria-invalid={Boolean(form.formState.errors.reason)}

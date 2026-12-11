@@ -29,9 +29,15 @@ export function ProfileLocationFields({
   const states = useMemo(() => State.getStatesOfCountry(countryCode), [countryCode]);
   const cities = useMemo(() => City.getCitiesOfState(countryCode, stateCode), [countryCode, stateCode]);
 
-  let countryOptions = countries.map((country) => ({ value: country.isoCode, label: country.name }));
+  let countryOptions = countries.map((country) => ({
+    value: country.isoCode,
+    label: country.name,
+  }));
   let stateOptions = states.map((state) => ({ value: state.isoCode, label: state.name }));
-  let cityOptions = [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city }));
+  let cityOptions = [...new Set(cities.map((city) => city.name))].map((city) => ({
+    value: city,
+    label: city,
+  }));
 
   if (savedLocation) {
     countryOptions = withSavedOption(

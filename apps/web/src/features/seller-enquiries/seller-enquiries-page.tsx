@@ -28,7 +28,11 @@ export function SellerEnquiriesPage() {
   const t = useTranslations("SellerEnquiries");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const profileQuery = useQuery({
     queryKey: ["account-profile"],
     queryFn: async () => {
@@ -152,7 +156,9 @@ export function SellerEnquiriesPage() {
                       {t(`status.${enquiry.status}`)}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
-                      {t("receivedAt", { date: new Date(enquiry.createdAt).toLocaleString(locale) })}
+                      {t("receivedAt", {
+                        date: new Date(enquiry.createdAt).toLocaleString(locale),
+                      })}
                     </span>
                   </div>
                   <div className="space-y-1">

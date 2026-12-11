@@ -28,7 +28,11 @@ export function NavUser() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: async () => {

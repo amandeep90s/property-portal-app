@@ -29,6 +29,12 @@ enum UserRoleType {
   @@map("user_role")
 }
 
+enum GoodsListingStatus {
+  DRAFT
+
+  @@map("goods_listing_status")
+}
+
 enum PreferredLanguage {
   EN
   HI
@@ -515,6 +521,7 @@ model User {
   submittedListingAuthorizations ListingAuthorization[]      @relation("AuthorizationSubmitter")
   reviewedListingAuthorizations  ListingAuthorization[]      @relation("AuthorizationReviewer")
   listings                       Listing[]                   @relation("ListingSeller")
+  goodsListings                  GoodsListing[]              @relation("GoodsListingSeller")
   customerEnquiries              Enquiry[]                   @relation("EnquiryCustomer")
   sellerEnquiries                Enquiry[]                   @relation("EnquirySeller")
   customerServiceEnquiries       ServiceEnquiry[]            @relation("ServiceEnquiryCustomer")
@@ -727,12 +734,40 @@ model Locality {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  profiles UserProfile[]
-  listings Listing[]
+  profiles      UserProfile[]
+  listings      Listing[]
+  goodsListings GoodsListing[]
 
   @@unique([countryCode, stateCode, cityName, slug])
   @@index([countryCode, stateCode, cityName, isActive])
   @@map("localities")
+}
+
+model GoodsListing {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  sellerUserId    String             @map("seller_user_id") @db.Uuid
+  title           String             @db.VarChar(240)
+  description     String             @db.Text
+  condition       String             @db.VarChar(120)
+  categoryDetails Json               @map("category_details") @db.JsonB
+  offer           Json               @db.JsonB
+  countryCode     String             @map("country_code") @db.Char(2)
+  countryName     String             @map("country_name") @db.VarChar(120)
+  stateCode       String             @map("state_code") @db.VarChar(12)
+  stateName       String             @map("state_name") @db.VarChar(120)
+  cityName        String             @map("city_name") @db.VarChar(120)
+  localityId      String?            @map("locality_id") @db.Uuid
+  availability    String?            @db.VarChar(500)
+  status          GoodsListingStatus @default(DRAFT)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?          @map("deleted_at") @db.Timestamptz(6)
+
+  seller   User      @relation("GoodsListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  locality Locality? @relation(fields: [localityId], references: [id], onDelete: SetNull)
+
+  @@index([sellerUserId, status, createdAt])
+  @@map("goods_listings")
 }
 
 model PropertyType {
@@ -875,20 +910,20 @@ model ListingImage {
 }
 
 model ListingDuplicateCandidate {
-  id                 String                @id @default(uuid(7)) @db.Uuid
-  listingId          String                @map("listing_id") @db.Uuid
-  candidateListingId String                @map("candidate_listing_id") @db.Uuid
-  generation         Int                   @default(0)
-  firstMatchRevision Int                   @default(0) @map("first_match_revision")
-  secondMatchRevision Int                  @default(0) @map("second_match_revision")
-  similarityScore    Decimal               @map("similarity_score") @db.Decimal(5, 4)
-  matchedSignals     Json                  @default("{}") @map("matched_signals") @db.JsonB
-  reviewStatus       DuplicateReviewStatus @default(PENDING) @map("review_status")
-  reviewedById       String?               @map("reviewed_by") @db.Uuid
-  reviewReason       String?               @map("review_reason") @db.Text
-  rejectedListingId  String?               @map("rejected_listing_id") @db.Uuid
-  reviewedAt         DateTime?             @map("reviewed_at") @db.Timestamptz(6)
-  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                  String                @id @default(uuid(7)) @db.Uuid
+  listingId           String                @map("listing_id") @db.Uuid
+  candidateListingId  String                @map("candidate_listing_id") @db.Uuid
+  generation          Int                   @default(0)
+  firstMatchRevision  Int                   @default(0) @map("first_match_revision")
+  secondMatchRevision Int                   @default(0) @map("second_match_revision")
+  similarityScore     Decimal               @map("similarity_score") @db.Decimal(5, 4)
+  matchedSignals      Json                  @default("{}") @map("matched_signals") @db.JsonB
+  reviewStatus        DuplicateReviewStatus @default(PENDING) @map("review_status")
+  reviewedById        String?               @map("reviewed_by") @db.Uuid
+  reviewReason        String?               @map("review_reason") @db.Text
+  rejectedListingId   String?               @map("rejected_listing_id") @db.Uuid
+  reviewedAt          DateTime?             @map("reviewed_at") @db.Timestamptz(6)
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
 
   // Store each UUID pair in canonical order to prevent mirrored duplicates.
   listing          Listing                  @relation("DuplicateSource", fields: [listingId], references: [id], onDelete: Cascade)

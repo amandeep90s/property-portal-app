@@ -170,7 +170,12 @@ export class AuthService {
     const expiresAt = new Date(now.getTime() + ADMIN_SESSION_TTL_MS);
     const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
     const accessToken = await this.jwt.signAsync(
-      { sub: user.id, tokenUse: "access", sessionId, sessionVersion: user.sessionVersion } satisfies AccessTokenPayload,
+      {
+        sub: user.id,
+        tokenUse: "access",
+        sessionId,
+        sessionVersion: user.sessionVersion,
+      } satisfies AccessTokenPayload,
       { secret: signingSecret, expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     );
     await this.authRepository.createAdminSession(
@@ -183,7 +188,12 @@ export class AuthService {
       expiresAt,
       absoluteExpiresAt,
     );
-    return { accessToken, refreshToken, refreshTtlMs: ADMIN_SESSION_TTL_MS, user: toSessionResponse(user) };
+    return {
+      accessToken,
+      refreshToken,
+      refreshTtlMs: ADMIN_SESSION_TTL_MS,
+      user: toSessionResponse(user),
+    };
   }
 
   async refresh(rawRefreshToken: string, isAdminSession = false, activity = true): Promise<SessionTokens> {

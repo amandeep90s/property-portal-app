@@ -196,7 +196,11 @@ function ListingDetails({
               <li key={`${image.id}-${image.url}`}>
                 <Photo
                   image={image}
-                  alt={details("photoLabel", { title: listing.title, index: index + 1, count: photos.items.length })}
+                  alt={details("photoLabel", {
+                    title: listing.title,
+                    index: index + 1,
+                    count: photos.items.length,
+                  })}
                 />
               </li>
             ))}

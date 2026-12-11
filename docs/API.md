@@ -27,6 +27,9 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
 - **Verification:** `GET /verifications/me`; `POST /verifications/drafts`,
   `/verifications/:id/documents` and `/verifications/:id/submit`.
 - **Listing catalogs:** `GET /property-types`, `GET /localities`.
+- **Goods:** `GET /goods/categories`; `POST/GET /goods/drafts`,
+  `GET/PATCH/DELETE /goods/drafts/:id`. Drafts are owner/dealer-scoped and
+  private; category administration and publication are not implemented.
 - **Listing drafts:** `POST /listings/drafts`; `GET /listings/drafts` and
   `/listings/drafts/:id`; `PATCH /listings/drafts/:id`; `DELETE
 /listings/drafts/:id`; `GET` and `PATCH /listings/drafts/:id/details`.
@@ -131,6 +134,15 @@ not implemented API contracts.
 
 The PRD marks these as P1 or Phase 2, so they are not MVP completion blockers.
 The table tracks their implementation status for visibility.
+
+The separate goods vertical is a proposed follow-on, not part of the P0
+baseline. Its category endpoint and private seller draft APIs are present in
+source; the catalog is code-defined and is not yet administrable. Drafts need
+the `20261211120000_goods_drafts` migration and regenerated Prisma client.
+Migration, build and PostgreSQL/API validation remain outstanding. Photo
+management, publication, discovery, moderation and contact reveal remain
+unimplemented. See [goods requirements](./features/goods-marketplace.md) for
+the chosen initial scope and remaining release gates.
 
 | Role                      | Planned endpoints                                                                                                                                                                               | Status                                                                                                                   |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |

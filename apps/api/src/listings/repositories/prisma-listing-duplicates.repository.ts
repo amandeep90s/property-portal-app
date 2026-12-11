@@ -23,7 +23,9 @@ import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
-type WithDate<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] extends string ? Date : Date | null };
+type WithDate<T, K extends keyof T> = Omit<T, K> & {
+  [P in K]: T[P] extends string ? Date : Date | null;
+};
 type CandidateRow = WithDate<DuplicateCandidateListResponse["items"][number], "createdAt" | "reviewedAt">;
 type AppealRow = WithDate<DuplicateAppealListResponse["items"][number], "createdAt" | "reviewedAt">;
 type SellerAppealRow = WithDate<DuplicateSellerAppealListResponse["items"][number], "createdAt" | "reviewedAt">;
@@ -269,7 +271,12 @@ export class PrismaListingDuplicatesRepository {
           action: "ADMIN_DUPLICATE_LISTING_REVIEW_STARTED",
           entityType: "LISTING",
           entityId: row.id,
-          metadata: { candidateId: id, from: "PUBLISHED", to: "PENDING_REVIEW", reason: input.reason },
+          metadata: {
+            candidateId: id,
+            from: "PUBLISHED",
+            to: "PENDING_REVIEW",
+            reason: input.reason,
+          },
         },
       });
       await transaction.auditLog.create({

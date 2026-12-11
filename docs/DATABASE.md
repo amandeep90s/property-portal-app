@@ -20,6 +20,8 @@ The schema groups records around these areas:
   `PropertyTypePurpose`, `Listing`, `PropertyDetails`, `ServiceCategory`,
   `Service`, listing images, features, duplicate-review candidates and seller
   appeals.
+- **Goods drafts:** `GoodsListing` is separate from property and service
+  listings and refers to its seller and optional locality.
 - **Customer activity:** listing and service enquiries, listing views, saved
   listings/searches, viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
@@ -52,6 +54,13 @@ listing status transitions, including `UNDER_REVIEW`. Apply the
 client before deploying the moderation workflow. Verification and
 listing-authority review records are separate so that identity verification is
 not conflated with permission to advertise a particular property.
+
+`GoodsListing` currently supports private drafts only. The API validates its
+versioned category details and offer JSON against shared contracts on writes
+and reads, validates location references, and records draft mutations in the
+audit log. Deletion is soft. Apply `20261211120000_goods_drafts` and regenerate
+the Prisma client before deploying; migration and database/API validation are
+outstanding. The presence of the model does not enable publication.
 
 Provider services reference their provider account and service category.
 Their service-area locality UUIDs are stored in the `service_area` JSONB value
@@ -143,14 +152,14 @@ or production environments.
 After a successful `pnpm db:setup` or `pnpm db:seed`, use the regular web
 sign-in page with one of these synthetic accounts:
 
-| Email                                | Scenario                                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `demo-owner@example.test`            | Owner with verified email, fictional phone and synthetic identity verification             |
-| `demo-dealer@example.test`           | Dealer with verified email, fictional phone, synthetic identity and dealer-business checks |
-| `demo-unverified-owner@example.test` | Owner with verified email but no phone or identity verification                            |
-| `demo-customer@example.test`         | Customer with verified email and no seller capability                                      |
-| `demo-provider@example.test`         | Service provider with verified email, fictional phone and synthetic identity verification  |
-| `demo-unverified-provider@example.test` | Service provider with verified email but no phone or identity verification              |
+| Email                                   | Scenario                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `demo-owner@example.test`               | Owner with verified email, fictional phone and synthetic identity verification             |
+| `demo-dealer@example.test`              | Dealer with verified email, fictional phone, synthetic identity and dealer-business checks |
+| `demo-unverified-owner@example.test`    | Owner with verified email but no phone or identity verification                            |
+| `demo-customer@example.test`            | Customer with verified email and no seller capability                                      |
+| `demo-provider@example.test`            | Service provider with verified email, fictional phone and synthetic identity verification  |
+| `demo-unverified-provider@example.test` | Service provider with verified email but no phone or identity verification                 |
 
 The command prints a randomly generated shared password **once**, after the
 seed succeeds. Copy it from the terminal; no fixed password is stored in the

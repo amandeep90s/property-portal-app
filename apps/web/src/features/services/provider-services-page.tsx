@@ -443,12 +443,16 @@ export function ProviderServicesPage() {
                           </span>
                           <span className="inline-flex items-center gap-1.5">
                             <MapPin className="size-3.5" aria-hidden="true" />
-                            {t("providerAreaCount", { count: service.serviceArea.localityIds.length })}
+                            {t("providerAreaCount", {
+                              count: service.serviceArea.localityIds.length,
+                            })}
                           </span>
                         </div>
                         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                           <CalendarDays className="size-3.5" aria-hidden="true" />
-                          {t("providerUpdatedAt", { date: new Date(service.updatedAt).toLocaleDateString(locale) })}
+                          {t("providerUpdatedAt", {
+                            date: new Date(service.updatedAt).toLocaleDateString(locale),
+                          })}
                         </p>
                         {service.moderationReason && (
                           <Alert variant="destructive">

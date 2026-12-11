@@ -94,7 +94,10 @@ export class AdminServicesController {
 
   @Post("service-categories")
   @Header("Cache-Control", "no-store")
-  @ApiOperation({ summary: "Create a service category", description: "Requires global CONFIGURATION permission." })
+  @ApiOperation({
+    summary: "Create a service category",
+    description: "Requires global CONFIGURATION permission.",
+  })
   @ApiAccessAuth()
   @ApiZodResponse(serviceCategoryAdminResponseSchema, HttpStatus.CREATED)
   @ApiConflictResponse({ description: "Category slug already exists." })
@@ -107,7 +110,10 @@ export class AdminServicesController {
 
   @Patch("service-categories/:id")
   @Header("Cache-Control", "no-store")
-  @ApiOperation({ summary: "Update a service category", description: "Requires global CONFIGURATION permission." })
+  @ApiOperation({
+    summary: "Update a service category",
+    description: "Requires global CONFIGURATION permission.",
+  })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })
   @ApiZodResponse(serviceCategoryAdminResponseSchema)

@@ -149,7 +149,11 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
     draft.propertyTypeId &&
     !propertyOptions.some((option) => option.value === draft.propertyTypeId)
   ) {
-    propertyOptions.push({ value: draft.propertyTypeId, label: t("previousPropertyType"), disabled: true });
+    propertyOptions.push({
+      value: draft.propertyTypeId,
+      label: t("previousPropertyType"),
+      disabled: true,
+    });
   }
   const localityOptions: FormOption[] = (localitiesQuery.data ?? []).map((locality) => ({
     value: locality.id,

@@ -21,7 +21,11 @@ export function MyViewingRequestsPage() {
   const t = useTranslations("ViewingRequests");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const sessionQuery = useQuery({ queryKey: ["auth-session"], queryFn: authApi.getSession, retry: false });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: authApi.getSession,
+    retry: false,
+  });
   const requestsQuery = useInfiniteQuery({
     queryKey: ["my-viewing-requests"],
     queryFn: ({ pageParam }) => viewingRequestsApi.getMine({ page: pageParam, pageSize: 20 }),

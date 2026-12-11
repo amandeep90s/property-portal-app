@@ -30,7 +30,11 @@ export const reviewsApi = {
     );
     return {
       ...page,
-      items: page.items.map((item) => ({ ...item, contextType: "LISTING" as const, serviceId: null })),
+      items: page.items.map((item) => ({
+        ...item,
+        contextType: "LISTING" as const,
+        serviceId: null,
+      })),
     };
   },
   listForProfile: async (username: string, query: PublicReviewQuery): Promise<PublicReviewPage> => {

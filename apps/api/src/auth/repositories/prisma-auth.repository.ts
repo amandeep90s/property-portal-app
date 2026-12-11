@@ -214,7 +214,14 @@ export class PrismaAuthRepository {
       }
 
       await transaction.refreshToken.create({
-        data: { id: sessionId, userId, tokenHash, expiresAt, absoluteExpiresAt, isAdminSession: true },
+        data: {
+          id: sessionId,
+          userId,
+          tokenHash,
+          expiresAt,
+          absoluteExpiresAt,
+          isAdminSession: true,
+        },
       });
       await transaction.auditLog.create({
         data: {

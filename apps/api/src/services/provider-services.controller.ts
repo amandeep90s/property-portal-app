@@ -36,7 +36,9 @@ import { ServicesService } from "@/services/services.service.js";
 @UseGuards(AccessTokenGuard)
 @ApiTags("Provider services")
 @ApiUnauthorizedResponse({ description: "Authentication is required." })
-@ApiForbiddenResponse({ description: "An active service-provider capability and profile are required." })
+@ApiForbiddenResponse({
+  description: "An active service-provider capability and profile are required.",
+})
 export class ProviderServicesController {
   constructor(private readonly services: ServicesService) {}
 

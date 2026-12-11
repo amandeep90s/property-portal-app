@@ -80,7 +80,8 @@ export class AdminListingAuthorizationsController {
   accessDocument(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(listingAuthorizationIdSchema)) params: ListingAuthorizationId,
-    @Param("documentId", new ZodValidationPipe(listingAuthorizationIdSchema.shape.id)) documentId: string,
+    @Param("documentId", new ZodValidationPipe(listingAuthorizationIdSchema.shape.id))
+    documentId: string,
   ) {
     return this.authorizations.reviewUrl(principal, params.id, documentId);
   }
@@ -107,7 +108,9 @@ export class AdminListingAuthorizationsController {
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })
   @ApiZodResponse(adminListingAuthorizationDecisionResponseSchema)
-  @ApiNotFoundResponse({ description: "Listing authority not found or approval requirements are unmet." })
+  @ApiNotFoundResponse({
+    description: "Listing authority not found or approval requirements are unmet.",
+  })
   approve(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(listingAuthorizationIdSchema)) params: ListingAuthorizationId,
