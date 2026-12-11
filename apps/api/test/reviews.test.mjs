@@ -1,7 +1,10 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
+import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import {
+  publicListingReviewListResponseSchema,
+  publicServiceReviewListResponseSchema,
   publicReviewListResponseSchema,
   reviewCreateResponseSchema,
 } from "@repo/contracts";
@@ -11,10 +14,13 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaReviewsRepository } from "@/reviews/reviews.repository.js";
 import {
+  PublicListingReviewsController,
   PublicReviewsController,
+  PublicServiceReviewsController,
   ReviewsController,
 } from "@/reviews/reviews.controller.js";
 import { ReviewsService } from "@/reviews/reviews.service.js";
+import { ServicesService } from "@/services/services.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 
@@ -26,6 +32,7 @@ describe("reviews API", () => {
   let app;
   let auth;
   let reviews;
+  let services;
 
   beforeEach(async () => {
     auth = { verifyAccessToken: jest.fn().mockResolvedValue(principal) };
@@ -45,15 +52,50 @@ describe("reviews API", () => {
         totalApproved: 0,
         averageRating: null,
       }),
+      listApprovedForListing: jest.fn().mockResolvedValue({
+        items: [{
+          id: reviewId,
+          reviewer: { username: "reviewer", fullName: "Reviewer" },
+          rating: 5,
+          review: "Excellent",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        }],
+        page: 1,
+        pageSize: 5,
+        hasMore: false,
+        totalApproved: 1,
+        averageRating: 5,
+      }),
+      listApprovedForService: jest.fn().mockResolvedValue({
+        items: [{
+          id: reviewId,
+          reviewer: { username: "reviewer", fullName: "Reviewer" },
+          rating: 4,
+          review: "Great service",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        }],
+        page: 1,
+        pageSize: 5,
+        hasMore: false,
+        totalApproved: 1,
+        averageRating: 4,
+      }),
     };
+    services = { getPublic: jest.fn().mockResolvedValue({ id: targetId }) };
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }])],
-      controllers: [ReviewsController, PublicReviewsController],
+      controllers: [
+        ReviewsController,
+        PublicReviewsController,
+        PublicListingReviewsController,
+        PublicServiceReviewsController,
+      ],
       providers: [
         ThrottlerGuard,
         AccessTokenGuard,
         { provide: AuthService, useValue: auth },
         { provide: ReviewsService, useValue: reviews },
+        { provide: ServicesService, useValue: services },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -124,6 +166,51 @@ describe("reviews API", () => {
     expect(reviews.listApprovedForUsername).toHaveBeenCalledWith("Customer", {
       page: 1,
       pageSize: 10,
+    });
+  });
+
+  test("validates public listing review queries and returns only the public response shape", async () => {
+    await request(app.getHttpServer())
+      .get("/listings/not-a-uuid/reviews")
+      .expect(400);
+    await request(app.getHttpServer())
+      .get(`/listings/${targetId}/reviews?pageSize=0`)
+      .expect(400);
+
+    const response = await request(app.getHttpServer())
+      .get(`/listings/${targetId}/reviews?pageSize=5`)
+      .expect("Cache-Control", "no-store")
+      .expect(200);
+    expect(publicListingReviewListResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(reviews.listApprovedForListing).toHaveBeenCalledWith(targetId, {
+      page: 1,
+      pageSize: 5,
+    });
+  });
+
+  test("validates public service review queries and returns the service-scoped summary", async () => {
+    await request(app.getHttpServer())
+      .get("/services/not-a-uuid/reviews")
+      .expect(400);
+    await request(app.getHttpServer())
+      .get(`/services/${targetId}/reviews?pageSize=0`)
+      .expect(400);
+
+    services.getPublic.mockRejectedValueOnce(new NotFoundException());
+    await request(app.getHttpServer())
+      .get(`/services/${targetId}/reviews`)
+      .expect(404);
+    expect(reviews.listApprovedForService).not.toHaveBeenCalled();
+
+    const response = await request(app.getHttpServer())
+      .get(`/services/${targetId}/reviews?pageSize=5`)
+      .expect("Cache-Control", "no-store")
+      .expect(200);
+    expect(publicServiceReviewListResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(services.getPublic).toHaveBeenCalledWith(targetId);
+    expect(reviews.listApprovedForService).toHaveBeenCalledWith(targetId, {
+      page: 1,
+      pageSize: 5,
     });
   });
 });

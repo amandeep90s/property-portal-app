@@ -240,6 +240,9 @@ their own service drafts at `/provider/services` and read consented leads at
 `/provider/service-enquiries`. Service creation uses the shared contracts and
 React Hook Form; onboarding and identity verification remain gated, and service
 photos are not supported.
+`GET /api/v1/services/:serviceId/reviews` confirms that the service is public
+and returns its paginated approved reviews and service-specific rating
+aggregate.
 
 ## Saved listings
 
@@ -357,6 +360,9 @@ after a matching recorded enquiry.
 Database uniqueness enforces one review per customer and target. Submissions
 start pending, while public profile review reads include only approved records
 and calculate their aggregate count and average from that approved set.
+Public listing and service review reads return only approved reviews for
+currently public targets; each target's pagination and rating aggregate is
+scoped to that listing or service.
 The public listing detail page submits duplicate reports through a validated
 feature-owned server action and server-only API client. The optional description
 is retained on request errors and the interface does not claim that reporting
@@ -364,10 +370,11 @@ automatically removes a listing. The web `/admin/moderation` workspace provides
 grant-aware, paginated report and review queues, with status filters and
 reason-required decisions through validated feature-owned server actions and
 the server-only API client. The API remains authoritative for scope and
-transitions; report resolution does not change the reported target. The listing
-detail page supports review submission, while public listing review reads are
-not available. PostgreSQL/API, authenticated browser and responsive validation
-of the moderation workspace remain outstanding.
+transitions; report resolution does not change the reported target. Listing
+and service detail pages support review submission and public review reads;
+profile pages show approved reviews across contexts. PostgreSQL/API,
+authenticated browser and responsive validation of the moderation workspace
+remain outstanding.
 
 ## Duplicate review and appeals
 
@@ -386,15 +393,24 @@ of its canonical pair. Apply the migration before using these routes.
 Listing submission generates bounded duplicate candidates transactionally
 using location, property type and purpose, normalized title/description,
 area and listing-image perceptual hashes. The score and matched signals only
-prioritize moderator review; they never make a listing decision. Material-edit
-regeneration and threshold calibration against reviewed local inventory remain
-outstanding. Customer duplicate reporting is implemented separately.
-The web `/admin/duplicates` workspace displays read-only candidate and appeal
-queues through server actions using these shared contracts. It does not expose
-decision actions: the current listing-review endpoint only returns listings
-in pending or under-review states, so moderators cannot reliably inspect both
-published and rejected members of a pair. A scoped comparison API and database
-migration/API validation remain prerequisites for the complete workflow.
+prioritize moderator review; they never make a listing decision. Material
+draft edits and photo changes advance matching revisions; resubmission creates
+new pending generations for changed, previously reviewed pairs. Pending pairs
+and historical decisions and appeals remain intact, and stale signals are
+identified in the moderator queue. Pending appeals block regeneration for
+their pair; a previously rejected duplicate returns to moderation when its
+new review starts, and superseded decisions cannot receive new appeals. The
+generation and revision migrations and a regenerated Prisma client are
+required; existing drafts with reviewed pairs receive a conservative revision
+bump. PostgreSQL/API validation and threshold calibration against reviewed
+local inventory remain outstanding. Customer duplicate reporting is
+implemented separately.
+The web `/admin/duplicates` workspace displays candidate and appeal queues,
+opens a pair-scoped comparison with signed photos, and submits moderator
+decisions through server actions using shared contracts. Both comparison
+endpoints independently enforce scope for both listings and audit reads,
+including for soft-deleted listings. The API enforces decision eligibility.
+PostgreSQL/API and browser validation remain outstanding.
 
 ## Development topology
 

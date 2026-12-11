@@ -63,9 +63,20 @@ The API accepts customer and visitor duplicate reports at
 `POST /listings/:id/duplicate-reports`; reports enter the existing moderator
 queue. Listing submission now generates bounded candidates from matching
 location/category, normalized text, area and image hashes, but does not
-automatically reject or merge listings. Matching thresholds still require
-calibration against reviewed local inventory, and regeneration after material
-edits is not yet implemented.
+automatically reject or merge listings. Draft changes to matching fields or
+photos increment a matching revision. On resubmission, previously reviewed
+pairs affected by a change receive a new pending generation, preserving the
+old decision and appeal links; existing pending pairs are retained even if
+they no longer match. Outdated signals are identified in the moderator queue.
+A pending appeal for a pair prevents its new review from being created and
+blocks submission until the appeal is resolved. When a confirmed duplicate is
+reviewed again, its rejected listing returns to moderation, not publication.
+Superseded decisions cannot receive new appeals. Deploy the duplicate-generation and matching-revision
+migrations and regenerate the Prisma client. Existing drafts with reviewed
+pairs receive a conservative revision bump because older edit history cannot
+reliably establish whether they changed. PostgreSQL/API and browser
+validation remain outstanding. Threshold calibration against reviewed local
+inventory remains outstanding.
 
 Visitors and signed-in users can report a possible duplicate from the public
 listing detail page. The optional description may include a link to the other
@@ -74,16 +85,27 @@ personal information. Reports use a feature-owned server action and the shared
 API client. The API checks listing eligibility, rejects reports by the seller,
 and applies rate limits. The interface confirms submission without claiming
 that a listing has been removed. Runtime and browser validation remain
-outstanding; customer reviews and moderator report queues are separate work.
+outstanding; moderator report queues are separate work. The listing detail page
+shows paginated approved customer reviews and an average/count derived only
+from approved reviews. Public review reads are limited to currently public
+listings and expose reviewer profile names only. Profile/service review
+workflows and runtime/browser validation remain outstanding.
 
-The admin `/admin/duplicates` workspace provides read-only, grant-scoped
-candidate and appeal queues with filters and advisory signals. It does not
-permit decisions: the current API does not provide both listings' review
-details and photos together for published and rejected listings. A new
-pair-scoped comparison API supplies text and property details for both sides,
-including soft-deleted listings, but scoped comparison photos, the decision UI,
-the database migration and PostgreSQL/API validation remain outstanding.
-Browser and responsive validation of the queues also remain outstanding.
+The admin `/admin/duplicates` workspace provides grant-scoped
+candidate and appeal queues with filters and advisory signals. Moderators can
+open a pair comparison with details and photos for both sides, including
+published, rejected and soft-deleted listings. The comparison and photo
+endpoints enforce scope for both listings and audit access. Photos use
+short-lived signed URLs and require configured listing-image storage.
+For pending candidates, moderators can return a published listing to
+moderation, reject an eligible listing as a duplicate, or record a
+not-duplicate or authorized-co-listing decision. Pending appeals can be upheld
+or overturned with a replacement decision; an overturn returns the listing to
+moderation, not publication. Each action requires a reason. The API remains
+authoritative for scope, eligibility and concurrent changes.
+The developer reported that migrations are applied on their machine;
+PostgreSQL/API, authenticated browser and responsive validation of the
+comparison and decision workflows remain outstanding.
 
 ## Discovery
 

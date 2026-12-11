@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getMatchedSignals } from "../src/features/admin-duplicates/lib/matched-signals.ts";
+import { getMatchedSignals, isMatchOutdated } from "../src/features/admin-duplicates/lib/matched-signals.ts";
 
 test("shows recognized, valid duplicate signals without exposing unrelated data", () => {
   assert.deepEqual(
@@ -25,5 +25,12 @@ test("shows recognized, valid duplicate signals without exposing unrelated data"
 test("handles legacy or malformed signal payloads", () => {
   for (const input of [null, [], "value", { areaSimilarity: Infinity }, { sameSeller: null }]) {
     assert.deepEqual(getMatchedSignals(input), []);
+  }
+});
+
+test("recognizes explicitly outdated matching signals", () => {
+  assert.equal(isMatchOutdated({ matchOutdated: true }), true);
+  for (const input of [null, [], {}, { matchOutdated: "true" }]) {
+    assert.equal(isMatchOutdated(input), false);
   }
 });

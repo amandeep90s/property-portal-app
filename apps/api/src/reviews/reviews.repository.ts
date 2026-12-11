@@ -1,8 +1,15 @@
 import { Injectable } from "@nestjs/common";
-import type { CreateReviewInput, PublicReviewQuery, ReviewCreateResponse } from "@repo/contracts";
+import type {
+  CreateReviewInput,
+  PublicListingReviewListResponse,
+  PublicReviewQuery,
+  PublicServiceReviewListResponse,
+  ReviewCreateResponse,
+} from "@repo/contracts";
 import { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+import { publicListingWhere } from "@/listings/repositories/prisma-listing-publication.repository.js";
 
 type Transaction = Prisma.TransactionClient;
 
@@ -98,6 +105,113 @@ export class PrismaReviewsRepository {
               contextId: true,
               listingId: true,
               serviceId: true,
+              rating: true,
+              review: true,
+              createdAt: true,
+            },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: query.pageSize + 1,
+            skip: (query.page - 1) * query.pageSize,
+          }),
+          transaction.review.aggregate({
+            where,
+            _avg: { rating: true },
+            _count: { _all: true },
+          }),
+        ]);
+        return {
+          items: rows.slice(0, query.pageSize).map((row) => ({
+            ...row,
+            reviewer: row.reviewer.profile,
+            createdAt: row.createdAt.toISOString(),
+          })),
+          page: query.page,
+          pageSize: query.pageSize,
+          hasMore: rows.length > query.pageSize,
+          totalApproved: aggregate._count._all,
+          averageRating: aggregate._avg.rating === null ? null : Math.round(aggregate._avg.rating * 10) / 10,
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  async listApprovedForListing(listingId: string, query: PublicReviewQuery): Promise<PublicListingReviewListResponse> {
+    return this.prisma.client.$transaction(
+      async (transaction) => {
+        const now = new Date();
+        const listing = await transaction.listing.findFirst({
+          where: { id: listingId, ...publicListingWhere(now) },
+          select: { id: true },
+        });
+        if (!listing) throw new ApplicationError("NOT_FOUND", "Public listing not found");
+
+        const where = { listingId, contextType: "LISTING" as const, status: "APPROVED" as const };
+        const [rows, aggregate] = await Promise.all([
+          transaction.review.findMany({
+            where,
+            select: {
+              id: true,
+              reviewer: {
+                select: {
+                  profile: {
+                    select: { username: true, fullName: true },
+                  },
+                },
+              },
+              rating: true,
+              review: true,
+              createdAt: true,
+            },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: query.pageSize + 1,
+            skip: (query.page - 1) * query.pageSize,
+          }),
+          transaction.review.aggregate({
+            where,
+            _avg: { rating: true },
+            _count: { _all: true },
+          }),
+        ]);
+        return {
+          items: rows.slice(0, query.pageSize).map((row) => ({
+            ...row,
+            reviewer: row.reviewer.profile,
+            createdAt: row.createdAt.toISOString(),
+          })),
+          page: query.page,
+          pageSize: query.pageSize,
+          hasMore: rows.length > query.pageSize,
+          totalApproved: aggregate._count._all,
+          averageRating: aggregate._avg.rating === null ? null : Math.round(aggregate._avg.rating * 10) / 10,
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  async listApprovedForService(serviceId: string, query: PublicReviewQuery): Promise<PublicServiceReviewListResponse> {
+    return this.prisma.client.$transaction(
+      async (transaction) => {
+        const service = await transaction.service.findFirst({
+          where: { id: serviceId, status: "PUBLISHED", deletedAt: null },
+          select: { id: true },
+        });
+        if (!service) throw new ApplicationError("NOT_FOUND", "Public service not found");
+
+        const where = { serviceId, contextType: "SERVICE" as const, status: "APPROVED" as const };
+        const [rows, aggregate] = await Promise.all([
+          transaction.review.findMany({
+            where,
+            select: {
+              id: true,
+              reviewer: {
+                select: {
+                  profile: {
+                    select: { username: true, fullName: true },
+                  },
+                },
+              },
               rating: true,
               review: true,
               createdAt: true,

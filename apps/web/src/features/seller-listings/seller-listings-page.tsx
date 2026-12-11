@@ -366,7 +366,15 @@ export function SellerListingsPage() {
         </div>
       )}
       {deleteMutation.isError && <RequestError message={t("requestFailed")} />}
-      {submitMutation.isError && <RequestError message={t("submissionFailed")} />}
+      {submitMutation.isError && (
+        <RequestError
+          message={t(
+            submitMutation.error instanceof ApiClientError && submitMutation.error.status === 409
+              ? "submissionConflict"
+              : "submissionFailed",
+          )}
+        />
+      )}
       {lifecycleMutation.isError && <RequestError message={t("lifecycleFailed")} />}
       {appealMutation.isError && <RequestError message={t("appealFailed")} />}
       {listingsQuery.hasNextPage && (

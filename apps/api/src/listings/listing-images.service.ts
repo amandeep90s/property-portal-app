@@ -146,7 +146,7 @@ export class ListingImagesService {
     return this.toResponse(await this.repository.listReview(requireAdminPrincipal(principal), listingId));
   }
 
-  private async toResponse(rows: StoredListingImage[]): Promise<ListingImageListResponse> {
+  async toResponse(rows: StoredListingImage[]): Promise<ListingImageListResponse> {
     const location = this.location();
     return {
       items: await Promise.all(

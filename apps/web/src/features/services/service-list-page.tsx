@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatInrAmount } from "@/lib/format-inr";
 import { listPublicServiceCategories, listPublicServices } from "./lib/server-services-api";
 import { getLocalities } from "@/features/listings/lib/server-listing-api";
+import { ServiceListFilters } from "./components/service-list-filters";
 
 export async function ServiceListPage({
   page,
@@ -33,41 +34,12 @@ export async function ServiceListPage({
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </header>
-      <form method="get" className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto]">
-        <label className="grid gap-2 text-sm font-medium">
-          {t("categoryFilter")}
-          <select
-            name="categoryId"
-            defaultValue={categoryId ?? ""}
-            className="h-10 rounded-md border border-input bg-background px-3"
-          >
-            <option value="">{t("allCategories")}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-2 text-sm font-medium">
-          {t("localityFilter")}
-          <select
-            name="localityId"
-            defaultValue={localityId ?? ""}
-            className="h-10 rounded-md border border-input bg-background px-3"
-          >
-            <option value="">{t("allLocalities")}</option>
-            {localities.map((locality) => (
-              <option key={locality.id} value={locality.id}>
-                {locality.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className={buttonVariants({ className: "self-end" })}>
-          {t("applyFilters")}
-        </button>
-      </form>
+      <ServiceListFilters
+        categoryId={categoryId}
+        localityId={localityId}
+        categories={categories}
+        localities={localities}
+      />
       {results.items.length === 0 ? (
         <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (

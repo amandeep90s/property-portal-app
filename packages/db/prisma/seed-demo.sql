@@ -283,7 +283,12 @@ INSERT INTO seed_login_accounts VALUES
     ('aa000000-0000-4000-8000-000000000003', 'demo-unverified-owner@example.test',
      'demo-login-unverified-owner', 'Demo Unverified Owner', 'OWNER', NULL, NULL, NULL),
     ('aa000000-0000-4000-8000-000000000004', 'demo-customer@example.test',
-     'demo-login-customer', 'Demo Customer', NULL, NULL, NULL, NULL);
+     'demo-login-customer', 'Demo Customer', NULL, NULL, NULL, NULL),
+    ('aa000000-0000-4000-8000-000000000005', 'demo-provider@example.test',
+     'demo-login-provider', 'Demo Verified Service Provider', 'SERVICE_PROVIDER', '+12025550105',
+     'ab000000-0000-4000-8000-000000000005', NULL),
+    ('aa000000-0000-4000-8000-000000000006', 'demo-unverified-provider@example.test',
+     'demo-login-unverified-provider', 'Demo Unverified Service Provider', 'SERVICE_PROVIDER', NULL, NULL, NULL);
 
 DO $$
 BEGIN
@@ -331,8 +336,14 @@ INSERT INTO user_profiles (
     city_name, business_name, business_type, preferred_language, created_at, updated_at
 )
 SELECT id, username, full_name, 'IN', 'India', 'PB', 'Punjab', 'Pathankot',
-       CASE WHEN role = 'DEALER' THEN 'Demo Realty' END,
-       CASE WHEN role = 'DEALER' THEN 'REAL_ESTATE_AGENCY' END,
+       CASE
+           WHEN role = 'DEALER' THEN 'Demo Realty'
+           WHEN role = 'SERVICE_PROVIDER' THEN 'Demo Pathankot Services'
+       END,
+       CASE
+           WHEN role = 'DEALER' THEN 'REAL_ESTATE_AGENCY'
+           WHEN role = 'SERVICE_PROVIDER' THEN 'SERVICE_BUSINESS'
+       END,
        'EN', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 FROM seed_login_accounts
 ON CONFLICT (user_id) DO UPDATE SET
@@ -352,5 +363,84 @@ SELECT business_id, id, 'DEALER_BUSINESS'::verification_type, 'VERIFIED'::verifi
 FROM seed_login_accounts WHERE business_id IS NOT NULL
 ON CONFLICT (id) DO UPDATE SET
     status = 'VERIFIED', reviewed_at = CURRENT_TIMESTAMP, expires_at = NULL, updated_at = CURRENT_TIMESTAMP;
+
+CREATE TEMP TABLE seed_demo_services (
+    id uuid PRIMARY KEY,
+    category_slug text NOT NULL,
+    locality_slug text NOT NULL,
+    title text NOT NULL,
+    description text NOT NULL,
+    price_type service_price_type NOT NULL,
+    starting_price bigint
+) ON COMMIT DROP;
+
+INSERT INTO seed_demo_services (
+    id, category_slug, locality_slug, title, description, price_type, starting_price
+) VALUES
+    ('ac000000-0000-4000-8000-000000000001', 'plumber', 'model-town',
+     'Plumbing repairs in Model Town', 'Demo plumbing repair, leak detection and fitting service for homes in and around Model Town.',
+     'STARTING_AT', 499),
+    ('ac000000-0000-4000-8000-000000000002', 'electrician', 'dalhousie-road',
+     'Electrical repairs on Dalhousie Road', 'Demo switch, wiring, fan and electrical fault repair service.',
+     'STARTING_AT', 399),
+    ('ac000000-0000-4000-8000-000000000003', 'ac-installation-repair', 'dhangu-road',
+     'AC service and repair', 'Demo inspection, gas check, cleaning and repair service for split and window air conditioners.',
+     'STARTING_AT', 699),
+    ('ac000000-0000-4000-8000-000000000004', 'painter', 'jalandhar-bypass',
+     'Interior painting service', 'Demo interior wall painting, touch-ups and surface preparation for homes and offices.',
+     'FIXED', 2999),
+    ('ac000000-0000-4000-8000-000000000005', 'home-cleaning', 'gandhi-chowk',
+     'Complete home cleaning', 'Demo deep-cleaning service for rooms, kitchens and bathrooms in Pathankot.',
+     'HOURLY', 499),
+    ('ac000000-0000-4000-8000-000000000006', 'movers-packers', 'jammu-road',
+     'Local movers and packers', 'Demo packing and local shifting service for household furniture and boxes.',
+     'QUOTE', NULL),
+    ('ac000000-0000-4000-8000-000000000007', 'pest-control', 'saili-road',
+     'Pest control treatment', 'Demo cockroach, ant and general pest treatment for homes and small offices.',
+     'FIXED', 1499),
+    ('ac000000-0000-4000-8000-000000000008', 'carpenter', 'indira-colony',
+     'Furniture repair and carpentry', 'Demo furniture repair, door adjustment and custom fitting service.',
+     'STARTING_AT', 599);
+
+INSERT INTO services (
+    id, provider_user_id, category_id, title, description,
+    price_type, starting_price, service_area, status,
+    created_at, updated_at, deleted_at
+)
+SELECT
+    seeded.id,
+    provider.id,
+    category.id,
+    seeded.title,
+    seeded.description,
+    seeded.price_type,
+    seeded.starting_price,
+    jsonb_build_object(
+        'localityIds',
+        jsonb_build_array(locality.id::text)
+    ),
+    'PUBLISHED'::service_status,
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    NULL
+FROM seed_demo_services AS seeded
+JOIN users AS provider ON provider.email = 'demo-provider@example.test'
+JOIN service_categories AS category ON category.slug = seeded.category_slug
+JOIN localities AS locality
+  ON locality.slug = seeded.locality_slug
+ AND locality.country_code = 'IN'
+ AND locality.state_code = 'PB'
+ AND locality.city_name = 'Pathankot'
+ON CONFLICT (id) DO UPDATE SET
+    provider_user_id = EXCLUDED.provider_user_id,
+    category_id = EXCLUDED.category_id,
+    title = EXCLUDED.title,
+    description = EXCLUDED.description,
+    price_type = EXCLUDED.price_type,
+    starting_price = EXCLUDED.starting_price,
+    service_area = EXCLUDED.service_area,
+    status = 'PUBLISHED',
+    deleted_at = NULL,
+    updated_at = CURRENT_TIMESTAMP;
 
 COMMIT;

@@ -3,6 +3,7 @@ import {
   adminListingReviewResponseSchema,
   sellerListingSummarySchema,
 } from "./listing-publication.js";
+import { listingImageListResponseSchema } from "./listing-images.js";
 
 const reason = z.string().trim().min(1).max(500);
 const pagination = {
@@ -85,6 +86,10 @@ export const duplicateCandidateComparisonResponseSchema = z.strictObject({
   candidateId: z.uuid(),
   listing: duplicateComparisonListingSchema,
   candidateListing: duplicateComparisonListingSchema,
+});
+export const duplicateCandidateImagesResponseSchema = z.strictObject({
+  listing: listingImageListResponseSchema,
+  candidateListing: listingImageListResponseSchema,
 });
 export const duplicateSellerDecisionListResponseSchema = z.strictObject({
   ...page,

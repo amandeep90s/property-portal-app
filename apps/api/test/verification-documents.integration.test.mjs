@@ -54,6 +54,20 @@ databaseTest(
           });
           const draft = await repository.createDraft(ownerId, "IDENTITY");
           await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toMatchObject({ code: "CONFLICT" });
+          const otherTypeDraft = await repository.createDraft(ownerId, "DEALER_BUSINESS");
+          expect(otherTypeDraft.verificationType).toBe("DEALER_BUSINESS");
+          const existingAttemptId = randomUUID();
+          await tx.$executeRaw`
+        INSERT INTO "user_verifications" ("id", "user_id", "verification_type", "status", "updated_at")
+        VALUES (${existingAttemptId}::uuid, ${ownerId}::uuid, 'IDENTITY', 'PENDING', statement_timestamp())
+      `;
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({
+            code: "CONFLICT",
+            message: "A verification is already in progress for this type",
+          });
+          await tx.$executeRaw`
+        UPDATE "user_verifications" SET "status" = 'REJECTED' WHERE "id" = ${existingAttemptId}::uuid
+      `;
           await expect(repository.submit(otherId, draft.id, checkDocument)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           const phone = `+919${(BigInt(`0x${ownerId.replaceAll("-", "")}`) % 10000000000n).toString().padStart(10, "0")}`;
@@ -159,6 +173,7 @@ databaseTest(
             cityName: "Pathankot",
             submittedAt: submitted.submittedAt,
           });
+          await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toMatchObject({ code: "CONFLICT" });
           await tx.$executeRaw`UPDATE "user_profiles" SET "city_name" = 'Amritsar' WHERE "user_id" = ${ownerId}::uuid`;
           expect(
             (await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).cityName,
@@ -227,6 +242,15 @@ databaseTest(
           await expect(
             repository.authorizeReview(principal, draft.id, replacementId),
           ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await tx.$executeRaw`
+        UPDATE "user_verifications" SET "status" = 'UNDER_REVIEW' WHERE "id" = ${draft.id}::uuid
+      `;
+          await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toMatchObject({ code: "CONFLICT" });
+          await tx.$executeRaw`
+        UPDATE "user_verifications" SET "status" = 'REJECTED' WHERE "id" = ${draft.id}::uuid
+      `;
+          const retry = await repository.createDraft(ownerId, "IDENTITY");
+          expect(retry.id).not.toBe(draft.id);
           throw rollback;
         },
         { timeout: 30_000 },

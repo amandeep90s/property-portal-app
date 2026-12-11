@@ -26,10 +26,13 @@ The local development seed supplies active home-service categories covering
 construction, repairs, installations and household services for the provider
 form and public filters. Re-running it restores the seeded names and active
 status while preserving category IDs and unrelated categories.
+It also creates verified and unverified demo service-provider accounts and
+published synthetic services for the verified provider, so public discovery
+can be tested locally without creating production-like marketplace data.
 The web implementation now also adds `/provider/services` for authenticated
 provider-owned service drafts, submission and archiving, and `/admin/services`
 for scoped pending-service moderation. Public `/services` discovery includes
-category and locality URL filters, and published service detail includes a
+searchable category and locality combobox filters, and published service detail includes a
 consented enquiry dialog. Runtime/API validation remains outstanding.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
@@ -58,8 +61,12 @@ responsive and browser validation remain outstanding.
 The API now implements authenticated submission for all three contexts and
 public, paginated profile reads. Submission requires a matching recorded
 enquiry and starts in moderation; public reads and rating aggregates include
-approved reviews only. Public profile-review lists and provider/service review
-workflows remain outstanding in the web UI.
+approved reviews only. Public listing details and seller profiles display
+approved reviews with approved-only rating summaries. Service detail pages
+display their own paginated approved reviews and service-specific average/count
+through `GET /services/:serviceId/reviews`. Customers can submit a service
+rating with optional written feedback after a recorded, consented enquiry.
+Broader provider workflows remain outstanding.
 
 The admin `/admin/moderation` workspace lists authorized reviews and supports
 reason-required approval, rejection and hiding according to API transitions.
@@ -68,11 +75,13 @@ decisions. PostgreSQL/API, authenticated browser and responsive validation
 remain outstanding.
 
 The listing detail web page lets signed-in customers submit a 1–5 rating and
-optional written review for the listing. The API verifies the recorded enquiry,
+optional written review for the listing. Service detail pages provide the same
+submission flow for service enquiries. The API verifies the recorded enquiry,
 enforces one review per customer and target, and returns a pending-moderation
-status; the interface does not claim pending reviews are public. The API
-currently has no public endpoint to read listing-context reviews, so the web
-page does not display a listing review list or aggregate.
+status; the interface does not claim pending reviews are public. Listing detail
+pages display approved listing reviews with a paginated feed and approved-only
+aggregate. Public seller profiles display approved reviews across their review
+contexts, labeling seller, property and service reviews separately.
 
 ## Monetization (post-pilot)
 

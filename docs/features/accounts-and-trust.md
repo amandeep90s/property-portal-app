@@ -147,10 +147,11 @@ production least-privilege provisioning or existing administrator accounts.
 Service-provider onboarding is a P1 follow-on; requirements are in
 [Services and growth](./services-and-growth.md).
 
-Local development includes separate synthetic owner, dealer, unverified owner
-and customer sign-in scenarios. Their credentials and verification limitations
-are documented in [Local demo accounts](../DATABASE.md#local-demo-accounts).
-These records do not represent real identity or business checks.
+Local development includes separate synthetic owner, dealer, unverified owner,
+customer, verified service-provider and unverified service-provider sign-in
+scenarios. Their credentials and verification limitations are documented in
+[Local demo accounts](../DATABASE.md#local-demo-accounts). These records do not
+represent real identity or business checks.
 
 The web app's `/seller/onboarding` route currently supports WhatsApp phone OTP
 and reads the signed-in seller's identity/business verification statuses from
@@ -158,6 +159,9 @@ and reads the signed-in seller's identity/business verification statuses from
 OTP request response because the API does not expose a phone-status read or
 return the verified number. The web flow does not collect or upload identity,
 business or listing-authority evidence; real evidence processing remains gated.
+The synthetic-only API refuses concurrent drafts or reviews of the same
+verification type for one account; rejected requests can be retried with a
+new draft. Configured retry limits and real-data consent are not implemented.
 Sellers can request a replacement WhatsApp code for the same number; the API
 enforces the documented cooldown and request limits. Switching numbers clears
 the previous number and consent so the seller must explicitly opt in again.

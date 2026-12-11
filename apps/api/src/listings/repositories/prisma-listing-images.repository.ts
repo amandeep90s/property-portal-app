@@ -97,6 +97,10 @@ export class PrismaListingImagesRepository {
                 isCover: !current.some((row) => row.isCover),
               },
             });
+            await tx.$executeRaw`
+              UPDATE "listings" SET "duplicate_match_revision" = "duplicate_match_revision" + 1
+              WHERE "id" = ${listingId}::uuid
+            `;
             await tx.auditLog.create({
               data: {
                 actorUserId: userId,
@@ -141,6 +145,10 @@ export class PrismaListingImagesRepository {
       const image = await tx.listingImage.findFirst({ where: { id: imageId, listingId } });
       if (!image) throw new ApplicationError("NOT_FOUND", "Listing image not found");
       await tx.listingImage.delete({ where: { id: imageId } });
+      await tx.$executeRaw`
+        UPDATE "listings" SET "duplicate_match_revision" = "duplicate_match_revision" + 1
+        WHERE "id" = ${listingId}::uuid
+      `;
       if (image.isCover) {
         const next = await tx.listingImage.findFirst({ where: { listingId }, orderBy: { sortOrder: "asc" } });
         if (next) await tx.listingImage.update({ where: { id: next.id }, data: { isCover: true } });

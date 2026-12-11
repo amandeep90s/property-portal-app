@@ -16,10 +16,14 @@ import type {
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prisma-listing-duplicates.repository.js";
+import { ListingImagesService } from "@/listings/listing-images.service.js";
 
 @Injectable()
 export class ListingDuplicatesService {
-  constructor(private readonly repository: PrismaListingDuplicatesRepository) {}
+  constructor(
+    private readonly repository: PrismaListingDuplicatesRepository,
+    private readonly images: ListingImagesService,
+  ) {}
 
   async candidates(principal: AuthPrincipal, query: DuplicateCandidateQuery): Promise<DuplicateCandidateListResponse> {
     const rows = await this.repository.listCandidates(requireAdminPrincipal(principal), query);
@@ -37,6 +41,15 @@ export class ListingDuplicatesService {
 
   comparison(principal: AuthPrincipal, id: string): Promise<DuplicateCandidateComparisonResponse> {
     return this.repository.comparison(requireAdminPrincipal(principal), id);
+  }
+
+  async comparisonImages(principal: AuthPrincipal, id: string) {
+    const images = await this.repository.comparisonImages(requireAdminPrincipal(principal), id);
+    const [listing, candidateListing] = await Promise.all([
+      this.images.toResponse(images.listing),
+      this.images.toResponse(images.candidateListing),
+    ]);
+    return { listing, candidateListing };
   }
 
   startReview(principal: AuthPrincipal, id: string, input: DuplicateStartReview) {

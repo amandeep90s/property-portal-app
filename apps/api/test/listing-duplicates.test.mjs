@@ -10,7 +10,10 @@ const { AccessTokenGuard } = await import("@/auth/access-token.guard.js");
 const { AuthService } = await import("@/auth/auth.service.js");
 const { ListingDuplicatesController } = await import("@/listings/listing-duplicates.controller.js");
 const { ListingDuplicatesService } = await import("@/listings/listing-duplicates.service.js");
+const { ListingImagesService } = await import("@/listings/listing-images.service.js");
 const { scoreDuplicateCandidate } = await import("@/listings/duplicate-matching.js");
+const { duplicateMaterialChanges } = await import("@/listings/duplicate-material-changes.js");
+const { needsDuplicateRecheck } = await import("@/listings/duplicate-recheck.js");
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";
@@ -39,6 +42,33 @@ function matchingListing(overrides = {}) {
 }
 
 describe("duplicate candidate matching", () => {
+  test("requires a fresh review after either listing changes, but retains pending reviews", () => {
+    const candidate = {
+      status: "NOT_DUPLICATE",
+      firstMatchRevision: 1,
+      secondMatchRevision: 2,
+      firstRevision: 1,
+      secondRevision: 2,
+    };
+    expect(needsDuplicateRecheck(candidate)).toBe(false);
+    expect(needsDuplicateRecheck({ ...candidate, firstRevision: 2 })).toBe(true);
+    expect(needsDuplicateRecheck({ ...candidate, secondRevision: 3 })).toBe(true);
+    expect(needsDuplicateRecheck({ ...candidate, status: "PENDING", firstRevision: 2 })).toBe(false);
+  });
+
+  test("identifies actual matching-field changes rather than submitted fields", () => {
+    const listing = matchingListing();
+    expect(duplicateMaterialChanges(listing, {
+      ...listing,
+      title: "Another property",
+      localityId: null,
+      areaValue: { toString: () => "120" },
+    })).toEqual(["title", "localityId", "areaValue"]);
+    expect(duplicateMaterialChanges({ ...listing, areaValue: { toString: () => "100" } }, listing)).toEqual([]);
+    expect(duplicateMaterialChanges({ ...listing, areaSqmNormalized: "20" }, listing))
+      .toEqual(["areaSqmNormalized"]);
+  });
+
   test("scores normalized same-locality matches as review candidates only", () => {
     const submitted = matchingListing();
     const candidate = matchingListing({
@@ -104,6 +134,7 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     service = {
       candidates: jest.fn().mockResolvedValue({ items: [], page: 1, pageSize: 20, hasMore: false }),
       comparison: jest.fn().mockResolvedValue({ candidateId }),
+      comparisonImages: jest.fn().mockResolvedValue({ listing: { items: [] }, candidateListing: { items: [] } }),
       startReview: jest.fn(),
       resolveCandidate: jest.fn().mockResolvedValue({ id: candidateId, status: "DUPLICATE" }),
       appeals: jest.fn(),
@@ -125,16 +156,51 @@ describe("duplicate review and appeal HTTP boundaries", () => {
   });
 
   test("admin operations require an admin principal before accessing the repository", async () => {
-    const repository = { listCandidates: jest.fn(), comparison: jest.fn(), resolveCandidate: jest.fn() };
+    const repository = {
+      listCandidates: jest.fn(),
+      comparison: jest.fn(),
+      comparisonImages: jest.fn(),
+      resolveCandidate: jest.fn(),
+    };
     const service = new ListingDuplicatesService(repository);
     await expect(service.candidates({ userId }, { page: 1, pageSize: 20 })).rejects.toThrow();
     expect(() => service.comparison({ userId }, candidateId)).toThrow();
+    await expect(service.comparisonImages({ userId }, candidateId)).rejects.toThrow();
     expect(() => service.resolveCandidate({ userId }, candidateId, {
       status: "NOT_DUPLICATE", reason: "test",
     })).toThrow();
     expect(repository.listCandidates).not.toHaveBeenCalled();
     expect(repository.comparison).not.toHaveBeenCalled();
+    expect(repository.comparisonImages).not.toHaveBeenCalled();
     expect(repository.resolveCandidate).not.toHaveBeenCalled();
+  });
+
+  test("signs each authorized side without returning storage keys", async () => {
+    const image = {
+      id: listingId,
+      storageKey: "listing-images/private.jpg",
+      sortOrder: 0,
+      isCover: true,
+      width: 100,
+      height: 100,
+    };
+    const repository = {
+      comparisonImages: jest.fn().mockResolvedValue({ listing: [image], candidateListing: [] }),
+    };
+    const storage = { signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
+    const values = {
+      LISTING_IMAGES_ENABLED: "true",
+      LISTING_IMAGES_BUCKET: "test-bucket",
+      LISTING_IMAGES_REGION: "test-region",
+    };
+    const signer = new ListingImagesService({}, storage, { get: (name) => values[name] });
+    const service = new ListingDuplicatesService(repository, signer);
+    const result = await service.comparisonImages(admin, candidateId);
+    expect(repository.comparisonImages).toHaveBeenCalledWith(admin, candidateId);
+    expect(result.listing.items[0]).not.toHaveProperty("storageKey");
+    expect(result.listing.items[0]).toMatchObject({ url: "https://example.test/signed", expiresInSeconds: 60 });
+    expect(storage.signedReadUrl).toHaveBeenCalledTimes(1);
+    expect(result.candidateListing.items).toEqual([]);
   });
   afterEach(async () => app.close());
 
@@ -159,6 +225,17 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`)
       .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
     expect(service.comparison).toHaveBeenCalledWith(admin, candidateId);
+  });
+
+  test("requires authentication and a valid candidate ID for comparison images", async () => {
+    await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/images`).expect(401);
+    await request(app.getHttpServer()).get("/admin/listing-duplicate-candidates/not-a-uuid/images")
+      .set("Cookie", "property_access=admin").expect(400);
+    const response = await request(app.getHttpServer())
+      .get(`/admin/listing-duplicate-candidates/${candidateId}/images`)
+      .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
+    expect(response.body).toEqual({ listing: { items: [] }, candidateListing: { items: [] } });
+    expect(service.comparisonImages).toHaveBeenCalledWith(admin, candidateId);
   });
 
   test("validates appeals and passes the authenticated seller identity", async () => {

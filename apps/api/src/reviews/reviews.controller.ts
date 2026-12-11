@@ -11,8 +11,12 @@ import {
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import {
   createReviewSchema,
+  publicListingReviewListParamsSchema,
+  publicListingReviewListResponseSchema,
   publicReviewListParamsSchema,
   publicReviewListResponseSchema,
+  publicServiceReviewListParamsSchema,
+  publicServiceReviewListResponseSchema,
   publicReviewQuerySchema,
   reviewCreateResponseSchema,
   type CreateReviewInput,
@@ -29,6 +33,7 @@ import {
   ApiZodResponse,
 } from "@/common/swagger/schema-decorators.js";
 import { ReviewsService } from "@/reviews/reviews.service.js";
+import { ServicesService } from "@/services/services.service.js";
 
 @Controller("reviews")
 @UseGuards(ThrottlerGuard, AccessTokenGuard)
@@ -76,5 +81,59 @@ export class PublicReviewsController {
     @ApiValidatedQuery(publicReviewQuerySchema) query: PublicReviewQuery,
   ) {
     return this.reviews.listApprovedForUsername(params.username, query);
+  }
+}
+
+@Controller("listings/:listingId/reviews")
+@UseGuards(ThrottlerGuard)
+@ApiTags("Reviews")
+export class PublicListingReviewsController {
+  constructor(private readonly reviews: ReviewsService) {}
+
+  @Get()
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "List approved reviews for a public listing",
+    description:
+      "Only approved reviews for currently public listings are returned; totals and average ratings use approved reviews only.",
+  })
+  @ApiParam({ name: "listingId" })
+  @ApiZodResponse(publicListingReviewListResponseSchema)
+  @ApiNotFoundResponse({ description: "Public listing not found." })
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  list(
+    @Param(new ZodValidationPipe(publicListingReviewListParamsSchema)) params: { listingId: string },
+    @ApiValidatedQuery(publicReviewQuerySchema) query: PublicReviewQuery,
+  ) {
+    return this.reviews.listApprovedForListing(params.listingId, query);
+  }
+}
+
+@Controller("services/:serviceId/reviews")
+@UseGuards(ThrottlerGuard)
+@ApiTags("Reviews")
+export class PublicServiceReviewsController {
+  constructor(
+    private readonly reviews: ReviewsService,
+    private readonly services: ServicesService,
+  ) {}
+
+  @Get()
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "List approved reviews for a public service",
+    description:
+      "Only approved reviews for currently public services are returned; totals and average ratings use approved reviews for that service only.",
+  })
+  @ApiParam({ name: "serviceId", format: "uuid" })
+  @ApiZodResponse(publicServiceReviewListResponseSchema)
+  @ApiNotFoundResponse({ description: "Public service not found." })
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  async list(
+    @Param(new ZodValidationPipe(publicServiceReviewListParamsSchema)) params: { serviceId: string },
+    @ApiValidatedQuery(publicReviewQuerySchema) query: PublicReviewQuery,
+  ) {
+    await this.services.getPublic(params.serviceId);
+    return this.reviews.listApprovedForService(params.serviceId, query);
   }
 }

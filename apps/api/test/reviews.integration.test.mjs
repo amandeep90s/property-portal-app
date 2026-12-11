@@ -16,6 +16,8 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
   const otherListingId = randomUUID();
   const categoryId = randomUUID();
   const serviceId = randomUUID();
+  const otherServiceId = randomUUID();
+  const draftServiceId = randomUUID();
   const rollback = new Error("rollback review fixtures");
 
   try {
@@ -91,6 +93,29 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
           status: "PUBLISHED",
         },
       });
+      await transaction.service.create({
+        data: {
+          id: draftServiceId,
+          providerUserId: providerId,
+          categoryId,
+          title: "Private synthetic service",
+          description: "Private synthetic service description",
+          priceType: "QUOTE",
+          serviceArea: { localityIds: [randomUUID()] },
+        },
+      });
+      await transaction.service.create({
+        data: {
+          id: otherServiceId,
+          providerUserId: providerId,
+          categoryId,
+          title: "Another synthetic service",
+          description: "Another synthetic service description",
+          priceType: "QUOTE",
+          serviceArea: { localityIds: [randomUUID()] },
+          status: "PUBLISHED",
+        },
+      });
       await transaction.enquiry.create({
         data: {
           listingId: listing.id,
@@ -110,6 +135,15 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
           "consent", "consent_at", "consent_notice_version"
         ) VALUES (
           ${randomUUID()}::uuid, ${serviceId}::uuid, ${providerId}::uuid,
+          ${reviewerId}::uuid, true, statement_timestamp(), 'service-enquiry-test'
+        )
+      `;
+      await transaction.$executeRaw`
+        INSERT INTO "service_enquiries" (
+          "id", "service_id", "provider_user_id", "customer_user_id",
+          "consent", "consent_at", "consent_notice_version"
+        ) VALUES (
+          ${randomUUID()}::uuid, ${otherServiceId}::uuid, ${providerId}::uuid,
           ${reviewerId}::uuid, true, statement_timestamp(), 'service-enquiry-test'
         )
       `;
@@ -133,6 +167,11 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
         contextId: serviceId,
         rating: 3,
       });
+      const otherServiceReview = await repository.create(reviewerId, {
+        contextType: "SERVICE",
+        contextId: otherServiceId,
+        rating: 5,
+      });
       expect(userReview.status).toBe("PENDING");
       expect(listingReview.status).toBe("PENDING");
       expect(serviceReview.status).toBe("PENDING");
@@ -147,8 +186,16 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
         rating: 5,
       })).rejects.toMatchObject({ code: "FORBIDDEN" });
       await transaction.review.updateMany({
-        where: { id: { in: [userReview.id, listingReview.id] } },
+        where: { id: { in: [userReview.id, listingReview.id, serviceReview.id, otherServiceReview.id] } },
         data: { status: "APPROVED" },
+      });
+      await transaction.listing.update({
+        where: { id: listing.id },
+        data: {
+          status: "PUBLISHED",
+          publishedAt: new Date(),
+          expiresAt: new Date(Date.now() + 60_000),
+        },
       });
       const page = await repository.listApprovedForUsername(`seller-${sellerId}`, {
         page: 1,
@@ -166,9 +213,54 @@ databaseTest("requires matching enquiries and exposes only approved reviews", as
         username: `reviewer-${reviewerId}`,
         fullName: "Synthetic Reviewer",
       });
+      const listingReviews = await repository.listApprovedForListing(listing.id, {
+        page: 1,
+        pageSize: 20,
+      });
+      expect(listingReviews).toMatchObject({
+        page: 1,
+        pageSize: 20,
+        hasMore: false,
+        totalApproved: 1,
+        averageRating: 4,
+      });
+      expect(listingReviews.items[0]).toMatchObject({
+        reviewer: {
+          username: `reviewer-${reviewerId}`,
+          fullName: "Synthetic Reviewer",
+        },
+        rating: 4,
+        review: "Good experience",
+      });
+      const serviceReviews = await repository.listApprovedForService(serviceId, {
+        page: 1,
+        pageSize: 20,
+      });
+      expect(serviceReviews).toMatchObject({
+        page: 1,
+        pageSize: 20,
+        hasMore: false,
+        totalApproved: 1,
+        averageRating: 3,
+      });
+      expect(serviceReviews.items[0]).toMatchObject({
+        reviewer: {
+          username: `reviewer-${reviewerId}`,
+          fullName: "Synthetic Reviewer",
+        },
+        rating: 3,
+      });
+      await expect(repository.listApprovedForService(draftServiceId, {
+        page: 1,
+        pageSize: 20,
+      })).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.listApprovedForListing(otherListing.id, {
+        page: 1,
+        pageSize: 20,
+      })).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(await transaction.auditLog.count({
         where: { actorUserId: reviewerId, action: "REVIEW_CREATED" },
-      })).toBe(3);
+      })).toBe(4);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

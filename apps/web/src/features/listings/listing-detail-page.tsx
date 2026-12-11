@@ -11,6 +11,7 @@ import { PublicStructuredData } from "./components/public-structured-data";
 import { ListingEnquiryDialog } from "./components/listing-enquiry-dialog";
 import { ListingDuplicateReportDialog } from "./components/listing-duplicate-report-dialog";
 import { ListingReviewForm } from "@/features/reviews/components/listing-review-form";
+import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { CreateViewingRequestControl } from "@/features/viewing-requests";
 import { formatListingPrice } from "./lib/format-price";
 import { loadPublicListing } from "./lib/public-page-data";
@@ -227,6 +228,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
               {listing.description || t("notProvided")}
             </p>
           </section>
+          <PublicReviewList target={{ type: "listing", listingId: listing.id }} />
           <ListingReviewForm listingId={listing.id} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">

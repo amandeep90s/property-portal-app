@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
+import { duplicateMaterialChanges } from "@/listings/duplicate-material-changes.js";
 
 const draftSelect = {
   id: true,
@@ -31,6 +32,7 @@ const draftSelect = {
   priceType: true,
   negotiable: true,
   areaValue: true,
+  areaSqmNormalized: true,
   areaUnit: true,
   areaBasis: true,
   bedrooms: true,
@@ -309,13 +311,23 @@ export class PrismaListingDraftsRepository {
         },
         select: draftSelect,
       });
+      const matchingChanges = duplicateMaterialChanges(current, row);
+      if (matchingChanges.length) {
+        await transaction.$executeRaw`
+          UPDATE "listings" SET "duplicate_match_revision" = "duplicate_match_revision" + 1
+          WHERE "id" = ${id}::uuid
+        `;
+      }
       await transaction.auditLog.create({
         data: {
           actorUserId: userId,
           action: "LISTING_DRAFT_UPDATED",
           entityType: "LISTING",
           entityId: id,
-          metadata: { fields: Object.keys(patch).sort() },
+          metadata: {
+            fields: Object.keys(patch).sort(),
+            duplicateMatchingFieldsChanged: matchingChanges,
+          },
         },
       });
       return row;

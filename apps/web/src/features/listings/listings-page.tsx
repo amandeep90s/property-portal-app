@@ -155,7 +155,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
               <MapPin className="size-4" aria-hidden="true" />
               <span>{locationLabel}</span>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex items-center flex-wrap gap-2">
               <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 {servicesT("browse")}
               </Link>

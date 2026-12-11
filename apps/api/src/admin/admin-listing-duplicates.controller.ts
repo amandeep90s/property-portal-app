@@ -15,6 +15,7 @@ import {
   duplicateCandidateDecisionResponseSchema,
   duplicateCandidateDecisionSchema,
   duplicateCandidateComparisonResponseSchema,
+  duplicateCandidateImagesResponseSchema,
   duplicateCandidateListResponseSchema,
   duplicateCandidateQuerySchema,
   duplicateIdSchema,
@@ -71,6 +72,20 @@ export class AdminListingDuplicatesController {
     @Param(new ZodValidationPipe(duplicateIdSchema)) params: DuplicateId,
   ) {
     return this.duplicates.comparison(principal, params.id);
+  }
+
+  @Get("listing-duplicate-candidates/:id/images")
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "Get images for both listings in an authorized duplicate candidate" })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiZodResponse(duplicateCandidateImagesResponseSchema)
+  @ApiNotFoundResponse({ description: "Candidate or listing is unavailable." })
+  comparisonImages(
+    @CurrentUser() principal: AuthPrincipal,
+    @Param(new ZodValidationPipe(duplicateIdSchema)) params: DuplicateId,
+  ) {
+    return this.duplicates.comparisonImages(principal, params.id);
   }
 
   @Post("listing-duplicate-candidates/:id/start-review")

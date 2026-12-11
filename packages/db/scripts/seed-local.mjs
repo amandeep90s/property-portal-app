@@ -31,7 +31,7 @@ runPrisma(["db", "execute", "--stdin"], {
   input: renderDemoSeedSql(demoSeedSql, listingCount, passwordHash),
 });
 console.log(
-  "Local demo accounts: demo-owner@example.test, demo-dealer@example.test, demo-unverified-owner@example.test, demo-customer@example.test",
+  "Local demo accounts: demo-owner@example.test, demo-dealer@example.test, demo-unverified-owner@example.test, demo-customer@example.test, demo-provider@example.test, demo-unverified-provider@example.test",
 );
 if (generatedPassword) {
   console.log(`Generated demo account password (shown once): ${password}`);
