@@ -26,6 +26,9 @@ The local development seed supplies active home-service categories covering
 construction, repairs, installations and household services for the provider
 form and public filters. Re-running it restores the seeded names and active
 status while preserving category IDs and unrelated categories.
+It also creates verified and unverified demo service-provider accounts and
+published synthetic services for the verified provider, so public discovery
+can be tested locally without creating production-like marketplace data.
 The web implementation now also adds `/provider/services` for authenticated
 provider-owned service drafts, submission and archiving, and `/admin/services`
 for scoped pending-service moderation. Public `/services` discovery includes

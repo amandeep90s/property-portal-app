@@ -79,7 +79,18 @@ databaseTest(
         ["demo-dealer@example.test", ["DEALER"], ["DEALER_BUSINESS", "IDENTITY"], true],
         ["demo-unverified-owner@example.test", ["OWNER"], [], false],
         ["demo-customer@example.test", [], [], false],
+        ["demo-provider@example.test", ["SERVICE_PROVIDER"], ["IDENTITY"], true],
+        ["demo-unverified-provider@example.test", ["SERVICE_PROVIDER"], [], false],
       ];
+      expect(
+        await client.service.count({
+          where: {
+            provider: { email: "demo-provider@example.test" },
+            status: "PUBLISHED",
+            deletedAt: null,
+          },
+        }),
+      ).toBe(8);
       let ownerSession;
       for (const [email, roles, verificationTypes, phoneVerified] of accounts) {
         const session = await auth.login(email, password);
@@ -113,6 +124,15 @@ databaseTest(
       await expect(auth.verifyAccessToken(ownerSession.accessToken)).rejects.toThrow();
       await expect(auth.login("demo-owner@example.test", nextPassword)).resolves.toBeDefined();
       expect(await client.listing.count({ where: { slug: "demo-listing-000024" } })).toBe(1);
+      expect(
+        await client.service.count({
+          where: {
+            provider: { email: "demo-provider@example.test" },
+            status: "PUBLISHED",
+            deletedAt: null,
+          },
+        }),
+      ).toBe(8);
       expect(
         await client.userRole.count({
           where: { user: { email: "demo-seller-008@example.test" }, role: "DEALER" },

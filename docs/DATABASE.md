@@ -149,6 +149,8 @@ sign-in page with one of these synthetic accounts:
 | `demo-dealer@example.test`           | Dealer with verified email, fictional phone, synthetic identity and dealer-business checks |
 | `demo-unverified-owner@example.test` | Owner with verified email but no phone or identity verification                            |
 | `demo-customer@example.test`         | Customer with verified email and no seller capability                                      |
+| `demo-provider@example.test`         | Service provider with verified email, fictional phone and synthetic identity verification  |
+| `demo-unverified-provider@example.test` | Service provider with verified email but no phone or identity verification              |
 
 The command prints a randomly generated shared password **once**, after the
 seed succeeds. Copy it from the terminal; no fixed password is stored in the

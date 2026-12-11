@@ -147,10 +147,11 @@ production least-privilege provisioning or existing administrator accounts.
 Service-provider onboarding is a P1 follow-on; requirements are in
 [Services and growth](./services-and-growth.md).
 
-Local development includes separate synthetic owner, dealer, unverified owner
-and customer sign-in scenarios. Their credentials and verification limitations
-are documented in [Local demo accounts](../DATABASE.md#local-demo-accounts).
-These records do not represent real identity or business checks.
+Local development includes separate synthetic owner, dealer, unverified owner,
+customer, verified service-provider and unverified service-provider sign-in
+scenarios. Their credentials and verification limitations are documented in
+[Local demo accounts](../DATABASE.md#local-demo-accounts). These records do not
+represent real identity or business checks.
 
 The web app's `/seller/onboarding` route currently supports WhatsApp phone OTP
 and reads the signed-in seller's identity/business verification statuses from
