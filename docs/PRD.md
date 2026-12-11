@@ -58,6 +58,15 @@ See the feature requirements for acceptance outcomes:
 - [Listings and discovery](./features/listings-and-discovery.md)
 - [Enquiries and privacy](./features/enquiries-and-privacy.md)
 
+### Proposed follow-on vertical — Goods marketplace
+
+The separate [goods marketplace requirement](./features/goods-marketplace.md)
+covers owner-listed vehicles, household goods and other items for sale or rent.
+Customers contact owners directly through a consented contact flow; the portal
+does not process payments, bookings or transactions. This proposed vertical is
+not part of the founder-approved P0 property baseline and requires release
+prioritization before implementation.
+
 ### P1 — Follow-on
 
 Service-provider directory, reviews, saved listings/search alerts, customer
