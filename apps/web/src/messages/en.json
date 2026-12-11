@@ -95,6 +95,7 @@
     "allCategories": "All categories",
     "localityFilter": "Locality",
     "allLocalities": "All localities",
+    "noFilterOptions": "No options found.",
     "applyFilters": "Apply filters",
     "enquire": "Enquire",
     "enquiryTitle": "Enquire about this service",

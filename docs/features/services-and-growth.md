@@ -29,7 +29,7 @@ status while preserving category IDs and unrelated categories.
 The web implementation now also adds `/provider/services` for authenticated
 provider-owned service drafts, submission and archiving, and `/admin/services`
 for scoped pending-service moderation. Public `/services` discovery includes
-category and locality URL filters, and published service detail includes a
+searchable category and locality combobox filters, and published service detail includes a
 consented enquiry dialog. Runtime/API validation remains outstanding.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
