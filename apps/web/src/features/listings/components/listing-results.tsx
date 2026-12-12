@@ -71,7 +71,7 @@ export function ListingResults({
       {isLoading && (
         <div className="grid gap-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <Card key={index} className="rounded-xl shadow-none">
+            <Card key={index} className="rounded-lg border-border/80 shadow-none">
               <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex-1 space-y-3">
                   <Skeleton className="h-4 w-1/3" />

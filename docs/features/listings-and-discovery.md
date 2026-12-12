@@ -158,7 +158,7 @@ runtime/browser validation remain outstanding.
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and
 consistent listing-detail and seller-profile surfaces. Styling uses the shared
-Darkmatter theme and semantic tokens. Listing results do not invent property
+warm ivory and forest-green theme and semantic tokens. Listing results do not invent property
 photography or other data that the public listing summary does not provide.
 View-listing actions use the primary button style in public and saved results.
 Listing detail uses emphasized secondary actions for the seller profile and
@@ -194,6 +194,17 @@ storage keys and contact details are not rendered. Capability labels are not
 verification badges. Public APIs do not expose current verification statuses,
 so pages do not infer identity, business or listing-authority checks from
 publication or roles.
+
+### Visual system refresh
+
+The shared web palette now uses warm ivory surfaces, forest-green primary
+actions, charcoal text and quiet green-gray supporting surfaces in both light
+and dark themes. The public discovery introduction, listing rows, site header
+and auth shell use the updated tokens and more deliberate spacing. Search
+results remain text-first because the public summary contract does not provide
+photos. This is a foundation and representative-route pass; full route-by-route
+visual review, responsive browser review and acceptance remain in progress in
+the [web UI plan](../web-ui-plan.md).
 
 The client gallery uses the public image endpoint, orders the cover first,
 supports swipe and keyboard navigation, and provides empty, unavailable,

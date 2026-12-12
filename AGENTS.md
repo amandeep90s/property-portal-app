@@ -51,7 +51,7 @@ The UI should communicate credibility, clarity, ease of use, and local relevance
 ### Visual foundation
 
 - Follow [`docs/design-system.md`](docs/design-system.md) as the source of truth
-  for the Darkmatter visual direction, semantic tokens, Geist Mono and JetBrains
+  for the warm ivory and forest-green visual direction, semantic tokens, Geist Mono and JetBrains
   Mono typography, layout, and components.
 - The approved palette is defined in `apps/web/src/app/globals.css` and
   supports light and dark modes. Use semantic tokens such as `background`,
@@ -187,3 +187,53 @@ A UI feature is complete only when it meets documented acceptance criteria, uses
 - Do not mark a feature complete until its user-visible acceptance criteria are met.
 - Mark work blocked when an API, migration, legal, or operational gate prevents completion.
 - Add or update focused tests for changed user-visible behavior where a relevant test setup exists.
+
+## Premium UI/UX and Design System Rules
+
+All new and changed web UI must follow [`docs/design-system.md`](docs/design-system.md)
+and maintain the premium, trustworthy, editorial property marketplace
+direction described there.
+
+- Reuse existing shared components before creating new ones. Keep shared
+  colors, spacing, radii, typography and shadows consistent; use semantic
+  tokens for shared visual values and justify scoped one-off treatments.
+- Preserve mobile-first layouts, accessible labels, keyboard navigation,
+  visible focus, sufficient contrast and reduced-motion preferences.
+- Every data-driven page must include its applicable loading, empty, error,
+  validation, success and permission-restricted states.
+- Use real API data and existing business logic. Do not add fake listings,
+  testimonials, reviews, activity or trust claims.
+- Preserve authentication, authorization, role boundaries, contact gating,
+  privacy, and Server Component / Client Component boundaries. Never expose
+  sensitive dealer or owner verification information.
+- Keep existing form validation conventions and typed contracts. Prevent
+  duplicate submissions and provide recoverable, accessible feedback.
+- Keep property imagery consistently cropped and responsive. Use only images
+  supplied through approved assets or eligible API data; do not fabricate
+  property photography.
+- Test new or materially changed UI at mobile, tablet and desktop sizes when
+  preview tooling is available. Use appropriately typed, maintainable
+  components and avoid unnecessary dependencies or duplicate UI systems.
+
+### Mandatory UI implementation checklist
+
+Before completing a frontend task, confirm that:
+
+1. The relevant architecture and feature documents were reviewed, and only
+   existing or approved routes and behaviors are represented.
+2. Existing shared components, theme tokens, localization messages and form
+   patterns were reused where appropriate.
+3. The page is responsive and has no horizontal overflow at mobile, tablet and
+   desktop sizes.
+4. Interactive controls are accessible by keyboard, have visible focus and
+   meaningful labels, and honor reduced-motion preferences.
+5. Applicable loading, empty, error, validation, success and disabled states
+   are present and reflect real server data.
+6. No fabricated listings, imagery, reviews, statistics, verification badges
+   or unsupported trust claims were introduced.
+7. Authentication, authorization, privacy and server-only API boundaries
+   remain intact.
+8. Relevant available checks were run without installing or updating
+   dependencies, and their limitations are recorded.
+9. The relevant feature documentation and `docs/web-ui-plan.md` status reflect
+   the implementation and remaining acceptance work.

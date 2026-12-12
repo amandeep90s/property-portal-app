@@ -13,9 +13,13 @@ type AuthPageShellProps = {
 
 export function AuthPageShell({ title, description, children, footer }: AuthPageShellProps) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-muted/40 px-4 py-12 sm:px-6 sm:py-16">
-      <div className="flex w-full max-w-md flex-col gap-6">
-        <Card className="gap-0 overflow-hidden rounded-xl border-border bg-card py-0 shadow-sm">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-4 py-12 sm:px-6 sm:py-16">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-linear-to-b from-secondary/50 to-transparent"
+      />
+      <div className="relative flex w-full max-w-md flex-col gap-6">
+        <Card className="gap-0 overflow-hidden rounded-lg border-border bg-card py-0 shadow-sm">
           <CardHeader className="gap-3 px-6 pt-7 sm:px-8 sm:pt-8">
             <h1 className="text-3xl leading-tight font-semibold tracking-tight">{title}</h1>
             <CardDescription className="text-sm leading-6">{description}</CardDescription>

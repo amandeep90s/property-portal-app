@@ -23,18 +23,20 @@ export function ListingCard({
   const Heading = headingLevel;
 
   return (
-    <Card className="gap-0 rounded-xl border-border bg-card py-0 shadow-none">
-      <CardContent className="flex flex-col gap-2 p-5 sm:px-6">
+    <Card className="group gap-0 rounded-lg border-border/80 bg-card py-0 shadow-none transition-colors hover:border-primary/40">
+      <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{t(`purposes.${listing.purpose}`)}</Badge>
-              <span className="text-sm text-muted-foreground">{listing.propertyType}</span>
+              <Badge variant="secondary" className="rounded-sm">
+                {t(`purposes.${listing.purpose}`)}
+              </Badge>
+              <span className="text-sm font-medium text-muted-foreground">{listing.propertyType}</span>
             </div>
-            <Heading className="text-lg leading-snug font-semibold tracking-tight">
+            <Heading className="text-lg leading-snug font-semibold tracking-tight sm:text-xl">
               <Link
                 href={`/listings/${encodeURIComponent(listing.slug)}`}
-                className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="rounded-sm decoration-primary/50 underline-offset-4 group-hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 {listing.title}
               </Link>
@@ -44,8 +46,8 @@ export function ListingCard({
               <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 sm:min-w-52 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-            <p className="text-xl font-semibold tracking-tight text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-4 sm:min-w-52 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <p className="text-xl font-semibold tracking-tight text-primary sm:text-2xl">
               {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
             </p>
             <div className="flex flex-wrap gap-2 text-xs text-muted-foreground sm:justify-end">

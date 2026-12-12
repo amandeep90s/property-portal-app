@@ -44,8 +44,8 @@ public listings, and sends them through the same email/outbox pipeline.
 ## Web UI foundation
 
 The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
-components backed by Base UI. Its Darkmatter palette, semantic light/dark
-tokens, and Geist Mono / JetBrains Mono font variables live in
+components backed by Base UI. Its warm ivory and forest-green palette,
+semantic light/dark tokens, and Geist Mono / JetBrains Mono font variables live in
 `apps/web/src/app/globals.css` and `apps/web/src/app/layout.tsx`. Pages use
 these shared tokens and existing component variants rather than
 feature-specific palettes. See the [design system](./design-system.md) for

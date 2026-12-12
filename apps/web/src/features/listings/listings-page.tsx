@@ -144,18 +144,24 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section className="mb-8 flex flex-col gap-6 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex-1 space-y-4">
-            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-            <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+        <section className="relative mb-8 overflow-hidden border-y border-border/80 py-8 sm:py-10 lg:flex lg:items-end lg:justify-between lg:gap-12">
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 bg-gradient-to-l from-secondary/50 to-transparent lg:block"
+            aria-hidden="true"
+          />
+          <div className="relative flex-1 space-y-4">
+            <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
+            <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              {t("title")}
+            </h1>
             <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
           </div>
-          <div className="flex flex-1 flex-col gap-4 lg:items-end">
-            <div className="inline-flex w-fit items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground">
+          <div className="relative mt-6 flex flex-1 flex-col gap-4 lg:mt-0 lg:items-end">
+            <div className="inline-flex w-fit items-center gap-2 border border-border/80 bg-card px-3 py-2 text-sm font-medium text-foreground">
               <MapPin className="size-4" aria-hidden="true" />
               <span>{locationLabel}</span>
             </div>
-            <div className="flex items-center flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 {servicesT("browse")}
               </Link>

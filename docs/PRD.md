@@ -29,11 +29,12 @@ freshness, privacy and useful enquiries over feature parity with larger portals.
 
 ## User experience and visual direction
 
-- Use the shared Darkmatter visual system, Geist Mono and JetBrains Mono
+- Use the shared warm ivory and forest-green visual system, Geist Mono and JetBrains Mono
   typography, and installed shadcn/ui components. See the
   [design system](./design-system.md) for implementation guidance.
-- Keep core journeys mobile-first, accessible and easy to scan, with clear
-  navigation, property details, trust labels and next steps.
+- Keep core journeys mobile-first, accessible and easy to scan, with editorial
+  hierarchy, reusable controls, clear property details, data-backed trust
+  labels and next steps. Follow [the implemented design system](./design-system.md).
 - Public discovery should make search filters and sorting clear and
   shareable. Search state should remain available in the URL when users refresh
   or share a result page.
