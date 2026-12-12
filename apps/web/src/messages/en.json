@@ -233,7 +233,7 @@
     "description": "Property search and discovery starts here."
   },
   "Home": {
-    "title": "Property Portal",
+    "title": "PunjabAcres",
     "description": "Your property search starts here.",
     "browse": "Browse properties"
   },
@@ -662,7 +662,7 @@
   "Account": {
     "eyebrow": "Your account",
     "title": "Account and preferences",
-    "description": "Manage your public profile and choose how you want to use Property Portal.",
+    "description": "Manage your public profile and choose how you want to use PunjabAcres.",
     "loading": "Loading your account...",
     "signInTitle": "Sign in to manage your account",
     "signInDescription": "Your profile and account capabilities are available after you sign in.",
@@ -955,7 +955,7 @@
     "photoFailed": "This photo could not be displayed."
   },
   "Auth": {
-    "brand": "Property Portal",
+    "brand": "PunjabAcres",
     "eyebrow": "Property, made personal",
     "panelTitle": "Find a place for what comes next.",
     "panelDescription": "Bring your property search, saved homes, and important conversations together in one account.",
@@ -1027,7 +1027,7 @@
       "logout": "Sign out"
     },
     "footer": {
-      "newHere": "New to Property Portal?",
+      "newHere": "New to PunjabAcres?",
       "haveAccount": "Already have an account?"
     },
     "accountMenu": "Account menu"
@@ -1107,7 +1107,7 @@
     "pageLimit": "The maximum page has been reached."
   },
   "AdminAuth": {
-    "brand": "Property Portal Admin",
+    "brand": "PunjabAcres Admin",
     "workspace": "Administration",
     "dashboard": "Overview",
     "support": "User support",
@@ -1618,7 +1618,7 @@
     }
   },
   "ProtectedNav": {
-    "brand": "Property Portal",
+    "brand": "PunjabAcres",
     "workspace": "Workspace",
     "sellerWorkspace": "Seller tools",
     "dashboard": "Dashboard",
@@ -1663,7 +1663,7 @@
   },
   "Footer": {
     "label": "Footer",
-    "copyright": "© {year} Property Portal",
+    "copyright": "© {year} PunjabAcres",
     "browse": "Browse properties",
     "privacyPolicy": "Privacy Policy",
     "termsAndConditions": "Terms and Conditions"
@@ -1675,11 +1675,11 @@
     "pendingDescription": "This page is a placeholder and does not describe the platform’s final privacy practices or terms. The approved document will be published after legal and privacy review.",
     "privacyPolicy": {
       "title": "Privacy Policy",
-      "description": "Information about how Property Portal handles personal information will be published here after review."
+      "description": "Information about how PunjabAcres handles personal information will be published here after review."
     },
     "termsAndConditions": {
       "title": "Terms and Conditions",
-      "description": "The terms for using Property Portal will be published here after review."
+      "description": "The terms for using PunjabAcres will be published here after review."
     }
   },
   "NavUser": {
@@ -1706,7 +1706,7 @@
     "signIn": "Sign in",
     "retry": "Retry",
     "preferencesTitle": "Preferences",
-    "preferencesDescription": "Choose how Property Portal looks and which language it uses.",
+    "preferencesDescription": "Choose how PunjabAcres looks and which language it uses.",
     "languageTitle": "Language",
     "languageDescription": "Change the language used across the site.",
     "appearanceTitle": "Appearance",

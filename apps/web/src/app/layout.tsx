@@ -4,17 +4,17 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Geist_Mono, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cn } from "@/lib/utils";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-const jetbrainsMono = JetBrains_Mono({
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-geist-mono",
   preload: false,
 });
 
@@ -30,11 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
 
   return (
-    <html
-      lang={locale}
-      className={cn("font-sans", geistMono.variable, jetbrainsMono.variable)}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={cn("font-sans", geist.variable, geistMono.variable)} suppressHydrationWarning>
       <body>
         <NuqsAdapter>
           <NextIntlClientProvider>

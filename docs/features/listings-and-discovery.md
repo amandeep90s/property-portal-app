@@ -198,14 +198,16 @@ publication or roles.
 
 ### Visual system refresh
 
-The shared web palette now uses warm ivory surfaces, forest-green primary
+The shared web palette uses soft neutral surfaces, forest-green primary
 actions, charcoal text and quiet green-gray supporting surfaces in both light
-and dark themes. The public discovery introduction, listing rows, site header
-and auth shell use the updated tokens and more deliberate spacing. Search
-results remain text-first because the public summary contract does not provide
-photos. This is a foundation and representative-route pass; full route-by-route
-visual review, responsive browser review and acceptance remain in progress in
-the [web UI plan](../web-ui-plan.md).
+and dark themes. Geist Sans is used for interface and display text; Geist Mono
+is reserved for aligned numeric or technical values. Public discovery uses an
+editorial two-column introduction, a structured search surface and refined
+text-first property cards. Search results remain text-first because the public
+summary contract does not provide photos. This is a foundation and
+representative-route pass; full route-by-route visual review, responsive
+browser review and acceptance remain in progress in the
+[web UI plan](../web-ui-plan.md).
 
 The client gallery uses the public image endpoint, orders the cover first,
 supports swipe and keyboard navigation, and provides empty, unavailable,

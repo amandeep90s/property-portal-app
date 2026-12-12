@@ -143,23 +143,32 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
 
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <section className="relative mb-8 overflow-hidden border-y border-border/80 py-8 sm:py-10 lg:flex lg:items-end lg:justify-between lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-11 lg:px-8">
+        <section className="relative mb-8 grid gap-8 overflow-hidden border-y border-border/80 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.58fr)] lg:items-end lg:gap-12 lg:py-12">
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 bg-gradient-to-l from-secondary/50 to-transparent lg:block"
+            className="pointer-events-none absolute -right-16 -top-28 hidden size-80 rounded-full border border-primary/10 lg:block"
             aria-hidden="true"
           />
-          <div className="relative flex-1 space-y-4">
-            <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
-            <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+          <div
+            className="pointer-events-none absolute -right-4 -top-16 hidden size-56 rounded-full border border-primary/10 lg:block"
+            aria-hidden="true"
+          />
+          <div className="relative space-y-4">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{t("eyebrow")}</p>
+            <h1 className="max-w-3xl text-4xl leading-[1.04] font-semibold tracking-tight sm:text-5xl lg:text-[3.75rem]">
               {t("title")}
             </h1>
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t("description")}</p>
+            <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              {t("description")}
+            </p>
           </div>
-          <div className="relative mt-6 flex flex-1 flex-col gap-4 lg:mt-0 lg:items-end">
-            <div className="inline-flex w-fit items-center gap-2 border border-border/80 bg-card px-3 py-2 text-sm font-medium text-foreground">
-              <MapPin className="size-4" aria-hidden="true" />
-              <span>{locationLabel}</span>
+          <div className="relative flex flex-col gap-4 border-l-2 border-primary/30 pl-5 lg:pb-1">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">{t("cityLabel")}</p>
+              <p className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
+                <MapPin className="size-4 text-primary" aria-hidden="true" />
+                <span>{locationLabel}</span>
+              </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>

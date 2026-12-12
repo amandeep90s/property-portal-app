@@ -21,6 +21,12 @@ Keep the block committed with your work to avoid an uncommitted change on the ne
   existing components and semantic tokens, keep routes thin under `src/app`,
   and put domain behavior under `src/features`. Track UI scope in
   `docs/web-ui-plan.md` and update relevant docs with feature changes.
+- Use Geist Sans for interface typography and Geist Mono only for tabular or
+  technical values. Keep light and dark themes defined by semantic CSS
+  variables in `apps/web/src/app/globals.css`; theme preference is managed by
+  the existing `next-themes` provider. Keep component, responsive and
+  accessibility standards consolidated in `docs/design-system.md` rather than
+  creating parallel design-system documents.
 - Keep API access server-side: client components use feature-owned server
   actions; server components use server-only feature methods. Reuse shared
   contracts and `@repo/api-client`, validate action inputs, and return typed
