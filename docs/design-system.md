@@ -6,7 +6,9 @@ route rollout and validation status remain in the [web UI plan](./web-ui-plan.md
 
 ## Design philosophy
 
-Create a considered, editorial property marketplace for Pathankot and Punjab.
+Create a considered, editorial property marketplace for Punjab. Pathankot is
+the current default search location and pilot-data focus, not the product's
+geographic limit.
 The interface should feel grounded and credible through readable content,
 generous spacing, clear information hierarchy, restrained surfaces and useful
 actions. It should not resemble a generic SaaS dashboard. The visual language

@@ -1,7 +1,8 @@
-# Property Portal
+# PunjabAcres
 
 A pnpm and Turborepo monorepo for a property marketplace, with a Next.js web app,
-a NestJS API, Prisma/PostgreSQL and shared Zod contracts.
+a NestJS API, Prisma/PostgreSQL and shared Zod contracts for the PunjabAcres
+property marketplace.
 
 ## Workspace
 

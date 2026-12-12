@@ -69,13 +69,14 @@ for rate limiting. Configure the same independently generated 32+ byte secret
 in the web and API server environments. The web app loads the repository-root
 `.env` as a fallback after its own Next.js environment files; process and
 web-local values take precedence. Restart the web server after changes.
-Public discovery defaults to Punjab and Pathankot. Search and saved-search
+Public discovery serves Punjab and currently defaults to Pathankot. Search and saved-search
 forms offer Indian state and dependent city options from `country-state-city`,
 with product-managed localities scoped to the selected country, state and city.
 State and city filters are shareable in discovery URLs, and changing a state
-clears the dependent city and locality. Catalog coverage and verified inventory
-outside the pilot market are not implied; comprehensive Punjab geographic data
-remains outstanding and district-level browsing is outside the approved scope.
+clears the dependent city and locality. The current development catalog is
+Pathankot-focused; it does not imply complete Punjab-wide locality coverage or
+verified inventory across the state. A complete Punjab catalog remains
+outstanding, and district-level browsing is outside the approved scope.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.

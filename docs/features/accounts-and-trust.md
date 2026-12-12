@@ -79,7 +79,7 @@ feedback; automatic admin session restoration does not show one. Successful
 header language changes also show a toast. Failed requests retain their
 existing error feedback and do not show a success toast.
 
-Verification emails use a responsive, restrained Property Portal card with the
+Verification emails use a responsive, restrained PunjabAcres card with the
 shared light palette, a verification action, expiry and safety
 guidance, and a copyable link. A plain-text version is also sent. Email-client
 rendering and live delivery still require validation.
