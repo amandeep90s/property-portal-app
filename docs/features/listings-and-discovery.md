@@ -10,12 +10,13 @@ freshness. Current API behavior is documented in
 - **LST-02 — Categories:** Support plot/land, house, villa, apartment/flat,
   builder floor, studio, farmhouse, shop/showroom, office, warehouse,
   industrial, PG and a moderated “other” category.
-- **LST-03 — Location:** Support Punjab cities and localities, with
-  Pathankot as the default search. Use product-managed location data and
-  aliases; do not expose exact private addresses or coordinates publicly.
-  The development seed includes 39 active Pathankot localities; this does not
-  establish complete district or Punjab catalog coverage, which must not be
-  represented as launch-ready. District-level browsing is excluded from scope.
+- **LST-03 — Location:** The product serves Punjab-wide property discovery
+  across supported cities and localities, with Pathankot as the current default
+  search. Use product-managed location data and aliases; do not expose exact
+  private addresses or coordinates publicly. The development seed includes 39
+  active Pathankot localities; this is pilot data, not complete Punjab-wide
+  coverage or a launch-ready catalog. District-level browsing is excluded from
+  scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
   conversion without validated local rules.
@@ -197,14 +198,16 @@ publication or roles.
 
 ### Visual system refresh
 
-The shared web palette now uses warm ivory surfaces, forest-green primary
+The shared web palette uses soft neutral surfaces, forest-green primary
 actions, charcoal text and quiet green-gray supporting surfaces in both light
-and dark themes. The public discovery introduction, listing rows, site header
-and auth shell use the updated tokens and more deliberate spacing. Search
-results remain text-first because the public summary contract does not provide
-photos. This is a foundation and representative-route pass; full route-by-route
-visual review, responsive browser review and acceptance remain in progress in
-the [web UI plan](../web-ui-plan.md).
+and dark themes. Geist Sans is used for interface and display text; Geist Mono
+is reserved for aligned numeric or technical values. Public discovery uses an
+editorial two-column introduction, a structured search surface and refined
+text-first property cards. Search results remain text-first because the public
+summary contract does not provide photos. This is a foundation and
+representative-route pass; full route-by-route visual review, responsive
+browser review and acceptance remain in progress in the
+[web UI plan](../web-ui-plan.md).
 
 The client gallery uses the public image endpoint, orders the cover first,
 supports swipe and keyboard navigation, and provides empty, unavailable,
@@ -306,9 +309,10 @@ choose all cities in a state or all Indian states. Changing state clears the
 city and locality; changing city clears the locality. Existing locations absent
 from the catalog remain visible when editing or revisiting a search. Localities
 come from the product-managed catalog for the selected location and may be
-empty. The ability to select other states does not establish inventory or
-validated geographic coverage there; coverage outside the catalog and validated
-Punjab-wide location data remain outstanding.
+empty. The product's intended geographic scope is Punjab. Selectable locations
+do not establish inventory or validated geographic coverage; a complete
+Punjab-wide location catalog remains outstanding. Other Indian states may be
+selectable in the shared location control, but are outside current product scope.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,

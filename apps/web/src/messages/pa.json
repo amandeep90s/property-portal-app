@@ -1671,11 +1671,11 @@
     "pendingDescription": "ਇਹ ਆਰਜ਼ੀ ਪੰਨਾ ਹੈ ਅਤੇ ਪਲੇਟਫਾਰਮ ਦੀਆਂ ਅੰਤਿਮ ਪਰਦੇਦਾਰੀ ਪ੍ਰਥਾਵਾਂ ਜਾਂ ਨਿਯਮ ਨਹੀਂ ਦੱਸਦਾ। ਕਾਨੂੰਨੀ ਅਤੇ ਪਰਦੇਦਾਰੀ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਮਨਜ਼ੂਰ ਦਸਤਾਵੇਜ਼ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ ਜਾਵੇਗਾ।",
     "privacyPolicy": {
       "title": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
-      "description": "Property Portal ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨੂੰ ਕਿਵੇਂ ਸੰਭਾਲਦਾ ਹੈ, ਇਸ ਬਾਰੇ ਜਾਣਕਾਰੀ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੀ ਜਾਵੇਗੀ।"
+      "description": "PunjabAcres ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨੂੰ ਕਿਵੇਂ ਸੰਭਾਲਦਾ ਹੈ, ਇਸ ਬਾਰੇ ਜਾਣਕਾਰੀ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੀ ਜਾਵੇਗੀ।"
     },
     "termsAndConditions": {
       "title": "ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ",
-      "description": "Property Portal ਵਰਤਣ ਲਈ ਨਿਯਮ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੇ ਜਾਣਗੇ।"
+      "description": "PunjabAcres ਵਰਤਣ ਲਈ ਨਿਯਮ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਇੱਥੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੇ ਜਾਣਗੇ।"
     }
   },
   "NavUser": {
@@ -1702,7 +1702,7 @@
     "signIn": "ਸਾਈਨ ਇਨ ਕਰੋ",
     "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "preferencesTitle": "ਪਸੰਦਾਂ",
-    "preferencesDescription": "Property Portal ਦੀ ਦਿੱਖ ਅਤੇ ਭਾਸ਼ਾ ਚੁਣੋ।",
+    "preferencesDescription": "PunjabAcres ਦੀ ਦਿੱਖ ਅਤੇ ਭਾਸ਼ਾ ਚੁਣੋ।",
     "languageTitle": "ਭਾਸ਼ਾ",
     "languageDescription": "ਸਾਈਟ ਵਿੱਚ ਵਰਤੀ ਜਾਣ ਵਾਲੀ ਭਾਸ਼ਾ ਬਦਲੋ।",
     "appearanceTitle": "ਦਿੱਖ",

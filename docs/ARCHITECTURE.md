@@ -44,8 +44,8 @@ public listings, and sends them through the same email/outbox pipeline.
 ## Web UI foundation
 
 The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`
-components backed by Base UI. Its warm ivory and forest-green palette,
-semantic light/dark tokens, and Geist Mono / JetBrains Mono font variables live in
+components backed by Base UI. Its soft neutral and forest-green palette,
+semantic light/dark tokens, and Geist Sans / Geist Mono font variables live in
 `apps/web/src/app/globals.css` and `apps/web/src/app/layout.tsx`. Pages use
 these shared tokens and existing component variants rather than
 feature-specific palettes. See the [design system](./design-system.md) for
@@ -69,13 +69,14 @@ for rate limiting. Configure the same independently generated 32+ byte secret
 in the web and API server environments. The web app loads the repository-root
 `.env` as a fallback after its own Next.js environment files; process and
 web-local values take precedence. Restart the web server after changes.
-Public discovery defaults to Punjab and Pathankot. Search and saved-search
+Public discovery serves Punjab and currently defaults to Pathankot. Search and saved-search
 forms offer Indian state and dependent city options from `country-state-city`,
 with product-managed localities scoped to the selected country, state and city.
 State and city filters are shareable in discovery URLs, and changing a state
-clears the dependent city and locality. Catalog coverage and verified inventory
-outside the pilot market are not implied; comprehensive Punjab geographic data
-remains outstanding and district-level browsing is outside the approved scope.
+clears the dependent city and locality. The current development catalog is
+Pathankot-focused; it does not imply complete Punjab-wide locality coverage or
+verified inventory across the state. A complete Punjab catalog remains
+outstanding, and district-level browsing is outside the approved scope.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.

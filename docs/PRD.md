@@ -1,4 +1,4 @@
-# Punjab Property Marketplace — Product Requirements
+# PunjabAcres — Product Requirements
 
 > Product overview and scope index. Detailed requirements are split by feature
 > in [`docs/features/`](./features/); current implementation is documented in
@@ -8,14 +8,15 @@
 - **Status:** Founder-approved MVP baseline; launch gates pending
 - **Founder approval:** 2026-12-02
 - **Requirements review:** 2026-12-07
-- **Launch market:** Punjab, India; Pathankot remains the default search
+- **Product and launch market:** Punjab, India; Pathankot remains the current
+  default search location, not the product's geographic limit
 - **Product:** Property marketplace with a planned local property-services directory
 
 ## Product vision
 
-Help people in Punjab discover properties for sale, rent, lease and PG
+Help people across Punjab discover properties for sale, rent, lease and PG
 accommodation, contact sellers with clearly scoped trust checks, and later find
-local property-service professionals. Prioritize accurate local inventory,
+local property-service professionals. Prioritize accurate location coverage,
 freshness, privacy and useful enquiries over feature parity with larger portals.
 
 ## Objectives

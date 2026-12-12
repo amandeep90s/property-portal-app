@@ -6,7 +6,9 @@ route rollout and validation status remain in the [web UI plan](./web-ui-plan.md
 
 ## Design philosophy
 
-Create a considered, editorial property marketplace for Pathankot and Punjab.
+Create a considered, editorial property marketplace for Punjab. Pathankot is
+the current default search location and pilot-data focus, not the product's
+geographic limit.
 The interface should feel grounded and credible through readable content,
 generous spacing, clear information hierarchy, restrained surfaces and useful
 actions. It should not resemble a generic SaaS dashboard. The visual language
@@ -22,15 +24,15 @@ semantic utilities. Do not hardcode shared palette colors in feature files.
 
 | Token              | Light use                         | Dark use                       |
 | ------------------ | --------------------------------- | ------------------------------ |
-| `background`       | Warm ivory page canvas            | Deep evergreen-charcoal canvas |
+| `background`       | Soft neutral canvas               | Deep evergreen-charcoal canvas |
 | `foreground`       | Charcoal-green text               | Warm near-white text           |
-| `card` / `popover` | Soft white surfaces               | Raised evergreen surfaces      |
+| `card` / `popover` | Clean white surfaces              | Raised evergreen surfaces      |
 | `primary`          | Deep forest green actions         | Light botanical green actions  |
 | `secondary`        | Quiet pale green surfaces         | Muted evergreen surfaces       |
-| `muted`            | Warm neutral grouping             | Deep muted green grouping      |
+| `muted`            | Cool neutral grouping             | Deep muted green grouping      |
 | `muted-foreground` | Readable secondary text           | Soft sage secondary text       |
 | `accent`           | Selected and interactive surfaces | Selected evergreen surfaces    |
-| `border` / `input` | Warm gray-green outlines          | Subtle green-gray outlines     |
+| `border` / `input` | Neutral gray-green outlines       | Subtle green-gray outlines     |
 | `ring`             | Forest-green keyboard focus       | Light green keyboard focus     |
 
 Success, warning, destructive and informational states use semantic status
@@ -38,12 +40,24 @@ tokens and text or icons alongside color. Gold is a restrained data/detail
 accent, not a second action color. `accent` is a surface; do not use it as body
 text on the page canvas.
 
+## Theme management
+
+The root layout wraps the app in the shared `next-themes` provider with class
+mode, system preference detection and persistence. Keep `defaultTheme="system"`
+and `enableSystem`; the user's explicit light or dark choice is stored by
+`next-themes`. The root `<html>` element suppresses only the class hydration
+warning because the provider applies the saved/system class before paint. Keep
+theme controls mounted in shared navigation and settings, and use semantic
+tokens for menus, forms, dialogs, charts and empty/loading states so each
+surface follows the active theme.
+
 ## Typography
 
-- Use the existing Geist Mono setup for interface and display text; use
-  JetBrains Mono for tabular and technical values where it improves scanning.
+- Use Geist Sans for interface and display text. Use Geist Mono only for
+  tabular values or technical content where fixed-width alignment helps.
 - Both fonts are loaded in `apps/web/src/app/layout.tsx` and mapped by the
-  shared CSS font tokens.
+  shared CSS font tokens. Headings use restrained negative tracking; body copy
+  stays comfortable at regular weight and line height.
 - Use one page `h1`, meaningful section `h2`s, concise body copy and readable
   helper text. Avoid all-caps tracking as a default.
 - Use locale-aware formatting for prices, dates and measurements.
@@ -58,6 +72,8 @@ text on the page canvas.
   and cards; reserve larger shapes for a specific usability purpose.
 - Use thin borders and subtle elevation when they distinguish an interactive
   surface. Avoid nested cards, heavy shadows and decorative containers.
+- Reserve decorative shapes for low-contrast framing around editorial content;
+  do not use them to imply listing inventory, property photography or metrics.
 - Keep persistent navigation compact. Let translated labels wrap on small
   screens without overlap or horizontal scrolling.
 
@@ -69,6 +85,9 @@ text on the page canvas.
   fields that have values.
 - Public result contracts currently contain no listing photos. Keep results
   text-first; never substitute stock, generated or fabricated imagery.
+- Search results use a compact card hierarchy that prioritizes asking price,
+  locality and contract-provided specifications. Keep secondary actions below
+  the primary information and preserve the same card in saved-list views.
 - Detail galleries use only eligible photos returned by the public gallery
   API, with consistent cropping and accessible controls.
 - Keep public location data coarse. Never show private addresses, coordinates,
