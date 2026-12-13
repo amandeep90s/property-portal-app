@@ -1021,6 +1021,7 @@
     "links": {
       "login": "Sign in",
       "register": "Create an account",
+      "dashboard": "Dashboard",
       "account": "My account",
       "forgot": "Forgot password?",
       "verifyEmail": "Verify your email",

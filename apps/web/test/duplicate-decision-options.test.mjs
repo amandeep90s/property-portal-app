@@ -7,10 +7,19 @@ test("published listings must return to moderation before a duplicate rejection"
     { id: "first", status: "PUBLISHED", isDeleted: false },
     { id: "second", status: "PENDING_REVIEW", isDeleted: false },
   ];
-  assert.deepEqual(eligibleDuplicateListings(listings, "START_REVIEW").map((listing) => listing.id), ["first"]);
-  assert.deepEqual(eligibleDuplicateListings(listings, "DUPLICATE").map((listing) => listing.id), ["second"]);
+  assert.deepEqual(
+    eligibleDuplicateListings(listings, "START_REVIEW").map((listing) => listing.id),
+    ["first"],
+  );
+  assert.deepEqual(
+    eligibleDuplicateListings(listings, "DUPLICATE").map((listing) => listing.id),
+    ["second"],
+  );
   listings[0].status = "UNDER_REVIEW";
-  assert.deepEqual(eligibleDuplicateListings(listings, "DUPLICATE").map((listing) => listing.id), ["first", "second"]);
+  assert.deepEqual(
+    eligibleDuplicateListings(listings, "DUPLICATE").map((listing) => listing.id),
+    ["first", "second"],
+  );
 });
 
 test("neither action can change a listing if either side was deleted", () => {

@@ -96,7 +96,7 @@ marketplace and authentication routes remain under `(site)`. Login returns to
 displaying sample marketplace metrics or records. Route UI remains a
 convenience; the API continues to enforce session and capability permissions.
 Protected account, seller and admin pages use the full available workspace
-width rather than the public `max-w-7xl` constraint. Next.js Proxy checks for
+width rather than the public `container` constraint. Next.js Proxy checks for
 access or refresh cookie presence on protected routes and redirects signed-out
 visitors to `/login` or `/admin/login`; it excludes public and sign-in pages.
 This is an optimistic route gate, not session validation or authorization.

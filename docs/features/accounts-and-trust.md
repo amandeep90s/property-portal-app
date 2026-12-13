@@ -62,6 +62,9 @@ sign-out clears user-scoped query state and redirects to `/login` (or
 without claiming success. Next.js Proxy redirects cookie-less protected
 requests to the role area's sign-in page, while permitting refresh-only
 sessions to resume; the API remains the session and permission authority.
+The customer `/login` and `/register` routes check the API session and redirect
+already signed-in users to `/dashboard`; invalid or expired sessions can still
+use those guest pages.
 The account shell also redirects on an expired or revoked session check.
 A localized full-viewport spinner is shown while
 the initial session check is pending, before the header renders account
