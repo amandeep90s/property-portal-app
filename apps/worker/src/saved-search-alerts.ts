@@ -8,6 +8,8 @@ import {
 
 const SAVED_SEARCH_ALERT_BATCH_SIZE = 50;
 const SAVED_SEARCH_ALERT_LISTING_LIMIT = 10;
+const DAILY_ALERT_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const WEEKLY_ALERT_INTERVAL_MS = 7 * DAILY_ALERT_INTERVAL_MS;
 
 interface DueSavedSearch {
   id: string;
@@ -70,6 +72,9 @@ export async function dispatchDueSavedSearchAlerts(
   prisma: PrismaClient,
   now = new Date(),
 ): Promise<number> {
+  const dailyCutoff = new Date(now.getTime() - DAILY_ALERT_INTERVAL_MS);
+  const weeklyCutoff = new Date(now.getTime() - WEEKLY_ALERT_INTERVAL_MS);
+
   return prisma.$transaction(async (transaction) => {
     const searches = await transaction.$queryRaw<DueSavedSearch[]>`
       SELECT saved_search."id", saved_search."user_id" AS "userId",
@@ -83,9 +88,9 @@ export async function dispatchDueSavedSearchAlerts(
         AND account."status" = 'ACTIVE' AND account."deleted_at" IS NULL
         AND account."email" IS NOT NULL AND account."email_verified_at" IS NOT NULL
         AND COALESCE(saved_search."last_checked_at", saved_search."created_at")
-          <= ${now} - CASE
-            WHEN saved_search."alert_frequency" = 'DAILY' THEN INTERVAL '24 hours'
-            ELSE INTERVAL '7 days'
+          <= CASE
+            WHEN saved_search."alert_frequency" = 'DAILY' THEN ${dailyCutoff}::timestamptz
+            ELSE ${weeklyCutoff}::timestamptz
           END
       ORDER BY COALESCE(saved_search."last_checked_at", saved_search."created_at"),
         saved_search."id"
