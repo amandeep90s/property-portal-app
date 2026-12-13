@@ -97,6 +97,10 @@ and completed user-initiated mutations use the shared localized success
 toaster. Existing detailed confirmations and errors remain in place.
 Browser, responsive and authenticated action validation remain outstanding.
 
+Registration, password reset and password change show the updated localized
+password requirements and validation feedback. Browser validation of these
+changes remains outstanding.
+
 ### Protected workspace layout and session follow-up
 
 - WEB-14, WEB-26 and WEB-28 remain **In progress** pending authenticated and

@@ -53,6 +53,7 @@ export function ChangePasswordPage() {
             required: authT("validation.passwordRequired"),
             tooShort: authT("validation.passwordTooShort"),
             tooLong: authT("validation.passwordTooLong"),
+            complexity: authT("validation.passwordComplexity"),
           }),
         });
       }

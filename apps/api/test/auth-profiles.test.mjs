@@ -6,9 +6,12 @@ import * as argon2 from "argon2";
 import { Test } from "@nestjs/testing";
 import {
   capabilitiesResponseSchema,
+  changePasswordSchema,
+  loginSchema,
   messageResponseSchema,
   profileResponseSchema,
   registerSchema,
+  resetPasswordSchema,
   sessionResponseSchema,
 } from "@repo/contracts";
 import cookieParser from "cookie-parser";
@@ -128,7 +131,7 @@ describe("authentication and profile HTTP boundaries", () => {
 
     const registration = await request(app.getHttpServer())
       .post("/auth/register")
-      .send({ email: "owner@example.com", password: "long-password-123" })
+      .send({ email: "owner@example.com", password: "Long-password-123" })
       .expect(202);
     expect(messageResponseSchema.safeParse(registration.body).success).toBe(true);
   });
@@ -170,11 +173,11 @@ describe("authentication and profile HTTP boundaries", () => {
   });
 
   test.each([
-    ["register", { email: "owner@example.com", password: "long-password-123" }, 5, 202],
+    ["register", { email: "owner@example.com", password: "Long-password-123" }, 5, 202],
     ["verify-email", { token: "t".repeat(43) }, 10, 200],
     ["verify-email/resend", { email: "owner@example.com" }, 5, 202],
     ["forgot-password", { email: "owner@example.com" }, 5, 202],
-    ["reset-password", { token: "t".repeat(43), password: "long-password-123" }, 10, 200],
+    ["reset-password", { token: "t".repeat(43), password: "Long-password-123" }, 10, 200],
     ["refresh", {}, 120, 200],
     ["logout", {}, 30, 200],
   ])("enforces the %s limit", async (route, body, limit, status) => {
@@ -208,7 +211,7 @@ describe("authentication and profile HTTP boundaries", () => {
   });
 
   test("requires a session and valid passwords for a password change", async () => {
-    const body = { currentPassword: "old-password", newPassword: "new-password-123" };
+    const body = { currentPassword: "old-password", newPassword: "New-password-123" };
     await request(app.getHttpServer()).post("/auth/change-password").send(body).expect(401);
     await request(app.getHttpServer()).post("/auth/change-password")
       .set("Cookie", "property_access=valid-access").send({ ...body, newPassword: "short" }).expect(400);
@@ -218,6 +221,19 @@ describe("authentication and profile HTTP boundaries", () => {
     expect(auth.changePassword).toHaveBeenCalledWith({ userId: "user-1" }, body.currentPassword, body.newPassword);
     expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
     expect(response.body).toEqual({ message: "Password changed." });
+  });
+
+  test("rejects weak new passwords at authentication endpoints", async () => {
+    await request(app.getHttpServer()).post("/auth/register")
+      .send({ email: "owner@example.com", password: "weakpassword" }).expect(400);
+    await request(app.getHttpServer()).post("/auth/reset-password")
+      .send({ token: "t".repeat(43), password: "weakpassword" }).expect(400);
+    await request(app.getHttpServer()).post("/auth/change-password")
+      .set("Cookie", "property_access=valid-access")
+      .send({ currentPassword: "old-password", newPassword: "weakpassword" }).expect(400);
+    expect(auth.register).not.toHaveBeenCalled();
+    expect(auth.resetPassword).not.toHaveBeenCalled();
+    expect(auth.changePassword).not.toHaveBeenCalled();
   });
 });
 
@@ -395,4 +411,27 @@ test("shared contracts validate request and response boundaries", () => {
   expect(
     profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success,
   ).toBe(false);
+});
+
+test("new passwords enforce length and each character class without changing login", () => {
+  const schemas = [
+    (password) => registerSchema.safeParse({ email: "owner@example.com", password }),
+    (password) => resetPasswordSchema.safeParse({ token: "t".repeat(43), password }),
+    (newPassword) => changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword }),
+  ];
+  const invalid = [
+    "Aa1!aaa",
+    "a1!aaaaa",
+    "A1!AAAAA",
+    "Aa!aaaaa",
+    "Aa1aaaaa",
+    "Aa1 aaaa",
+    `Aa1!${"a".repeat(125)}`,
+  ];
+  for (const parse of schemas) {
+    expect(parse("Aa1!aaaa").success).toBe(true);
+    expect(parse(`Aa1!${"a".repeat(124)}`).success).toBe(true);
+    for (const password of invalid) expect(parse(password).success).toBe(false);
+  }
+  expect(loginSchema.safeParse({ email: "owner@example.com", password: "legacy" }).success).toBe(true);
 });

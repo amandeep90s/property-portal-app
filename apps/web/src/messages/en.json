@@ -963,9 +963,9 @@
     "email": "Email address",
     "password": "Password",
     "confirmPassword": "Confirm password",
-    "passwordHint": "Use 12 to 128 characters.",
+    "passwordHint": "Use 8 to 128 characters.",
     "passwordRequirementsTitle": "Password requirements",
-    "passwordRequirements": "Use 12 to 128 characters.",
+    "passwordRequirements": "8–128 characters: English uppercase and lowercase, number, and symbol.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "loading": "Loading...",
@@ -1014,8 +1014,9 @@
       "invalidEmail": "Enter a valid email address.",
       "emailTooLong": "Email address must be 320 characters or fewer.",
       "passwordRequired": "Enter your password.",
-      "passwordTooShort": "Password must be at least 12 characters.",
+      "passwordTooShort": "Password must be at least 8 characters.",
       "passwordTooLong": "Password must be 128 characters or fewer.",
+      "passwordComplexity": "Include English uppercase and lowercase, a number, and a symbol.",
       "passwordMismatch": "Passwords do not match."
     },
     "links": {

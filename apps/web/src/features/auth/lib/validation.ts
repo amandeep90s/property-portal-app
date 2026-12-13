@@ -14,11 +14,12 @@ export function getEmailError(
 
 export function getPasswordError(
   issue: ZodIssue | undefined,
-  messages: { required: string; tooShort: string; tooLong: string },
+  messages: { required: string; tooShort: string; tooLong: string; complexity?: string },
   emptyIsRequired = false,
 ): string | undefined {
   if (!issue) return undefined;
   if (issue.code === "too_big") return messages.tooLong;
   if (issue.code === "too_small") return emptyIsRequired ? messages.required : messages.tooShort;
+  if (issue.code === "invalid_format" && messages.complexity) return messages.complexity;
   return messages.required;
 }

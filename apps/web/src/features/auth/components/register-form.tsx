@@ -52,6 +52,7 @@ export function RegisterForm() {
             required: t("validation.passwordRequired"),
             tooShort: t("validation.passwordTooShort"),
             tooLong: t("validation.passwordTooLong"),
+            complexity: t("validation.passwordComplexity"),
           }),
         });
       }
