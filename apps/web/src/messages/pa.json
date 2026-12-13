@@ -959,9 +959,9 @@
     "email": "ਈਮੇਲ ਪਤਾ",
     "password": "ਪਾਸਵਰਡ",
     "confirmPassword": "ਪਾਸਵਰਡ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
-    "passwordHint": "12 ਤੋਂ 128 ਅੱਖਰਾਂ ਦਾ ਪਾਸਵਰਡ ਵਰਤੋ।",
+    "passwordHint": "8 ਤੋਂ 128 ਅੱਖਰਾਂ ਦਾ ਪਾਸਵਰਡ ਵਰਤੋ।",
     "passwordRequirementsTitle": "ਪਾਸਵਰਡ ਦੀਆਂ ਲੋੜਾਂ",
-    "passwordRequirements": "12 ਤੋਂ 128 ਅੱਖਰਾਂ ਦਾ ਪਾਸਵਰਡ ਵਰਤੋ।",
+    "passwordRequirements": "8–128 ਅੱਖਰ: ਅੰਗਰੇਜ਼ੀ ਦੇ ਵੱਡੇ ਅਤੇ ਛੋਟੇ ਅੱਖਰ, ਅੰਕ ਅਤੇ ਚਿੰਨ੍ਹ।",
     "showPassword": "ਪਾਸਵਰਡ ਦਿਖਾਓ",
     "hidePassword": "ਪਾਸਵਰਡ ਲੁਕਾਓ",
     "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
@@ -1010,8 +1010,9 @@
       "invalidEmail": "ਵੈਧ ਈਮੇਲ ਪਤਾ ਦਿਓ।",
       "emailTooLong": "ਈਮੇਲ ਪਤਾ 320 ਅੱਖਰਾਂ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।",
       "passwordRequired": "ਆਪਣਾ ਪਾਸਵਰਡ ਦਿਓ।",
-      "passwordTooShort": "ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 12 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
+      "passwordTooShort": "ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 8 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
       "passwordTooLong": "ਪਾਸਵਰਡ 128 ਅੱਖਰਾਂ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।",
+      "passwordComplexity": "ਅੰਗਰੇਜ਼ੀ ਦੇ ਵੱਡੇ ਅਤੇ ਛੋਟੇ ਅੱਖਰ, ਅੰਕ ਅਤੇ ਚਿੰਨ੍ਹ ਸ਼ਾਮਲ ਕਰੋ।",
       "passwordMismatch": "ਪਾਸਵਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ।"
     },
     "links": {

@@ -46,8 +46,11 @@ verifies email and password, then requires a six-digit, single-use code sent
 to the verified email address; access and refresh credentials remain in HttpOnly cookies. The `/admin` workspace checks the
 current administrator grants server-side before rendering; the API remains
 authoritative for every operation. Registration collects email and password;
-profile details and seller capabilities are collected later. Authentication
-pages use a shared responsive Card layout with clear hierarchy, semantic
+profile details and seller capabilities are collected later. New passwords for
+registration, reset and change require 8–128 characters, including uppercase
+and lowercase English letters, a digit and an punctuation symbol.
+Existing passwords remain usable for sign-in. Authentication pages use a
+shared responsive Card layout with clear hierarchy, semantic
 tokens from the shared design system, standard Button and form controls,
 and Alert feedback. Administrator sign-in uses the same full-viewport site
 layout, header and footer as the customer sign-in page. They avoid

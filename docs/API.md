@@ -285,9 +285,14 @@ Regular user login establishes HTTP-only cookies. Use the same host for the
 web app and API while testing cookie-authenticated requests. Credentialed
 browser requests use the configured `WEB_ORIGIN`.
 
+Registration, password reset and password change require new passwords of
+8–128 characters, including an uppercase English letter, a lowercase English
+letter, a digit and an punctuation symbol. Existing passwords remain
+valid for sign-in.
+
 `POST /auth/change-password` requires a regular authenticated session and
-accepts `{ "currentPassword": "...", "newPassword": "..." }`. The new password
-must contain 12–128 characters. An incorrect current password returns 400.
+accepts `{ "currentPassword": "...", "newPassword": "..." }`.
+An incorrect current password returns 400.
 On success the current session receives a new access cookie, other sessions
 are revoked, and outstanding password-reset links are invalidated. The route
 is limited to five requests per IP per minute; administrator sessions are
@@ -615,7 +620,7 @@ slug returns 409. Creation examples:
 ```
 
 City values are resolved against `country-state-city` and stored canonically.
-Slugs use lowercase ASCII letters, numbers and single hyphens; names and
+Slugs use lowercase letters, numbers and single hyphens; names and
 aliases may use local languages. At most 30 aliases are accepted. Property
 types need at least one unique purpose from SALE, RENT, LEASE and PG. PATCH
 accepts a non-empty subset of mutable fields; `postalCode` can be cleared with
