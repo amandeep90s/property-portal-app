@@ -6,7 +6,17 @@ import { useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CircleUserRound, LogOut, Menu, UserRound } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  CircleUserRound,
+  House,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -99,13 +109,22 @@ export function SessionControls() {
               className={browseActive ? "bg-accent text-accent-foreground" : ""}
               render={<Link href="/" aria-current={browseCurrent} />}
             >
+              <House aria-hidden="true" />
               {homeT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={servicesActive ? "bg-accent text-accent-foreground" : ""}
               render={<Link href="/services" aria-current={servicesCurrent} />}
             >
+              <BriefcaseBusiness aria-hidden="true" />
               {servicesT("browse")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={pathname === "/dashboard" ? "bg-accent text-accent-foreground" : ""}
+              render={<Link href="/dashboard" aria-current={pathname === "/dashboard" ? "page" : undefined} />}
+            >
+              <LayoutDashboard aria-hidden="true" />
+              {t("links.dashboard")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={pathname === "/account" ? "bg-accent text-accent-foreground" : ""}
@@ -167,12 +186,14 @@ export function SessionControls() {
               className={browseActive ? "bg-accent text-accent-foreground underline" : ""}
               render={<Link href="/" aria-current={browseCurrent} />}
             >
+              <House aria-hidden="true" />
               {homeT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={servicesActive ? "bg-accent text-accent-foreground underline" : ""}
               render={<Link href="/services" aria-current={servicesCurrent} />}
             >
+              <BriefcaseBusiness aria-hidden="true" />
               {servicesT("browse")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -180,12 +201,14 @@ export function SessionControls() {
               className={pathname === "/login" ? "bg-accent text-accent-foreground underline" : ""}
               render={<Link href="/login" aria-current={pathname === "/login" ? "page" : undefined} />}
             >
+              <LogIn aria-hidden="true" />
               {t("links.login")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={pathname === "/register" ? "bg-accent text-accent-foreground underline" : ""}
               render={<Link href="/register" aria-current={pathname === "/register" ? "page" : undefined} />}
             >
+              <UserPlus aria-hidden="true" />
               {t("links.register")}
             </DropdownMenuItem>
           </DropdownMenuContent>
