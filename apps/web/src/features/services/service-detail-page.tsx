@@ -22,7 +22,7 @@ export async function ServiceDetailPage({ id }: { id: string }) {
   }
   const [t, locale] = await Promise.all([getTranslations("Services"), getLocale()]);
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto flex w-full container flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Link href="/services" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
         {t("browse")}
       </Link>

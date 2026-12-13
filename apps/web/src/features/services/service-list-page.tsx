@@ -29,7 +29,7 @@ export async function ServiceListPage({
   if (localityId) filterSearch.set("localityId", localityId);
   const filterSuffix = filterSearch.toString();
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto flex w-full container flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <header className="space-y-3 border-b border-border pb-7">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>

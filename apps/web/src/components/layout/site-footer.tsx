@@ -11,7 +11,7 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
       <div
         className={cn(
           "mx-auto flex w-full flex-col gap-4 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8",
-          !fullWidth && "max-w-7xl",
+          !fullWidth && "container",
         )}
       >
         <p className="text-muted-foreground">{t("copyright", { year })}</p>

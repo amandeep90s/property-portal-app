@@ -143,7 +143,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
 
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-11 lg:px-8">
+      <div className="mx-auto container px-4 py-7 sm:px-6 sm:py-11 lg:px-8">
         <section className="relative mb-8 grid gap-8 overflow-hidden border-y border-border/80 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.58fr)] lg:items-end lg:gap-12 lg:py-12">
           <div
             className="pointer-events-none absolute -right-16 -top-28 hidden size-80 rounded-full border border-primary/10 lg:block"

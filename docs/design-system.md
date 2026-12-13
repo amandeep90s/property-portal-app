@@ -64,7 +64,7 @@ surface follows the active theme.
 
 ## Layout and surfaces
 
-- Design mobile-first. Public pages use a `max-w-7xl` reading canvas; account,
+- Design mobile-first. Public pages use a `container` reading canvas; account,
   seller and admin workspaces use the available width with consistent gutters.
 - Use the 0.25rem spacing scale. Let page titles and primary actions breathe;
   group related fields with smaller regular gaps.
