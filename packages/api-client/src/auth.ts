@@ -1,4 +1,5 @@
 import {
+  changePasswordSchema,
   emailSchemaBody,
   loginSchema,
   messageResponseSchema,
@@ -7,6 +8,7 @@ import {
   sessionResponseSchema,
   tokenSchema,
   type EmailInput,
+  type ChangePasswordInput,
   type LoginInput,
   type RegisterInput,
   type ResetPasswordInput,
@@ -74,6 +76,13 @@ export function createAuthApi(client: ApiClient) {
         "/auth/reset-password",
         messageResponseSchema,
         postJson(resetPasswordSchema.parse(input)),
+      );
+    },
+    changePassword(input: ChangePasswordInput) {
+      return client.request(
+        "/auth/change-password",
+        messageResponseSchema,
+        postJson(changePasswordSchema.parse(input)),
       );
     },
   };

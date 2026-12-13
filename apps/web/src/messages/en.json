@@ -1719,7 +1719,20 @@
     "privacyDescription": "Submit a privacy request and track its status.",
     "privacyAction": "Privacy requests",
     "securityTitle": "Password and security",
-    "securityDescription": "Request a password reset link by email. A direct password change form is not currently available.",
-    "changePassword": "Request password reset"
+    "securityDescription": "Change your password while signed in.",
+    "changePassword": "Change password"
+  },
+  "ChangePassword": {
+    "title": "Change password",
+    "description": "Use your current password to set a new one.",
+    "sessionNotice": "Your current session stays signed in. Other sessions will be signed out.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "submit": "Change password",
+    "back": "Back to settings",
+    "success": "Your password has been changed.",
+    "incorrectPassword": "Your current password is incorrect.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "requestFailed": "Could not change your password. Please try again."
   }
 }

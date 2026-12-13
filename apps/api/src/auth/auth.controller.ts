@@ -4,6 +4,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@
 import {
   adminLoginSchema,
   adminRefreshSchema,
+  changePasswordSchema,
   emailSchemaBody,
   loginSchema,
   registerSchema,
@@ -13,6 +14,7 @@ import {
   sessionResponseSchema,
   type AdminLoginInput,
   type AdminRefreshInput,
+  type ChangePasswordInput,
   type EmailInput,
   type LoginInput,
   type MessageResponse,
@@ -30,6 +32,9 @@ import {
   REFRESH_TOKEN_TTL_MS,
 } from "@/auth/auth.constants.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { AccessTokenGuard } from "@/auth/access-token.guard.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
+import type { AuthPrincipal } from "@/auth/auth.types.js";
 
 @Controller("auth")
 @UseGuards(ThrottlerGuard)
@@ -219,6 +224,30 @@ export class AuthController {
     body: ResetPasswordInput,
   ) {
     return this.authService.resetPassword(body.token, body.password);
+  }
+
+  @Post("change-password")
+  @UseGuards(AccessTokenGuard)
+  @ApiCookieAuth("access-token")
+  @ApiOperation({ summary: "Change the signed-in user's password" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Password changed.")
+  @ApiUnauthorizedResponse({ description: "Session is invalid or expired." })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  async changePassword(
+    @CurrentUser() principal: AuthPrincipal,
+    @ApiValidatedBody(changePasswordSchema) body: ChangePasswordInput,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<MessageResponse> {
+    const accessToken = await this.authService.changePassword(principal, body.currentPassword, body.newPassword);
+    response.cookie(ACCESS_TOKEN_COOKIE, accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/v1",
+      maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
+    });
+    return { message: "Password changed." };
   }
 
   private setSessionCookies(

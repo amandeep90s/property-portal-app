@@ -122,11 +122,14 @@ responsive shadcn sidebar with direct links to implemented workspace pages.
 The dashboard is the post-login landing page and links to real workflows
 without inventing listing or activity counts. API authorization remains
 authoritative for each operation.
-The sidebar user menu links to `/account`, `/account/settings`, password
-recovery and sign-out. Account settings reuse the existing locale and theme
-controls and link to privacy-request management. Password updates currently
-use the email reset flow; a direct signed-in password-change endpoint is not
-available.
+The sidebar user menu links to `/account`, `/account/settings`, the protected
+`/account/change-password` page and sign-out. Account settings reuse the
+existing locale and theme controls and link to privacy-request management.
+Signed-in users can change their password using their current password; the
+current session remains active, other sessions are revoked, and outstanding
+password-reset links are invalidated. Email recovery remains available separately.
+Authenticated, responsive and keyboard browser validation of the new page
+remains outstanding.
 Account, seller and administrator page shells use full workspace width with
 responsive gutters; public pages retain their existing constrained width.
 Administrator header and sidebar-footer avatar menus use identity returned
