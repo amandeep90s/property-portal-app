@@ -96,6 +96,13 @@ export class PrismaAuthRepository {
     });
   }
 
+  async findPasswordUser(userId: string) {
+    return this.prisma.client.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true, sessionVersion: true },
+    });
+  }
+
   async findAccessUser(userId: string) {
     return this.prisma.client.user.findUnique({
       where: { id: userId },
@@ -340,6 +347,40 @@ export class PrismaAuthRepository {
       });
       await transaction.refreshToken.updateMany({
         where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      await transaction.authToken.updateMany({
+        where: { userId, purpose: "PASSWORD_RESET", consumedAt: null },
+        data: { consumedAt: now },
+      });
+    });
+  }
+
+  async changePassword(
+    userId: string,
+    sessionId: string,
+    sessionVersion: number,
+    previousHash: string,
+    passwordHash: string,
+  ): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await lockActiveSessionUser(transaction, userId, sessionVersion);
+      const session = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "refresh_tokens"
+        WHERE "id" = ${sessionId}::uuid AND "user_id" = ${userId}::uuid
+          AND "is_admin_session" = false AND "revoked_at" IS NULL
+          AND "expires_at" > statement_timestamp() AND "absolute_expires_at" > statement_timestamp()
+        FOR UPDATE
+      `;
+      if (!session[0]) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+      const updated = await transaction.user.updateMany({
+        where: { id: userId, passwordHash: previousHash, sessionVersion },
+        data: { passwordHash, sessionVersion: { increment: 1 } },
+      });
+      if (updated.count !== 1) throw new ApplicationError("SESSION_INVALID", INVALID_REFRESH_MESSAGE);
+      const now = new Date();
+      await transaction.refreshToken.updateMany({
+        where: { userId, id: { not: sessionId }, revokedAt: null },
         data: { revokedAt: now },
       });
       await transaction.authToken.updateMany({

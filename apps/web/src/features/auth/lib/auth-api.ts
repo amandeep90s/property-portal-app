@@ -1,4 +1,5 @@
 import {
+  changePasswordAction,
   getSessionAction,
   loginAction,
   logoutAction,
@@ -29,4 +30,9 @@ export const authApi = {
     unwrapApiAction(await requestPasswordResetAction(input)),
   resetPassword: async (input: Parameters<typeof resetPasswordAction>[0]) =>
     unwrapApiAction(await resetPasswordAction(input)),
+  changePassword: async (input: Parameters<typeof changePasswordAction>[0]) =>
+    withSessionLock(async () => {
+      unwrapApiAction(await getSessionAction());
+      return unwrapApiAction(await changePasswordAction(input));
+    }),
 };

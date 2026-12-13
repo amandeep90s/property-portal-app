@@ -4,6 +4,7 @@ import type { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repos
 
 export interface AuthPrincipal {
   userId: string;
+  sessionId?: string;
   adminSessionId?: string;
 }
 

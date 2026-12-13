@@ -123,7 +123,7 @@ export function NavUser() {
                 <Settings aria-hidden="true" />
                 {t("settings")}
               </DropdownMenuItem>
-              <DropdownMenuItem render={<Link href="/forgot-password" />}>
+              <DropdownMenuItem render={<Link href="/account/change-password" />}>
                 <KeyRound aria-hidden="true" />
                 {t("changePassword")}
               </DropdownMenuItem>

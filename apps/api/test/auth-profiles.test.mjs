@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { createHash } from "node:crypto";
 import { jest } from "@jest/globals";
 import { BadRequestException, UnauthorizedException } from "@nestjs/common";
+import * as argon2 from "argon2";
 import { Test } from "@nestjs/testing";
 import {
   capabilitiesResponseSchema,
@@ -71,6 +72,7 @@ describe("authentication and profile HTTP boundaries", () => {
       resendVerificationEmail: jest.fn().mockResolvedValue({ message: "Accepted" }),
       requestPasswordReset: jest.fn().mockResolvedValue({ message: "Accepted" }),
       resetPassword: jest.fn().mockResolvedValue({ message: "Reset" }),
+      changePassword: jest.fn().mockResolvedValue("new-access"),
       refresh: jest.fn().mockResolvedValue({
         accessToken: "access",
         refreshToken: "refresh",
@@ -204,6 +206,19 @@ describe("authentication and profile HTTP boundaries", () => {
     expect(profiles.getMine).toHaveBeenCalledWith("user-1");
     expect(profileResponseSchema.safeParse(response.body).success).toBe(true);
   });
+
+  test("requires a session and valid passwords for a password change", async () => {
+    const body = { currentPassword: "old-password", newPassword: "new-password-123" };
+    await request(app.getHttpServer()).post("/auth/change-password").send(body).expect(401);
+    await request(app.getHttpServer()).post("/auth/change-password")
+      .set("Cookie", "property_access=valid-access").send({ ...body, newPassword: "short" }).expect(400);
+    expect(auth.changePassword).not.toHaveBeenCalled();
+    const response = await request(app.getHttpServer()).post("/auth/change-password")
+      .set("Cookie", "property_access=valid-access").send(body).expect(200);
+    expect(auth.changePassword).toHaveBeenCalledWith({ userId: "user-1" }, body.currentPassword, body.newPassword);
+    expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
+    expect(response.body).toEqual({ message: "Password changed." });
+  });
 });
 
 describe("session and capability rules", () => {
@@ -232,9 +247,55 @@ describe("session and capability rules", () => {
     jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 0 });
     await expect(service.verifyAccessToken("stale")).rejects.toBeInstanceOf(UnauthorizedException);
     jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 1 });
-    await expect(service.verifyAccessToken("new")).resolves.toEqual({ userId: "user-1" });
+    await expect(service.verifyAccessToken("new")).resolves.toEqual({ userId: "user-1", sessionId: "session" });
     repository.findActiveSession.mockResolvedValue(null);
     await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  test("checks the current password and issues a new access token only after a successful change", async () => {
+    const oldHash = await argon2.hash("old-password");
+    const repository = {
+      findPasswordUser: jest.fn().mockResolvedValue({ passwordHash: oldHash, sessionVersion: 4 }),
+      changePassword: jest.fn().mockResolvedValue(undefined),
+    };
+    const jwt = { signAsync: jest.fn().mockResolvedValue("new-access") };
+    const service = new AuthService(repository, jwt, { get: () => "x".repeat(32) }, {});
+    const principal = { userId: "user-1", sessionId: "session" };
+    await expect(service.changePassword(principal, "wrong", "new-password-123"))
+      .rejects.toBeInstanceOf(BadRequestException);
+    expect(repository.changePassword).not.toHaveBeenCalled();
+    await expect(service.changePassword(principal, "old-password", "new-password-123"))
+      .resolves.toBe("new-access");
+    const [userId, sessionId, version, previousHash, nextHash] = repository.changePassword.mock.calls[0];
+    expect([userId, sessionId, version, previousHash]).toEqual(["user-1", "session", 4, oldHash]);
+    expect(await argon2.verify(nextHash, "new-password-123")).toBe(true);
+    expect(jwt.signAsync.mock.calls[0][0]).toMatchObject({ sessionId: "session", sessionVersion: 5 });
+    await expect(service.changePassword({ userId: "user-1", adminSessionId: "admin" }, "old-password", "new-password-123"))
+      .rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  test("changes the password atomically and invalidates other sessions and reset links", async () => {
+    const transaction = {
+      $queryRaw: jest.fn().mockResolvedValue([{ id: "valid" }]),
+      user: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+      refreshToken: { updateMany: jest.fn() },
+      authToken: { updateMany: jest.fn() },
+    };
+    const repository = new PrismaAuthRepository({ client: { $transaction: (callback) => callback(transaction) } });
+    await repository.changePassword("user-1", "session", 4, "old-hash", "new-hash");
+    expect(transaction.user.updateMany).toHaveBeenCalledWith({
+      where: { id: "user-1", passwordHash: "old-hash", sessionVersion: 4 },
+      data: { passwordHash: "new-hash", sessionVersion: { increment: 1 } },
+    });
+    expect(transaction.refreshToken.updateMany.mock.calls[0][0].where)
+      .toEqual({ userId: "user-1", id: { not: "session" }, revokedAt: null });
+    expect(transaction.authToken.updateMany.mock.calls[0][0].where)
+      .toEqual({ userId: "user-1", purpose: "PASSWORD_RESET", consumedAt: null });
+    transaction.user.updateMany.mockResolvedValue({ count: 0 });
+    transaction.refreshToken.updateMany.mockClear();
+    await expect(repository.changePassword("user-1", "session", 4, "old-hash", "new-hash"))
+      .rejects.toMatchObject({ code: "SESSION_INVALID" });
+    expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
   });
 
   test("does not create or rotate a session from a stale user snapshot", async () => {

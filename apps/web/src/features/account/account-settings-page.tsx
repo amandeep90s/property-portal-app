@@ -116,7 +116,7 @@ export function AccountSettingsPage() {
             <CardDescription>{t("securityDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/forgot-password" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/account/change-password" className={buttonVariants({ variant: "outline" })}>
               {t("changePassword")}
               <ArrowUpRight aria-hidden="true" />
             </Link>

@@ -106,9 +106,11 @@ appropriate sign-in page. API failures retain the session UI and show an error.
 The admin shell reuses the shared theme and locale controls and shows avatar
 menus in its header and sidebar footer. Identity comes from the existing
 admin-only session renewal response; credentials are never exposed.
-The user menu links to account details, settings, password recovery and sign out.
+The user menu links to account details, settings, a protected password-change page and sign out.
 Settings reuse the current language and theme controls and link to profile and
-privacy-request workflows.
+privacy-request workflows. The password-change form uses an authenticated
+server action and preserves the current session while revoking other sessions
+and outstanding reset links.
 Both route groups render the shared localized site footer. Its Privacy Policy
 and Terms and Conditions links lead to public placeholder pages; approved
 policy content remains subject to legal and privacy review before public launch

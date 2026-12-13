@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -270,6 +271,35 @@ export class AuthService {
     return { message: "Password updated. Please sign in again." };
   }
 
+  async changePassword(principal: AuthPrincipal, currentPassword: string, newPassword: string): Promise<string> {
+    if (!principal.sessionId || principal.adminSessionId) {
+      throw new UnauthorizedException("Access session is invalid or expired");
+    }
+    const user = await this.authRepository.findPasswordUser(principal.userId);
+    if (!user?.passwordHash || !(await argon2.verify(user.passwordHash, currentPassword))) {
+      throw new BadRequestException("Current password is incorrect");
+    }
+
+    const passwordHash = await argon2.hash(newPassword, { type: argon2.argon2id });
+    const accessToken = await this.jwt.signAsync(
+      {
+        sub: principal.userId,
+        tokenUse: "access",
+        sessionId: principal.sessionId,
+        sessionVersion: user.sessionVersion + 1,
+      } satisfies AccessTokenPayload,
+      { secret: this.accessTokenSecret(), expiresIn: ACCESS_TOKEN_TTL_SECONDS },
+    );
+    await this.authRepository.changePassword(
+      principal.userId,
+      principal.sessionId,
+      user.sessionVersion,
+      user.passwordHash,
+      passwordHash,
+    );
+    return accessToken;
+  }
+
   async verifyAccessToken(token: string): Promise<AuthPrincipal> {
     const secret = this.accessTokenSecret();
     let payload: AccessTokenPayload;
@@ -300,7 +330,9 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return isAdmin ? { userId: user.id, adminSessionId: payload.sessionId } : { userId: user.id };
+    return isAdmin
+      ? { userId: user.id, adminSessionId: payload.sessionId }
+      : { userId: user.id, sessionId: payload.sessionId };
   }
 
   private async sendEmailToken(
