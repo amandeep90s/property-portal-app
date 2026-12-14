@@ -3,6 +3,7 @@ import "server-only";
 import {
   capabilitiesResponseSchema,
   profileResponseSchema,
+  type CapabilityInput,
   type CapabilitiesResponse,
   type ProfileResponse,
 } from "@repo/contracts";
@@ -31,6 +32,14 @@ export async function updateMyProfile(input: unknown): Promise<ProfileResponse> 
 export async function activateMyCapability(input: unknown): Promise<CapabilitiesResponse> {
   return apiClient.request("profiles/me/capabilities", capabilitiesResponseSchema, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export async function removeMyCapability(input: CapabilityInput): Promise<CapabilitiesResponse> {
+  return apiClient.request("profiles/me/capabilities", capabilitiesResponseSchema, {
+    method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });

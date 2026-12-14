@@ -112,14 +112,16 @@ locations missing from the catalog remain available without being silently
 replaced. The country and state codes and names are submitted together.
 
 The page can activate OWNER, DEALER and SERVICE_PROVIDER capabilities through
-`POST /profiles/me/capabilities`. Existing capabilities are displayed as
-enabled and cannot be removed in the web UI because the current API exposes
-activation only. The customer account remains the same while capabilities are
-added. The API owns authorization and rejects invalid or unauthorized changes;
-the UI does not represent capability activation as identity, business or
-listing-authority verification. Profile validation reports localized,
-field-specific guidance for invalid usernames, names, locations and optional
-profile details. First-time profile and capability workflows use the shared
+`POST /profiles/me/capabilities` and remove them through
+`DELETE /profiles/me/capabilities`. Removal is audited and does not delete the
+profile or account. The API rejects removal of the last matching capability
+while non-deleted listings or services are published, paused or in review,
+preventing live seller content from becoming unmanaged. The customer account
+remains the same while capabilities change. The API owns authorization and rejects invalid
+or unauthorized changes; the UI does not represent capability activation as
+identity, business or listing-authority verification. Profile validation
+reports localized, field-specific guidance for invalid usernames, names,
+locations and optional profile details. First-time profile and capability workflows use the shared
 contracts, server-only API client and account-owned server actions. The account
 page uses a consistent form-led layout with shared semantic theme tokens.
 User-facing account content is localized in English, Punjabi and Hindi.

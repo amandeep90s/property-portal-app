@@ -1,9 +1,20 @@
 "use server";
 
-import { activateCapabilitySchema, createProfileSchema, updateProfileSchema } from "@repo/contracts";
+import {
+  activateCapabilitySchema,
+  createProfileSchema,
+  removeCapabilitySchema,
+  updateProfileSchema,
+} from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
 import { setLocaleCookie } from "@/i18n/locale-cookie";
-import { activateMyCapability, createMyProfile, getMyProfile, updateMyProfile } from "./server-account-api";
+import {
+  activateMyCapability,
+  createMyProfile,
+  getMyProfile,
+  removeMyCapability,
+  updateMyProfile,
+} from "./server-account-api";
 
 export async function getMyProfileAction() {
   return runApiAction(getMyProfile);
@@ -21,4 +32,8 @@ export async function saveMyProfileAction(input: unknown, isNewProfile: boolean)
 
 export async function activateMyCapabilityAction(input: unknown) {
   return runApiAction(() => activateMyCapability(activateCapabilitySchema.parse(input)));
+}
+
+export async function removeMyCapabilityAction(input: unknown) {
+  return runApiAction(() => removeMyCapability(removeCapabilitySchema.parse(input)));
 }

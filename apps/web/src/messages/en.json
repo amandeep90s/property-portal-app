@@ -718,7 +718,7 @@
       "preferredLanguage": "Choose English, Hindi, or Punjabi."
     },
     "capabilitiesTitle": "Account capabilities",
-    "capabilitiesDescription": "Add a capability to manage property or provider activity with this account.",
+    "capabilitiesDescription": "Add or remove capabilities to manage property or provider activity with this account.",
     "ownerTitle": "Property owner",
     "ownerDescription": "Manage properties you own and use owner tools as they become available.",
     "dealerTitle": "Property dealer",
@@ -728,8 +728,14 @@
     "activate": "Enable",
     "activating": "Enabling...",
     "active": "Enabled",
-    "capabilityNote": "Capabilities can be added to this account. Enabling a capability does not verify identity, business credentials, or listing authority.",
-    "profileRequired": "Complete your profile before enabling a capability."
+    "remove": "Remove",
+    "removing": "Removing...",
+    "removeCapabilityTitle": "Remove this capability?",
+    "removeCapabilityDescription": "Your profile and existing data will remain. You must close or archive active or in-review listings or services before removing the last capability that manages them.",
+    "cancelRemoval": "Keep capability",
+    "capabilityNote": "Capabilities can be added or removed. Enabling one does not verify identity, business credentials, or listing authority.",
+    "profileRequired": "Complete your profile before enabling a capability.",
+    "capabilityInUse": "Close or archive active or in-review listings or services before removing this capability."
   },
   "SellerOnboarding": {
     "eyebrow": "Seller setup",
@@ -1171,14 +1177,16 @@
     "dashboardDescription": "Review only the operational counts available to your active administrator grants.",
     "dashboardLoadFailed": "The dashboard metrics could not be loaded. Please retry.",
     "noMetrics": "No dashboard metrics are available for your current grants.",
-    "metricsCaveat": "Enquiry counts are all-time and are not deduplicated valid enquiries. Listing counts are status counts, not active inventory.",
+    "metricsCaveat": "Counts are all-time. Valid enquiries exclude spam; repeated enquiries blocked by the API are not stored separately. Active inventory includes published, unexpired listings from active sellers; published listings are a status-only count.",
     "metrics": {
       "verificationPending": "Verification pending",
       "verificationUnderReview": "Verification under review",
       "listingsPending": "Listings pending review",
       "listingsPublished": "Published listings",
+      "activeInventory": "Active inventory",
       "usersTotal": "Non-admin user accounts",
       "enquiriesTotal": "Enquiries",
+      "enquiriesValid": "Valid enquiries",
       "enquiriesSpam": "Enquiries marked as spam",
       "enquiriesContactRevealed": "Contacts revealed"
     },

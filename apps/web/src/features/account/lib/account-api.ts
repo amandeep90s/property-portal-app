@@ -1,6 +1,11 @@
 import { unwrapApiAction } from "@/lib/api-action-result";
 import type { ProfileResponse } from "@repo/contracts";
-import { activateMyCapabilityAction, getMyProfileAction, saveMyProfileAction } from "./account-actions";
+import {
+  activateMyCapabilityAction,
+  getMyProfileAction,
+  removeMyCapabilityAction,
+  saveMyProfileAction,
+} from "./account-actions";
 
 export const accountApi = {
   getMyProfile: async () => unwrapApiAction(await getMyProfileAction()),
@@ -8,4 +13,6 @@ export const accountApi = {
     unwrapApiAction(await saveMyProfileAction(input, profile === null)),
   activateCapability: async (capability: "OWNER" | "DEALER" | "SERVICE_PROVIDER") =>
     unwrapApiAction(await activateMyCapabilityAction({ capability })),
+  removeCapability: async (capability: "OWNER" | "DEALER" | "SERVICE_PROVIDER") =>
+    unwrapApiAction(await removeMyCapabilityAction({ capability })),
 };

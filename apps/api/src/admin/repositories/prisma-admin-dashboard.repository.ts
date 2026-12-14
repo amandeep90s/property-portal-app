@@ -14,8 +14,10 @@ export interface AdminDashboardRow {
   verificationUnderReview: bigint | null;
   listingPendingReview: bigint | null;
   listingPublished: bigint | null;
+  listingActiveInventory: bigint | null;
   userTotal: bigint | null;
   enquiryTotal: bigint | null;
+  enquiryValid: bigint | null;
   enquirySpam: bigint | null;
   enquiryContactRevealed: bigint | null;
 }
@@ -57,10 +59,14 @@ export class PrismaAdminDashboardRepository {
             THEN listing_counts.pending_review ELSE NULL END AS "listingPendingReview",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
             THEN listing_counts.published ELSE NULL END AS "listingPublished",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN listing_counts.active_inventory ELSE NULL END AS "listingActiveInventory",
           CASE WHEN ${adminPermissionPredicate(principal, "USER_SUPPORT")}
             THEN user_counts.total ELSE NULL END AS "userTotal",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
             THEN enquiry_counts.total ELSE NULL END AS "enquiryTotal",
+          CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN enquiry_counts.valid ELSE NULL END AS "enquiryValid",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
             THEN enquiry_counts.spam ELSE NULL END AS "enquirySpam",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
@@ -75,7 +81,14 @@ export class PrismaAdminDashboardRepository {
         ) AS verification_counts
         CROSS JOIN LATERAL (
           SELECT count(*) FILTER (WHERE listing."status" = 'PENDING_REVIEW') AS pending_review,
-            count(*) FILTER (WHERE listing."status" = 'PUBLISHED') AS published
+            count(*) FILTER (WHERE listing."status" = 'PUBLISHED') AS published,
+            count(*) FILTER (WHERE listing."status" = 'PUBLISHED'
+              AND (listing."expires_at" IS NULL OR listing."expires_at" > statement_timestamp())
+              AND EXISTS (
+                SELECT 1 FROM "users" AS seller
+                WHERE seller."id" = listing."seller_user_id"
+                  AND seller."status" = 'ACTIVE' AND seller."deleted_at" IS NULL
+              )) AS active_inventory
           FROM "listings" AS listing
           WHERE listing."status" IN ('PENDING_REVIEW', 'PUBLISHED')
             AND listing."deleted_at" IS NULL
@@ -93,6 +106,7 @@ export class PrismaAdminDashboardRepository {
         ) AS user_counts
         CROSS JOIN LATERAL (
           SELECT count(*) AS total,
+            count(*) FILTER (WHERE enquiry."seller_response_status" <> 'SPAM') AS valid,
             count(*) FILTER (WHERE enquiry."seller_response_status" = 'SPAM') AS spam,
             count(*) FILTER (WHERE enquiry."contact_revealed_at" IS NOT NULL) AS contact_revealed
           FROM "enquiries" AS enquiry

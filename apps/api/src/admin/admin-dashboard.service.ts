@@ -26,18 +26,23 @@ export class AdminDashboardService {
               underReview: count(row.verificationUnderReview),
             },
       listings:
-        row.listingPendingReview === null && row.listingPublished === null
+        row.listingPendingReview === null && row.listingPublished === null && row.listingActiveInventory === null
           ? null
           : {
               pendingReview: count(row.listingPendingReview),
               published: count(row.listingPublished),
+              activeInventory: count(row.listingActiveInventory),
             },
       users: row.userTotal === null ? null : { total: count(row.userTotal) },
       enquiries:
-        row.enquiryTotal === null && row.enquirySpam === null && row.enquiryContactRevealed === null
+        row.enquiryTotal === null &&
+        row.enquiryValid === null &&
+        row.enquirySpam === null &&
+        row.enquiryContactRevealed === null
           ? null
           : {
               total: count(row.enquiryTotal),
+              valid: count(row.enquiryValid),
               spam: count(row.enquirySpam),
               contactRevealed: count(row.enquiryContactRevealed),
             },
