@@ -24,6 +24,7 @@ export * from "./profiles.js";
 export * from "./reviews.js";
 export * from "./verifications.js";
 export * from "./enquiries.js";
+export * from "./contact.js";
 export * from "./privacy-requests.js";
 export * from "./api-error.js";
 export * from "./api-success.js";

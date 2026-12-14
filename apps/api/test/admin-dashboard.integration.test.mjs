@@ -10,11 +10,17 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
   const client = createPrismaClient(databaseUrl);
   const adminId = randomUUID();
   const sellerId = randomUUID();
+  const noPhoneSellerId = randomUUID();
+  const noIdentitySellerId = randomUUID();
+  const noRoleSellerId = randomUUID();
+  const noListingSellerId = randomUUID();
+  const suspendedSellerId = randomUUID();
   const sessionId = randomUUID();
   const typeId = randomUUID();
   const verificationGrantId = randomUUID();
   const listingGrantId = randomUUID();
   const supportGrantId = randomUUID();
+  const verifiedIdentityId = randomUUID();
   const city = `Test-${randomUUID()}`;
   const otherCity = `Test-${randomUUID()}`;
   const principal = { userId: adminId, adminSessionId: sessionId };
@@ -25,7 +31,12 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
       await tx.$executeRaw`
         INSERT INTO "users" ("id", "status", "email_verified_at", "updated_at")
         VALUES (${adminId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
-          (${sellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp())
+          (${sellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+          (${noPhoneSellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+          (${noIdentitySellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+          (${noRoleSellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+          (${noListingSellerId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+          (${suspendedSellerId}::uuid, 'SUSPENDED', statement_timestamp(), statement_timestamp())
       `;
       await tx.$executeRaw`
         INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
@@ -42,8 +53,11 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: null,
         listingPendingReview: null,
         listingPublished: null,
+        listingActiveInventory: null,
         userTotal: null,
+        checkedSellerTotal: null,
         enquiryTotal: null,
+        enquiryValid: null,
         enquirySpam: null,
         enquiryContactRevealed: null,
       });
@@ -61,8 +75,11 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationUnderReview: 0n,
         listingPendingReview: 0n,
         listingPublished: 0n,
+        listingActiveInventory: 0n,
         userTotal: null,
+        checkedSellerTotal: null,
         enquiryTotal: 0n,
+        enquiryValid: 0n,
         enquirySpam: 0n,
         enquiryContactRevealed: 0n,
       });
@@ -75,6 +92,32 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
           (${randomUUID()}::uuid, ${sellerId}::uuid, 'IDENTITY', 'PENDING', 'IN', 'PB', ${otherCity}, statement_timestamp()),
           (${randomUUID()}::uuid, ${sellerId}::uuid, 'IDENTITY', 'PENDING', NULL, NULL, NULL, statement_timestamp()),
           (${randomUUID()}::uuid, ${adminId}::uuid, 'IDENTITY', 'PENDING', 'IN', 'PB', ${city}, statement_timestamp())
+      `;
+      await tx.$executeRaw`
+        UPDATE "users" SET "phone_verified_at" = statement_timestamp()
+        WHERE "id" IN (
+          ${sellerId}::uuid, ${noIdentitySellerId}::uuid, ${noRoleSellerId}::uuid, ${noListingSellerId}::uuid
+        )
+      `;
+      await tx.$executeRaw`
+        INSERT INTO "user_roles" ("user_id", "role")
+        VALUES
+          (${sellerId}::uuid, 'OWNER'), (${sellerId}::uuid, 'DEALER'),
+          (${noPhoneSellerId}::uuid, 'OWNER'), (${noIdentitySellerId}::uuid, 'OWNER'),
+          (${noListingSellerId}::uuid, 'OWNER')
+      `;
+      await tx.$executeRaw`
+        INSERT INTO "user_verifications"
+          ("id", "user_id", "verification_type", "status", "country_code", "state_code", "city_name", "expires_at", "updated_at")
+        VALUES
+          (${verifiedIdentityId}::uuid, ${sellerId}::uuid, 'IDENTITY', 'VERIFIED', 'IN', 'PB', ${city},
+            statement_timestamp() + INTERVAL '1 day', statement_timestamp()),
+          (${randomUUID()}::uuid, ${noPhoneSellerId}::uuid, 'IDENTITY', 'VERIFIED', 'IN', 'PB', ${city},
+            statement_timestamp() + INTERVAL '1 day', statement_timestamp()),
+          (${randomUUID()}::uuid, ${noRoleSellerId}::uuid, 'IDENTITY', 'VERIFIED', 'IN', 'PB', ${city},
+            statement_timestamp() + INTERVAL '1 day', statement_timestamp()),
+          (${randomUUID()}::uuid, ${noListingSellerId}::uuid, 'IDENTITY', 'VERIFIED', 'IN', 'PB', ${city},
+            statement_timestamp() + INTERVAL '1 day', statement_timestamp())
       `;
       await tx.propertyType.create({
         data: { id: typeId, name: "Synthetic", slug: `test-${typeId}`, sortOrder: 0 },
@@ -98,6 +141,11 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         { status: "PUBLISHED" },
         { status: "PUBLISHED", cityName: otherCity },
         { status: "PUBLISHED", deletedAt: new Date() },
+        { status: "PUBLISHED", expiresAt: new Date(Date.now() - 60_000) },
+        { status: "PUBLISHED", sellerUserId: suspendedSellerId },
+        { status: "PUBLISHED", sellerUserId: noPhoneSellerId },
+        { status: "PUBLISHED", sellerUserId: noIdentitySellerId },
+        { status: "PUBLISHED", sellerUserId: noRoleSellerId },
         { status: "DRAFT" },
       ]) {
         const created = await tx.listing.create({
@@ -129,12 +177,35 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationPending: 1n,
         verificationUnderReview: 1n,
         listingPendingReview: 1n,
-        listingPublished: 1n,
+        listingPublished: 6n,
+        listingActiveInventory: 4n,
         userTotal: null,
+        checkedSellerTotal: 1n,
         enquiryTotal: 2n,
+        enquiryValid: 1n,
         enquirySpam: 1n,
         enquiryContactRevealed: 1n,
       });
+      await tx.$executeRaw`
+        UPDATE "user_verifications" SET "city_name" = ${otherCity}
+        WHERE "id" = ${verifiedIdentityId}::uuid
+      `;
+      expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(0n);
+      await tx.$executeRaw`
+        UPDATE "user_verifications" SET "city_name" = ${city}
+        WHERE "id" = ${verifiedIdentityId}::uuid
+      `;
+      expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(1n);
+      await tx.$executeRaw`
+        UPDATE "listings" SET "city_name" = ${otherCity}
+        WHERE "id" = ${listingIds[1]}::uuid
+      `;
+      expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(0n);
+      await tx.$executeRaw`
+        UPDATE "listings" SET "city_name" = ${city}
+        WHERE "id" = ${listingIds[1]}::uuid
+      `;
+      expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(1n);
       await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "id" = ${verificationGrantId}::uuid
@@ -143,9 +214,12 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationPending: null,
         verificationUnderReview: null,
         listingPendingReview: 1n,
-        listingPublished: 1n,
+        listingPublished: 6n,
+        listingActiveInventory: 4n,
         userTotal: null,
+        checkedSellerTotal: null,
         enquiryTotal: 2n,
+        enquiryValid: 1n,
         enquirySpam: 1n,
         enquiryContactRevealed: 1n,
       });
@@ -170,10 +244,43 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         listingPublished: BigInt(await tx.listing.count({
           where: { status: "PUBLISHED", deletedAt: null },
         })),
+        listingActiveInventory: BigInt(await tx.listing.count({
+          where: {
+            status: "PUBLISHED",
+            deletedAt: null,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+            seller: { is: { status: "ACTIVE", deletedAt: null } },
+          },
+        })),
+        checkedSellerTotal: BigInt(await tx.user.count({
+          where: {
+            status: "ACTIVE",
+            deletedAt: null,
+            phoneVerifiedAt: { not: null },
+            roles: { some: { role: { in: ["OWNER", "DEALER"] } } },
+            verifications: {
+              some: {
+                verificationType: "IDENTITY",
+                status: "VERIFIED",
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              },
+            },
+            listings: {
+              some: {
+                status: "PUBLISHED",
+                deletedAt: null,
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              },
+            },
+          },
+        })),
         userTotal: BigInt(await tx.user.count({
           where: { deletedAt: null, status: { not: "DELETED" }, roles: { none: { role: "ADMIN" } } },
         })),
         enquiryTotal: BigInt(await tx.enquiry.count()),
+        enquiryValid: BigInt(await tx.enquiry.count({
+          where: { sellerResponseStatus: { not: "SPAM" } },
+        })),
         enquirySpam: BigInt(await tx.enquiry.count({ where: { sellerResponseStatus: "SPAM" } })),
         enquiryContactRevealed: BigInt(await tx.enquiry.count({ where: { contactRevealedAt: { not: null } } })),
       });
@@ -183,7 +290,9 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
       `;
       const expired = await repository.getDashboard(principal);
       expect(expired.userTotal).toBeNull();
+      expect(expired.checkedSellerTotal).toBeNull();
       expect(expired.enquiryTotal).toBeNull();
+      expect(expired.enquiryValid).toBeNull();
       expect(expired.enquirySpam).toBeNull();
       expect(expired.enquiryContactRevealed).toBeNull();
       await tx.$executeRaw`
@@ -192,7 +301,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
       await expect(repository.getDashboard(principal)).rejects.toMatchObject({ code: "SESSION_INVALID" });
       expect(await tx.auditLog.count({
         where: { actorUserId: adminId, action: "ADMIN_DASHBOARD_VIEWED" },
-      })).toBe(6);
+      })).toBe(10);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

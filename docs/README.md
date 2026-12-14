@@ -13,6 +13,8 @@ feature requirements.
   discovery, seller workflows and contact-led introductions.
 - [Enquiries and privacy](./features/enquiries-and-privacy.md) — contact reveal,
   seller leads, consent and privacy requests.
+- [Public information pages](./features/public-information-pages.md) — FAQ,
+  contact form and public team overview.
 - [Services and growth](./features/services-and-growth.md) — provider directory,
   reviews and pilot measures.
 - [Payments and subscriptions](./features/payments-and-subscriptions.md) —

@@ -72,9 +72,10 @@ prioritization before implementation.
 ### P1 — Follow-on
 
 Service-provider directory, reviews, saved listings/search alerts, customer
-reports, and seller-confirmed viewing requests. Details are in
-[Services and growth](./features/services-and-growth.md) and the relevant
-feature documents.
+reports, seller-confirmed viewing requests, and public FAQ/contact/team pages.
+Details are in [Services and growth](./features/services-and-growth.md),
+[Public information pages](./features/public-information-pages.md) and the
+relevant feature documents.
 
 ### Post-pilot
 
@@ -88,7 +89,9 @@ and [Payments and subscriptions](./features/payments-and-subscriptions.md).
 Working goals for the first 90 days after opening the pilot:
 
 - 100 active listings.
-- 20 checked owner/dealer sellers with at least one approved listing.
+- 20 active owner/dealer sellers with a verified phone, a current verified
+  identity and at least one current published listing. Dealer-business
+  verification is not required for this measure.
 - 50 valid enquiries, excluding records identified as spam or duplicates.
 
 These are directional goals, not automatic launch gates. Supporting measures

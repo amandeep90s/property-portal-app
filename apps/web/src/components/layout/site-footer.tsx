@@ -23,6 +23,24 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
             {t("browse")}
           </Link>
           <Link
+            href="/faq"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {t("faq")}
+          </Link>
+          <Link
+            href="/contact"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {t("contact")}
+          </Link>
+          <Link
+            href="/team"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {t("team")}
+          </Link>
+          <Link
             href="/privacy-policy"
             className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >

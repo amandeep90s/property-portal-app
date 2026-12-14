@@ -28,8 +28,11 @@ describe("admin dashboard API", () => {
         verificationUnderReview: 1n,
         listingPendingReview: null,
         listingPublished: null,
+        listingActiveInventory: null,
         userTotal: 7n,
+        checkedSellerTotal: null,
         enquiryTotal: null,
+        enquiryValid: null,
         enquirySpam: null,
         enquiryContactRevealed: null,
       }),
@@ -71,6 +74,7 @@ describe("admin dashboard API", () => {
       verificationQueue: { pending: 2, underReview: 1 },
       listings: null,
       users: { total: 7 },
+      sellers: null,
       enquiries: null,
     });
   });
@@ -81,8 +85,11 @@ describe("admin dashboard API", () => {
       verificationUnderReview: 0n,
       listingPendingReview: null,
       listingPublished: null,
+      listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
+      enquiryValid: null,
       enquirySpam: null,
       enquiryContactRevealed: null,
     });
@@ -93,8 +100,11 @@ describe("admin dashboard API", () => {
       verificationUnderReview: null,
       listingPendingReview: null,
       listingPublished: null,
+      listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: 1n,
+      enquiryValid: null,
       enquirySpam: null,
       enquiryContactRevealed: 1n,
     });
@@ -105,8 +115,11 @@ describe("admin dashboard API", () => {
       verificationUnderReview: null,
       listingPendingReview: null,
       listingPublished: null,
+      listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
+      enquiryValid: null,
       enquirySpam: null,
       enquiryContactRevealed: null,
     });
@@ -120,8 +133,11 @@ describe("admin dashboard API", () => {
       verificationUnderReview: null,
       listingPendingReview: 0n,
       listingPublished: 3n,
+      listingActiveInventory: 2n,
       userTotal: null,
+      checkedSellerTotal: 2n,
       enquiryTotal: 4n,
+      enquiryValid: 3n,
       enquirySpam: 1n,
       enquiryContactRevealed: 3n,
     });
@@ -132,9 +148,10 @@ describe("admin dashboard API", () => {
     expect(adminDashboardResponseSchema.safeParse(response.body).success).toBe(true);
     expect(response.body).toEqual({
       verificationQueue: null,
-      listings: { pendingReview: 0, published: 3 },
+      listings: { pendingReview: 0, published: 3, activeInventory: 2 },
       users: null,
-      enquiries: { total: 4, spam: 1, contactRevealed: 3 },
+      sellers: { checkedWithPublishedListing: 2 },
+      enquiries: { total: 4, valid: 3, spam: 1, contactRevealed: 3 },
     });
   });
 });
@@ -147,8 +164,11 @@ test("surfaces dashboard audit failures", async () => {
       verificationUnderReview: 0n,
       listingPendingReview: null,
       listingPublished: null,
+      listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
+      enquiryValid: null,
       enquirySpam: null,
       enquiryContactRevealed: null,
     }]),

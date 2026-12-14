@@ -146,17 +146,20 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
                 requiredIndicator
                 required
                 autoComplete="name"
+                maxLength={160}
               />
               <FormInput
                 control={form.control}
                 name="customerPhone"
                 label={t("phone")}
+                description={t("phoneFormat")}
                 requiredIndicator
                 required
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="+91XXXXXXXXXX"
+                maxLength={16}
               />
               <FormInput
                 control={form.control}
@@ -164,6 +167,7 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
                 label={t("email")}
                 type="email"
                 autoComplete="email"
+                maxLength={320}
               />
               <FormTextarea control={form.control} name="message" label={t("message")} rows={4} maxLength={2000} />
               <FormCheckbox

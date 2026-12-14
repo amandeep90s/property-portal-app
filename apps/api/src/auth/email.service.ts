@@ -2,15 +2,23 @@ import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Resend } from "resend";
 import { verificationEmail } from "@/auth/verification-email.js";
+import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { adminLoginEmail } from "@/auth/admin-login-email.js";
+import { contactEmail } from "@/contact/contact-email.js";
+import type { ContactMessage } from "@repo/contracts";
 
 @Injectable()
 export class EmailService {
   constructor(private readonly config: ConfigService) {}
 
   assertConfigured(): void {
-    if (!this.configuredValues()) {
+    if (!this.isConfigured()) {
       throw new ServiceUnavailableException("Email delivery is not configured");
     }
+  }
+
+  isConfigured(): boolean {
+    return !!this.configuredValues();
   }
 
   async sendVerificationEmail(to: string, token: string): Promise<void> {
@@ -30,12 +38,13 @@ export class EmailService {
   }
 
   async sendAdminLoginCode(to: string, code: string): Promise<void> {
-    await this.send(
-      to,
-      "Your Property Portal admin sign-in code",
-      `Your administrator sign-in code is ${code}. It expires in 10 minutes and can be used once. If you did not request it, ignore this email and protect your account.`,
-      `<p>Your administrator sign-in code is <strong>${code}</strong>.</p><p>It expires in 10 minutes and can be used once. If you did not request it, ignore this email and protect your account.</p>`,
-    );
+    const { text, html } = adminLoginEmail(code, ADMIN_LOGIN_CODE_TTL_MS / 60_000);
+    await this.send(to, "Your Property Portal admin sign-in code", text, html);
+  }
+
+  async sendContactMessage(to: string, input: ContactMessage): Promise<void> {
+    const { text, html } = contactEmail(input);
+    await this.send(to, "New PunjabAcres contact message", text, html, input.email);
   }
 
   private configuredValues(): { apiKey: string; from: string } | undefined {
@@ -51,7 +60,7 @@ export class EmailService {
     return url.toString();
   }
 
-  private async send(to: string, subject: string, text: string, html: string): Promise<void> {
+  private async send(to: string, subject: string, text: string, html: string, replyTo?: string): Promise<void> {
     const values = this.configuredValues();
     if (!values) {
       throw new ServiceUnavailableException("Email delivery is not configured");
@@ -63,6 +72,7 @@ export class EmailService {
       subject,
       text,
       html,
+      ...(replyTo ? { replyTo } : {}),
     });
 
     if (error) {

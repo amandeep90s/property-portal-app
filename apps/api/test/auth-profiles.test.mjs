@@ -20,6 +20,7 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import { ProfilesController } from "@/profiles/profiles.controller.js";
+import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
@@ -87,6 +88,7 @@ describe("authentication and profile HTTP boundaries", () => {
     };
     profiles = {
       getMine: jest.fn().mockResolvedValue(publicProfile),
+      removeCapability: jest.fn().mockResolvedValue({ capabilities: [] }),
     };
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
@@ -208,6 +210,31 @@ describe("authentication and profile HTTP boundaries", () => {
     expect(auth.verifyAccessToken).toHaveBeenCalledWith("valid-access");
     expect(profiles.getMine).toHaveBeenCalledWith("user-1");
     expect(profileResponseSchema.safeParse(response.body).success).toBe(true);
+  });
+
+  test("removes a capability only through the authenticated, validated profile endpoint", async () => {
+    await request(app.getHttpServer())
+      .delete("/profiles/me/capabilities")
+      .send({ capability: "OWNER" })
+      .expect(401);
+    expect(profiles.removeCapability).not.toHaveBeenCalled();
+
+    await request(app.getHttpServer())
+      .delete("/profiles/me/capabilities")
+      .set("Cookie", "property_access=valid-access")
+      .send({ capability: "ADMIN" })
+      .expect(400);
+    expect(profiles.removeCapability).not.toHaveBeenCalled();
+
+    const response = await request(app.getHttpServer())
+      .delete("/profiles/me/capabilities")
+      .set("Cookie", "property_access=valid-access")
+      .set("X-User-Id", "another-user")
+      .send({ capability: "OWNER" })
+      .expect(200);
+    expect(capabilitiesResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(response.body).toEqual({ capabilities: [] });
+    expect(profiles.removeCapability).toHaveBeenCalledWith("user-1", { capability: "OWNER" });
   });
 
   test("requires a session and valid passwords for a password change", async () => {
@@ -373,6 +400,7 @@ describe("session and capability rules", () => {
     const repository = {
       findUserForCapability: jest.fn().mockResolvedValue(null),
       activateCapability: jest.fn(),
+      removeCapability: jest.fn(),
       findRoles: jest.fn(),
     };
     const service = new ProfilesService(repository);
@@ -399,6 +427,71 @@ describe("session and capability rules", () => {
     expect(capabilitiesResponseSchema.safeParse(result).success).toBe(true);
     expect(result).toEqual({ capabilities: ["OWNER"] });
   });
+
+  test("removes a capability for the signed-in user and rejects admin accounts", async () => {
+    const repository = {
+      findUserForCapability: jest.fn().mockResolvedValue({
+        profile: { userId: "user-1" },
+        roles: [{ role: "OWNER" }],
+      }),
+      removeCapability: jest.fn().mockResolvedValue(undefined),
+      findRoles: jest.fn().mockResolvedValue([]),
+    };
+    const service = new ProfilesService(repository);
+
+    await expect(service.removeCapability("user-1", { capability: "OWNER" }))
+      .resolves.toEqual({ capabilities: [] });
+    expect(repository.removeCapability).toHaveBeenCalledWith("user-1", "OWNER");
+
+    repository.findUserForCapability.mockResolvedValue({
+      profile: { userId: "user-1" },
+      roles: [{ role: "ADMIN" }],
+    });
+    await expect(service.removeCapability("user-1", { capability: "OWNER" }))
+      .rejects.toBeInstanceOf(BadRequestException);
+    expect(repository.removeCapability).toHaveBeenCalledTimes(1);
+  });
+});
+
+test("capability removal blocks unmanaged listings and audits a successful removal", async () => {
+  const transaction = {
+    userRole: {
+      findMany: jest.fn().mockResolvedValue([{ role: "OWNER" }]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
+    listing: { findFirst: jest.fn().mockResolvedValue({ id: "listing-1" }) },
+    service: { findFirst: jest.fn() },
+    auditLog: { create: jest.fn().mockResolvedValue(undefined) },
+  };
+  const repository = new PrismaProfilesRepository({
+    client: { $transaction: (callback) => callback(transaction) },
+  });
+
+  await expect(repository.removeCapability("user-1", "OWNER"))
+    .rejects.toMatchObject({ code: "CONFLICT" });
+  expect(transaction.userRole.deleteMany).not.toHaveBeenCalled();
+  expect(transaction.auditLog.create).not.toHaveBeenCalled();
+
+  transaction.listing.findFirst.mockResolvedValue(null);
+  await repository.removeCapability("user-1", "OWNER");
+  expect(transaction.userRole.deleteMany).toHaveBeenCalledWith({
+    where: { userId: "user-1", role: "OWNER" },
+  });
+  expect(transaction.auditLog.create).toHaveBeenCalledWith({
+    data: {
+      actorUserId: "user-1",
+      action: "USER_CAPABILITY_REMOVED",
+      entityType: "USER",
+      entityId: "user-1",
+      metadata: { capability: "OWNER" },
+    },
+  });
+
+  transaction.userRole.findMany.mockResolvedValue([{ role: "SERVICE_PROVIDER" }]);
+  transaction.service.findFirst.mockResolvedValue({ id: "service-1" });
+  await expect(repository.removeCapability("user-1", "SERVICE_PROVIDER"))
+    .rejects.toMatchObject({ code: "CONFLICT" });
+  expect(transaction.userRole.deleteMany).toHaveBeenCalledTimes(1);
 });
 
 test("shared contracts validate request and response boundaries", () => {

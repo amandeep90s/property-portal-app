@@ -40,12 +40,22 @@ export async function AdminDashboardPage() {
           ? [
               { label: t("metrics.listingsPending"), value: dashboard.listings.pendingReview },
               { label: t("metrics.listingsPublished"), value: dashboard.listings.published },
+              { label: t("metrics.activeInventory"), value: dashboard.listings.activeInventory },
             ]
           : []),
         ...(dashboard.users ? [{ label: t("metrics.usersTotal"), value: dashboard.users.total }] : []),
+        ...(dashboard.sellers
+          ? [
+              {
+                label: t("metrics.sellersChecked"),
+                value: dashboard.sellers.checkedWithPublishedListing,
+              },
+            ]
+          : []),
         ...(dashboard.enquiries
           ? [
               { label: t("metrics.enquiriesTotal"), value: dashboard.enquiries.total },
+              { label: t("metrics.enquiriesValid"), value: dashboard.enquiries.valid },
               { label: t("metrics.enquiriesSpam"), value: dashboard.enquiries.spam },
               {
                 label: t("metrics.enquiriesContactRevealed"),

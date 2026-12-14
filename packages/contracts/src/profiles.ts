@@ -33,8 +33,13 @@ export const updateProfileSchema = createProfileSchema
     message: "At least one profile field must be provided",
   });
 
+const capabilitySchema = z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"]);
+
 export const activateCapabilitySchema = z.object({
-  capability: z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"]),
+  capability: capabilitySchema,
+});
+export const removeCapabilitySchema = z.object({
+  capability: capabilitySchema,
 });
 
 export const profileResponseSchema = z.object({

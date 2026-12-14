@@ -1,0 +1,130 @@
+"use client";
+
+import { ApiClientError } from "@repo/api-client";
+import { contactMessageSchema, type ContactMessage } from "@repo/contracts";
+import { useMutation } from "@tanstack/react-query";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { FormInput } from "@/components/form/form-input";
+import { FormTextarea } from "@/components/form/form-textarea";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { FieldGroup } from "@/components/ui/field";
+import { unwrapApiAction } from "@/lib/api-action-result";
+import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
+import { sendContactMessageAction } from "./contact-actions";
+
+export function ContactForm({ available }: { available: boolean }) {
+  const t = useTranslations("Contact");
+  const form = useForm<ContactMessage>({ defaultValues: { name: "", email: "", message: "" } });
+  const { clearErrors, subscribe } = form;
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ name, values }) => {
+        if (isOwnFormFieldName(name, values)) clearErrors(name);
+      },
+    });
+  }, [clearErrors, subscribe]);
+  const mutation = useMutation({
+    mutationFn: async (input: ContactMessage) => unwrapApiAction(await sendContactMessageAction(input)),
+    onSuccess: () => form.reset(),
+  });
+
+  function submit(values: ContactMessage) {
+    if (!available || mutation.isPending) return;
+    mutation.reset();
+    form.clearErrors();
+    const result = contactMessageSchema.safeParse(values);
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        const field = issue.path[0];
+        if (field === "name" || field === "email" || field === "message") {
+          form.setError(field, { message: t(`validation.${field}`) });
+        }
+      }
+      return;
+    }
+    mutation.mutate(result.data);
+  }
+
+  if (mutation.isSuccess) {
+    return (
+      <div className="space-y-4">
+        <Alert>
+          <CheckCircle2 aria-hidden="true" />
+          <AlertTitle>{t("successTitle")}</AlertTitle>
+          <AlertDescription>{t("successDescription")}</AlertDescription>
+        </Alert>
+        <Button type="button" variant="outline" onClick={() => mutation.reset()}>
+          {t("sendAnother")}
+        </Button>
+      </div>
+    );
+  }
+
+  const errorMessage =
+    mutation.error instanceof ApiClientError && mutation.error.status === 429
+      ? t("rateLimited")
+      : mutation.error instanceof ApiClientError && mutation.error.status === 503
+        ? t("unavailable")
+        : t("requestFailed");
+
+  return (
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+      {!available && (
+        <Alert>
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>{t("unavailableTitle")}</AlertTitle>
+          <AlertDescription>{t("unavailable")}</AlertDescription>
+        </Alert>
+      )}
+      {mutation.isError && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>{t("errorTitle")}</AlertTitle>
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      )}
+      <p className="text-sm leading-6 text-muted-foreground">{t("privacyNotice")}</p>
+      <FieldGroup>
+        <FormInput
+          control={form.control}
+          name="name"
+          label={t("name")}
+          requiredIndicator
+          required
+          autoComplete="name"
+          maxLength={160}
+          disabled={!available || mutation.isPending}
+        />
+        <FormInput
+          control={form.control}
+          name="email"
+          label={t("email")}
+          requiredIndicator
+          required
+          type="email"
+          autoComplete="email"
+          maxLength={320}
+          disabled={!available || mutation.isPending}
+        />
+        <FormTextarea
+          control={form.control}
+          name="message"
+          label={t("message")}
+          requiredIndicator
+          required
+          rows={6}
+          maxLength={4000}
+          disabled={!available || mutation.isPending}
+        />
+      </FieldGroup>
+      <Button type="submit" disabled={!available || mutation.isPending}>
+        {mutation.isPending ? t("sending") : t("submit")}
+      </Button>
+    </form>
+  );
+}

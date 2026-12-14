@@ -32,6 +32,7 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["put", "/api/v1/profiles/me"],
       ["patch", "/api/v1/profiles/me"],
       ["post", "/api/v1/profiles/me/capabilities"],
+      ["delete", "/api/v1/profiles/me/capabilities"],
       ["get", "/api/v1/verifications/me"],
       ["post", "/api/v1/verifications/drafts"],
       ["post", "/api/v1/verifications/{id}/documents"],
@@ -100,6 +101,7 @@ test("serves documented routes, contracts, authentication and problem responses"
     }
 
     const capabilities = document.paths["/api/v1/profiles/me/capabilities"].post;
+    const capabilityRemoval = document.paths["/api/v1/profiles/me/capabilities"].delete;
     expect(document.paths["/api/v1/admin/dashboard"].get.responses["200"]
       .content["application/json"].schema.properties).toHaveProperty("data");
     expect(document.paths["/api/v1/listings/drafts/{id}"].delete.responses["204"].content)
@@ -109,6 +111,12 @@ test("serves documented routes, contracts, authentication and problem responses"
     expect(capabilities.responses["401"].content).toHaveProperty("application/problem+json");
     expect(capabilities.responses["400"].content).toHaveProperty("application/problem+json");
     expect(capabilities.security).toEqual(expect.arrayContaining([
+      { "access-token": [] }, { "access-bearer": [] },
+    ]));
+    expect(capabilityRemoval.responses["200"].content["application/json"].schema.properties)
+      .toHaveProperty("data");
+    expect(capabilityRemoval.responses).toHaveProperty("409");
+    expect(capabilityRemoval.security).toEqual(expect.arrayContaining([
       { "access-token": [] }, { "access-bearer": [] },
     ]));
     expect(document.paths["/api/v1/auth/logout"].post.security).toBeUndefined();

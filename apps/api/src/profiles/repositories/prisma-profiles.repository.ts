@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { CapabilityInput, CreateProfileInput, UpdateProfileInput } from "@repo/contracts";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const publicProfileSelect = {
@@ -79,6 +80,73 @@ export class PrismaProfilesRepository {
           data: {
             actorUserId: userId,
             action: "USER_CAPABILITY_ACTIVATED",
+            entityType: "USER",
+            entityId: userId,
+            metadata: { capability },
+          },
+        });
+      }
+    });
+  }
+
+  async removeCapability(userId: string, capability: CapabilityInput["capability"]): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      const currentRoles = await transaction.userRole.findMany({
+        where: { userId },
+        select: { role: true },
+      });
+
+      if (!currentRoles.some(({ role }) => role === capability)) return;
+
+      const hasOtherSellerCapability = currentRoles.some(
+        ({ role }) => (role === "OWNER" || role === "DEALER") && role !== capability,
+      );
+
+      if ((capability === "OWNER" || capability === "DEALER") && !hasOtherSellerCapability) {
+        const managedListing = await transaction.listing.findFirst({
+          where: {
+            sellerUserId: userId,
+            deletedAt: null,
+            status: { in: ["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "PAUSED"] },
+          },
+          select: { id: true },
+        });
+
+        if (managedListing) {
+          throw new ApplicationError(
+            "CONFLICT",
+            "Close or archive your active listings before removing your last seller capability",
+          );
+        }
+      }
+
+      if (capability === "SERVICE_PROVIDER") {
+        const managedService = await transaction.service.findFirst({
+          where: {
+            providerUserId: userId,
+            deletedAt: null,
+            status: { in: ["PENDING_REVIEW", "PUBLISHED"] },
+          },
+          select: { id: true },
+        });
+
+        if (managedService) {
+          throw new ApplicationError(
+            "CONFLICT",
+            "Archive your active services before removing the service-provider capability",
+          );
+        }
+      }
+
+      const removed = await transaction.userRole.deleteMany({
+        where: { userId, role: capability },
+      });
+
+      if (removed.count === 1) {
+        await transaction.auditLog.create({
+          data: {
+            actorUserId: userId,
+            action: "USER_CAPABILITY_REMOVED",
             entityType: "USER",
             entityId: userId,
             metadata: { capability },

@@ -1,23 +1,5 @@
 import { EMAIL_TOKEN_TTL_MS } from "./auth.constants.js";
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    switch (character) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      case "'":
-        return "&#39;";
-      default:
-        return character;
-    }
-  });
-}
+import { escapeHtml } from "../common/escape-html.js";
 
 export function verificationEmail(actionUrl: string): { text: string; html: string } {
   const safeUrl = escapeHtml(actionUrl);

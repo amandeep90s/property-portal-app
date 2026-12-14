@@ -2,11 +2,22 @@
 
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, BriefcaseBusiness, Building2, Check, Store } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Building2, Check, Store, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { ProfileResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { accountApi } from "../lib/account-api";
@@ -29,7 +40,8 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
   const onboardingT = useTranslations("SellerOnboarding");
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (capability: Capability) => accountApi.activateCapability(capability),
+    mutationFn: ({ capability, active }: { capability: Capability; active: boolean }) =>
+      active ? accountApi.removeCapability(capability) : accountApi.activateCapability(capability),
     onSuccess: async ({ capabilities }) => {
       queryClient.setQueryData<ProfileResponse | null>(["account-profile"], (current) =>
         current
@@ -49,9 +61,11 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
   const requestError =
     mutation.error instanceof ApiClientError && mutation.error.status === 400
       ? t("profileRequired")
-      : mutation.isError
-        ? t("requestFailed")
-        : undefined;
+      : mutation.error instanceof ApiClientError && mutation.error.status === 409
+        ? t("capabilityInUse")
+        : mutation.isError
+          ? t("requestFailed")
+          : undefined;
 
   return (
     <Card className="overflow-hidden rounded-xl border-border shadow-none">
@@ -82,24 +96,50 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
                     <p className="text-sm leading-6 text-muted-foreground">{t(description)}</p>
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant={isActive ? "secondary" : "outline"}
-                  className="w-full sm:w-auto"
-                  disabled={!profile || isActive || mutation.isPending}
-                  onClick={() => mutation.mutate(capability)}
-                >
-                  {isActive ? (
-                    <>
-                      <Check aria-hidden="true" />
+                {isActive ? (
+                  <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <Check className="size-4" aria-hidden="true" />
                       {t("active")}
-                    </>
-                  ) : mutation.isPending && mutation.variables === capability ? (
-                    t("activating")
-                  ) : (
-                    t("activate")
-                  )}
-                </Button>
+                    </span>
+                    <AlertDialog>
+                      <AlertDialogTrigger
+                        render={<Button type="button" variant="outline" disabled={!profile || mutation.isPending} />}
+                      >
+                        <X aria-hidden="true" />
+                        {mutation.isPending &&
+                        mutation.variables?.capability === capability &&
+                        mutation.variables?.active
+                          ? t("removing")
+                          : t("remove")}
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{t("removeCapabilityTitle")}</AlertDialogTitle>
+                          <AlertDialogDescription>{t("removeCapabilityDescription")}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t("cancelRemoval")}</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => mutation.mutate({ capability, active: true })}>
+                            {t("remove")}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    disabled={!profile || mutation.isPending}
+                    onClick={() => mutation.mutate({ capability, active: false })}
+                  >
+                    {mutation.isPending && mutation.variables?.capability === capability && !mutation.variables?.active
+                      ? t("activating")
+                      : t("activate")}
+                  </Button>
+                )}
               </div>
             );
           })}

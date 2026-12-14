@@ -1,10 +1,18 @@
-import { Controller, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
-import { ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import { Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
+import {
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 import {
   activateCapabilitySchema,
   capabilitiesResponseSchema,
   createProfileSchema,
   profileResponseSchema,
+  removeCapabilitySchema,
   updateProfileSchema,
   type CapabilityInput,
   type CreateProfileInput,
@@ -71,5 +79,21 @@ export class ProfilesController {
     @ApiValidatedBody(activateCapabilitySchema) body: CapabilityInput,
   ) {
     return this.profilesService.activateCapability(user.userId, body);
+  }
+
+  @Delete("me/capabilities")
+  @UseGuards(AccessTokenGuard)
+  @ApiOperation({ summary: "Remove a capability from the current user's profile" })
+  @ApiAccessAuth()
+  @ApiZodResponse(capabilitiesResponseSchema)
+  @ApiUnauthorizedResponse({ description: "Authentication is required." })
+  @ApiConflictResponse({
+    description: "Close or archive active content before removing the capability.",
+  })
+  removeCapability(
+    @CurrentUser() user: AuthPrincipal,
+    @ApiValidatedBody(removeCapabilitySchema) body: CapabilityInput,
+  ) {
+    return this.profilesService.removeCapability(user.userId, body);
   }
 }

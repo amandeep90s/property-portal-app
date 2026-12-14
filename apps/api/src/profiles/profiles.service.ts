@@ -78,6 +78,23 @@ export class ProfilesService {
     return { capabilities: roles.map(({ role }) => role) };
   }
 
+  async removeCapability(userId: string, input: CapabilityInput): Promise<CapabilitiesResponse> {
+    const user = await this.profiles.findUserForCapability(userId);
+
+    if (!user?.profile) {
+      throw new NotFoundException("Profile has not been created");
+    }
+
+    if (user.roles.some(({ role }) => role === "ADMIN")) {
+      throw new BadRequestException("Admin accounts cannot remove seller capabilities");
+    }
+
+    await this.profiles.removeCapability(userId, input.capability);
+    const roles = await this.profiles.findRoles(userId);
+
+    return { capabilities: roles.map(({ role }) => role) };
+  }
+
   private normalizeProfile<T extends CreateProfileInput | UpdateProfileInput>(input: T): T {
     return {
       ...input,
