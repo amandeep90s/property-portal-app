@@ -10,9 +10,12 @@
   recovery limits. Do not claim enterprise readiness without evidence.
 - **Commercial:** Listings remain free during the pilot. Paid products need
   local demand/cost validation and founder approval.
-- **Scope:** P0 property marketplace is the pilot baseline. P1 services,
-  reviews, saved features and viewings do not block pilot unless approved via
-  change control.
+- **Scope:** The current MVP scope includes the property marketplace, the
+  separate goods marketplace, local services, saved listings/searches and
+  alerts, viewing requests, and customer reviews. This expands the
+  founder-approved 2026-12-07 P0 baseline; record the approval and cost,
+  schedule, security and launch-date effects through change control. Scope
+  inclusion does not mean implementation or launch readiness.
 - **Change control:** Founder is the product decision-maker. Record scope,
   cost, security and launch-date effects before changing the approved baseline.
   Founder approval does not replace legal, security or operations approval.
@@ -24,7 +27,7 @@ which was updated on 2026-12-08:
 
 | Topic              | Decision                                                                                                                                                                                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language scope     | The initial P0 pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                             |
+| Language scope     | The initial MVP pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                            |
 | Phone verification | Meta WhatsApp is the only OTP delivery channel; there is no SMS fallback. Users unable to receive WhatsApp codes cannot complete phone verification. Live delivery requires Meta configuration and testing.                                                   |
 | Pilot data         | The pilot may process real personal data. This does not replace the legal/privacy release gate: required consent, retention, deletion and grievance evidence must be reviewed and recorded before real-data processing or public launch.                      |
 | Readiness profile  | The pilot will not publish a public availability or performance SLA. Operators must measure and document actual availability, latency and recovery behavior during the small pilot. Enterprise targets remain the future profile once evidence supports them. |
@@ -39,6 +42,14 @@ Punjab-wide geographic coverage. Completing the catalog and assessing its
 associated cost, operational readiness and launch-date impacts remain
 outstanding. This approval does not supersede the legal, privacy, security or
 operational release gates.
+
+On 2026-12-14, the requested MVP scope was expanded to include the separate
+goods marketplace, local services, saved listings/searches and alerts, viewing
+requests, and customer reviews. This scope update does not imply that these
+features are implemented or launch-ready. The founder change-control record
+and its cost, schedule, security and launch-date assessment remain to be
+recorded; all existing legal, privacy, security and operational release gates
+still apply.
 
 ## Non-functional targets
 

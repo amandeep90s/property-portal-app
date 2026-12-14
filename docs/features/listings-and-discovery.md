@@ -110,7 +110,7 @@ comparison and decision workflows remain outstanding.
 
 ## Discovery
 
-P0 search covers purpose, type, city/locality, price, area and relevant
+MVP property search covers purpose, type, city/locality, price, area and relevant
 property-specific fields; sorting includes newest and price order. Price sorts
 keep listings without an asking price after listings with a numeric price.
 Invalid price, area and bedroom filters show localized, field-level feedback.
@@ -119,8 +119,9 @@ authority. Support common locality spellings and transliterations.
 Field-level validation also applies to invalid numeric values loaded from a
 shared search URL; invalid criteria must not trigger a results request.
 
-P1: saved listings, saved searches/alerts, and seller-confirmed viewing
-requests. Viewing requests are not reservations and must not accept deposits.
+The current MVP also includes saved listings, saved searches/alerts, and
+seller-confirmed viewing requests. Viewing requests are not reservations and
+must not accept deposits.
 
 Saved-listing API support is implemented for authenticated users: users can
 save, list and remove their own currently public listings. Listings that are no

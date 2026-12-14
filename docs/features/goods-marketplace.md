@@ -2,9 +2,8 @@
 
 This document defines a separate, contact-led marketplace for owners to
 advertise vehicles and household or other personal goods for sale or rent. It
-is distinct from property listings and the service-provider directory. This is
-a proposed follow-on product vertical; it does not change the founder-approved
-P0 property marketplace baseline.
+is distinct from property listings and the service-provider directory, and is
+included in the current MVP scope.
 
 ## Product intent
 
@@ -120,14 +119,14 @@ property-specific fields and enums.
 
 ## Release planning
 
-This is a proposed follow-on vertical, separate from P0 property launch scope.
-The initial API scope includes cars, motorcycles/scooters, tractors, furniture,
-appliances, electronics and tools for sale and rent. Rental rates are per day,
-week or month, with an optional deposit. Publication requires an owner or
-dealer capability, a verified phone and human moderation. These are goods
-publication requirements, not a claim that the checks are implemented yet.
-Privacy, consent, retention, moderation operations and release approval remain
-gates before processing real data or launching the vertical.
+This is an MVP vertical, separate from the property marketplace and service
+directory. The initial API scope includes cars, motorcycles/scooters, tractors,
+furniture, appliances, electronics and tools for sale and rent. Rental rates
+are per day, week or month, with an optional deposit. Publication requires an
+owner or dealer capability, a verified phone and human moderation. These are
+goods publication requirements, not a claim that the checks are implemented
+yet. Privacy, consent, retention, moderation operations and release approval
+remain gates before processing real data or launching the vertical.
 
 ### API implementation
 

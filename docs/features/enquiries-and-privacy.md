@@ -137,7 +137,7 @@ view, matching the API's ownership scope. The supplied demo seller's empty inbox
 loaded after two failed guest enquiries and showed no lead; non-empty lead
 details, status updates, responsive review and API behavior remain outstanding.
 
-## P1 viewing requests
+## MVP viewing requests
 
 Authenticated customers may request 1–3 future time windows ending within the
 next 30 days. Sellers can view requests for their own listings and confirm or
