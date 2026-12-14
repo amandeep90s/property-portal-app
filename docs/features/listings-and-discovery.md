@@ -10,13 +10,13 @@ freshness. Current API behavior is documented in
 - **LST-02 — Categories:** Support plot/land, house, villa, apartment/flat,
   builder floor, studio, farmhouse, shop/showroom, office, warehouse,
   industrial, PG and a moderated “other” category.
-- **LST-03 — Location:** The product serves Punjab-wide property discovery
-  across supported cities and localities, with Pathankot as the current default
-  search. Use product-managed location data and aliases; do not expose exact
-  private addresses or coordinates publicly. The development seed includes 39
-  active Pathankot localities; this is pilot data, not complete Punjab-wide
-  coverage or a launch-ready catalog. District-level browsing is excluded from
-  scope.
+- **LST-03 — Location:** The product's geographic target is Punjab-wide property
+  discovery across supported cities and localities; the initial launch is
+  Pathankot only. Use product-managed location data and aliases; do not expose
+  exact private addresses or coordinates publicly. The development seed
+  includes 39 active Pathankot localities for this pilot. Locality coverage for
+  other cities is not an initial-launch requirement. District-level browsing is
+  excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
   conversion without validated local rules.
@@ -199,6 +199,18 @@ verification badges. Public APIs do not expose current verification statuses,
 so pages do not infer identity, business or listing-authority checks from
 publication or roles.
 
+Read-only browser validation on 2026-12-14 loaded `/listings/demo-listing-000001`
+and its linked `/sellers/demo-seller-001` profile. Public listing fields,
+seller name/username/location, the role disclaimer and empty biography/review
+states rendered. Invalid listing and seller URLs showed localized unavailable
+pages in Punjabi and Hindi. Open Graph, Twitter and JSON-LD metadata were
+present; structured data did not include exact addresses, contact details or
+signed photo URLs. Both routes had no horizontal overflow at 320, 390, 768,
+1024 and 1440 px. Gallery controls were not exercised because photos are
+unavailable for this launch environment; the detail page displayed its
+unavailable-photo message. Gallery, image retry and API failure behavior
+remain unvalidated.
+
 ### Visual system refresh
 
 The shared web palette uses soft neutral surfaces, forest-green primary
@@ -293,10 +305,13 @@ queue pages retain navigation to earlier pages. Successful approval or rejection
 shows confirmation before returning to the queue; failed decisions leave the
 review and any rejection reason available for retry.
 Punjabi, English and Hindi messages and loading, empty, retry and permission
-states are included. Runtime, responsive and authenticated browser validation
-remain outstanding. The `20261210150000_listing_under_review` database
-migration and regenerated Prisma client are required for moderation queries
-and review transitions.
+states are included. Read-only browser validation on 2026-12-14 loaded the
+queue and confirmed the empty state for Pending review, Under review and All
+statuses. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px.
+No detail or decision was available to inspect. Mutation, photo and keyboard
+validation remain outstanding. The `20261210150000_listing_under_review`
+database migration and regenerated Prisma client are required for moderation
+queries and review transitions.
 
 ### Administrator catalog configuration (WEB-16)
 
@@ -307,8 +322,13 @@ deletion. Property-type changes are available only with a global
 `CONFIGURATION` grant; locality lists and writes remain scoped by the API to
 global or matching city grants. Locality city identifiers and slugs are
 immutable after creation. All catalog reads and writes go through the
-server-only API client and feature-owned server actions. Authenticated,
-responsive and browser validation remain outstanding.
+server-only API client and feature-owned server actions. Read-only browser
+validation on 2026-12-14 loaded active property types, localities and service
+categories. Responsive overflow checks passed on all three pages at 320, 390,
+768, 1024 and 1440 px. No create, edit or deactivate action was submitted, so
+mutation and API scope checks remain outstanding. The admin locality catalog
+was populated although the public search locality selector had appeared
+disabled in the separate dealer pass; that discrepancy remains unresolved.
 
 Discovery and saved-search forms default to Punjab and Pathankot and use
 `country-state-city` for Indian state and dependent city choices. Users can
@@ -316,10 +336,12 @@ choose all cities in a state or all Indian states. Changing state clears the
 city and locality; changing city clears the locality. Existing locations absent
 from the catalog remain visible when editing or revisiting a search. Localities
 come from the product-managed catalog for the selected location and may be
-empty. The product's intended geographic scope is Punjab. Selectable locations
-do not establish inventory or validated geographic coverage; a complete
-Punjab-wide location catalog remains outstanding. Other Indian states may be
-selectable in the shared location control, but are outside current product scope.
+empty. The product's intended geographic scope is Punjab, with Pathankot as the
+initial launch city. The Pathankot catalog is populated; coverage for other
+cities is a future expansion and is not a launch gate. Selectable locations do
+not establish inventory or validated geographic coverage. Other Indian states
+may be selectable in the shared location control, but are outside current
+product scope.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,

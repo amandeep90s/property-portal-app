@@ -106,6 +106,9 @@ surface follows the active theme.
 - Interactive forms use React Hook Form and shared Zod contracts. Identify
   required fields, show concise field errors, prevent duplicate submits and
   preserve recoverable values.
+- Use the shared Base UI Combobox for standalone choice fields and filters, and
+  `FormCombobox` for React Hook Form fields. Localize option labels and the
+  no-matches message; do not use native select controls in feature screens.
 - Every control needs a meaningful action, accessible name, visible keyboard
   focus and pending, disabled, success or failure feedback as applicable.
 - Dialogs and confirmation dialogs do not close on outside presses or Escape.

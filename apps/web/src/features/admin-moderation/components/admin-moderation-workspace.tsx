@@ -11,11 +11,19 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,6 +45,7 @@ export function AdminModerationWorkspace({ queue }: { queue: "reports" | "review
 
 function ReportsQueue() {
   const t = useTranslations("AdminModeration");
+  const comboT = useTranslations("Combobox");
   const locale = useLocale();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ReportFilter>("OPEN");
@@ -47,6 +56,10 @@ function ReportsQueue() {
     gcTime: 0,
     retry: false,
   });
+  const statusOptions = [
+    { value: "ALL", label: t("allStatuses") },
+    ...reportStatuses.map((value) => ({ value, label: t(`statuses.${value}`) })),
+  ];
   return (
     <Card className="min-w-0 shadow-none">
       <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -54,28 +67,35 @@ function ReportsQueue() {
           <CardTitle>{t("reportsTitle")}</CardTitle>
           <CardDescription>{t("reportsDescription")}</CardDescription>
         </div>
-        <label className="grid gap-1 text-sm font-medium">
-          {t("reportFilter")}
-          <NativeSelect
-            value={status}
-            className="w-full sm:w-56"
-            onChange={(event) => {
-              const value = event.target.value;
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="admin-reports-status-filter">{t("reportFilter")}</label>
+          <Combobox<{ value: string; label: string }>
+            items={statusOptions}
+            value={statusOptions.find((option) => option.value === status) ?? null}
+            onValueChange={(option) => {
+              const value = option?.value ?? "";
               if (value === "ALL" || isReportStatus(value)) {
                 setStatus(value);
                 setPage(1);
                 setSuccess(false);
               }
             }}
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-            {reportStatuses.map((value) => (
-              <NativeSelectOption key={value} value={value}>
-                {t(`statuses.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+            <ComboboxInput id="admin-reports-status-filter" className="w-full sm:w-56" />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof statusOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {success && (
@@ -161,6 +181,7 @@ function ReportsQueue() {
 
 function ReviewsQueue() {
   const t = useTranslations("AdminModeration");
+  const comboT = useTranslations("Combobox");
   const locale = useLocale();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ReviewFilter>("PENDING");
@@ -171,6 +192,10 @@ function ReviewsQueue() {
     gcTime: 0,
     retry: false,
   });
+  const statusOptions = [
+    { value: "ALL", label: t("allStatuses") },
+    ...reviewStatuses.map((value) => ({ value, label: t(`statuses.${value}`) })),
+  ];
   return (
     <Card className="min-w-0 shadow-none">
       <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -178,28 +203,35 @@ function ReviewsQueue() {
           <CardTitle>{t("reviewsTitle")}</CardTitle>
           <CardDescription>{t("reviewsDescription")}</CardDescription>
         </div>
-        <label className="grid gap-1 text-sm font-medium">
-          {t("reviewFilter")}
-          <NativeSelect
-            value={status}
-            className="w-full sm:w-56"
-            onChange={(event) => {
-              const value = event.target.value;
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="admin-reviews-status-filter">{t("reviewFilter")}</label>
+          <Combobox<{ value: string; label: string }>
+            items={statusOptions}
+            value={statusOptions.find((option) => option.value === status) ?? null}
+            onValueChange={(option) => {
+              const value = option?.value ?? "";
               if (value === "ALL" || isReviewStatus(value)) {
                 setStatus(value);
                 setPage(1);
                 setSuccess(false);
               }
             }}
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-            {reviewStatuses.map((value) => (
-              <NativeSelectOption key={value} value={value}>
-                {t(`statuses.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+            <ComboboxInput id="admin-reviews-status-filter" className="w-full sm:w-56" />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof statusOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {success && (
@@ -362,39 +394,33 @@ function DecisionForm({
   onSubmit: (status: Decision, reason: string) => void;
 }) {
   const t = useTranslations("AdminModeration");
+  const comboT = useTranslations("Combobox");
   const form = useForm<{ status: Decision; reason: string }>({
     defaultValues: { status: decisions[0], reason: "" },
   });
   const reasonId = useId();
-  const statusId = useId();
-  const statusErrorId = useId();
   const inputId = useId();
   return (
     <form
       className="grid max-w-xl gap-3 border-t border-border pt-4"
-      onSubmit={form.handleSubmit(({ status, reason }) => onSubmit(status, reason.trim()))}
+      onSubmit={form.handleSubmit(({ status, reason }) => {
+        if (!decisions.includes(status)) {
+          form.setError("status", { message: t("decisionUnavailable") });
+          return;
+        }
+        onSubmit(status, reason.trim());
+      })}
     >
-      <label htmlFor={statusId} className="grid gap-1 text-sm font-medium">
-        {t("decision")}
-        <NativeSelect
-          id={statusId}
-          {...form.register("status", { validate: (value) => decisions.includes(value) })}
-          disabled={pending}
-          aria-invalid={Boolean(form.formState.errors.status)}
-          aria-describedby={form.formState.errors.status ? statusErrorId : undefined}
-        >
-          {decisions.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {t(`decisions.${value}`)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </label>
-      {form.formState.errors.status && (
-        <p id={statusErrorId} role="alert" className="text-sm text-destructive">
-          {t("decisionUnavailable")}
-        </p>
-      )}
+      <FormCombobox
+        control={form.control}
+        name="status"
+        label={t("decision")}
+        options={decisions.map((value) => ({ value, label: t(`decisions.${value}`) }))}
+        placeholder={t("decision")}
+        emptyMessage={comboT("noOptions")}
+        disabled={pending}
+        onValueChange={() => form.clearErrors("status")}
+      />
       <label htmlFor={inputId} className="grid gap-1 text-sm font-medium">
         {t("decisionReason")}
         <Textarea

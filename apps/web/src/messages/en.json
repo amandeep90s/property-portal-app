@@ -3,6 +3,9 @@
     "success": "Action completed successfully.",
     "close": "Close notification"
   },
+  "Combobox": {
+    "noOptions": "No matching options."
+  },
   "DeleteConfirmation": {
     "title": "Confirm removal",
     "cancel": "Cancel",

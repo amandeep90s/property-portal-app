@@ -11,7 +11,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminListingsApi } from "../lib/admin-listings-api";
@@ -97,21 +104,36 @@ function StatusFilter({
   onChange: (value: QueueStatus | "ALL") => void;
 }) {
   const t = useTranslations("AdminListings");
+  const comboT = useTranslations("Combobox");
+  const options = [
+    { value: "PENDING_REVIEW", label: t("statuses.PENDING_REVIEW") },
+    { value: "UNDER_REVIEW", label: t("statuses.UNDER_REVIEW") },
+    { value: "ALL", label: t("allStatuses") },
+  ];
 
   return (
-    <label className="grid gap-1 text-sm font-medium">
-      <span>{t("filterByStatus")}</span>
-      <NativeSelect
-        aria-label={t("filterByStatus")}
-        value={value}
-        onChange={(event) => onChange(parseStatusFilter(event.target.value))}
-        className="w-full sm:w-52"
+    <div className="grid gap-1 text-sm font-medium">
+      <label htmlFor="admin-listing-status-filter">{t("filterByStatus")}</label>
+      <Combobox<{ value: string; label: string }>
+        items={options}
+        value={options.find((option) => option.value === value) ?? null}
+        onValueChange={(option) => onChange(parseStatusFilter(option?.value ?? ""))}
+        itemToStringLabel={(option) => option.label}
+        isItemEqualToValue={(left, right) => left.value === right.value}
       >
-        <NativeSelectOption value="PENDING_REVIEW">{t("statuses.PENDING_REVIEW")}</NativeSelectOption>
-        <NativeSelectOption value="UNDER_REVIEW">{t("statuses.UNDER_REVIEW")}</NativeSelectOption>
-        <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-      </NativeSelect>
-    </label>
+        <ComboboxInput id="admin-listing-status-filter" className="w-full sm:w-52" />
+        <ComboboxContent>
+          <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+          <ComboboxList>
+            {(option: (typeof options)[number]) => (
+              <ComboboxItem key={option.value} value={option}>
+                {option.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 }
 

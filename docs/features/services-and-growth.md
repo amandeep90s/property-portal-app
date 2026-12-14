@@ -26,6 +26,9 @@ deactivated rather than deleted, with confirmation before deactivation.
 Property types and service categories require global configuration access;
 locality results remain scoped by the API. Category management does not imply
 that provider onboarding or enquiry submission are available in the web app.
+Read-only browser validation on 2026-12-14 loaded active records on all three
+catalog pages; responsive overflow checks passed at 320, 390, 768, 1024 and
+1440 px. Catalog edits and deactivation remain unvalidated.
 The local development seed supplies active home-service categories covering
 construction, repairs, installations and household services for the provider
 form and public filters. Re-running it restores the seeded names and active
@@ -39,8 +42,10 @@ for scoped pending-service moderation. The admin queue is paginated and shown
 in a table; a service detail dialog exposes the submitted details and supports
 publishing or rejection with a required reason. Public `/services` discovery
 includes searchable category and locality combobox filters, and published
-service detail includes a consented enquiry dialog. Runtime/API validation
-remains outstanding.
+service detail includes a consented enquiry dialog. The admin service
+moderation queue loaded its empty state at the default viewport on 2026-12-14;
+no service decision was available. Provider mutation/API and service moderation
+action validation remain outstanding.
 Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email

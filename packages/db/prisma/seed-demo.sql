@@ -288,7 +288,10 @@ INSERT INTO seed_login_accounts VALUES
      'demo-login-provider', 'Demo Verified Service Provider', 'SERVICE_PROVIDER', '+12025550105',
      'ab000000-0000-4000-8000-000000000005', NULL),
     ('aa000000-0000-4000-8000-000000000006', 'demo-unverified-provider@example.test',
-     'demo-login-unverified-provider', 'Demo Unverified Service Provider', 'SERVICE_PROVIDER', NULL, NULL, NULL);
+     'demo-login-unverified-provider', 'Demo Unverified Service Provider', 'SERVICE_PROVIDER', NULL, NULL, NULL),
+    ((SELECT id FROM users WHERE email = 'demo-seller-033@example.test'),
+     'demo-seller-033@example.test', 'demo-seller-033', 'Demo Seller 033',
+     'OWNER', '+12025550133', NULL, NULL);
 
 DO $$
 BEGIN

@@ -9,7 +9,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
@@ -43,6 +50,7 @@ export function AdminDuplicatesWorkspace({ queue }: { queue: "candidates" | "app
 
 function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => void }) {
   const t = useTranslations("AdminDuplicates");
+  const comboT = useTranslations("Combobox");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<CandidateStatus | "ALL">("PENDING");
   const query = useQuery({
@@ -51,6 +59,10 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
     gcTime: 0,
     retry: false,
   });
+  const statusOptions = [
+    { value: "ALL", label: t("allStatuses") },
+    ...candidateStatuses.map((value) => ({ value, label: t(`candidateStatuses.${value}`) })),
+  ];
 
   return (
     <Card className="min-w-0 shadow-none">
@@ -59,27 +71,34 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
           <CardTitle>{t("candidatesTitle")}</CardTitle>
           <CardDescription>{t("candidatesDescription")}</CardDescription>
         </div>
-        <label className="grid gap-1 text-sm font-medium">
-          {t("candidateFilter")}
-          <NativeSelect
-            value={status}
-            onChange={(event) => {
-              const next = event.target.value;
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="admin-candidate-status-filter">{t("candidateFilter")}</label>
+          <Combobox<{ value: string; label: string }>
+            items={statusOptions}
+            value={statusOptions.find((option) => option.value === status) ?? null}
+            onValueChange={(option) => {
+              const next = option?.value ?? "";
               if (next === "ALL" || isCandidateStatus(next)) {
                 setStatus(next);
                 setPage(1);
               }
             }}
-            className="w-full sm:w-56"
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-            {candidateStatuses.map((value) => (
-              <NativeSelectOption key={value} value={value}>
-                {t(`candidateStatuses.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+            <ComboboxInput id="admin-candidate-status-filter" className="w-full sm:w-56" />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof statusOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isPending ? (
@@ -224,6 +243,7 @@ function CandidateRow({
 
 function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => void }) {
   const t = useTranslations("AdminDuplicates");
+  const comboT = useTranslations("Combobox");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<AppealStatus | "ALL">("PENDING");
   const query = useQuery({
@@ -232,6 +252,10 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
     gcTime: 0,
     retry: false,
   });
+  const statusOptions = [
+    { value: "ALL", label: t("allStatuses") },
+    ...appealStatuses.map((value) => ({ value, label: t(`appealStatuses.${value}`) })),
+  ];
 
   return (
     <Card className="min-w-0 shadow-none">
@@ -240,27 +264,34 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
           <CardTitle>{t("appealsTitle")}</CardTitle>
           <CardDescription>{t("appealsDescription")}</CardDescription>
         </div>
-        <label className="grid gap-1 text-sm font-medium">
-          {t("appealFilter")}
-          <NativeSelect
-            value={status}
-            onChange={(event) => {
-              const next = event.target.value;
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="admin-appeal-status-filter">{t("appealFilter")}</label>
+          <Combobox<{ value: string; label: string }>
+            items={statusOptions}
+            value={statusOptions.find((option) => option.value === status) ?? null}
+            onValueChange={(option) => {
+              const next = option?.value ?? "";
               if (next === "ALL" || isAppealStatus(next)) {
                 setStatus(next);
                 setPage(1);
               }
             }}
-            className="w-full sm:w-56"
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-            {appealStatuses.map((value) => (
-              <NativeSelectOption key={value} value={value}>
-                {t(`appealStatuses.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+            <ComboboxInput id="admin-appeal-status-filter" className="w-full sm:w-56" />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof statusOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isPending ? (

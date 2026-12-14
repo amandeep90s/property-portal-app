@@ -8,8 +8,8 @@
 - **Status:** Founder-approved MVP baseline; launch gates pending
 - **Founder approval:** 2026-12-02
 - **Requirements review:** 2026-12-07
-- **Product and launch market:** Punjab, India; Pathankot remains the current
-  default search location, not the product's geographic limit
+- **Product market:** Punjab, India. **Initial launch:** Pathankot only; wider
+  Punjab location coverage remains a future expansion, not a launch gate.
 - **Product:** Property marketplace with a planned local property-services directory
 
 ## Product vision

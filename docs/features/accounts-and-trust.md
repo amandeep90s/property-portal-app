@@ -125,20 +125,41 @@ locations and optional profile details. First-time profile and capability workfl
 contracts, server-only API client and account-owned server actions. The account
 page uses a consistent form-led layout with shared semantic theme tokens.
 User-facing account content is localized in English, Punjabi and Hindi.
-Authenticated browser validation remains outstanding.
+Authenticated browser validation on 2026-12-14 confirmed the demo dealer's
+saved profile loads after reload and that an invalid public username shows
+localized inline validation. The capability removal confirmation explained
+the active-content restriction; dismissing it preserved the enabled Dealer
+capability. No profile or capability changes were submitted. Responsive
+overflow checks passed at 320, 390, 768, 1024 and 1440 px. Valid profile and
+capability mutations, broader keyboard coverage and API failure handling
+remain to be validated.
 Account and seller routes are grouped under `(protected)` and share a
 responsive shadcn sidebar with direct links to implemented workspace pages.
 The dashboard is the post-login landing page and links to real workflows
 without inventing listing or activity counts. API authorization remains
 authoritative for each operation.
+
+Live browser validation on 2026-12-14 confirmed that the demo dealer reached
+the dashboard and its protected account and seller routes. Responsive checks
+at 320, 390, 768, 1024 and 1440 px found no horizontal overflow on the profile,
+settings, privacy-request, onboarding, listing-editor and enquiry-inbox pages.
+WEB-26 is complete for the protected shell and dashboard scope; profile and
+seller mutations remain tracked under their own feature rows.
+
+WEB-28 keyboard follow-up on 2026-12-14 confirmed that the sidebar user menu
+and header language menu open with Enter and close with Escape, returning focus
+to the trigger. Arrow navigation reached the sidebar menu's Settings and
+Change password links and moved through language options. The password-
+requirements disclosure also opened and closed with the keyboard. Responsive
+review of the password page and password-change submission remain unverified.
 The sidebar user menu links to `/account`, `/account/settings`, the protected
 `/account/change-password` page and sign-out. Account settings reuse the
 existing locale and theme controls and link to privacy-request management.
 Signed-in users can change their password using their current password; the
 current session remains active, other sessions are revoked, and outstanding
 password-reset links are invalidated. Email recovery remains available separately.
-Authenticated, responsive and keyboard browser validation of the new page
-remains outstanding.
+Keyboard access to the password-requirements disclosure is verified.
+Responsive review and a password-change submission remain outstanding.
 Account, seller and administrator page shells use full workspace width with
 responsive gutters; public pages retain their existing constrained width.
 Administrator header and sidebar-footer avatar menus use identity returned
@@ -158,7 +179,15 @@ Pending accounts cannot be changed, and the API remains authoritative for
 eligibility, authorization and auditing. Status changes revoke sessions.
 The session-version migration and updated authentication code must be deployed
 to every API instance before these controls are enabled in an environment.
-Authenticated and responsive browser validation remains outstanding.
+Live admin validation on 2026-12-14 confirmed two password-and-email-code sign-
+ins, the dashboard and grants, the empty administrator profile setup form and
+the password-change form. The first session unexpectedly redirected to
+sign-in during account-menu inspection; a second sign-in succeeded and
+keyboard sign-out returned to `/admin/login`. The redirect cause is unknown.
+Responsive overflow checks for admin dashboard, support, privacy, listing and
+duplicate queues, reports and reviews, catalog pages, profile and password
+pages passed at 320, 390, 768, 1024 and 1440 px. Service moderation was checked
+at the default viewport. No profile, password or support action was submitted.
 
 ## Seller onboarding
 

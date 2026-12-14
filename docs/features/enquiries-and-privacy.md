@@ -51,7 +51,11 @@ The admin `/admin/moderation` workspace lists authorized reports with status
 filters and supports reason-required resolution or dismissal. Resolving a report
 does not modify its target. The API enforces the moderator's listing scope and
 requires a global grant for non-listing targets. PostgreSQL/API, authenticated
-browser and responsive validation remain outstanding.
+Read-only browser validation on 2026-12-14 loaded the Open reports queue and the
+customer reviews queue; both showed empty states. Responsive overflow checks
+passed on both routes at 320, 390, 768, 1024 and 1440 px. No resolution, dismissal
+or review decision was submitted. Non-empty queue action, PostgreSQL/API and
+full keyboard validation remain outstanding.
 
 The API now supports authenticated privacy-request submission and personal
 request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It
@@ -62,9 +66,13 @@ blocked on approved privacy, retention and legal policies.
 The `/admin/privacy-requests` workspace provides a paginated, global-`USER_SUPPORT`-gated
 queue with status filters and reason-required, audited status updates. It also
 shows account identifiers and request timestamps only; it does not execute the
-requested data operation. User account support is on a separate page.
-Runtime and authenticated browser validation remain
-outstanding.
+requested data operation. User account support is on a separate page. Browser
+validation on 2026-12-14 loaded the queue with the disposable WEB-13 request,
+updated its status from Open to In review and then Completed with test-only
+reasons, and confirmed the Completed filter returned it. Responsive overflow
+checks passed at 320, 390, 768, 1024 and 1440 px. The UI showed success for both
+status updates. Keyboard, pagination with multiple pages and API/audit behavior
+remain outstanding.
 
 The account page links to `/account/privacy-requests`, where signed-in users
 can submit a request type and review their own paginated request statuses and
@@ -72,7 +80,19 @@ timestamps. The web form collects no additional personal details and explains
 that submission does not automatically carry out the requested action.
 Requests use feature-owned server actions and the server-only API client;
 the query cache is scoped to the signed-in user and cleared on sign-out.
-Runtime, authenticated and responsive browser validation remain outstanding.
+Authenticated browser validation on 2026-12-14 loaded the page, confirmed all
+five request types, the request-only notice and empty history, and verified
+inline validation for an empty submission plus keyboard type selection. After
+the empty-submit error appeared, selecting a request type cleared the validation
+message. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px.
+An explicitly disposable `Access to data` request was submitted without
+additional personal details. The success confirmation appeared, and the request
+remained visible as Open after navigating away and reloading the page. Admin
+testing then moved it through In review to Completed with test-only reasons.
+After signing back in as the dealer, its personal history showed Completed and
+the resolved timestamp. No data export, correction, deletion or consent change
+was performed. The disposable request remains in the local demo account's
+history; non-empty multi-page customer history remains unvalidated.
 
 The shared public and protected footers link to `/privacy-policy` and
 `/terms-and-conditions`. These localized pages are explicitly marked as
@@ -94,18 +114,28 @@ Localized loading, validation, rate-limit, unavailable and request-error states
 are included. Field-level validation errors clear when the corresponding input
 changes. The phone field explains the required international format before
 submission, and name, phone and email input limits match the shared contract.
-Runtime and browser verification remain outstanding.
-The unavailable state covers both an ineligible listing and unavailable seller
-contact details. Local demo-seeded sellers have no phone or phone verification,
-so their listings support discovery previews but cannot complete contact reveal.
-Use an eligible test seller with a verified phone for successful enquiry tests;
-do not bypass phone verification or attach arbitrary real numbers to demo users.
+Browser validation on 2026-12-14 confirmed public seller contact stayed hidden;
+empty submission showed required name, E.164 phone and consent errors; invalid
+optional email was rejected; and editing fields cleared their validation
+errors. Marketing opt-in remained independent and optional. The dialog stayed
+open on Escape as specified by the shared dialog policy and closed with its
+explicit Close button. Its layout had no horizontal overflow at 320, 390, 768,
+1024 and 1440 px. A guest test used synthetic customer details on two published
+listings owned by the supplied demo seller. Listing 0097 returned the unavailable
+listing/contact message; listing 0098 returned a temporary-unavailability
+message. Neither attempt revealed seller contact or created a lead, as confirmed
+in the seller's empty enquiry inbox. Successful API response and contact reveal,
+rate-limit behavior, authenticated-customer flow and non-empty seller lead
+handling remain unvalidated. Use a listing whose seller's verified contact is
+available; do not bypass phone verification or attach arbitrary real numbers to
+demo users.
 
 The seller web workspace at `/seller/enquiries` lists the authenticated seller's
 own leads, links to the related public listing, and supports response status
 updates. Phone and optional email are shown only in this seller-authenticated
-view, matching the API's ownership scope. Responsive and runtime/browser
-validation remain outstanding.
+view, matching the API's ownership scope. The supplied demo seller's empty inbox
+loaded after two failed guest enquiries and showed no lead; non-empty lead
+details, status updates, responsive review and API behavior remain outstanding.
 
 ## P1 viewing requests
 
