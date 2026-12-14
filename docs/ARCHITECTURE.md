@@ -376,7 +376,8 @@ for resource scope and publication prerequisites; the UI does not expose seller
 contact details or verification documents. Punjabi, English and Hindi messages
 are provided. The review shows explicit decision confirmation, refreshed
 signed photos can recover from display failures, and empty queue pages remain
-navigable. Runtime and authenticated browser validation remain outstanding.
+navigable. The queue presents its listing data in a paginated table. Runtime
+and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 
@@ -401,15 +402,15 @@ scoped to that listing or service.
 The public listing detail page submits duplicate reports through a validated
 feature-owned server action and server-only API client. The optional description
 is retained on request errors and the interface does not claim that reporting
-automatically removes a listing. The web `/admin/moderation` workspace provides
-grant-aware, paginated report and review queues, with status filters and
-reason-required decisions through validated feature-owned server actions and
-the server-only API client. The API remains authoritative for scope and
-transitions; report resolution does not change the reported target. Listing
-and service detail pages support review submission and public review reads;
-profile pages show approved reviews across contexts. PostgreSQL/API,
-authenticated browser and responsive validation of the moderation workspace
-remain outstanding.
+automatically removes a listing. The web `/admin/moderation/reports` and
+`/admin/moderation/reviews` routes provide separate grant-aware, paginated
+tables with status filters and reason-required decisions through validated
+feature-owned server actions and the server-only API client. The API remains
+authoritative for scope and transitions; report resolution does not change the
+reported target. Listing and service detail pages support review submission
+and public review reads; profile pages show approved reviews across contexts.
+PostgreSQL/API, authenticated browser and responsive validation of the
+moderation workspace remain outstanding.
 
 ## Duplicate review and appeals
 
@@ -440,12 +441,23 @@ required; existing drafts with reviewed pairs receive a conservative revision
 bump. PostgreSQL/API validation and threshold calibration against reviewed
 local inventory remain outstanding. Customer duplicate reporting is
 implemented separately.
-The web `/admin/duplicates` workspace displays candidate and appeal queues,
-opens a pair-scoped comparison with signed photos, and submits moderator
-decisions through server actions using shared contracts. Both comparison
-endpoints independently enforce scope for both listings and audit reads,
-including for soft-deleted listings. The API enforces decision eligibility.
-PostgreSQL/API and browser validation remain outstanding.
+The web `/admin/duplicates/candidates` and `/admin/duplicates/appeals` routes
+provide separate paginated tables, pair-scoped comparisons with signed photos,
+and moderator decisions through server actions using shared contracts. Both
+comparison endpoints independently enforce scope for both listings and audit
+reads, including for soft-deleted listings. The API enforces decision
+eligibility. PostgreSQL/API and browser validation remain outstanding.
+
+The admin `/admin/services` workspace provides a paginated service queue table
+and a detail dialog with scoped provider, category, price, description and
+service-area data. Moderators can publish or reject a service with a required
+rejection reason; the API authorizes and records each decision. Catalog
+configuration is available through separate `/admin/configuration/property-types`,
+`/admin/configuration/localities` and
+`/admin/configuration/service-categories` pages. Each catalog uses a paginated
+table and large create/edit dialogs. Catalog records are deactivated, not
+deleted, and deactivation requires confirmation. Configuration grants and
+locality scope remain enforced by the API.
 
 ## Development topology
 

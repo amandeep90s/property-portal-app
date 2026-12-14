@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
 import { getMatchedSignals, isMatchOutdated } from "../lib/matched-signals";
 import { DuplicateComparison } from "./duplicate-comparison";
@@ -25,7 +26,7 @@ type Candidate = DuplicateCandidateListResponse["items"][number];
 type Appeal = DuplicateAppealListResponse["items"][number];
 export type DuplicateSuccess = "reviewStarted" | "candidateSuccess" | "appealSuccess";
 
-export function AdminDuplicatesWorkspace() {
+export function AdminDuplicatesWorkspace({ queue }: { queue: "candidates" | "appeals" }) {
   const t = useTranslations("AdminDuplicates");
   const [success, setSuccess] = useState<DuplicateSuccess | null>(null);
   return (
@@ -35,8 +36,7 @@ export function AdminDuplicatesWorkspace() {
           <AlertDescription>{t(success)}</AlertDescription>
         </Alert>
       )}
-      <CandidateQueue onSuccess={setSuccess} />
-      <AppealQueue onSuccess={setSuccess} />
+      {queue === "candidates" ? <CandidateQueue onSuccess={setSuccess} /> : <AppealQueue onSuccess={setSuccess} />}
     </div>
   );
 }
@@ -93,11 +93,23 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
                 {t("emptyCandidates")}
               </p>
             ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {query.data.items.map((candidate) => (
-                  <CandidateRow key={candidate.id} candidate={candidate} onSuccess={onSuccess} />
-                ))}
-              </ul>
+              <Table aria-label={t("candidatesTitle")}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("candidateId")}</TableHead>
+                    <TableHead>{t("firstListing")}</TableHead>
+                    <TableHead>{t("secondListing")}</TableHead>
+                    <TableHead>{t("candidateFilter")}</TableHead>
+                    <TableHead>{t("signalsTitle")}</TableHead>
+                    <TableHead>{t("openComparison")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((candidate) => (
+                    <CandidateRow key={candidate.id} candidate={candidate} onSuccess={onSuccess} />
+                  ))}
+                </TableBody>
+              </Table>
             )}
             <Pagination
               page={page}
@@ -130,54 +142,83 @@ function CandidateRow({
   const score = Number(candidate.similarityScore);
 
   return (
-    <li className="min-w-0 space-y-3 p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={candidate.status === "PENDING" ? "secondary" : "outline"}>
-          {t(`candidateStatuses.${candidate.status}`)}
-        </Badge>
-        <span className="text-xs text-muted-foreground">
-          {t("createdAt", { date: new Date(candidate.createdAt).toLocaleString(locale) })}
-        </span>
-      </div>
-      <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
-        <Field label={t("candidateId")} value={candidate.id} />
-        <Field label={t("firstListing")} value={candidate.listingId} />
-        <Field label={t("secondListing")} value={candidate.candidateListingId} />
-        {candidate.rejectedListingId && <Field label={t("rejectedListing")} value={candidate.rejectedListingId} />}
-        {!outdated && candidate.similarityScore.trim() !== "" && Number.isFinite(score) && score >= 0 && score <= 1 && (
-          <Field label={t("similarityScore")} value={percent.format(score)} />
-        )}
-        {candidate.reason && <Field label={t("decisionReason")} value={candidate.reason} />}
-      </dl>
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">{t("signalsTitle")}</p>
-        {outdated ? (
-          <p className="text-sm text-muted-foreground">{t("signalsOutdated")}</p>
-        ) : signals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("signalsUnavailable")}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {signals.map((signal) => (
-              <li key={signal.name}>
-                <Badge variant="outline">
+    <>
+      <TableRow>
+        <TableCell className="max-w-56 whitespace-normal">
+          <div className="space-y-1">
+            <p className="break-all font-medium">{candidate.id}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("createdAt", { date: new Date(candidate.createdAt).toLocaleString(locale) })}
+            </p>
+          </div>
+        </TableCell>
+        <TableCell className="max-w-48 break-all whitespace-normal">{candidate.listingId}</TableCell>
+        <TableCell className="max-w-48 break-all whitespace-normal">{candidate.candidateListingId}</TableCell>
+        <TableCell>
+          <Badge variant={candidate.status === "PENDING" ? "secondary" : "outline"}>
+            {t(`candidateStatuses.${candidate.status}`)}
+          </Badge>
+        </TableCell>
+        <TableCell className="max-w-72 whitespace-normal">
+          {outdated ? (
+            <span className="text-sm text-muted-foreground">{t("signalsOutdated")}</span>
+          ) : signals.length === 0 ? (
+            <span className="text-sm text-muted-foreground">{t("signalsUnavailable")}</span>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {signals.map((signal) => (
+                <Badge key={signal.name} variant="outline">
                   {t(`signals.${signal.name}`)}:{" "}
                   {typeof signal.value === "boolean" ? t(signal.value ? "yes" : "no") : percent.format(signal.value)}
                 </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <Button type="button" variant="outline" aria-expanded={open} disabled={pending} onClick={() => setOpen(!open)}>
-        {t(open ? "closeComparison" : "openComparison")}
-      </Button>
+              ))}
+            </div>
+          )}
+        </TableCell>
+        <TableCell>
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={open}
+            disabled={pending}
+            onClick={() => setOpen(!open)}
+          >
+            {t(open ? "closeComparison" : "openComparison")}
+          </Button>
+        </TableCell>
+      </TableRow>
       {open && (
-        <DuplicateComparison
-          candidateId={candidate.id}
-          decision={candidate.status === "PENDING" ? { kind: "candidate", onSuccess } : undefined}
-        />
+        <TableRow>
+          <TableCell colSpan={6} className="whitespace-normal">
+            <div className="grid gap-3">
+              {candidate.rejectedListingId && (
+                <p className="text-sm text-muted-foreground">
+                  {t("rejectedListing")}: <span className="break-all">{candidate.rejectedListingId}</span>
+                </p>
+              )}
+              {candidate.reason && (
+                <p className="text-sm text-muted-foreground">
+                  {t("decisionReason")}: {candidate.reason}
+                </p>
+              )}
+              {!outdated &&
+                candidate.similarityScore.trim() !== "" &&
+                Number.isFinite(score) &&
+                score >= 0 &&
+                score <= 1 && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("similarityScore")}: {percent.format(score)}
+                  </p>
+                )}
+              <DuplicateComparison
+                candidateId={candidate.id}
+                decision={candidate.status === "PENDING" ? { kind: "candidate", onSuccess } : undefined}
+              />
+            </div>
+          </TableCell>
+        </TableRow>
       )}
-    </li>
+    </>
   );
 }
 
@@ -231,11 +272,23 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
             {query.data.items.length === 0 ? (
               <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("emptyAppeals")}</p>
             ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {query.data.items.map((appeal) => (
-                  <AppealRow key={appeal.id} appeal={appeal} onSuccess={onSuccess} />
-                ))}
-              </ul>
+              <Table aria-label={t("appealsTitle")}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("appealId")}</TableHead>
+                    <TableHead>{t("candidateId")}</TableHead>
+                    <TableHead>{t("appealedListing")}</TableHead>
+                    <TableHead>{t("appealFilter")}</TableHead>
+                    <TableHead>{t("sellerReason")}</TableHead>
+                    <TableHead>{t("openComparison")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((appeal) => (
+                    <AppealRow key={appeal.id} appeal={appeal} onSuccess={onSuccess} />
+                  ))}
+                </TableBody>
+              </Table>
             )}
             <Pagination
               page={page}
@@ -257,41 +310,54 @@ function AppealRow({ appeal, onSuccess }: { appeal: Appeal; onSuccess: (message:
   const pending = useIsMutating({ mutationKey: ["admin-duplicates", "decision", appeal.candidateId] }) > 0;
   const locale = useLocale();
   return (
-    <li className="min-w-0 space-y-3 p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={appeal.status === "PENDING" ? "secondary" : "outline"}>
-          {t(`appealStatuses.${appeal.status}`)}
-        </Badge>
-        <span className="text-xs text-muted-foreground">
-          {t("createdAt", { date: new Date(appeal.createdAt).toLocaleString(locale) })}
-        </span>
-      </div>
-      <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
-        <Field label={t("appealId")} value={appeal.id} />
-        <Field label={t("candidateId")} value={appeal.candidateId} />
-        <Field label={t("appealedListing")} value={appeal.listingId} />
-        <Field label={t("sellerReason")} value={appeal.reason} />
-        {appeal.reviewReason && <Field label={t("decisionReason")} value={appeal.reviewReason} />}
-      </dl>
-      <Button type="button" variant="outline" aria-expanded={open} disabled={pending} onClick={() => setOpen(!open)}>
-        {t(open ? "closeComparison" : "openComparison")}
-      </Button>
+    <>
+      <TableRow>
+        <TableCell className="max-w-56 whitespace-normal">
+          <div className="space-y-1">
+            <p className="break-all font-medium">{appeal.id}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("createdAt", { date: new Date(appeal.createdAt).toLocaleString(locale) })}
+            </p>
+          </div>
+        </TableCell>
+        <TableCell className="max-w-48 break-all whitespace-normal">{appeal.candidateId}</TableCell>
+        <TableCell className="max-w-48 break-all whitespace-normal">{appeal.listingId}</TableCell>
+        <TableCell>
+          <Badge variant={appeal.status === "PENDING" ? "secondary" : "outline"}>
+            {t(`appealStatuses.${appeal.status}`)}
+          </Badge>
+        </TableCell>
+        <TableCell className="max-w-80 whitespace-normal">{appeal.reason}</TableCell>
+        <TableCell>
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={open}
+            disabled={pending}
+            onClick={() => setOpen(!open)}
+          >
+            {t(open ? "closeComparison" : "openComparison")}
+          </Button>
+        </TableCell>
+      </TableRow>
       {open && (
-        <DuplicateComparison
-          candidateId={appeal.candidateId}
-          decision={appeal.status === "PENDING" ? { kind: "appeal", appealId: appeal.id, onSuccess } : undefined}
-        />
+        <TableRow>
+          <TableCell colSpan={6} className="whitespace-normal">
+            <div className="grid gap-3">
+              {appeal.reviewReason && (
+                <p className="text-sm text-muted-foreground">
+                  {t("decisionReason")}: {appeal.reviewReason}
+                </p>
+              )}
+              <DuplicateComparison
+                candidateId={appeal.candidateId}
+                decision={appeal.status === "PENDING" ? { kind: "appeal", appealId: appeal.id, onSuccess } : undefined}
+              />
+            </div>
+          </TableCell>
+        </TableRow>
       )}
-    </li>
-  );
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 space-y-1">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="break-all whitespace-pre-wrap">{value}</dd>
-    </div>
+    </>
   );
 }
 

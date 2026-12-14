@@ -1,5 +1,5 @@
-import { AdminDuplicatesPage } from "@/features/admin-duplicates/admin-duplicates-page";
+import { redirect } from "next/navigation";
 
-export default function AdminDuplicatesRoute() {
-  return <AdminDuplicatesPage />;
+export default function AdminDuplicatesRoute(): never {
+  redirect("/admin/duplicates/candidates");
 }

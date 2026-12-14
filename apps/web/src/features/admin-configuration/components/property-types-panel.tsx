@@ -7,9 +7,21 @@ import { adminPropertyTypeCreateSchema } from "@repo/contracts";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ActiveBadge, ActiveCheckbox, CatalogPanel, FormActions, FormFeedback } from "./configuration-primitives";
 import { adminConfigurationApi } from "../lib/admin-configuration-api";
 
@@ -19,6 +31,8 @@ const listingPurposes = ["SALE", "RENT", "LEASE", "PG"] as const;
 export function PropertyTypesPanel() {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<AdminPropertyTypeResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "property-types", page],
     queryFn: () => adminConfigurationApi.getPropertyTypes({ page, pageSize }),
@@ -37,14 +51,68 @@ export function PropertyTypesPanel() {
       loadingMessage={t("loadingPropertyTypes")}
       paginationLabel={t("propertyTypesPagination")}
     >
-      <PropertyTypeForm title={t("createPropertyType")} onSave={adminConfigurationApi.createPropertyType} />
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          onClick={() => {
+            setSelectedItem(undefined);
+            setDialogOpen(true);
+          }}
+        >
+          {t("createPropertyType")}
+        </Button>
+      </div>
       {query.data?.items.length ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {query.data.items.map((item) => (
-            <PropertyTypeRow key={item.id} item={item} />
-          ))}
-        </ul>
+        <Table aria-label={t("propertyTypesTitle")}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("slug")}</TableHead>
+              <TableHead>{t("purposes")}</TableHead>
+              <TableHead>{t("sortOrder")}</TableHead>
+              <TableHead>{t("statusLabel")}</TableHead>
+              <TableHead>{t("edit")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {query.data.items.map((item) => (
+              <PropertyTypeRow
+                key={item.id}
+                item={item}
+                onEdit={() => {
+                  setSelectedItem(item);
+                  setDialogOpen(true);
+                }}
+              />
+            ))}
+          </TableBody>
+        </Table>
       ) : null}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>{selectedItem ? t("editPropertyType") : t("createPropertyType")}</DialogTitle>
+            <DialogDescription>{t("propertyTypesDescription")}</DialogDescription>
+          </DialogHeader>
+          <PropertyTypeForm
+            item={selectedItem}
+            title={selectedItem ? t("editPropertyType") : t("createPropertyType")}
+            onSave={
+              selectedItem
+                ? (values) =>
+                    adminConfigurationApi.updatePropertyType(selectedItem.id, {
+                      name: values.name,
+                      sortOrder: values.sortOrder,
+                      isActive: values.isActive,
+                      purposes: values.purposes,
+                    })
+                : adminConfigurationApi.createPropertyType
+            }
+            onSaved={() => setDialogOpen(false)}
+            onCancel={() => setDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </CatalogPanel>
   );
 }
@@ -66,6 +134,7 @@ function PropertyTypeForm({
   const queryClient = useQueryClient();
   const formId = useId();
   const [saved, setSaved] = useState(false);
+  const [deactivationValues, setDeactivationValues] = useState<AdminPropertyTypeCreate | null>(null);
   const form = useForm<AdminPropertyTypeCreate>({
     resolver: zodResolver(adminPropertyTypeCreateSchema),
     defaultValues: item
@@ -92,10 +161,15 @@ function PropertyTypeForm({
 
   return (
     <form
-      className="space-y-4 rounded-lg border border-border p-4"
+      className="space-y-4"
       onSubmit={form.handleSubmit((values) => {
         setSaved(false);
-        if (!mutation.isPending) mutation.mutate(values);
+        if (mutation.isPending) return;
+        if (item?.isActive && !values.isActive) {
+          setDeactivationValues(values);
+        } else {
+          mutation.mutate(values);
+        }
       })}
     >
       <div className="space-y-1">
@@ -194,51 +268,55 @@ function PropertyTypeForm({
         submitLabel={item ? t("saveChanges") : t("create")}
         onCancel={onCancel}
       />
+      <AlertDialog
+        open={deactivationValues !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeactivationValues(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deactivateConfirmationTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deactivateConfirmationDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                if (deactivationValues) mutation.mutate(deactivationValues);
+                setDeactivationValues(null);
+              }}
+            >
+              {t("deactivate")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
 
-function PropertyTypeRow({ item }: { item: AdminPropertyTypeResponse }) {
+function PropertyTypeRow({ item, onEdit }: { item: AdminPropertyTypeResponse; onEdit: () => void }) {
   const t = useTranslations("AdminConfiguration");
-  const [editing, setEditing] = useState(false);
-
-  if (editing) {
-    return (
-      <li className="p-4">
-        <PropertyTypeForm
-          title={item.name}
-          item={item}
-          onSave={(values) =>
-            adminConfigurationApi.updatePropertyType(item.id, {
-              name: values.name,
-              sortOrder: values.sortOrder,
-              isActive: values.isActive,
-              purposes: values.purposes,
-            })
-          }
-          onSaved={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
-        />
-      </li>
-    );
-  }
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-medium">{item.name}</h3>
-          <ActiveBadge isActive={item.isActive} />
-        </div>
-        <p className="break-all text-xs text-muted-foreground">{item.slug}</p>
-        <p className="text-sm text-muted-foreground">
-          {t("sortOrderValue", { order: item.sortOrder })} ·{" "}
-          {item.purposes.map((purpose) => t(`listingPurposes.${purpose}`)).join(", ")}
-        </p>
-      </div>
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
-        {t("edit")}
-      </Button>
-    </li>
+    <TableRow>
+      <TableCell className="whitespace-normal font-medium">{item.name}</TableCell>
+      <TableCell className="max-w-56 break-all whitespace-normal">{item.slug}</TableCell>
+      <TableCell className="max-w-64 whitespace-normal">
+        {item.purposes.map((purpose) => t(`listingPurposes.${purpose}`)).join(", ")}
+      </TableCell>
+      <TableCell>{item.sortOrder}</TableCell>
+      <TableCell>
+        <ActiveBadge isActive={item.isActive} />
+      </TableCell>
+      <TableCell>
+        <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+          {t("edit")}
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }

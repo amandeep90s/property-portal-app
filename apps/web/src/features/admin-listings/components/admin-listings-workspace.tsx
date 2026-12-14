@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminListingsApi } from "../lib/admin-listings-api";
 
 const pageSize = 20;
@@ -62,11 +63,23 @@ export function AdminListingsWorkspace() {
           </p>
         )}
         {query.data && query.data.items.length > 0 && (
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {query.data.items.map((item) => (
-              <ListingQueueRow key={item.id} item={item} />
-            ))}
-          </ul>
+          <Table aria-label={t("queuePanelTitle")}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("listingTitle")}</TableHead>
+                <TableHead>{t("propertyDetails")}</TableHead>
+                <TableHead>{t("location")}</TableHead>
+                <TableHead>{t("submittedAtLabel")}</TableHead>
+                <TableHead>{t("statusLabel")}</TableHead>
+                <TableHead>{t("openReview")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {query.data.items.map((item) => (
+                <ListingQueueRow key={item.id} item={item} />
+              ))}
+            </TableBody>
+          </Table>
         )}
         {query.data && (
           <Pagination page={page} hasMore={query.data.hasMore} isPending={query.isFetching} onPageChange={setPage} />
@@ -107,32 +120,36 @@ function ListingQueueRow({ item }: { item: QueueItem }) {
   const locale = useLocale();
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="break-words font-medium">{item.title}</h3>
-          <Badge variant={item.status === "PENDING_REVIEW" ? "secondary" : "outline"}>
-            {t(`statuses.${item.status}`)}
-          </Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {item.propertyType} · {t(`purposes.${item.purpose}`)}
-        </p>
-        <p className="break-words text-sm text-muted-foreground">
-          {[item.locality, item.cityName, item.stateCode, item.countryCode].filter(Boolean).join(", ")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t("submittedAt", { date: new Date(item.submittedAt).toLocaleString(locale) })}
-        </p>
-      </div>
-      <Link
-        href={`/admin/listings/${item.id}`}
-        className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {t("openReview")}
-        <ArrowUpRightIcon aria-hidden="true" className="size-4" />
-      </Link>
-    </li>
+    <TableRow>
+      <TableCell className="max-w-72 whitespace-normal">
+        <p className="break-words font-medium">{item.title}</p>
+        <p className="mt-1 break-all text-xs text-muted-foreground">{item.id}</p>
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        <p>{item.propertyType}</p>
+        <p className="text-sm text-muted-foreground">{t(`purposes.${item.purpose}`)}</p>
+      </TableCell>
+      <TableCell className="max-w-64 whitespace-normal break-words">
+        {[item.locality, item.cityName, item.stateCode, item.countryCode].filter(Boolean).join(", ")}
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        {t("submittedAt", { date: new Date(item.submittedAt).toLocaleString(locale) })}
+      </TableCell>
+      <TableCell>
+        <Badge variant={item.status === "PENDING_REVIEW" ? "secondary" : "outline"}>
+          {t(`statuses.${item.status}`)}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        <Link
+          href={`/admin/listings/${item.id}`}
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t("openReview")}
+          <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+        </Link>
+      </TableCell>
+    </TableRow>
   );
 }
 

@@ -9,9 +9,21 @@ import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   ActiveBadge,
   ActiveCheckbox,
@@ -58,6 +70,8 @@ type LocalityFormOutput = z.output<typeof localityFormSchema>;
 export function LocalitiesPanel() {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<AdminLocalityResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "localities", page],
     queryFn: () => adminConfigurationApi.getLocalities({ page, pageSize }),
@@ -79,14 +93,68 @@ export function LocalitiesPanel() {
       <Alert>
         <AlertDescription>{t("localityScopeNotice")}</AlertDescription>
       </Alert>
-      <LocalityForm title={t("createLocality")} onSave={adminConfigurationApi.createLocality} />
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          onClick={() => {
+            setSelectedItem(undefined);
+            setDialogOpen(true);
+          }}
+        >
+          {t("createLocality")}
+        </Button>
+      </div>
       {query.data?.items.length ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {query.data.items.map((item) => (
-            <LocalityRow key={item.id} item={item} />
-          ))}
-        </ul>
+        <Table aria-label={t("localitiesTitle")}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("cityName")}</TableHead>
+              <TableHead>{t("slug")}</TableHead>
+              <TableHead>{t("postalCode")}</TableHead>
+              <TableHead>{t("statusLabel")}</TableHead>
+              <TableHead>{t("edit")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {query.data.items.map((item) => (
+              <LocalityRow
+                key={item.id}
+                item={item}
+                onEdit={() => {
+                  setSelectedItem(item);
+                  setDialogOpen(true);
+                }}
+              />
+            ))}
+          </TableBody>
+        </Table>
       ) : null}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>{selectedItem ? t("editLocality") : t("createLocality")}</DialogTitle>
+            <DialogDescription>{t("localityIdentityNotice")}</DialogDescription>
+          </DialogHeader>
+          <LocalityForm
+            item={selectedItem}
+            title={selectedItem ? t("editLocality") : t("createLocality")}
+            onSave={
+              selectedItem
+                ? (values) =>
+                    adminConfigurationApi.updateLocality(selectedItem.id, {
+                      name: values.name,
+                      aliases: values.aliases,
+                      postalCode: values.postalCode,
+                      isActive: values.isActive,
+                    })
+                : adminConfigurationApi.createLocality
+            }
+            onSaved={() => setDialogOpen(false)}
+            onCancel={() => setDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </CatalogPanel>
   );
 }
@@ -108,6 +176,7 @@ function LocalityForm({
   const queryClient = useQueryClient();
   const formId = useId();
   const [saved, setSaved] = useState(false);
+  const [deactivationValues, setDeactivationValues] = useState<LocalityFormOutput | null>(null);
   const form = useForm<LocalityFormInput, unknown, LocalityFormOutput>({
     resolver: zodResolver(localityFormSchema),
     defaultValues: item
@@ -145,10 +214,15 @@ function LocalityForm({
 
   return (
     <form
-      className="space-y-4 rounded-lg border border-border p-4"
+      className="space-y-4"
       onSubmit={form.handleSubmit((values) => {
         setSaved(false);
-        if (!mutation.isPending) mutation.mutate(values);
+        if (mutation.isPending) return;
+        if (item?.isActive && !values.isActive) {
+          setDeactivationValues(values);
+        } else {
+          mutation.mutate(values);
+        }
       })}
     >
       <div className="space-y-1">
@@ -233,53 +307,60 @@ function LocalityForm({
         submitLabel={item ? t("saveChanges") : t("create")}
         onCancel={onCancel}
       />
+      <AlertDialog
+        open={deactivationValues !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeactivationValues(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deactivateConfirmationTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deactivateConfirmationDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                if (deactivationValues) mutation.mutate(deactivationValues);
+                setDeactivationValues(null);
+              }}
+            >
+              {t("deactivate")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
 
-function LocalityRow({ item }: { item: AdminLocalityResponse }) {
+function LocalityRow({ item, onEdit }: { item: AdminLocalityResponse; onEdit: () => void }) {
   const t = useTranslations("AdminConfiguration");
-  const [editing, setEditing] = useState(false);
-
-  if (editing) {
-    return (
-      <li className="p-4">
-        <LocalityForm
-          title={item.name}
-          item={item}
-          onSave={(values) =>
-            adminConfigurationApi.updateLocality(item.id, {
-              name: values.name,
-              aliases: values.aliases,
-              postalCode: values.postalCode,
-              isActive: values.isActive,
-            })
-          }
-          onSaved={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
-        />
-      </li>
-    );
-  }
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-medium">{item.name}</h3>
-          <ActiveBadge isActive={item.isActive} />
-        </div>
-        <p className="break-words text-sm text-muted-foreground">
-          {[item.cityName, item.stateCode, item.countryCode].join(", ")}
-        </p>
-        <p className="break-all text-xs text-muted-foreground">
-          {item.slug}
-          {item.aliases.length > 0 ? ` · ${item.aliases.join(", ")}` : ""}
-        </p>
-      </div>
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
-        {t("edit")}
-      </Button>
-    </li>
+    <TableRow>
+      <TableCell className="whitespace-normal font-medium">
+        {item.name}
+        {item.aliases.length > 0 && (
+          <p className="mt-1 break-words text-xs font-normal text-muted-foreground">{item.aliases.join(", ")}</p>
+        )}
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        {[item.cityName, item.stateCode, item.countryCode].join(", ")}
+      </TableCell>
+      <TableCell className="max-w-56 break-all whitespace-normal">{item.slug}</TableCell>
+      <TableCell>{item.postalCode || "—"}</TableCell>
+      <TableCell>
+        <ActiveBadge isActive={item.isActive} />
+      </TableCell>
+      <TableCell>
+        <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+          {t("edit")}
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }

@@ -92,11 +92,11 @@ from approved reviews. Public review reads are limited to currently public
 listings and expose reviewer profile names only. Profile/service review
 workflows and runtime/browser validation remain outstanding.
 
-The admin `/admin/duplicates` workspace provides grant-scoped
-candidate and appeal queues with filters and advisory signals. Moderators can
-open a pair comparison with details and photos for both sides, including
-published, rejected and soft-deleted listings. The comparison and photo
-endpoints enforce scope for both listings and audit access. Photos use
+The admin `/admin/duplicates/candidates` and `/admin/duplicates/appeals` pages
+provide separate grant-scoped tables with filters and advisory signals.
+Moderators can open a pair comparison with details and photos for both sides,
+including published, rejected and soft-deleted listings. The comparison and
+photo endpoints enforce scope for both listings and audit access. Photos use
 short-lived signed URLs and require configured listing-image storage.
 For pending candidates, moderators can return a published listing to
 moderation, reject an eligible listing as a duplicate, or record a
@@ -273,7 +273,7 @@ seller-listing server actions and the server-only API client.
 
 The admin workspace exposes `/admin/listings` to accounts with an active
 `LISTING_MODERATION` grant. The paginated queue filters pending and under-review
-listings; each review page shows the API-authorized listing details, private
+listings in a data table; each review page shows the API-authorized listing details, private
 address, verification/authority checks and temporary signed listing photos.
 The UI permits starting review, approving a listing under review, or rejecting
 it with a required reason. The API independently enforces city/global scope,
