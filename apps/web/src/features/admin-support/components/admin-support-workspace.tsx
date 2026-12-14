@@ -15,13 +15,21 @@ import {
   privacyRequestStatusSchema,
 } from "@repo/contracts";
 import { useLocale, useTranslations } from "next-intl";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +38,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
@@ -301,6 +309,14 @@ function PrivacyRequestsPanel({
   const t = useTranslations("AdminSupport");
   const requestT = useTranslations("PrivacyRequests");
   const locale = useLocale();
+  const comboT = useTranslations("Combobox");
+  const statusOptions = [
+    { value: "ALL", label: t("allStatuses") },
+    ...(["OPEN", "IN_REVIEW", "COMPLETED", "REJECTED"] as const).map((value) => ({
+      value,
+      label: requestT(`statuses.${value}`),
+    })),
+  ];
 
   return (
     <Card className="min-w-0 shadow-none">
@@ -309,22 +325,28 @@ function PrivacyRequestsPanel({
           <CardTitle>{t("privacyRequestsTitle")}</CardTitle>
           <CardDescription>{t("privacyRequestsDescription")}</CardDescription>
         </div>
-        <label className="grid gap-1 text-sm font-medium">
-          <span>{t("filterByStatus")}</span>
-          <NativeSelect
-            aria-label={t("filterByStatus")}
-            value={status}
-            onChange={(event) => onStatusChange(parseStatusFilter(event.target.value))}
-            className="w-full sm:w-48"
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="admin-privacy-status-filter">{t("filterByStatus")}</label>
+          <Combobox<{ value: string; label: string }>
+            items={statusOptions}
+            value={statusOptions.find((option) => option.value === status) ?? null}
+            onValueChange={(option) => onStatusChange(parseStatusFilter(option?.value ?? ""))}
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <NativeSelectOption value="ALL">{t("allStatuses")}</NativeSelectOption>
-            {(["OPEN", "IN_REVIEW", "COMPLETED", "REJECTED"] as const).map((value) => (
-              <NativeSelectOption key={value} value={value}>
-                {requestT(`statuses.${value}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+            <ComboboxInput id="admin-privacy-status-filter" className="w-full sm:w-48" />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof statusOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isPending && <LoadingRows label={t("loadingPrivacyRequests")} />}
@@ -396,7 +418,7 @@ function PrivacyRequestRow({
       reason: "",
     },
   });
-  const selectedStatus = useWatch({ control: form.control, name: "status" });
+  const comboT = useTranslations("Combobox");
   const mutation = useMutation({
     mutationFn: (input: AdminPrivacyRequestPatch) => adminSupportApi.updatePrivacyRequest(request.id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-support", "privacy-requests"] }),
@@ -435,24 +457,15 @@ function PrivacyRequestRow({
         </p>
       ) : (
         <form noValidate onSubmit={form.handleSubmit(submit)} className="mt-4 space-y-3 border-t border-border pt-4">
-          <label htmlFor={`privacy-status-${request.id}`} className="grid gap-1 text-sm font-medium">
-            <span>{t("nextStatus")}</span>
-            <NativeSelect
-              id={`privacy-status-${request.id}`}
-              value={selectedStatus}
-              onChange={(event) =>
-                form.setValue("status", adminPrivacyRequestPatchSchema.shape.status.parse(event.target.value))
-              }
-              disabled={mutation.isPending}
-              className="w-full"
-            >
-              {allowedStatuses.map((value) => (
-                <NativeSelectOption key={value} value={value}>
-                  {requestT(`statuses.${value}`)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
+          <FormCombobox
+            control={form.control}
+            name="status"
+            label={t("nextStatus")}
+            options={allowedStatuses.map((value) => ({ value, label: requestT(`statuses.${value}`) }))}
+            placeholder={t("nextStatus")}
+            emptyMessage={comboT("noOptions")}
+            disabled={mutation.isPending}
+          />
           <label htmlFor={`privacy-reason-${request.id}`} className="grid gap-1 text-sm font-medium">
             <span>{t("decisionReason")}</span>
             <Textarea

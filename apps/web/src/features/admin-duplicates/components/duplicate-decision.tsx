@@ -14,9 +14,9 @@ import {
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
 import { eligibleDuplicateListings } from "../lib/decision-options";
@@ -42,6 +42,7 @@ export function DuplicateDecision({
   decision: DecisionContext;
 }) {
   const t = useTranslations("AdminDuplicates");
+  const comboT = useTranslations("Combobox");
   const id = useId();
   const queryClient = useQueryClient();
   const form = useForm<FormValues>({
@@ -144,64 +145,51 @@ export function DuplicateDecision({
           </AlertDescription>
         </Alert>
       )}
-      <label htmlFor={`${id}-action`} className="grid gap-1 text-sm font-medium">
-        {t("actionLabel")}
-        <NativeSelect
-          id={`${id}-action`}
-          className="w-full max-w-full"
-          disabled={pending}
-          aria-invalid={Boolean(form.formState.errors.action)}
-          aria-describedby={form.formState.errors.action ? `${id}-action-error` : undefined}
-          {...form.register("action", {
-            onChange: () => {
-              form.setValue("listingId", "");
-              form.clearErrors();
-            },
-          })}
-        >
-          <NativeSelectOption value="">{t("chooseAction")}</NativeSelectOption>
-          {decision.kind === "candidate" ? (
-            <>
-              <NativeSelectOption value="START_REVIEW">{t("startDuplicateReview")}</NativeSelectOption>
-              <NativeSelectOption value="DUPLICATE">{t("candidateStatuses.DUPLICATE")}</NativeSelectOption>
-              <NativeSelectOption value="NOT_DUPLICATE">{t("candidateStatuses.NOT_DUPLICATE")}</NativeSelectOption>
-              <NativeSelectOption value="AUTHORIZED_CO_LISTING">
-                {t("candidateStatuses.AUTHORIZED_CO_LISTING")}
-              </NativeSelectOption>
-            </>
-          ) : (
-            <>
-              <NativeSelectOption value="UPHELD">{t("appealStatuses.UPHELD")}</NativeSelectOption>
-              <NativeSelectOption value="OVERTURNED">{t("appealStatuses.OVERTURNED")}</NativeSelectOption>
-            </>
-          )}
-        </NativeSelect>
-      </label>
-      {form.formState.errors.action && (
-        <p id={`${id}-action-error`} role="alert" className="text-sm text-destructive">
-          {form.formState.errors.action.message}
-        </p>
-      )}
+      <FormCombobox
+        control={form.control}
+        name="action"
+        label={t("actionLabel")}
+        options={
+          decision.kind === "candidate"
+            ? [
+                { value: "", label: t("chooseAction") },
+                { value: "START_REVIEW", label: t("startDuplicateReview") },
+                { value: "DUPLICATE", label: t("candidateStatuses.DUPLICATE") },
+                { value: "NOT_DUPLICATE", label: t("candidateStatuses.NOT_DUPLICATE") },
+                { value: "AUTHORIZED_CO_LISTING", label: t("candidateStatuses.AUTHORIZED_CO_LISTING") },
+              ]
+            : [
+                { value: "", label: t("chooseAction") },
+                { value: "UPHELD", label: t("appealStatuses.UPHELD") },
+                { value: "OVERTURNED", label: t("appealStatuses.OVERTURNED") },
+              ]
+        }
+        placeholder={t("chooseAction")}
+        emptyMessage={comboT("noOptions")}
+        disabled={pending}
+        onValueChange={() => {
+          form.setValue("listingId", "");
+          form.clearErrors();
+        }}
+      />
       {needsListing && (
         <div className="space-y-1">
-          <label htmlFor={`${id}-listing`} className="grid gap-1 text-sm font-medium">
-            {t(action === "START_REVIEW" ? "listingToReview" : "listingToReject")}
-            <NativeSelect
-              id={`${id}-listing`}
-              className="w-full max-w-full"
-              disabled={pending || eligible.length === 0}
-              aria-invalid={Boolean(form.formState.errors.listingId)}
-              aria-describedby={form.formState.errors.listingId ? `${id}-listing-error` : undefined}
-              {...form.register("listingId", { onChange: () => form.clearErrors("listingId") })}
-            >
-              <NativeSelectOption value="">{t("chooseListing")}</NativeSelectOption>
-              {eligible.map((listing) => (
-                <NativeSelectOption key={listing.id} value={listing.id}>
-                  {listing.title} ({listing.id})
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
+          <FormCombobox
+            control={form.control}
+            name="listingId"
+            label={t(action === "START_REVIEW" ? "listingToReview" : "listingToReject")}
+            options={[
+              { value: "", label: t("chooseListing") },
+              ...eligible.map((listing) => ({
+                value: listing.id,
+                label: `${listing.title} (${listing.id})`,
+              })),
+            ]}
+            placeholder={t("chooseListing")}
+            emptyMessage={comboT("noOptions")}
+            disabled={pending || eligible.length === 0}
+            onValueChange={() => form.clearErrors("listingId")}
+          />
           <p className="text-sm text-muted-foreground">
             {t(
               eligible.length === 0
@@ -213,38 +201,25 @@ export function DuplicateDecision({
                   : "duplicateWarning",
             )}
           </p>
-          {form.formState.errors.listingId && (
-            <p id={`${id}-listing-error`} role="alert" className="text-sm text-destructive">
-              {form.formState.errors.listingId.message}
-            </p>
-          )}
         </div>
       )}
       {decision.kind === "appeal" && action === "OVERTURNED" && (
         <div className="space-y-1">
-          <label htmlFor={`${id}-outcome`} className="grid gap-1 text-sm font-medium">
-            {t("appealOutcome")}
-            <NativeSelect
-              id={`${id}-outcome`}
-              className="w-full max-w-full"
-              disabled={pending}
-              aria-invalid={Boolean(form.formState.errors.outcome)}
-              aria-describedby={form.formState.errors.outcome ? `${id}-outcome-error` : undefined}
-              {...form.register("outcome", { onChange: () => form.clearErrors("outcome") })}
-            >
-              <NativeSelectOption value="">{t("chooseOutcome")}</NativeSelectOption>
-              <NativeSelectOption value="NOT_DUPLICATE">{t("candidateStatuses.NOT_DUPLICATE")}</NativeSelectOption>
-              <NativeSelectOption value="AUTHORIZED_CO_LISTING">
-                {t("candidateStatuses.AUTHORIZED_CO_LISTING")}
-              </NativeSelectOption>
-            </NativeSelect>
-          </label>
+          <FormCombobox
+            control={form.control}
+            name="outcome"
+            label={t("appealOutcome")}
+            options={[
+              { value: "", label: t("chooseOutcome") },
+              { value: "NOT_DUPLICATE", label: t("candidateStatuses.NOT_DUPLICATE") },
+              { value: "AUTHORIZED_CO_LISTING", label: t("candidateStatuses.AUTHORIZED_CO_LISTING") },
+            ]}
+            placeholder={t("chooseOutcome")}
+            emptyMessage={comboT("noOptions")}
+            disabled={pending}
+            onValueChange={() => form.clearErrors("outcome")}
+          />
           <p className="text-sm text-muted-foreground">{t("overturnWarning")}</p>
-          {form.formState.errors.outcome && (
-            <p id={`${id}-outcome-error`} role="alert" className="text-sm text-destructive">
-              {form.formState.errors.outcome.message}
-            </p>
-          )}
         </div>
       )}
       <label htmlFor={`${id}-reason`} className="grid gap-1 text-sm font-medium">

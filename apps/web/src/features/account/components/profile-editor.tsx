@@ -7,12 +7,11 @@ import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { createProfileSchema, updateProfileSchema, type ProfileResponse } from "@repo/contracts";
 import { FormInput } from "@/components/form/form-input";
-import { FormField } from "@/components/form/form-field";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { FormTextarea } from "@/components/form/form-textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { accountApi } from "../lib/account-api";
 import { ProfileLocationFields } from "./profile-location-fields";
@@ -57,6 +56,7 @@ function isProfileField(field: PropertyKey, values: ProfileFormValues): field is
 
 export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) {
   const t = useTranslations("Account");
+  const comboT = useTranslations("Combobox");
   const validationMessages: Record<keyof ProfileFormValues, string> = {
     username: t("validation.username"),
     fullName: t("validation.fullName"),
@@ -147,25 +147,18 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
               <FormInput control={form.control} name="businessName" label={t("businessName")} maxLength={200} />
               <FormInput control={form.control} name="businessType" label={t("businessType")} maxLength={120} />
             </div>
-            <FormField control={form.control} name="preferredLanguage" label={t("preferredLanguage")}>
-              {({ field, fieldState, id, describedBy }) => (
-                <NativeSelect
-                  id={id}
-                  className="w-full"
-                  name={field.name}
-                  ref={field.ref}
-                  value={field.value}
-                  onBlur={field.onBlur}
-                  onChange={field.onChange}
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={describedBy}
-                >
-                  <NativeSelectOption value="EN">{t("languages.english")}</NativeSelectOption>
-                  <NativeSelectOption value="HI">{t("languages.hindi")}</NativeSelectOption>
-                  <NativeSelectOption value="PA">{t("languages.punjabi")}</NativeSelectOption>
-                </NativeSelect>
-              )}
-            </FormField>
+            <FormCombobox
+              control={form.control}
+              name="preferredLanguage"
+              label={t("preferredLanguage")}
+              options={[
+                { value: "EN", label: t("languages.english") },
+                { value: "HI", label: t("languages.hindi") },
+                { value: "PA", label: t("languages.punjabi") },
+              ]}
+              placeholder={t("preferredLanguage")}
+              emptyMessage={comboT("noOptions")}
+            />
           </FieldGroup>
           {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
           {saveMutation.isSuccess && <AuthMessage variant="success">{t("saved")}</AuthMessage>}

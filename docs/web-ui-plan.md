@@ -104,6 +104,12 @@ validation remain outstanding. WEB-15 now includes the API's active-inventory
 and valid-enquiry metrics. WEB-15 remains in progress pending status-change
 and full API/action validation.
 
+Status update (2026-12-14): Replaced feature-screen native select fields with
+the existing Base UI Combobox and React Hook Form `FormCombobox` controls across
+account preferences, privacy requests, and admin filters and decision forms.
+Lint, type and formatting checks pass; rendered browser validation of the
+updated controls remains outstanding.
+
 WEB-14 uses password and emailed one-time codes and shares the full-viewport
 site layout used by customer sign-in. The admin dashboard, profile setup state
 and password page were checked in the 2026-12-14 admin pass. A follow-up login

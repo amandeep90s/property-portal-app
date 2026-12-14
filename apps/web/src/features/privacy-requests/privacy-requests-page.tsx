@@ -8,12 +8,11 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import { FormField } from "@/components/form/form-field";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { privacyRequestsApi } from "./lib/privacy-requests-api";
@@ -67,6 +66,7 @@ export function PrivacyRequestsPage() {
 
 function PrivacyRequestsContent({ userId }: { userId: string }) {
   const t = useTranslations("PrivacyRequests");
+  const comboT = useTranslations("Combobox");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const queryKey = ["privacy-requests", userId];
@@ -133,33 +133,20 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
             </CardHeader>
             <CardContent>
               <form noValidate onSubmit={form.handleSubmit(submit)} className="max-w-xl space-y-5">
-                <FormField control={form.control} name="requestType" label={t("typeLabel")} requiredIndicator>
-                  {({ field, fieldState, id, describedBy }) => (
-                    <NativeSelect
-                      id={id}
-                      className="w-full"
-                      name={field.name}
-                      ref={field.ref}
-                      value={field.value}
-                      onBlur={field.onBlur}
-                      onChange={(event) => {
-                        field.onChange(event);
-                        form.clearErrors("requestType");
-                      }}
-                      disabled={createMutation.isPending}
-                      required
-                      aria-invalid={fieldState.invalid}
-                      aria-describedby={describedBy}
-                    >
-                      <NativeSelectOption value="">{t("chooseType")}</NativeSelectOption>
-                      {privacyRequestTypeSchema.options.map((type) => (
-                        <NativeSelectOption key={type} value={type}>
-                          {t(`types.${type}`)}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  )}
-                </FormField>
+                <FormCombobox
+                  control={form.control}
+                  name="requestType"
+                  label={t("typeLabel")}
+                  requiredIndicator
+                  options={privacyRequestTypeSchema.options.map((type) => ({
+                    value: type,
+                    label: t(`types.${type}`),
+                  }))}
+                  placeholder={t("chooseType")}
+                  emptyMessage={comboT("noOptions")}
+                  disabled={createMutation.isPending}
+                  onValueChange={() => form.clearErrors("requestType")}
+                />
                 {createMutation.isError && <ErrorMessage message={t("submitFailed")} />}
                 {createMutation.isSuccess && (
                   <Alert role="status">

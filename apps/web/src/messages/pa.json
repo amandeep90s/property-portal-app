@@ -3,6 +3,9 @@
     "success": "ਕਾਰਵਾਈ ਸਫਲਤਾਪੂਰਵਕ ਪੂਰੀ ਹੋਈ।",
     "close": "ਸੂਚਨਾ ਬੰਦ ਕਰੋ"
   },
+  "Combobox": {
+    "noOptions": "ਕੋਈ ਮਿਲਦੇ ਵਿਕਲਪ ਨਹੀਂ ਹਨ।"
+  },
   "DeleteConfirmation": {
     "title": "ਹਟਾਉਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
     "cancel": "ਰੱਦ ਕਰੋ",
