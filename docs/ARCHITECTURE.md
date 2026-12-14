@@ -264,9 +264,11 @@ audited and responses are not cacheable. The
 with category and locality URL
 filters, UUID detail pages and consented service enquiries. Providers manage
 their own service drafts at `/provider/services` and read consented leads at
-`/provider/service-enquiries`. Service creation uses the shared contracts and
-React Hook Form; onboarding and identity verification remain gated, and service
-photos are not supported.
+`/provider/service-enquiries`. The provider services page uses a paginated
+table, large create/edit dialogs, a detail dialog and archive confirmation;
+editing remains limited to drafts and rejected services. Service forms use
+shared contracts and React Hook Form. Onboarding and identity verification
+remain gated, and service photos are not supported.
 `GET /api/v1/services/:serviceId/reviews` confirms that the service is public
 and returns its paginated approved reviews and service-specific rating
 aggregate.
