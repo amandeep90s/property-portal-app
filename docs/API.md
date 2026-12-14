@@ -441,12 +441,20 @@ remains a status-only count. `enquiries.total`, `enquiries.valid`,
 `enquiries.spam` and `enquiries.contactRevealed` require
 `LISTING_MODERATION` and are scoped by the associated listing's city,
 including enquiries on deleted listings. These are all-time counts.
+`sellers.checkedWithPublishedListing` requires both `SELLER_VERIFICATION` and
+`LISTING_MODERATION`. It counts each active, non-deleted owner/dealer account
+once when it has a verified phone, a non-expired verified identity and at least
+one published, non-deleted, unexpired listing. Verification location and
+listing city are each checked against their corresponding grant scope.
+Dealer-business verification is not required for this measure.
+This is a current point-in-time count, not a 90-day cumulative total.
 `enquiries.valid` excludes enquiries currently marked as spam; repeated
 phone/listing enquiries suppressed by the enquiry flow are not stored as new
-records. A result is `null` if the caller lacks that permission; an authorized
-scope with no records returns zero counts. Dashboard reads are audited. Other
-analytics remain outstanding. Deploy the updated API and Web contract together;
-the dashboard response schema requires these new metrics.
+records. Enquiry counts are all-time. A result is `null` if the caller lacks
+the required permission; an authorized scope with no records returns zero
+counts. Dashboard reads are audited. Other analytics remain outstanding.
+Deploy the updated API and Web contract together; the dashboard response
+schema requires these metrics.
 
 `GET /admin/users` lists non-deleted, non-admin users. `page` and `pageSize`
 default to 1 and 20; page size is at most 50. `PATCH /admin/users/:id/status`

@@ -99,12 +99,15 @@ contexts, labeling seller, property and service reviews separately.
 Working 90-day targets after pilot launch:
 
 - 100 active listings.
-- 20 onboarded owner/dealer sellers with at least one approved listing.
+- 20 active owner/dealer sellers with a verified phone, a current verified
+  identity and at least one current published listing. Dealer-business
+  verification is not required for this measure.
 - 50 valid enquiries, excluding records identified as spam or duplicates.
 
 These are directional goals, not automatic launch gates. Before using
-supporting measures as success gates, agree their numerator, denominator,
-reporting window, source, owner and target. Useful measures include listing
-completeness/freshness, search-to-detail, enquiry conversion/quality, seller
-response, duplicate-review quality, moderation time, retention and (after
-monetization) revenue/refund rates.
+the checked-seller measure as a success gate, note that the dashboard reports a
+current point-in-time count rather than a 90-day cumulative total. Agree
+reporting windows, sources, owners and targets for other supporting measures.
+Useful measures include listing completeness/freshness, search-to-detail,
+enquiry conversion/quality, seller response, duplicate-review quality,
+moderation time, retention and (after monetization) revenue/refund rates.

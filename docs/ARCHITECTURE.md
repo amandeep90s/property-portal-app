@@ -353,12 +353,18 @@ and deployment of updated authentication code to every API instance.
 `GET /api/v1/admin/dashboard` includes global non-admin user totals for
 `USER_SUPPORT` and listing-city-scoped enquiry, spam and contact-reveal counts
 for `LISTING_MODERATION`, alongside verification, listing-status, active
-inventory and valid-enquiry counts. Active inventory matches public listing
-eligibility: published, not expired or deleted, with an active, non-deleted
-seller. Valid enquiries exclude those marked as spam; repeat enquiries
-suppressed by the API do not create another record. Reads are audited. These
-use existing `User`, `Listing` and `Enquiry` records; no table or relationship
-is added. See [Dashboard and user support](./API.md#dashboard-and-user-support).
+inventory, checked-seller and valid-enquiry counts. Checked sellers require
+both `SELLER_VERIFICATION` and `LISTING_MODERATION`; each active owner/dealer
+with a verified phone, a current verified identity and at least one current
+published listing is counted once. Verification and listing locations are
+independently checked against their matching grant scopes. Dealer-business
+verification is not part of this measure. Active inventory matches public
+listing eligibility: published, not expired or deleted, with an active,
+non-deleted seller. Valid enquiries exclude those marked as spam; repeat
+enquiries suppressed by the API do not create another record. Reads are
+audited. These use existing `User`, `Listing` and `Enquiry` records; no table
+or relationship is added. See
+[Dashboard and user support](./API.md#dashboard-and-user-support).
 
 The admin web workspace provides `/admin/listings` to moderators with an
 active `LISTING_MODERATION` grant. It uses server actions and the server-only

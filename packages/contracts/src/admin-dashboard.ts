@@ -14,6 +14,7 @@ export const adminDashboardResponseSchema = z.strictObject({
     })
     .nullable(),
   users: z.strictObject({ total: count }).nullable(),
+  sellers: z.strictObject({ checkedWithPublishedListing: count }).nullable(),
   enquiries: z
     .strictObject({
       total: count,

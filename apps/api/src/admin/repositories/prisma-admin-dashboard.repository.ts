@@ -16,6 +16,7 @@ export interface AdminDashboardRow {
   listingPublished: bigint | null;
   listingActiveInventory: bigint | null;
   userTotal: bigint | null;
+  checkedSellerTotal: bigint | null;
   enquiryTotal: bigint | null;
   enquiryValid: bigint | null;
   enquirySpam: bigint | null;
@@ -63,6 +64,9 @@ export class PrismaAdminDashboardRepository {
             THEN listing_counts.active_inventory ELSE NULL END AS "listingActiveInventory",
           CASE WHEN ${adminPermissionPredicate(principal, "USER_SUPPORT")}
             THEN user_counts.total ELSE NULL END AS "userTotal",
+          CASE WHEN ${hasPermission(principal, "SELLER_VERIFICATION")}
+            AND ${hasPermission(principal, "LISTING_MODERATION")}
+            THEN checked_seller_counts.total ELSE NULL END AS "checkedSellerTotal",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
             THEN enquiry_counts.total ELSE NULL END AS "enquiryTotal",
           CASE WHEN ${hasPermission(principal, "LISTING_MODERATION")}
@@ -104,6 +108,34 @@ export class PrismaAdminDashboardRepository {
             )
             AND ${adminPermissionPredicate(principal, "USER_SUPPORT")}
         ) AS user_counts
+        CROSS JOIN LATERAL (
+          SELECT count(*) AS total
+          FROM "users" AS seller
+          WHERE seller."status" = 'ACTIVE'
+            AND seller."deleted_at" IS NULL
+            AND seller."phone_verified_at" IS NOT NULL
+            AND EXISTS (
+              SELECT 1 FROM "user_roles" AS role
+              WHERE role."user_id" = seller."id" AND role."role" IN ('OWNER', 'DEALER')
+            )
+            AND EXISTS (
+              SELECT 1 FROM "user_verifications" AS verification
+              WHERE verification."user_id" = seller."id"
+                AND verification."verification_type" = 'IDENTITY'
+                AND verification."status" = 'VERIFIED'
+                AND (verification."expires_at" IS NULL
+                  OR verification."expires_at" > statement_timestamp())
+                AND ${adminPermissionPredicate(principal, "SELLER_VERIFICATION", verificationCity)}
+            )
+            AND EXISTS (
+              SELECT 1 FROM "listings" AS listing
+              WHERE listing."seller_user_id" = seller."id"
+                AND listing."status" = 'PUBLISHED'
+                AND listing."deleted_at" IS NULL
+                AND (listing."expires_at" IS NULL OR listing."expires_at" > statement_timestamp())
+                AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
+            )
+        ) AS checked_seller_counts
         CROSS JOIN LATERAL (
           SELECT count(*) AS total,
             count(*) FILTER (WHERE enquiry."seller_response_status" <> 'SPAM') AS valid,

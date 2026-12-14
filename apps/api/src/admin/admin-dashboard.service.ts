@@ -34,6 +34,7 @@ export class AdminDashboardService {
               activeInventory: count(row.listingActiveInventory),
             },
       users: row.userTotal === null ? null : { total: count(row.userTotal) },
+      sellers: row.checkedSellerTotal === null ? null : { checkedWithPublishedListing: count(row.checkedSellerTotal) },
       enquiries:
         row.enquiryTotal === null &&
         row.enquiryValid === null &&

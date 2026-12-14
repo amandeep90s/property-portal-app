@@ -30,6 +30,7 @@ describe("admin dashboard API", () => {
         listingPublished: null,
         listingActiveInventory: null,
         userTotal: 7n,
+        checkedSellerTotal: null,
         enquiryTotal: null,
         enquiryValid: null,
         enquirySpam: null,
@@ -73,6 +74,7 @@ describe("admin dashboard API", () => {
       verificationQueue: { pending: 2, underReview: 1 },
       listings: null,
       users: { total: 7 },
+      sellers: null,
       enquiries: null,
     });
   });
@@ -85,6 +87,7 @@ describe("admin dashboard API", () => {
       listingPublished: null,
       listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
       enquiryValid: null,
       enquirySpam: null,
@@ -99,6 +102,7 @@ describe("admin dashboard API", () => {
       listingPublished: null,
       listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: 1n,
       enquiryValid: null,
       enquirySpam: null,
@@ -113,6 +117,7 @@ describe("admin dashboard API", () => {
       listingPublished: null,
       listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
       enquiryValid: null,
       enquirySpam: null,
@@ -130,6 +135,7 @@ describe("admin dashboard API", () => {
       listingPublished: 3n,
       listingActiveInventory: 2n,
       userTotal: null,
+      checkedSellerTotal: 2n,
       enquiryTotal: 4n,
       enquiryValid: 3n,
       enquirySpam: 1n,
@@ -144,6 +150,7 @@ describe("admin dashboard API", () => {
       verificationQueue: null,
       listings: { pendingReview: 0, published: 3, activeInventory: 2 },
       users: null,
+      sellers: { checkedWithPublishedListing: 2 },
       enquiries: { total: 4, valid: 3, spam: 1, contactRevealed: 3 },
     });
   });
@@ -159,6 +166,7 @@ test("surfaces dashboard audit failures", async () => {
       listingPublished: null,
       listingActiveInventory: null,
       userTotal: null,
+      checkedSellerTotal: null,
       enquiryTotal: null,
       enquiryValid: null,
       enquirySpam: null,

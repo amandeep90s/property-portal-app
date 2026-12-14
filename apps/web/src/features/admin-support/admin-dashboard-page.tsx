@@ -44,6 +44,14 @@ export async function AdminDashboardPage() {
             ]
           : []),
         ...(dashboard.users ? [{ label: t("metrics.usersTotal"), value: dashboard.users.total }] : []),
+        ...(dashboard.sellers
+          ? [
+              {
+                label: t("metrics.sellersChecked"),
+                value: dashboard.sellers.checkedWithPublishedListing,
+              },
+            ]
+          : []),
         ...(dashboard.enquiries
           ? [
               { label: t("metrics.enquiriesTotal"), value: dashboard.enquiries.total },

@@ -18,7 +18,7 @@ export class AdminDashboardController {
   @ApiOperation({
     summary: "Get scoped admin dashboard counts",
     description:
-      "Returns null for metrics without the relevant permission. Active inventory includes only published, unexpired listings owned by active sellers. Valid enquiries exclude spam; repeated enquiries suppressed by the enquiry flow are not stored as separate records.",
+      "Returns null for metrics without the relevant permission. Checked sellers require both seller-verification and listing-moderation permissions and count active owner/dealer accounts with a verified phone, current verified identity, and a published, unexpired listing; dealer-business verification is not required. Active inventory includes only published, unexpired listings owned by active sellers. Valid enquiries exclude spam; repeated enquiries suppressed by the enquiry flow are not stored as separate records.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(adminDashboardResponseSchema)
