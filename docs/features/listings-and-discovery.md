@@ -92,11 +92,11 @@ from approved reviews. Public review reads are limited to currently public
 listings and expose reviewer profile names only. Profile/service review
 workflows and runtime/browser validation remain outstanding.
 
-The admin `/admin/duplicates` workspace provides grant-scoped
-candidate and appeal queues with filters and advisory signals. Moderators can
-open a pair comparison with details and photos for both sides, including
-published, rejected and soft-deleted listings. The comparison and photo
-endpoints enforce scope for both listings and audit access. Photos use
+The admin `/admin/duplicates/candidates` and `/admin/duplicates/appeals` pages
+provide separate grant-scoped tables with filters and advisory signals.
+Moderators can open a pair comparison with details and photos for both sides,
+including published, rejected and soft-deleted listings. The comparison and
+photo endpoints enforce scope for both listings and audit access. Photos use
 short-lived signed URLs and require configured listing-image storage.
 For pending candidates, moderators can return a published listing to
 moderation, reject an eligible listing as a duplicate, or record a
@@ -241,12 +241,14 @@ listings.
 
 ### Seller listing drafts (WEB-08)
 
-The seller workspace at `/seller/listings` lists the signed-in seller's
+The seller workspace at `/seller/listings/drafts` lists the signed-in seller's
 private drafts and provides create, edit and soft-delete actions. Draft forms
 use shared listing contracts and server actions for API access, load active
 property-type and locality catalogs, and support core location, pricing, area
 and property fields. Draft photos can be uploaded, removed and selected as the
 cover image; signed image URLs are refreshed while the editor is open.
+Draft creation and editing use `/seller/listings/new` and
+`/seller/listings/:id`.
 Exact addresses remain in the private draft API and are not rendered on public
 pages. Listing-authority evidence upload is intentionally unavailable in the
 web UI while real evidence processing remains gated by privacy, legal and
@@ -259,21 +261,22 @@ validation remain outstanding.
 
 ### Seller listing lifecycle (WEB-09)
 
-The seller workspace lists the authenticated seller's non-deleted listings
-across draft, moderation, published, paused, closed and expired states. It
-supports draft submission, published-listing pause and availability
-confirmation, purpose-appropriate closure, expired-listing renewal, and
-duplicate-decision appeals when the API exposes an eligible candidate. Renewal
-returns the listing to a private draft for review and resubmission; it never
-publishes directly. Publication remains moderator-controlled. Submission
-requirements are shown before sellers start the action. All browser calls use
+The seller workspace separates `/seller/listings/in-review`,
+`/seller/listings` (published, paused, expired and closed listings), and
+`/seller/listings/appeals` from the drafts page. The API filters each listing
+group before pagination. Sellers can submit drafts, pause or confirm
+availability for published listings, close eligible listings according to
+purpose, renew expired listings, and appeal eligible duplicate decisions.
+Renewal returns the listing to a private draft for review and resubmission; it
+never publishes directly. Publication remains moderator-controlled. Submission
+requirements are shown only in the draft workflow. All browser calls use
 seller-listing server actions and the server-only API client.
 
 ### Administrator listing moderation (WEB-18)
 
 The admin workspace exposes `/admin/listings` to accounts with an active
 `LISTING_MODERATION` grant. The paginated queue filters pending and under-review
-listings; each review page shows the API-authorized listing details, private
+listings in a data table; each review page shows the API-authorized listing details, private
 address, verification/authority checks and temporary signed listing photos.
 The UI permits starting review, approving a listing under review, or rejecting
 it with a required reason. The API independently enforces city/global scope,

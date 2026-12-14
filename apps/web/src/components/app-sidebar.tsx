@@ -42,11 +42,28 @@ const workspaceLinks = [
 
 const sellerLinks = [
   { href: "/seller/onboarding", key: "sellerOnboarding", icon: ClipboardListIcon },
-  { href: "/seller/listings", key: "sellerListings", icon: Building2Icon },
+  { href: "/seller/listings/drafts", key: "sellerListingDrafts", icon: ClipboardListIcon },
+  { href: "/seller/listings/in-review", key: "sellerListingReview", icon: CalendarClockIcon },
+  { href: "/seller/listings", key: "sellerActiveListings", icon: Building2Icon },
+  { href: "/seller/listings/appeals", key: "sellerListingAppeals", icon: SearchIcon },
   { href: "/seller/goods", key: "sellerGoods", icon: PackageIcon },
   { href: "/seller/enquiries", key: "sellerEnquiries", icon: SearchIcon },
   { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarClockIcon },
 ] as const;
+
+function isSellerLinkActive(pathname: string, href: string) {
+  if (href === "/seller/listings") return pathname === href;
+  if (href === "/seller/listings/drafts") {
+    return (
+      pathname === href ||
+      pathname === "/seller/listings/new" ||
+      (/^\/seller\/listings\/[^/]+$/.test(pathname) &&
+        pathname !== "/seller/listings/in-review" &&
+        pathname !== "/seller/listings/appeals")
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const t = useTranslations("ProtectedNav");
@@ -88,7 +105,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   tooltip={t(key)}
-                  isActive={pathname === href || pathname.startsWith(`${href}/`)}
+                  isActive={isSellerLinkActive(pathname, href)}
                   render={<Link href={href} />}
                 >
                   <Icon aria-hidden="true" />

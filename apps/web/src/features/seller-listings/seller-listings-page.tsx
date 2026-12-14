@@ -5,8 +5,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import type { SellerListingLifecycleAction } from "@repo/contracts";
-import { ArrowLeft, FileText, Plus, TriangleAlert } from "lucide-react";
+import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
+import { FileText, Plus, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { authApi } from "@/features/auth/lib/auth-api";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
 import { sellerListingsApi } from "./lib/seller-listings-api";
 
-export function SellerListingsPage() {
+export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const t = useTranslations("SellerListings");
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
@@ -47,8 +47,8 @@ export function SellerListingsPage() {
     (capability) => capability === "OWNER" || capability === "DEALER",
   );
   const listingsQuery = useInfiniteQuery({
-    queryKey: ["seller-listings"],
-    queryFn: ({ pageParam }) => sellerListingsApi.listListings(pageParam),
+    queryKey: ["seller-listings", group],
+    queryFn: ({ pageParam }) => sellerListingsApi.listListings(pageParam, group),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: Boolean(sessionQuery.data && canManageListings),
@@ -135,26 +135,22 @@ export function SellerListingsPage() {
       <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
           <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t("title")}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t(`pages.${group}.title`)}</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t(`pages.${group}.description`)}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/seller/enquiries" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-            {t("sellerEnquiries")}
-          </Link>
-          <Link href="/seller/viewing-requests" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-            {t("sellerViewingRequests")}
-          </Link>
+        {group === "DRAFTS" && (
           <Link href="/seller/listings/new" className={buttonVariants({ size: "lg", className: "w-fit" })}>
             <Plus aria-hidden="true" />
             {t("createDraft")}
           </Link>
-        </div>
+        )}
       </header>
 
-      <Alert>
-        <AlertDescription>{t("submissionRequirements")}</AlertDescription>
-      </Alert>
+      {group === "DRAFTS" && (
+        <Alert>
+          <AlertDescription>{t("submissionRequirements")}</AlertDescription>
+        </Alert>
+      )}
 
       {listingsQuery.isPending && <LoadingState label={t("loading")} />}
       {listingsQuery.isError && (
@@ -166,12 +162,14 @@ export function SellerListingsPage() {
             <EmptyMedia variant="icon">
               <FileText aria-hidden="true" />
             </EmptyMedia>
-            <EmptyDescription>{t("empty")}</EmptyDescription>
+            <EmptyDescription>{t(`empty.${group}`)}</EmptyDescription>
           </EmptyHeader>
-          <Link href="/seller/listings/new" className={buttonVariants({ variant: "outline" })}>
-            <Plus aria-hidden="true" />
-            {t("createDraft")}
-          </Link>
+          {group === "DRAFTS" && (
+            <Link href="/seller/listings/new" className={buttonVariants({ variant: "outline" })}>
+              <Plus aria-hidden="true" />
+              {t("createDraft")}
+            </Link>
+          )}
         </Empty>
       )}
       {listings.length > 0 && (
@@ -255,7 +253,7 @@ export function SellerListingsPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                      {listing.status === "DRAFT" && (
+                      {group === "DRAFTS" && listing.status === "DRAFT" && (
                         <>
                           <Link
                             href={`/seller/listings/${encodeURIComponent(listing.id)}`}
@@ -284,7 +282,7 @@ export function SellerListingsPage() {
                           </Button>
                         </>
                       )}
-                      {(listing.status === "PUBLISHED" || listing.status === "PAUSED") && (
+                      {group === "ACTIVE" && (listing.status === "PUBLISHED" || listing.status === "PAUSED") && (
                         <>
                           {listing.status === "PUBLISHED" && (
                             <Button
@@ -324,7 +322,7 @@ export function SellerListingsPage() {
                           )}
                         </>
                       )}
-                      {listing.status === "EXPIRED" && (
+                      {group === "ACTIVE" && listing.status === "EXPIRED" && (
                         <Button type="button" disabled={isWorking} onClick={() => runLifecycle("renew")}>
                           {t("actions.renew")}
                         </Button>
@@ -332,7 +330,7 @@ export function SellerListingsPage() {
                     </div>
                   </div>
 
-                  {listing.status === "REJECTED" && (
+                  {group === "APPEALS" && listing.status === "REJECTED" && (
                     <Alert variant="destructive">
                       <TriangleAlert aria-hidden="true" />
                       <AlertDescription className="space-y-2">
@@ -341,7 +339,8 @@ export function SellerListingsPage() {
                       </AlertDescription>
                     </Alert>
                   )}
-                  {listing.status === "REJECTED" &&
+                  {group === "APPEALS" &&
+                    listing.status === "REJECTED" &&
                     listing.duplicateCandidateId &&
                     listing.duplicateAppealStatus === null && (
                       <form onSubmit={submitAppeal} className="grid gap-3 border-t border-border pt-4">
@@ -369,7 +368,7 @@ export function SellerListingsPage() {
                         </Button>
                       </form>
                     )}
-                  {listing.duplicateAppealStatus && (
+                  {group === "APPEALS" && listing.duplicateAppealStatus && (
                     <p className="text-sm text-muted-foreground">
                       {t(`appealStatus.${listing.duplicateAppealStatus}`)}
                     </p>
@@ -409,16 +408,9 @@ export function SellerListingsPage() {
 }
 
 function SellerListingsFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("SellerListings");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/seller/onboarding" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToSellerSetup")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

@@ -49,7 +49,16 @@ export const listingLifecycleResponseSchema = z.strictObject({
   updatedAt: z.iso.datetime(),
 });
 
-export const sellerListingListQuerySchema = z.strictObject(pagination);
+export const sellerListingGroupSchema = z.enum([
+  "DRAFTS",
+  "IN_REVIEW",
+  "ACTIVE",
+  "APPEALS",
+]);
+export const sellerListingListQuerySchema = z.strictObject({
+  ...pagination,
+  group: sellerListingGroupSchema.optional(),
+});
 export const sellerListingLifecycleActionSchema = z.enum([
   "pause",
   "confirm-availability",
@@ -337,6 +346,7 @@ export type ListingLifecycleResponse = z.infer<
 export type SellerListingListQuery = z.infer<
   typeof sellerListingListQuerySchema
 >;
+export type SellerListingGroup = z.infer<typeof sellerListingGroupSchema>;
 export type SellerListingLifecycleAction = z.infer<
   typeof sellerListingLifecycleActionSchema
 >;

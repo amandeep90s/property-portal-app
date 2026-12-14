@@ -16,7 +16,11 @@ const routeTitles = [
   ["/saved-searches", "savedSearches"],
   ["/viewing-requests", "viewingRequests"],
   ["/seller/onboarding", "sellerOnboarding"],
+  ["/seller/listings/drafts", "sellerListingDrafts"],
+  ["/seller/listings/in-review", "sellerListingReview"],
+  ["/seller/listings/appeals", "sellerListingAppeals"],
   ["/seller/listings", "sellerListings"],
+  ["/seller/goods", "sellerGoods"],
   ["/seller/enquiries", "sellerEnquiries"],
   ["/seller/viewing-requests", "sellerViewingRequests"],
 ] as const;
@@ -25,7 +29,14 @@ export function SiteHeader() {
   const pathname = usePathname();
   const t = useTranslations("ProtectedNav");
   const servicesT = useTranslations("Services");
-  const titleKey = routeTitles.find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1];
+  const isListingEditor =
+    pathname === "/seller/listings/new" ||
+    (/^\/seller\/listings\/[^/]+$/.test(pathname) &&
+      pathname !== "/seller/listings/in-review" &&
+      pathname !== "/seller/listings/appeals");
+  const titleKey = isListingEditor
+    ? "sellerListingDrafts"
+    : routeTitles.find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1];
 
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">

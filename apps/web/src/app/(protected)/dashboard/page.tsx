@@ -23,7 +23,7 @@ const destinations = [
   { href: "/saved-listings", key: "savedListings", icon: BookmarkIcon },
   { href: "/saved-searches", key: "savedSearches", icon: SearchIcon },
   { href: "/viewing-requests", key: "viewingRequests", icon: CalendarClockIcon },
-  { href: "/seller/listings", key: "sellerListings", icon: ClipboardListIcon },
+  { href: "/seller/listings/drafts", key: "sellerListings", icon: ClipboardListIcon },
 ] as const;
 
 export default function DashboardPage() {

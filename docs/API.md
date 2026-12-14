@@ -62,7 +62,8 @@ retried by the application; timeout outcomes can be uncertain.
 - **Viewing requests:** `POST /listings/:id/viewing-requests`,
   `GET /viewing-requests/me`, `GET /seller/viewing-requests` and
   `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status`.
-- **Seller listing lifecycle:** `GET /listings/seller/mine`,
+- **Seller listing lifecycle:** `GET /listings/seller/mine` (optional
+  `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS` filter),
   `POST /listings/:id/renew`,
   `/listings/:id/mark-sold`, `/listings/:id/mark-rented`,
   `/listings/:id/mark-leased`, `/listings/:id/pause` and
@@ -988,10 +989,12 @@ session and the listing owner. Each successful transition and availability
 confirmation is recorded in the same transaction as the listing update.
 
 - `GET /listings/seller/mine` returns paginated summaries for the current
-  seller's non-deleted listings, including lifecycle timestamps. It includes a
-  moderation reason from the rejection audit record or duplicate decision, and
-  the status of any duplicate appeal. It omits private addresses and is
-  `no-store`.
+  seller's non-deleted listings, including lifecycle timestamps. The optional
+  `group` query filters to drafts, submitted/in-review, active/closed, or
+  rejected/appeal listings before pagination; omitting it preserves the
+  unfiltered response. It includes a moderation reason from the rejection audit
+  record or duplicate decision, and the status of any duplicate appeal. It
+  omits private addresses and is `no-store`.
 - `POST /listings/:id/mark-sold` closes a non-expired sale listing.
 - `POST /listings/:id/mark-rented` closes a non-expired rental or PG listing.
 - `POST /listings/:id/mark-leased` closes a non-expired lease listing.

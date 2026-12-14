@@ -4,13 +4,27 @@ import {
   adminPrivacyRequestPatchSchema,
   adminPrivacyRequestQuerySchema,
   adminUserQuerySchema,
+  adminUserIdSchema,
+  adminUserStatusPatchSchema,
   privacyRequestIdSchema,
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
-import { getAdminPrivacyRequests, getAdminUsers, updateAdminPrivacyRequest } from "./server-admin-support-api";
+import {
+  getAdminPrivacyRequests,
+  getAdminUsers,
+  updateAdminPrivacyRequest,
+  updateAdminUserStatus,
+} from "./server-admin-support-api";
 
 export async function getAdminUsersAction(input: unknown) {
   return runApiAction(() => getAdminUsers(adminUserQuerySchema.parse(input)));
+}
+
+export async function updateAdminUserStatusAction(input: unknown) {
+  return runApiAction(() => {
+    const parsed = adminUserIdSchema.extend({ patch: adminUserStatusPatchSchema }).parse(input);
+    return updateAdminUserStatus(parsed.id, parsed.patch);
+  });
 }
 
 export async function getAdminPrivacyRequestsAction(input: unknown) {

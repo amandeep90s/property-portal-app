@@ -147,6 +147,13 @@ also reuses the shared theme toggle and Punjabi, English and Hindi switcher.
 The local-only administrator seed defaults to all global permissions; explicit
 restricted permission/scope overrides remain supported. This does not change
 production least-privilege provisioning or existing administrator accounts.
+The global `USER_SUPPORT` workspace at `/admin/support` lists non-admin
+accounts in a table and allows reason-required suspension and reactivation.
+Pending accounts cannot be changed, and the API remains authoritative for
+eligibility, authorization and auditing. Status changes revoke sessions.
+The session-version migration and updated authentication code must be deployed
+to every API instance before these controls are enabled in an environment.
+Authenticated and responsive browser validation remains outstanding.
 
 ## Seller onboarding
 

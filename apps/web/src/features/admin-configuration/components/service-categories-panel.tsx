@@ -9,8 +9,20 @@ import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   ActiveBadge,
   ActiveCheckbox,
@@ -36,6 +48,8 @@ type ServiceCategoryFormOutput = z.output<typeof serviceCategoryFormSchema>;
 export function ServiceCategoriesPanel() {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<ServiceCategoryAdminResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "service-categories", page],
     queryFn: () => adminConfigurationApi.getServiceCategories({ page, pageSize } satisfies AdminServicesQuery),
@@ -57,14 +71,66 @@ export function ServiceCategoriesPanel() {
       <Alert>
         <AlertDescription>{t("serviceCategoriesP1Notice")}</AlertDescription>
       </Alert>
-      <ServiceCategoryForm title={t("createServiceCategory")} onSave={adminConfigurationApi.createServiceCategory} />
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          onClick={() => {
+            setSelectedItem(undefined);
+            setDialogOpen(true);
+          }}
+        >
+          {t("createServiceCategory")}
+        </Button>
+      </div>
       {query.data?.items.length ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {query.data.items.map((item) => (
-            <ServiceCategoryRow key={item.id} item={item} />
-          ))}
-        </ul>
+        <Table aria-label={t("serviceCategoriesTitle")}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("slug")}</TableHead>
+              <TableHead>{t("icon")}</TableHead>
+              <TableHead>{t("statusLabel")}</TableHead>
+              <TableHead>{t("edit")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {query.data.items.map((item) => (
+              <ServiceCategoryRow
+                key={item.id}
+                item={item}
+                onEdit={() => {
+                  setSelectedItem(item);
+                  setDialogOpen(true);
+                }}
+              />
+            ))}
+          </TableBody>
+        </Table>
       ) : null}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>{selectedItem ? t("editServiceCategory") : t("createServiceCategory")}</DialogTitle>
+            <DialogDescription>{t("serviceCategoriesDescription")}</DialogDescription>
+          </DialogHeader>
+          <ServiceCategoryForm
+            item={selectedItem}
+            title={selectedItem ? t("editServiceCategory") : t("createServiceCategory")}
+            onSave={
+              selectedItem
+                ? (values) =>
+                    adminConfigurationApi.updateServiceCategory(selectedItem.id, {
+                      name: values.name,
+                      icon: values.icon,
+                      isActive: values.isActive,
+                    })
+                : adminConfigurationApi.createServiceCategory
+            }
+            onSaved={() => setDialogOpen(false)}
+            onCancel={() => setDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </CatalogPanel>
   );
 }
@@ -86,6 +152,7 @@ function ServiceCategoryForm({
   const queryClient = useQueryClient();
   const formId = useId();
   const [saved, setSaved] = useState(false);
+  const [deactivationValues, setDeactivationValues] = useState<ServiceCategoryFormOutput | null>(null);
   const form = useForm<ServiceCategoryFormInput, unknown, ServiceCategoryFormOutput>({
     resolver: zodResolver(serviceCategoryFormSchema),
     defaultValues: item
@@ -107,10 +174,15 @@ function ServiceCategoryForm({
 
   return (
     <form
-      className="space-y-4 rounded-lg border border-border p-4"
+      className="space-y-4"
       onSubmit={form.handleSubmit((values) => {
         setSaved(false);
-        if (!mutation.isPending) mutation.mutate(values);
+        if (mutation.isPending) return;
+        if (item?.isActive && !values.isActive) {
+          setDeactivationValues(values);
+        } else {
+          mutation.mutate(values);
+        }
       })}
     >
       <div className="space-y-1">
@@ -157,49 +229,52 @@ function ServiceCategoryForm({
         submitLabel={item ? t("saveChanges") : t("create")}
         onCancel={onCancel}
       />
+      <AlertDialog
+        open={deactivationValues !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeactivationValues(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deactivateConfirmationTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deactivateConfirmationDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                if (deactivationValues) mutation.mutate(deactivationValues);
+                setDeactivationValues(null);
+              }}
+            >
+              {t("deactivate")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
 
-function ServiceCategoryRow({ item }: { item: ServiceCategoryAdminResponse }) {
+function ServiceCategoryRow({ item, onEdit }: { item: ServiceCategoryAdminResponse; onEdit: () => void }) {
   const t = useTranslations("AdminConfiguration");
-  const [editing, setEditing] = useState(false);
-
-  if (editing) {
-    return (
-      <li className="p-4">
-        <ServiceCategoryForm
-          title={item.name}
-          item={item}
-          onSave={(values) =>
-            adminConfigurationApi.updateServiceCategory(item.id, {
-              name: values.name,
-              icon: values.icon,
-              isActive: values.isActive,
-            })
-          }
-          onSaved={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
-        />
-      </li>
-    );
-  }
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-medium">{item.name}</h3>
-          <ActiveBadge isActive={item.isActive} />
-        </div>
-        <p className="break-all text-xs text-muted-foreground">
-          {item.slug}
-          {item.icon ? ` · ${item.icon}` : ""}
-        </p>
-      </div>
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
-        {t("edit")}
-      </Button>
-    </li>
+    <TableRow>
+      <TableCell className="whitespace-normal font-medium">{item.name}</TableCell>
+      <TableCell className="max-w-56 break-all whitespace-normal">{item.slug}</TableCell>
+      <TableCell className="max-w-48 break-all whitespace-normal">{item.icon || "—"}</TableCell>
+      <TableCell>
+        <ActiveBadge isActive={item.isActive} />
+      </TableCell>
+      <TableCell>
+        <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+          {t("edit")}
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }

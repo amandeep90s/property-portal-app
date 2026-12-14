@@ -1,5 +1,5 @@
-import { AdminModerationPage } from "@/features/admin-moderation/admin-moderation-page";
+import { redirect } from "next/navigation";
 
-export default function AdminModerationRoute() {
-  return <AdminModerationPage />;
+export default function AdminModerationRoute(): never {
+  redirect("/admin/moderation/reports");
 }

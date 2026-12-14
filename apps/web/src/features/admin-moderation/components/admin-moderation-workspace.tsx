@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { adminModerationApi } from "../lib/admin-moderation-api";
 import { reportDecisions, reviewDecisions } from "../lib/transitions";
@@ -30,13 +31,8 @@ type ReportFilter = NonNullable<AdminReportQuery["status"]> | "ALL";
 type ReviewFilter = NonNullable<AdminReviewQuery["status"]> | "ALL";
 type Decision = "RESOLVED" | "DISMISSED" | "APPROVED" | "REJECTED" | "HIDDEN";
 
-export function AdminModerationWorkspace() {
-  return (
-    <div className="grid min-w-0 gap-6">
-      <ReportsQueue />
-      <ReviewsQueue />
-    </div>
-  );
+export function AdminModerationWorkspace({ queue }: { queue: "reports" | "reviews" }) {
+  return <div className="grid min-w-0 gap-6">{queue === "reports" ? <ReportsQueue /> : <ReviewsQueue />}</div>;
 }
 
 function ReportsQueue() {
@@ -96,29 +92,55 @@ function ReportsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {query.data.items.map((report) => (
-                  <li key={`${report.id}-${report.status}`} className="min-w-0 space-y-4 p-4">
-                    <RowHeader
-                      status={t(`statuses.${report.status}`)}
-                      date={new Date(report.createdAt).toLocaleString(locale)}
-                    />
-                    <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
-                      <Field label={t("reportId")} value={report.id} />
-                      <Field label={t("targetType")} value={t(`targets.${report.targetType}`)} />
-                      <Field label={t("targetId")} value={report.targetId} />
-                      <Field label={t("reportReason")} value={t(`reasons.${report.reason}`)} />
-                      {report.reporterUserId && <Field label={t("reporterId")} value={report.reporterUserId} />}
-                      {report.description && <Field label={t("reportDescription")} value={report.description} />}
-                    </dl>
-                    <ReportDecision
-                      report={report}
-                      onStart={() => setSuccess(false)}
-                      onSuccess={() => setSuccess(true)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <Table aria-label={t("reportsTitle")}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("reportId")}</TableHead>
+                    <TableHead>{t("targetType")}</TableHead>
+                    <TableHead>{t("reportReason")}</TableHead>
+                    <TableHead>{t("reportDescription")}</TableHead>
+                    <TableHead>{t("statusLabel")}</TableHead>
+                    <TableHead>{t("decision")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((report) => (
+                    <TableRow key={`${report.id}-${report.status}`}>
+                      <TableCell className="max-w-56 whitespace-normal">
+                        <div className="space-y-1">
+                          <p className="break-all font-medium">{report.id}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t("createdAt", { date: new Date(report.createdAt).toLocaleString(locale) })}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="max-w-64 whitespace-normal">
+                        <p>{t(`targets.${report.targetType}`)}</p>
+                        <p className="break-all text-xs text-muted-foreground">{report.targetId}</p>
+                      </TableCell>
+                      <TableCell className="max-w-48 whitespace-normal">{t(`reasons.${report.reason}`)}</TableCell>
+                      <TableCell className="max-w-72 whitespace-normal">
+                        <p className="break-words">{report.description || "—"}</p>
+                        {report.reporterUserId && (
+                          <p className="mt-1 break-all text-xs text-muted-foreground">
+                            {t("reporterId")}: {report.reporterUserId}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{t(`statuses.${report.status}`)}</Badge>
+                      </TableCell>
+                      <TableCell className="min-w-72 whitespace-normal">
+                        <ReportDecision
+                          report={report}
+                          onStart={() => setSuccess(false)}
+                          onSuccess={() => setSuccess(true)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
             <Pagination
               label={t("reportsPagination")}
@@ -194,30 +216,53 @@ function ReviewsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
-                {query.data.items.map((review) => (
-                  <li key={`${review.id}-${review.status}`} className="min-w-0 space-y-4 p-4">
-                    <RowHeader
-                      status={t(`statuses.${review.status}`)}
-                      date={new Date(review.createdAt).toLocaleString(locale)}
-                    />
-                    <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
-                      <Field label={t("reviewId")} value={review.id} />
-                      <Field label={t("targetType")} value={t(`targets.${review.contextType}`)} />
-                      <Field label={t("targetId")} value={review.contextId} />
-                      <Field label={t("reviewerId")} value={review.reviewerUserId} />
-                      <Field label={t("reviewedId")} value={review.reviewedUserId} />
-                      <Field label={t("rating")} value={t("ratingValue", { rating: review.rating })} />
-                      {review.review && <Field label={t("reviewText")} value={review.review} />}
-                    </dl>
-                    <ReviewDecision
-                      review={review}
-                      onStart={() => setSuccess(false)}
-                      onSuccess={() => setSuccess(true)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <Table aria-label={t("reviewsTitle")}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("reviewId")}</TableHead>
+                    <TableHead>{t("targetType")}</TableHead>
+                    <TableHead>{t("reviewerId")}</TableHead>
+                    <TableHead>{t("rating")}</TableHead>
+                    <TableHead>{t("reviewText")}</TableHead>
+                    <TableHead>{t("statusLabel")}</TableHead>
+                    <TableHead>{t("decision")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((review) => (
+                    <TableRow key={`${review.id}-${review.status}`}>
+                      <TableCell className="max-w-56 whitespace-normal">
+                        <div className="space-y-1">
+                          <p className="break-all font-medium">{review.id}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t("createdAt", { date: new Date(review.createdAt).toLocaleString(locale) })}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="max-w-64 whitespace-normal">
+                        <p>{t(`targets.${review.contextType}`)}</p>
+                        <p className="break-all text-xs text-muted-foreground">{review.contextId}</p>
+                        <p className="mt-1 break-all text-xs text-muted-foreground">
+                          {t("reviewedId")}: {review.reviewedUserId}
+                        </p>
+                      </TableCell>
+                      <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
+                      <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
+                      <TableCell className="max-w-80 whitespace-normal break-words">{review.review || "—"}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
+                      </TableCell>
+                      <TableCell className="min-w-72 whitespace-normal">
+                        <ReviewDecision
+                          review={review}
+                          onStart={() => setSuccess(false)}
+                          onSuccess={() => setSuccess(true)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
             <Pagination
               label={t("reviewsPagination")}
@@ -392,25 +437,6 @@ function isReportStatus(value: string): value is NonNullable<AdminReportQuery["s
 
 function isReviewStatus(value: string): value is NonNullable<AdminReviewQuery["status"]> {
   return reviewStatuses.some((status) => status === value);
-}
-
-function RowHeader({ status, date }: { status: string; date: string }) {
-  const t = useTranslations("AdminModeration");
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="outline">{status}</Badge>
-      <span className="text-xs text-muted-foreground">{t("createdAt", { date })}</span>
-    </div>
-  );
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 space-y-1">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="break-all whitespace-pre-wrap">{value}</dd>
-    </div>
-  );
 }
 
 function Loading() {

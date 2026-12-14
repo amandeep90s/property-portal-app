@@ -118,7 +118,7 @@ export function SellerOnboardingPage() {
         <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-        <Link href="/seller/listings" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+        <Link href="/seller/listings/drafts" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
           {t("manageListings")}
         </Link>
       </header>

@@ -206,10 +206,11 @@ synthetic-only workflow.
 The seller workspace supports private draft-photo upload, listing and cover
 selection through the same authenticated API boundary. Authority evidence
 uploads remain unavailable in the web UI while real-document safeguards are
-gated. It also lists seller-owned listing lifecycle states and uses
-feature-owned server actions for submission, availability confirmation,
-pause/close, expired renewal and eligible duplicate appeals. Renewal returns a
-listing to draft; publication remains moderator-controlled.
+gated. Listing drafts, submitted listings, lifecycle management and duplicate
+appeals have separate seller routes, with server-side status filtering through
+feature-owned actions. Submission, availability confirmation, pause/close and
+expired renewal remain available only in the relevant listing workflow.
+Renewal returns a listing to draft; publication remains moderator-controlled.
 
 ## Listing lifecycle
 
@@ -231,9 +232,11 @@ administration, photos, submission, public listings, moderation and contact
 reveal are not implemented. Apply the goods drafts migration and regenerate
 the Prisma client before deploying. Database/API validation is outstanding.
 The protected web `/seller/goods` workspace uses feature-owned server actions
-and the server-only API client for category reads and private draft management.
-It does not offer goods photos, submission or public discovery; authenticated
-browser and responsive validation remain outstanding.
+and the server-only API client for private draft management. The list, create
+and edit screens use `/seller/goods`, `/seller/goods/new` and
+`/seller/goods/:id` respectively. It does not offer goods photos, submission or
+public discovery; authenticated browser and responsive validation remain
+outstanding.
 
 ## Provider services
 
@@ -340,13 +343,14 @@ changes; those actions remain gated by approved privacy and retention policy.
 The Web account area links to a privacy-request page for submitting a request
 type and viewing the authenticated user's paginated statuses. Its server
 actions use the shared API client and validate inputs against the contracts.
-The admin web workspace adds a global-`USER_SUPPORT`-gated, paginated privacy
-queue with status filters and reason-required status updates. It displays
+The admin web workspace provides a global-`USER_SUPPORT`-gated, paginated privacy
+queue at `/admin/privacy-requests` with status filters and reason-required status updates. It displays
 account identifiers and timestamps only and does not execute the requested
-data operation. The admin dashboard renders only non-null API metrics granted
-to the current administrator. Account status is read-only in the UI; adding
-suspension or reactivation controls depends on the session-version migration
-and deployment of updated authentication code to every API instance.
+data operation. `/admin/support` lists non-admin accounts in a table and supports
+reason-required suspension and reactivation via the existing audited API.
+Pending accounts cannot be changed through these controls. Before enabling
+status changes in any environment, apply the session-version migration and
+deploy updated authentication code to every API instance.
 
 ## Admin dashboard metrics
 
@@ -362,7 +366,8 @@ verification is not part of this measure. Active inventory matches public
 listing eligibility: published, not expired or deleted, with an active,
 non-deleted seller. Valid enquiries exclude those marked as spam; repeat
 enquiries suppressed by the API do not create another record. Reads are
-audited. These use existing `User`, `Listing` and `Enquiry` records; no table
+audited. The dashboard presents authorized counts as cards and charts without
+inventing historical data; the displayed categories may overlap. These use existing `User`, `Listing` and `Enquiry` records; no table
 or relationship is added. See
 [Dashboard and user support](./API.md#dashboard-and-user-support).
 
@@ -374,7 +379,8 @@ for resource scope and publication prerequisites; the UI does not expose seller
 contact details or verification documents. Punjabi, English and Hindi messages
 are provided. The review shows explicit decision confirmation, refreshed
 signed photos can recover from display failures, and empty queue pages remain
-navigable. Runtime and authenticated browser validation remain outstanding.
+navigable. The queue presents its listing data in a paginated table. Runtime
+and authenticated browser validation remain outstanding.
 
 ## Reports and review moderation
 
@@ -399,15 +405,15 @@ scoped to that listing or service.
 The public listing detail page submits duplicate reports through a validated
 feature-owned server action and server-only API client. The optional description
 is retained on request errors and the interface does not claim that reporting
-automatically removes a listing. The web `/admin/moderation` workspace provides
-grant-aware, paginated report and review queues, with status filters and
-reason-required decisions through validated feature-owned server actions and
-the server-only API client. The API remains authoritative for scope and
-transitions; report resolution does not change the reported target. Listing
-and service detail pages support review submission and public review reads;
-profile pages show approved reviews across contexts. PostgreSQL/API,
-authenticated browser and responsive validation of the moderation workspace
-remain outstanding.
+automatically removes a listing. The web `/admin/moderation/reports` and
+`/admin/moderation/reviews` routes provide separate grant-aware, paginated
+tables with status filters and reason-required decisions through validated
+feature-owned server actions and the server-only API client. The API remains
+authoritative for scope and transitions; report resolution does not change the
+reported target. Listing and service detail pages support review submission
+and public review reads; profile pages show approved reviews across contexts.
+PostgreSQL/API, authenticated browser and responsive validation of the
+moderation workspace remain outstanding.
 
 ## Duplicate review and appeals
 
@@ -438,12 +444,23 @@ required; existing drafts with reviewed pairs receive a conservative revision
 bump. PostgreSQL/API validation and threshold calibration against reviewed
 local inventory remain outstanding. Customer duplicate reporting is
 implemented separately.
-The web `/admin/duplicates` workspace displays candidate and appeal queues,
-opens a pair-scoped comparison with signed photos, and submits moderator
-decisions through server actions using shared contracts. Both comparison
-endpoints independently enforce scope for both listings and audit reads,
-including for soft-deleted listings. The API enforces decision eligibility.
-PostgreSQL/API and browser validation remain outstanding.
+The web `/admin/duplicates/candidates` and `/admin/duplicates/appeals` routes
+provide separate paginated tables, pair-scoped comparisons with signed photos,
+and moderator decisions through server actions using shared contracts. Both
+comparison endpoints independently enforce scope for both listings and audit
+reads, including for soft-deleted listings. The API enforces decision
+eligibility. PostgreSQL/API and browser validation remain outstanding.
+
+The admin `/admin/services` workspace provides a paginated service queue table
+and a detail dialog with scoped provider, category, price, description and
+service-area data. Moderators can publish or reject a service with a required
+rejection reason; the API authorizes and records each decision. Catalog
+configuration is available through separate `/admin/configuration/property-types`,
+`/admin/configuration/localities` and
+`/admin/configuration/service-categories` pages. Each catalog uses a paginated
+table and large create/edit dialogs. Catalog records are deactivated, not
+deleted, and deactivation requires confirmation. Configuration grants and
+locality scope remain enforced by the API.
 
 ## Development topology
 
