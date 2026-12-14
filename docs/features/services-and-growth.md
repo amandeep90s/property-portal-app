@@ -51,6 +51,9 @@ detail pages with consented enquiries and approved reviews, provider-owned
 service draft management at `/provider/services` with a paginated table,
 large create/edit dialogs, a service details dialog and archive confirmation,
 and a protected `/provider/service-enquiries` inbox.
+Closing a service form clears its previous errors and locality search; reopening
+it initializes the form for the selected service or a new draft.
+Service enquiry dialogs reset on close and remain open while submitting.
 The API remains responsible for public eligibility and provider access.
 Provider onboarding and identity verification remain gated, and service photos
 remain deferred. Authenticated API, responsive and browser validation remain

@@ -70,6 +70,7 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
   });
 
   function submit(values: EnquiryFormValues) {
+    if (mutation.isPending) return;
     form.clearErrors();
     mutation.reset();
     const input = {
@@ -108,7 +109,7 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
   }
 
   function handleOpenChange(nextOpen: boolean, eventDetails: { reason?: string }) {
-    if (!nextOpen && eventDetails.reason !== "close-press") return;
+    if (!nextOpen && (mutation.isPending || eventDetails.reason !== "close-press")) return;
     setOpen(nextOpen);
     if (!nextOpen) {
       mutation.reset();
@@ -121,7 +122,10 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
       <DialogTrigger render={<Button className="h-auto min-h-10 w-full py-2 whitespace-normal" />}>
         {t("open")}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg"
+        showCloseButton={!mutation.isPending}
+      >
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -147,6 +151,7 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
                 required
                 autoComplete="name"
                 maxLength={160}
+                disabled={mutation.isPending}
               />
               <FormInput
                 control={form.control}
@@ -160,6 +165,7 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
                 autoComplete="tel"
                 placeholder="+91XXXXXXXXXX"
                 maxLength={16}
+                disabled={mutation.isPending}
               />
               <FormInput
                 control={form.control}
@@ -168,20 +174,30 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
                 type="email"
                 autoComplete="email"
                 maxLength={320}
+                disabled={mutation.isPending}
               />
-              <FormTextarea control={form.control} name="message" label={t("message")} rows={4} maxLength={2000} />
+              <FormTextarea
+                control={form.control}
+                name="message"
+                label={t("message")}
+                rows={4}
+                maxLength={2000}
+                disabled={mutation.isPending}
+              />
               <FormCheckbox
                 control={form.control}
                 name="consent"
                 label={t("consent")}
                 description={t("consentNotice")}
                 requiredIndicator
+                disabled={mutation.isPending}
               />
               <FormCheckbox
                 control={form.control}
                 name="marketingOptIn"
                 label={t("marketing")}
                 description={t("marketingNotice")}
+                disabled={mutation.isPending}
               />
             </FieldGroup>
             <DialogFooter>

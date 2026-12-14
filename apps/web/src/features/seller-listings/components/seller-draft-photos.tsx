@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ImageOff, Star, Trash2, TriangleAlert } from "lucide-react";
 import type { ListingImageListResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,7 @@ type DraftPhoto = ListingImageListResponse["items"][number];
 
 export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: string }) {
   const t = useTranslations("SellerListings");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const queryClient = useQueryClient();
   const queryKey = ["seller-listing-images", draftId];
   const imagesQuery = useQuery({
@@ -40,7 +42,10 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
   });
   const deleteMutation = useMutation({
     mutationFn: (imageId: string) => sellerListingsApi.deleteImage(draftId, imageId),
-    onSuccess: refreshImages,
+    onSuccess: async () => {
+      setDeleteTarget(null);
+      await refreshImages();
+    },
   });
   const coverMutation = useMutation({
     mutationFn: (imageId: string) => sellerListingsApi.setCover(draftId, imageId),
@@ -109,7 +114,13 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
                 index={index}
                 count={images.length}
                 disabled={imageMutationPending}
-                onDelete={() => deleteMutation.mutate(image.id)}
+                onDelete={() => {
+                  deleteMutation.reset();
+                  setDeleteTarget({
+                    id: image.id,
+                    label: t("photoAlt", { title: title || t("untitled"), index: index + 1, count: images.length }),
+                  });
+                }}
                 onSetCover={() => coverMutation.mutate(image.id)}
                 deleteLabel={t("deletePhoto")}
                 coverLabel={t("makeCover")}
@@ -118,7 +129,19 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
             ))}
           </div>
         )}
-        {(uploadMutation.isError || deleteMutation.isError || coverMutation.isError) && (
+        <DeleteConfirmationDialog
+          open={deleteTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null);
+          }}
+          onConfirm={() => {
+            if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+          }}
+          description={t("confirmDeletePhoto", { photo: deleteTarget?.label ?? "" })}
+          pending={deleteMutation.isPending}
+          error={deleteMutation.isError ? t("photoUpdateFailed") : undefined}
+        />
+        {(uploadMutation.isError || coverMutation.isError) && (
           <Alert variant="destructive">
             <TriangleAlert aria-hidden="true" />
             <AlertDescription>

@@ -168,6 +168,7 @@ the version-1 optional category attributes and both offer types, and keeps
 drafts private. New drafts use a city-level location; editing preserves an
 existing locality when the location is unchanged. The screen does not offer
 photos or publication.
+Draft deletion requires confirmation.
 Punjabi, English and Hindi copy is included. Authenticated API, responsive,
 accessibility and browser validation remain outstanding; the goods migration
 and regenerated Prisma client are required for the API.

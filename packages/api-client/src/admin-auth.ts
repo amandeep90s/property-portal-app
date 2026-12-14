@@ -2,11 +2,13 @@ import {
   adminAccessResponseSchema,
   adminLoginSchema,
   adminRefreshSchema,
+  changePasswordSchema,
   loginSchema,
   messageResponseSchema,
   sessionResponseSchema,
   type AdminLoginInput,
   type AdminRefreshInput,
+  type ChangePasswordInput,
   type LoginInput,
 } from "@repo/contracts";
 import type { ApiClient } from "./index.js";
@@ -46,6 +48,13 @@ export function createAdminAuthApi(client: ApiClient) {
       return client.request("/admin/access/me", adminAccessResponseSchema, {
         cache: "no-store",
       });
+    },
+    changePassword(input: ChangePasswordInput) {
+      return client.request(
+        "/auth/change-password",
+        messageResponseSchema,
+        postJson(changePasswordSchema.parse(input)),
+      );
     },
     logout() {
       return client.request("/auth/logout", messageResponseSchema, {

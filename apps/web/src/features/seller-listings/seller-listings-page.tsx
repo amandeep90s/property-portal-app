@@ -8,6 +8,7 @@ import { ApiClientError } from "@repo/api-client";
 import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
 import { FileText, Plus, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,6 +26,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [appealReasons, setAppealReasons] = useState<Record<string, string>>({});
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const sessionQuery = useQuery({
     queryKey: ["auth-session"],
     queryFn: authApi.getSession,
@@ -57,7 +59,10 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const refreshListings = () => queryClient.invalidateQueries({ queryKey: ["seller-listings"] });
   const deleteMutation = useMutation({
     mutationFn: (id: string) => sellerListingsApi.deleteDraft(id),
-    onSuccess: refreshListings,
+    onSuccess: async () => {
+      setDeleteTarget(null);
+      await refreshListings();
+    },
   });
   const submitMutation = useMutation({
     mutationFn: (id: string) => sellerListingsApi.submitListing(id),
@@ -271,9 +276,8 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                             variant="destructive"
                             disabled={isWorking}
                             onClick={() => {
-                              if (window.confirm(t("confirmDelete", { title: listing.title || t("untitled") }))) {
-                                deleteMutation.mutate(listing.id);
-                              }
+                              deleteMutation.reset();
+                              setDeleteTarget({ id: listing.id, title: listing.title || t("untitled") });
                             }}
                           >
                             {deleteMutation.isPending && deleteMutation.variables === listing.id
@@ -379,7 +383,18 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
           })}
         </div>
       )}
-      {deleteMutation.isError && <RequestError message={t("requestFailed")} />}
+      <DeleteConfirmationDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        }}
+        description={t("confirmDelete", { title: deleteTarget?.title ?? "" })}
+        pending={deleteMutation.isPending}
+        error={deleteMutation.isError ? t("requestFailed") : undefined}
+      />
       {submitMutation.isError && (
         <RequestError
           message={t(

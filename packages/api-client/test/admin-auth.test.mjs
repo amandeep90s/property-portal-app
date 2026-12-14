@@ -46,6 +46,10 @@ test("admin auth API requests email codes, logs in, and accesses grants", async 
     code: "123456",
   });
   await adminAuth.getAccess();
+  await adminAuth.changePassword({
+    currentPassword: "admin-password",
+    newPassword: "Strong-password-123!",
+  });
   await adminAuth.logout();
 
   assert.deepEqual(
@@ -54,6 +58,7 @@ test("admin auth API requests email codes, logs in, and accesses grants", async 
       "https://api.example.test/api/v1/auth/admin/login/code",
       "https://api.example.test/api/v1/auth/admin/login",
       "https://api.example.test/api/v1/admin/access/me",
+      "https://api.example.test/api/v1/auth/change-password",
       "https://api.example.test/api/v1/auth/logout",
     ],
   );
@@ -64,6 +69,10 @@ test("admin auth API requests email codes, logs in, and accesses grants", async 
   });
   assert.equal(requests[0].init.credentials, "include");
   assert.equal(requests[2].init.cache, "no-store");
+  assert.deepEqual(JSON.parse(requests[3].init.body), {
+    currentPassword: "admin-password",
+    newPassword: "Strong-password-123!",
+  });
 });
 
 test("admin auth API rejects malformed email codes before sending a request", async () => {

@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import { ArrowLeft, Package, Plus, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +21,7 @@ import { goodsApi } from "./lib/goods-api";
 
 export function SellerGoodsPage() {
   const t = useTranslations("SellerGoods");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { session, userId, profile, canManage } = useSellerGoodsAccess();
@@ -33,6 +36,7 @@ export function SellerGoodsPage() {
   const remove = useMutation({
     mutationFn: goodsApi.remove,
     onSuccess: async () => {
+      setDeleteTarget(null);
       await queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
     },
   });
@@ -138,7 +142,8 @@ export function SellerGoodsPage() {
                         aria-label={t("deleteNamed", { title: item.title })}
                         disabled={remove.isPending}
                         onClick={() => {
-                          if (window.confirm(t("confirmDelete", { title: item.title }))) remove.mutate(item.id);
+                          remove.reset();
+                          setDeleteTarget({ id: item.id, title: item.title });
                         }}
                       >
                         {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
@@ -147,7 +152,18 @@ export function SellerGoodsPage() {
                   </CardContent>
                 </Card>
               ))}
-            {remove.isError && <ErrorState message={errorMessage(remove.error, t("deleteFailed"))} />}
+            <DeleteConfirmationDialog
+              open={deleteTarget !== null}
+              onOpenChange={(open) => {
+                if (!open) setDeleteTarget(null);
+              }}
+              onConfirm={() => {
+                if (deleteTarget) remove.mutate(deleteTarget.id);
+              }}
+              description={t("confirmDelete", { title: deleteTarget?.title ?? "" })}
+              pending={remove.isPending}
+              error={remove.isError ? errorMessage(remove.error, t("deleteFailed")) : undefined}
+            />
             {drafts.hasNextPage && (
               <Button
                 type="button"

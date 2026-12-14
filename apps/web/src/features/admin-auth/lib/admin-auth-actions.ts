@@ -1,7 +1,7 @@
 "use server";
 
 import { createAdminAuthApi } from "@repo/api-client";
-import type { AdminLoginInput, AdminRefreshInput, LoginInput } from "@repo/contracts";
+import type { AdminLoginInput, AdminRefreshInput, ChangePasswordInput, LoginInput } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 import { runApiAction } from "@/lib/api-action-result";
 
@@ -21,4 +21,8 @@ export async function adminRefreshAction(input: AdminRefreshInput) {
 
 export async function adminLogoutAction() {
   return runApiAction(() => adminAuthApi.logout());
+}
+
+export async function changeAdminPasswordAction(input: ChangePasswordInput) {
+  return runApiAction(() => adminAuthApi.changePassword(input));
 }

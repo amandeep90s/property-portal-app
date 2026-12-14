@@ -3,6 +3,7 @@ import {
   adminLoginAction,
   adminLogoutAction,
   adminRefreshAction,
+  changeAdminPasswordAction,
   requestAdminLoginCodeAction,
 } from "@/features/admin-auth/lib/admin-auth-actions";
 
@@ -18,5 +19,10 @@ export const adminAuthApi = {
     withSessionLock(async () => unwrapApiAction(await adminLoginAction(input))),
   refresh: async (input: Parameters<typeof adminRefreshAction>[0]) =>
     withSessionLock(async () => unwrapApiAction(await adminRefreshAction(input))),
+  changePassword: async (input: Parameters<typeof changeAdminPasswordAction>[0]) =>
+    withSessionLock(async () => {
+      unwrapApiAction(await adminRefreshAction({ activity: true }));
+      return unwrapApiAction(await changeAdminPasswordAction(input));
+    }),
   logout: async () => withSessionLock(async () => unwrapApiAction(await adminLogoutAction())),
 };
