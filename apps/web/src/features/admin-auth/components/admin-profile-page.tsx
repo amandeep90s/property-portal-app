@@ -26,7 +26,7 @@ export function AdminProfilePage() {
   });
 
   return (
-    <main className="flex w-full flex-1 flex-col">
+    <div className="flex w-full flex-1 flex-col gap-7">
       <header className="space-y-2 border-b border-border pb-6">
         <p className="text-sm font-medium text-muted-foreground">{adminT("workspace")}</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{adminT("profileTitle")}</h1>
@@ -51,6 +51,6 @@ export function AdminProfilePage() {
           <ProfileEditor profile={profileQuery.data} />
         </div>
       )}
-    </main>
+    </div>
   );
 }

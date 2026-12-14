@@ -25,6 +25,10 @@ export function ChangePasswordPage({
   backHref?: string;
   admin?: boolean;
 }>) {
+  const PageContainer = admin ? "div" : "main";
+  const pageClassName = admin
+    ? "flex w-full flex-col gap-7"
+    : "flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8";
   const t = useTranslations("ChangePassword");
   const authT = useTranslations("Auth");
   const form = useForm<FormValues>({
@@ -83,7 +87,7 @@ export function ChangePasswordPage({
           : undefined;
 
   return (
-    <main className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <PageContainer className={pageClassName}>
       <header className="space-y-2 border-b border-border pb-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
@@ -136,6 +140,6 @@ export function ChangePasswordPage({
           </form>
         </CardContent>
       </Card>
-    </main>
+    </PageContainer>
   );
 }
