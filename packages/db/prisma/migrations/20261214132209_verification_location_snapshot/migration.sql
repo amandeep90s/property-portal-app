@@ -1,7 +1,4 @@
 ALTER TABLE "user_verifications"
-  ADD COLUMN "country_code" CHAR(2),
-  ADD COLUMN "state_code" VARCHAR(12),
-  ADD COLUMN "city_name" VARCHAR(120),
   ADD CONSTRAINT "user_verifications_location_complete" CHECK (
     ("country_code" IS NULL AND "state_code" IS NULL AND "city_name" IS NULL)
     OR
@@ -9,9 +6,6 @@ ALTER TABLE "user_verifications"
       AND "state_code" IS NOT NULL AND length(trim("state_code")) > 0
       AND "city_name" IS NOT NULL AND length(trim("city_name")) > 0)
   );
-
-CREATE INDEX "user_verifications_country_code_state_code_city_name_status_idx"
-  ON "user_verifications"("country_code", "state_code", "city_name", "status");
 
 CREATE FUNCTION "protect_verification_location_snapshot"() RETURNS trigger AS $$
 BEGIN
