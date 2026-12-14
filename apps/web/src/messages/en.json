@@ -825,10 +825,24 @@
   },
   "SellerListings": {
     "eyebrow": "Seller workspace",
-    "title": "Your listings",
-    "description": "Create drafts and manage each listing through submission, moderation, availability and closure.",
-    "sellerEnquiries": "Enquiry inbox",
-    "sellerViewingRequests": "Viewing requests",
+    "pages": {
+      "DRAFTS": {
+        "title": "Listing drafts",
+        "description": "Create, edit, submit, or delete private property drafts."
+      },
+      "IN_REVIEW": {
+        "title": "Submitted listings",
+        "description": "Track listings waiting for moderator review."
+      },
+      "ACTIVE": {
+        "title": "Published and closed listings",
+        "description": "Manage published, paused, expired, and closed property listings."
+      },
+      "APPEALS": {
+        "title": "Rejected listings and appeals",
+        "description": "Review moderator feedback and appeal eligible duplicate decisions."
+      }
+    },
     "loading": "Loading your listings...",
     "signInTitle": "Sign in to manage listings",
     "signInDescription": "Your seller listings are available after you sign in.",
@@ -836,7 +850,6 @@
     "loadFailedTitle": "Seller listings unavailable",
     "requestFailed": "The request could not be completed. Please try again.",
     "retry": "Retry",
-    "backToSellerSetup": "Back to seller setup",
     "backToDrafts": "Back to listings",
     "sellerCapabilityRequiredTitle": "Enable a seller capability first",
     "sellerCapabilityRequiredDescription": "Create your profile and enable the owner or dealer capability before managing listings.",
@@ -893,7 +906,12 @@
       "UPHELD": "The duplicate decision was upheld.",
       "OVERTURNED": "The duplicate decision was overturned; the listing is back in moderation."
     },
-    "empty": "You have no listings yet. Create a draft to start describing your property.",
+    "empty": {
+      "DRAFTS": "You have no listing drafts. Create a draft to start describing your property.",
+      "IN_REVIEW": "You have no listings waiting for moderator review.",
+      "ACTIVE": "You have no published, paused, expired, or closed listings.",
+      "APPEALS": "You have no rejected listings or duplicate decisions to appeal."
+    },
     "loadMore": "Load more listings",
     "createTitle": "Create a listing draft",
     "editTitle": "Edit listing draft",
@@ -1701,7 +1719,11 @@
     "savedSearches": "Saved searches",
     "viewingRequests": "Viewing requests",
     "sellerOnboarding": "Seller onboarding",
-    "sellerListings": "My listings",
+    "sellerListings": "Active listings",
+    "sellerListingDrafts": "Listing drafts",
+    "sellerListingReview": "Submitted listings",
+    "sellerActiveListings": "Published and closed",
+    "sellerListingAppeals": "Rejected and appeals",
     "sellerGoods": "Goods drafts",
     "sellerEnquiries": "Enquiry inbox",
     "sellerViewingRequests": "Viewing requests",

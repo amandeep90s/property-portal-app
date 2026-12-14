@@ -470,7 +470,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
               </Alert>
             )}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button type="button" variant="outline" onClick={() => router.push("/seller/listings")}>
+              <Button type="button" variant="outline" onClick={() => router.push("/seller/listings/drafts")}>
                 {t("cancel")}
               </Button>
               <Button type="submit" size="lg" disabled={saveMutation.isPending}>

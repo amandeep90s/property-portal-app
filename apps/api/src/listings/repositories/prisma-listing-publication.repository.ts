@@ -23,6 +23,13 @@ interface AdminListingQueueRow {
   submittedAt: Date;
 }
 
+const sellerListingStatusesByGroup = {
+  DRAFTS: ["DRAFT"],
+  IN_REVIEW: ["PENDING_REVIEW", "UNDER_REVIEW"],
+  ACTIVE: ["PUBLISHED", "PAUSED", "SOLD", "RENTED", "LEASED", "EXPIRED", "ARCHIVED"],
+  APPEALS: ["REJECTED"],
+} as const;
+
 export interface AdminListingReviewRow {
   id: string;
   slug: string;
@@ -174,7 +181,11 @@ export class PrismaListingPublicationRepository {
       }
 
       const listings = await transaction.listing.findMany({
-        where: { sellerUserId: userId, deletedAt: null },
+        where: {
+          sellerUserId: userId,
+          deletedAt: null,
+          ...(query.group ? { status: { in: [...sellerListingStatusesByGroup[query.group]] } } : {}),
+        },
         select: {
           id: true,
           slug: true,

@@ -160,12 +160,14 @@ in this environment.
 
 ### Web implementation
 
-The protected `/seller/goods` workspace provides owner/dealer draft listing,
-creation, editing and deletion through feature-owned server actions. It uses
-the goods category and draft contracts, supports the version-1 optional
-category attributes and both offer types, and keeps drafts private. New drafts
-use a city-level location; editing preserves an existing locality when the
-location is unchanged. The screen does not offer photos or publication.
+The protected `/seller/goods` workspace lists owner/dealer drafts, with
+dedicated create and edit routes at `/seller/goods/new` and
+`/seller/goods/:id`. Draft deletion and all form requests use feature-owned
+server actions. The form uses the goods category and draft contracts, supports
+the version-1 optional category attributes and both offer types, and keeps
+drafts private. New drafts use a city-level location; editing preserves an
+existing locality when the location is unchanged. The screen does not offer
+photos or publication.
 Punjabi, English and Hindi copy is included. Authenticated API, responsive,
 accessibility and browser validation remain outstanding; the goods migration
 and regenerated Prisma client are required for the API.

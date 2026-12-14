@@ -1,5 +1,5 @@
 import { unwrapApiAction } from "@/lib/api-action-result";
-import type { SellerListingLifecycleAction } from "@repo/contracts";
+import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
 import {
   createSellerListingDuplicateAppealAction,
   createSellerDraftAction,
@@ -18,7 +18,8 @@ import {
 } from "./seller-listings-actions";
 
 export const sellerListingsApi = {
-  listListings: async (page: number) => unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20 })),
+  listListings: async (page: number, group: SellerListingGroup) =>
+    unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20, group })),
   submitListing: async (id: string) => unwrapApiAction(await submitSellerListingAction(id)),
   updateLifecycle: async (id: string, action: SellerListingLifecycleAction) =>
     unwrapApiAction(await updateSellerListingLifecycleAction(id, action)),

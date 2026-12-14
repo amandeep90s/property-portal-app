@@ -206,10 +206,11 @@ synthetic-only workflow.
 The seller workspace supports private draft-photo upload, listing and cover
 selection through the same authenticated API boundary. Authority evidence
 uploads remain unavailable in the web UI while real-document safeguards are
-gated. It also lists seller-owned listing lifecycle states and uses
-feature-owned server actions for submission, availability confirmation,
-pause/close, expired renewal and eligible duplicate appeals. Renewal returns a
-listing to draft; publication remains moderator-controlled.
+gated. Listing drafts, submitted listings, lifecycle management and duplicate
+appeals have separate seller routes, with server-side status filtering through
+feature-owned actions. Submission, availability confirmation, pause/close and
+expired renewal remain available only in the relevant listing workflow.
+Renewal returns a listing to draft; publication remains moderator-controlled.
 
 ## Listing lifecycle
 
@@ -231,9 +232,11 @@ administration, photos, submission, public listings, moderation and contact
 reveal are not implemented. Apply the goods drafts migration and regenerate
 the Prisma client before deploying. Database/API validation is outstanding.
 The protected web `/seller/goods` workspace uses feature-owned server actions
-and the server-only API client for category reads and private draft management.
-It does not offer goods photos, submission or public discovery; authenticated
-browser and responsive validation remain outstanding.
+and the server-only API client for private draft management. The list, create
+and edit screens use `/seller/goods`, `/seller/goods/new` and
+`/seller/goods/:id` respectively. It does not offer goods photos, submission or
+public discovery; authenticated browser and responsive validation remain
+outstanding.
 
 ## Provider services
 
