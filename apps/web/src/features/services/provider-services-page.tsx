@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { ProviderServiceResponse } from "@repo/contracts";
 import { BriefcaseBusiness, Plus } from "lucide-react";

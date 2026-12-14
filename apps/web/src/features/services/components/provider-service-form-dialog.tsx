@@ -88,10 +88,6 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
 
   useEffect(() => {
     if (!open) return;
-
-    save.reset();
-    setFormError("");
-    setLocalitySearch("");
     form.reset(
       service
         ? {
@@ -104,7 +100,7 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
           }
         : defaultValues,
     );
-  }, [form.reset, open, save.reset, service]);
+  }, [form, open, service]);
 
   const filteredLocalities = useMemo(() => {
     const query = localitySearch.trim().toLocaleLowerCase(locale);
