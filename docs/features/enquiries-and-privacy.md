@@ -66,10 +66,12 @@ blocked on approved privacy, retention and legal policies.
 The `/admin/privacy-requests` workspace provides a paginated, global-`USER_SUPPORT`-gated
 queue with status filters and reason-required, audited status updates. It also
 shows account identifiers and request timestamps only; it does not execute the
-requested data operation. User account support is on a separate page. Read-only
-browser validation on 2026-12-14 loaded its status filter and empty state;
-responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. No status
-decision was made. Non-empty queue, audited decision, keyboard and API behavior
+requested data operation. User account support is on a separate page. Browser
+validation on 2026-12-14 loaded the queue with the disposable WEB-13 request,
+updated its status from Open to In review and then Completed with test-only
+reasons, and confirmed the Completed filter returned it. Responsive overflow
+checks passed at 320, 390, 768, 1024 and 1440 px. The UI showed success for both
+status updates. Keyboard, pagination with multiple pages and API/audit behavior
 remain outstanding.
 
 The account page links to `/account/privacy-requests`, where signed-in users
@@ -78,7 +80,19 @@ timestamps. The web form collects no additional personal details and explains
 that submission does not automatically carry out the requested action.
 Requests use feature-owned server actions and the server-only API client;
 the query cache is scoped to the signed-in user and cleared on sign-out.
-Authenticated browser validation on 2026-12-14 loaded the page, confirmed all five request types, the request-only notice and empty history, and verified inline validation for an empty submission plus keyboard type selection. After the empty-submit error appeared, selecting a request type cleared it. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. No request was submitted. Request creation and non-empty paginated history remain unvalidated.
+Authenticated browser validation on 2026-12-14 loaded the page, confirmed all
+five request types, the request-only notice and empty history, and verified
+inline validation for an empty submission plus keyboard type selection. After
+the empty-submit error appeared, selecting a request type cleared the validation
+message. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px.
+An explicitly disposable `Access to data` request was submitted without
+additional personal details. The success confirmation appeared, and the request
+remained visible as Open after navigating away and reloading the page. Admin
+testing then moved it through In review to Completed with test-only reasons.
+After signing back in as the dealer, its personal history showed Completed and
+the resolved timestamp. No data export, correction, deletion or consent change
+was performed. The disposable request remains in the local demo account's
+history; non-empty multi-page customer history remains unvalidated.
 
 The shared public and protected footers link to `/privacy-policy` and
 `/terms-and-conditions`. These localized pages are explicitly marked as
