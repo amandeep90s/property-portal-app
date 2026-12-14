@@ -48,7 +48,9 @@ notification is delivered through the outbox worker. Customer-facing service
 photos remain deferred. The web app now has a paginated, read-only public service list at `/services`
 with URL-backed category/locality filters and a clear-filters action, UUID
 detail pages with consented enquiries and approved reviews, provider-owned
-service draft management, and a protected `/provider/service-enquiries` inbox.
+service draft management at `/provider/services` with a paginated table,
+large create/edit dialogs, a service details dialog and archive confirmation,
+and a protected `/provider/service-enquiries` inbox.
 The API remains responsible for public eligibility and provider access.
 Provider onboarding and identity verification remain gated, and service photos
 remain deferred. Authenticated API, responsive and browser validation remain
