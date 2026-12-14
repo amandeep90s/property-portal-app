@@ -10,13 +10,13 @@ freshness. Current API behavior is documented in
 - **LST-02 — Categories:** Support plot/land, house, villa, apartment/flat,
   builder floor, studio, farmhouse, shop/showroom, office, warehouse,
   industrial, PG and a moderated “other” category.
-- **LST-03 — Location:** The product serves Punjab-wide property discovery
-  across supported cities and localities, with Pathankot as the current default
-  search. Use product-managed location data and aliases; do not expose exact
-  private addresses or coordinates publicly. The development seed includes 39
-  active Pathankot localities; this is pilot data, not complete Punjab-wide
-  coverage or a launch-ready catalog. District-level browsing is excluded from
-  scope.
+- **LST-03 — Location:** The product's geographic target is Punjab-wide property
+  discovery across supported cities and localities; the initial launch is
+  Pathankot only. Use product-managed location data and aliases; do not expose
+  exact private addresses or coordinates publicly. The development seed
+  includes 39 active Pathankot localities for this pilot. Locality coverage for
+  other cities is not an initial-launch requirement. District-level browsing is
+  excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
   sq yd, sq m, marla, kanal and acres. Do not apply a universal marla/kanal
   conversion without validated local rules.
@@ -324,10 +324,12 @@ choose all cities in a state or all Indian states. Changing state clears the
 city and locality; changing city clears the locality. Existing locations absent
 from the catalog remain visible when editing or revisiting a search. Localities
 come from the product-managed catalog for the selected location and may be
-empty. The product's intended geographic scope is Punjab. Selectable locations
-do not establish inventory or validated geographic coverage; a complete
-Punjab-wide location catalog remains outstanding. Other Indian states may be
-selectable in the shared location control, but are outside current product scope.
+empty. The product's intended geographic scope is Punjab, with Pathankot as the
+initial launch city. The Pathankot catalog is populated; coverage for other
+cities is a future expansion and is not a launch gate. Selectable locations do
+not establish inventory or validated geographic coverage. Other Indian states
+may be selectable in the shared location control, but are outside current
+product scope.
 
 Public pages should be mobile-friendly, index only eligible listings, use
 truthful structured data and metadata, and never expose private addresses,
