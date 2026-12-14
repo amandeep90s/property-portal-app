@@ -125,7 +125,14 @@ locations and optional profile details. First-time profile and capability workfl
 contracts, server-only API client and account-owned server actions. The account
 page uses a consistent form-led layout with shared semantic theme tokens.
 User-facing account content is localized in English, Punjabi and Hindi.
-Authenticated browser validation remains outstanding.
+Authenticated browser validation on 2026-12-14 confirmed the demo dealer's
+saved profile loads after reload and that an invalid public username shows
+localized inline validation. The capability removal confirmation explained
+the active-content restriction; dismissing it preserved the enabled Dealer
+capability. No profile or capability changes were submitted. Responsive
+overflow checks passed at 320, 390, 768, 1024 and 1440 px. Valid profile and
+capability mutations, broader keyboard coverage and API failure handling
+remain to be validated.
 Account and seller routes are grouped under `(protected)` and share a
 responsive shadcn sidebar with direct links to implemented workspace pages.
 The dashboard is the post-login landing page and links to real workflows

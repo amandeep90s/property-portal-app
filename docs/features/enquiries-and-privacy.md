@@ -78,7 +78,7 @@ timestamps. The web form collects no additional personal details and explains
 that submission does not automatically carry out the requested action.
 Requests use feature-owned server actions and the server-only API client;
 the query cache is scoped to the signed-in user and cleared on sign-out.
-Runtime, authenticated and responsive browser validation remain outstanding.
+Authenticated browser validation on 2026-12-14 loaded the page, confirmed all five request types, the request-only notice and empty history, and verified inline validation for an empty submission plus keyboard type selection. After the empty-submit error appeared, selecting a request type cleared it. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. No request was submitted. Request creation and non-empty paginated history remain unvalidated.
 
 The shared public and protected footers link to `/privacy-policy` and
 `/terms-and-conditions`. These localized pages are explicitly marked as
@@ -100,7 +100,15 @@ Localized loading, validation, rate-limit, unavailable and request-error states
 are included. Field-level validation errors clear when the corresponding input
 changes. The phone field explains the required international format before
 submission, and name, phone and email input limits match the shared contract.
-Runtime and browser verification remain outstanding.
+Browser validation on 2026-12-14 confirmed public seller contact stayed hidden;
+empty submission showed required name, E.164 phone and consent errors; invalid
+optional email was rejected; and editing fields cleared their validation
+errors. Marketing opt-in remained independent and optional. The dialog stayed
+open on Escape as specified by the shared dialog policy and closed with its
+explicit Close button. Its layout had no horizontal overflow at 320, 390, 768,
+1024 and 1440 px. No enquiry was submitted. API success, post-submit contact
+reveal, rate-limit/error responses and the authenticated-customer path remain
+unvalidated.
 The unavailable state covers both an ineligible listing and unavailable seller
 contact details. Local demo-seeded sellers have no phone or phone verification,
 so their listings support discovery previews but cannot complete contact reveal.

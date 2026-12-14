@@ -142,7 +142,10 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
                       ref={field.ref}
                       value={field.value}
                       onBlur={field.onBlur}
-                      onChange={field.onChange}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        form.clearErrors("requestType");
+                      }}
                       disabled={createMutation.isPending}
                       required
                       aria-invalid={fieldState.invalid}

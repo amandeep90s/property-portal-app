@@ -199,6 +199,18 @@ verification badges. Public APIs do not expose current verification statuses,
 so pages do not infer identity, business or listing-authority checks from
 publication or roles.
 
+Read-only browser validation on 2026-12-14 loaded `/listings/demo-listing-000001`
+and its linked `/sellers/demo-seller-001` profile. Public listing fields,
+seller name/username/location, the role disclaimer and empty biography/review
+states rendered. Invalid listing and seller URLs showed localized unavailable
+pages in Punjabi and Hindi. Open Graph, Twitter and JSON-LD metadata were
+present; structured data did not include exact addresses, contact details or
+signed photo URLs. Both routes had no horizontal overflow at 320, 390, 768,
+1024 and 1440 px. Gallery controls were not exercised because photos are
+unavailable for this launch environment; the detail page displayed its
+unavailable-photo message. Gallery, image retry and API failure behavior
+remain unvalidated.
+
 ### Visual system refresh
 
 The shared web palette uses soft neutral surfaces, forest-green primary
