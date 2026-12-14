@@ -11,7 +11,7 @@ function hasGlobalUserSupportGrant(grants: AdminGrant[]) {
   return grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
 }
 
-export async function AdminSupportPage() {
+export async function AdminSupportPage({ section = "users" }: { section?: "users" | "privacy" }) {
   const [access, t] = await Promise.all([getCurrentAdminAccess(), getTranslations("AdminSupport")]);
 
   if (!hasGlobalUserSupportGrant(access.grants)) {
@@ -36,13 +36,19 @@ export async function AdminSupportPage() {
     <section className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("supportTitle")}</h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("supportDescription")}</p>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {section === "users" ? t("usersTitle") : t("privacyRequestsTitle")}
+        </h2>
+        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+          {section === "users" ? t("usersDescription") : t("privacyRequestsDescription")}
+        </p>
       </header>
-      <Alert>
-        <AlertDescription>{t("privacyHandlingNotice")}</AlertDescription>
-      </Alert>
-      <AdminSupportWorkspace />
+      {section === "privacy" && (
+        <Alert>
+          <AlertDescription>{t("privacyHandlingNotice")}</AlertDescription>
+        </Alert>
+      )}
+      <AdminSupportWorkspace section={section} />
     </section>
   );
 }

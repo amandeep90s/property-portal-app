@@ -12,6 +12,7 @@ import {
   CopyCheckIcon,
   FlagIcon,
   LayoutDashboardIcon,
+  LockKeyholeIcon,
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
@@ -150,6 +151,17 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <UsersIcon aria-hidden="true" />
                     <span>{t("support")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canAccessSupport && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/privacy-requests")}
+                    render={<Link href="/admin/privacy-requests" />}
+                  >
+                    <LockKeyholeIcon aria-hidden="true" />
+                    <span>{t("privacyRequests")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

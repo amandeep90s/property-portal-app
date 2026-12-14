@@ -7,11 +7,15 @@ import {
   adminPrivacyRequestPatchSchema,
   adminPrivacyRequestQuerySchema,
   adminUserListResponseSchema,
+  adminUserIdSchema,
   adminUserQuerySchema,
+  adminUserStatusPatchSchema,
+  adminUserStatusResponseSchema,
   privacyRequestIdSchema,
   type AdminPrivacyRequestPatch,
   type AdminPrivacyRequestQuery,
   type AdminUserQuery,
+  type AdminUserStatusPatch,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 
@@ -29,6 +33,17 @@ export async function getAdminUsers(query: AdminUserQuery) {
   });
 
   return apiClient.request(`admin/users?${search}`, adminUserListResponseSchema, {
+    cache: "no-store",
+  });
+}
+
+export async function updateAdminUserStatus(id: string, input: AdminUserStatusPatch) {
+  const parsedId = adminUserIdSchema.parse({ id });
+  const patch = adminUserStatusPatchSchema.parse(input);
+  return apiClient.request(`admin/users/${parsedId.id}/status`, adminUserStatusResponseSchema, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
     cache: "no-store",
   });
 }

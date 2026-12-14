@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminDashboardCharts } from "./components/admin-dashboard-charts";
 import { getAdminDashboard } from "./lib/server-admin-support-api";
 
 export async function AdminDashboardPage() {
@@ -87,9 +88,10 @@ export async function AdminDashboardPage() {
         <p className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground">{t("noMetrics")}</p>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {metrics.map((metric) => (
-              <Card key={metric.label} className="rounded-lg border-border/80 shadow-none">
+              <Card key={metric.label} className="relative overflow-hidden border-border/80 bg-card shadow-none">
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-primary/60" />
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">{metric.label}</CardTitle>
                 </CardHeader>
@@ -99,6 +101,7 @@ export async function AdminDashboardPage() {
               </Card>
             ))}
           </div>
+          {dashboard && <AdminDashboardCharts dashboard={dashboard} />}
           <p className="max-w-4xl text-xs leading-5 text-muted-foreground">{t("metricsCaveat")}</p>
         </>
       )}

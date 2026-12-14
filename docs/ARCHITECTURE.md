@@ -340,13 +340,14 @@ changes; those actions remain gated by approved privacy and retention policy.
 The Web account area links to a privacy-request page for submitting a request
 type and viewing the authenticated user's paginated statuses. Its server
 actions use the shared API client and validate inputs against the contracts.
-The admin web workspace adds a global-`USER_SUPPORT`-gated, paginated privacy
-queue with status filters and reason-required status updates. It displays
+The admin web workspace provides a global-`USER_SUPPORT`-gated, paginated privacy
+queue at `/admin/privacy-requests` with status filters and reason-required status updates. It displays
 account identifiers and timestamps only and does not execute the requested
-data operation. The admin dashboard renders only non-null API metrics granted
-to the current administrator. Account status is read-only in the UI; adding
-suspension or reactivation controls depends on the session-version migration
-and deployment of updated authentication code to every API instance.
+data operation. `/admin/support` lists non-admin accounts in a table and supports
+reason-required suspension and reactivation via the existing audited API.
+Pending accounts cannot be changed through these controls. Before enabling
+status changes in any environment, apply the session-version migration and
+deploy updated authentication code to every API instance.
 
 ## Admin dashboard metrics
 
@@ -362,7 +363,8 @@ verification is not part of this measure. Active inventory matches public
 listing eligibility: published, not expired or deleted, with an active,
 non-deleted seller. Valid enquiries exclude those marked as spam; repeat
 enquiries suppressed by the API do not create another record. Reads are
-audited. These use existing `User`, `Listing` and `Enquiry` records; no table
+audited. The dashboard presents authorized counts as cards and charts without
+inventing historical data; the displayed categories may overlap. These use existing `User`, `Listing` and `Enquiry` records; no table
 or relationship is added. See
 [Dashboard and user support](./API.md#dashboard-and-user-support).
 

@@ -7,8 +7,13 @@ import type {
   AdminPrivacyRequestPatch,
   AdminPrivacyRequestQuery,
   AdminUserListResponse,
+  AdminUserStatusPatch,
 } from "@repo/contracts";
-import { adminPrivacyRequestPatchSchema, privacyRequestStatusSchema } from "@repo/contracts";
+import {
+  adminPrivacyRequestPatchSchema,
+  adminUserStatusPatchSchema,
+  privacyRequestStatusSchema,
+} from "@repo/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
@@ -17,10 +22,20 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { adminSupportApi } from "../lib/admin-support-api";
+import { userStatusTransition } from "../lib/user-status-transition";
 
 const pageSize = 20;
 const maximumPage = 10_000;
@@ -28,16 +43,24 @@ type AdminPrivacyRequestStatus = NonNullable<AdminPrivacyRequestQuery["status"]>
 type AdminPrivacyRequest = AdminPrivacyRequestListResponse["items"][number];
 const terminalStatuses = new Set<AdminPrivacyRequestStatus>(["COMPLETED", "REJECTED"]);
 
-export function AdminSupportWorkspace() {
+export function AdminSupportWorkspace({ section }: { section: "users" | "privacy" }) {
+  return section === "users" ? <UserAccountsWorkspace /> : <PrivacyRequestsWorkspace />;
+}
+
+function UserAccountsWorkspace() {
   const [userPage, setUserPage] = useState(1);
-  const [requestPage, setRequestPage] = useState(1);
-  const [requestStatus, setRequestStatus] = useState<AdminPrivacyRequestStatus | "ALL">("ALL");
   const usersQuery = useQuery({
     queryKey: ["admin-support", "users", userPage],
     queryFn: () => adminSupportApi.getUsers({ page: userPage, pageSize }),
     gcTime: 0,
     retry: false,
   });
+  return <UserAccountsPanel page={userPage} onPageChange={setUserPage} query={usersQuery} />;
+}
+
+function PrivacyRequestsWorkspace() {
+  const [requestPage, setRequestPage] = useState(1);
+  const [requestStatus, setRequestStatus] = useState<AdminPrivacyRequestStatus | "ALL">("ALL");
   const requestsQuery = useQuery({
     queryKey: ["admin-support", "privacy-requests", requestStatus, requestPage],
     queryFn: () =>
@@ -51,19 +74,16 @@ export function AdminSupportWorkspace() {
   });
 
   return (
-    <div className="grid min-w-0 gap-6 xl:grid-cols-2">
-      <UserAccountsPanel page={userPage} onPageChange={setUserPage} query={usersQuery} />
-      <PrivacyRequestsPanel
-        page={requestPage}
-        onPageChange={setRequestPage}
-        status={requestStatus}
-        onStatusChange={(status) => {
-          setRequestStatus(status);
-          setRequestPage(1);
-        }}
-        query={requestsQuery}
-      />
-    </div>
+    <PrivacyRequestsPanel
+      page={requestPage}
+      onPageChange={setRequestPage}
+      status={requestStatus}
+      onStatusChange={(status) => {
+        setRequestStatus(status);
+        setRequestPage(1);
+      }}
+      query={requestsQuery}
+    />
   );
 }
 
@@ -86,9 +106,6 @@ function UserAccountsPanel({
         <CardDescription>{t("usersDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert>
-          <AlertDescription>{t("userStatusMigrationNotice")}</AlertDescription>
-        </Alert>
         {query.isPending && <LoadingRows label={t("loadingUsers")} />}
         {query.isError && (
           <LoadError
@@ -99,13 +116,27 @@ function UserAccountsPanel({
         {query.data && query.data.items.length === 0 && (
           <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("usersEmpty")}</p>
         )}
-        {query.data && query.data.items.length > 0 && (
+        {query.data && (
           <>
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {query.data.items.map((user) => (
-                <UserAccountRow key={user.id} user={user} locale={locale} />
-              ))}
-            </ul>
+            {query.data.items.length > 0 && (
+              <div className="rounded-lg border border-border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">{t("accountColumn")}</TableHead>
+                      <TableHead scope="col">{t("statusColumn")}</TableHead>
+                      <TableHead scope="col">{t("createdColumn")}</TableHead>
+                      <TableHead scope="col">{t("actionsColumn")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {query.data.items.map((user) => (
+                      <UserAccountRow key={user.id} user={user} locale={locale} />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
             <Pagination
               page={page}
               hasMore={query.data.hasMore}
@@ -126,22 +157,131 @@ function UserAccountsPanel({
 
 function UserAccountRow({ user, locale }: { user: AdminUserListResponse["items"][number]; locale: string }) {
   const t = useTranslations("AdminSupport");
+  const nextStatus = userStatusTransition(user.status);
 
   return (
-    <li className="flex min-w-0 flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
+    <TableRow>
+      <TableCell className="min-w-48 whitespace-normal">
         <p className="break-all font-medium">{user.email ?? t("noEmail")}</p>
         <p className="break-all text-xs text-muted-foreground">
           {user.username ? `@${user.username}` : t("noUsername")}
         </p>
-        <p className="text-xs text-muted-foreground">
-          {t("userCreatedAt", { date: new Date(user.createdAt).toLocaleDateString(locale) })}
-        </p>
-      </div>
-      <Badge variant={user.status === "SUSPENDED" ? "destructive" : "outline"} className="w-fit shrink-0">
-        {t(`userStatuses.${user.status}`)}
-      </Badge>
-    </li>
+      </TableCell>
+      <TableCell>
+        <Badge variant={user.status === "SUSPENDED" ? "destructive" : "outline"}>
+          {t(`userStatuses.${user.status}`)}
+        </Badge>
+      </TableCell>
+      <TableCell>{new Date(user.createdAt).toLocaleDateString(locale)}</TableCell>
+      <TableCell>{nextStatus && <UserStatusDialog user={user} status={nextStatus} />}</TableCell>
+    </TableRow>
+  );
+}
+
+function UserStatusDialog({
+  user,
+  status,
+}: {
+  user: AdminUserListResponse["items"][number];
+  status: AdminUserStatusPatch["status"];
+}) {
+  const t = useTranslations("AdminSupport");
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const form = useForm<Pick<AdminUserStatusPatch, "reason">>({ defaultValues: { reason: "" } });
+  const mutation = useMutation({
+    mutationFn: (patch: AdminUserStatusPatch) => adminSupportApi.updateUserStatus(user.id, patch),
+    onSuccess: async () => {
+      setOpen(false);
+      form.reset();
+      await queryClient.invalidateQueries({ queryKey: ["admin-support", "users"] });
+    },
+  });
+
+  function submit(values: Pick<AdminUserStatusPatch, "reason">) {
+    form.clearErrors();
+    const parsed = adminUserStatusPatchSchema.safeParse({ status, reason: values.reason });
+    if (!parsed.success) {
+      form.setError("reason", { message: t("reasonRequired") });
+      return;
+    }
+    mutation.mutate(parsed.data);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (mutation.isPending) return;
+        setOpen(next);
+        if (!next) {
+          form.reset();
+          mutation.reset();
+        }
+      }}
+    >
+      <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}>
+        {status === "SUSPENDED" ? t("suspendUser") : t("reactivateUser")}
+        <span className="sr-only"> {user.email ?? user.id}</span>
+      </DialogTrigger>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{status === "SUSPENDED" ? t("suspendUser") : t("reactivateUser")}</DialogTitle>
+          <DialogDescription>
+            {status === "SUSPENDED"
+              ? t("suspendDescription", { user: user.email ?? user.id })
+              : t("reactivateDescription", { user: user.email ?? user.id })}
+          </DialogDescription>
+        </DialogHeader>
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
+          <label htmlFor={`user-reason-${user.id}`} className="grid gap-1 text-sm font-medium">
+            <span>{t("decisionReason")}</span>
+            <Textarea
+              id={`user-reason-${user.id}`}
+              maxLength={500}
+              rows={3}
+              disabled={mutation.isPending}
+              aria-invalid={Boolean(form.formState.errors.reason)}
+              aria-describedby={form.formState.errors.reason ? `user-reason-error-${user.id}` : undefined}
+              {...form.register("reason")}
+            />
+          </label>
+          {form.formState.errors.reason && (
+            <p id={`user-reason-error-${user.id}`} className="text-sm text-destructive" role="alert">
+              {form.formState.errors.reason.message}
+            </p>
+          )}
+          {mutation.isError && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>
+                {errorMessage(mutation.error, t("userStatusUpdateFailed"), t("permissionRequired"))}
+              </AlertDescription>
+            </Alert>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              disabled={mutation.isPending}
+              variant={status === "SUSPENDED" ? "destructive" : "default"}
+            >
+              {mutation.isPending ? t("updating") : status === "SUSPENDED" ? t("suspendUser") : t("reactivateUser")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutation.isPending}
+              onClick={() => {
+                setOpen(false);
+                form.reset();
+                mutation.reset();
+              }}
+            >
+              {t("cancel")}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -59,13 +59,11 @@ records request types and workflow status only; it does not execute data
 access, correction, deletion or consent changes. Those operations remain
 blocked on approved privacy, retention and legal policies.
 
-The admin web workspace provides a paginated, global-`USER_SUPPORT`-gated
+The `/admin/privacy-requests` workspace provides a paginated, global-`USER_SUPPORT`-gated
 queue with status filters and reason-required, audited status updates. It also
 shows account identifiers and request timestamps only; it does not execute the
-requested data operation. User account status changes remain unavailable in
-the UI; adding suspension or reactivation controls depends on the
-session-version migration and updated authentication code being deployed to
-every API instance. Runtime and authenticated browser validation remain
+requested data operation. User account support is on a separate page.
+Runtime and authenticated browser validation remain
 outstanding.
 
 The account page links to `/account/privacy-requests`, where signed-in users
