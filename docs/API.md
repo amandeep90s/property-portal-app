@@ -103,7 +103,7 @@ retried by the application; timeout outcomes can be uncertain.
 ## Complete API implementation status by role
 
 This inventory covers the service/health routes, all implemented API
-capabilities listed above, and planned P1/Phase 2 APIs. Status reflects
+capabilities listed above, and planned follow-on and post-pilot APIs. Status reflects
 checked-in API behavior, not just database models or planned endpoint names.
 Configuration, migration, legal and validation gates are called out separately;
 an implemented route is not by itself approval for production use. Paths are
@@ -145,34 +145,37 @@ not implemented API contracts.
 | Admin                  | Query/export audit history                                                                                                                                                                                                                                                                               | Audit records are written for documented sensitive operations; an admin audit-log query API is not implemented or specified             |
 | System / seller        | Persist and deliver enquiry notifications (email initially)                                                                                                                                                                                                                                              | Implemented as a background workflow, not an HTTP endpoint                                                                              |
 
-### Planned APIs outside MVP/P0
+### Additional MVP and post-pilot API status
 
-The PRD marks these as P1 or Phase 2, so they are not MVP completion blockers.
-The table tracks their implementation status for visibility.
+The current MVP scope includes the goods marketplace, saved listings/searches
+and alerts, viewing requests, reviews, and provider services. This table tracks
+implementation status; scope inclusion does not mean the APIs are complete or
+validated for release. Payments remain post-pilot, while customer
+safety/content reports remain follow-on scope.
 
-The separate goods vertical is a proposed follow-on, not part of the P0
-baseline. Its category endpoint and private seller draft APIs are present in
-source; the catalog is code-defined and is not yet administrable. Drafts need
-the `20261211120000_goods_drafts` migration and regenerated Prisma client.
+The separate goods vertical is included in the MVP but remains incomplete. Its
+category endpoint and private seller draft APIs are present in source; the
+catalog is code-defined and is not yet administrable. Drafts need the
+`20261211120000_goods_drafts` migration and regenerated Prisma client.
 Migration, build and PostgreSQL/API validation remain outstanding. Photo
 management, publication, discovery, moderation and contact reveal remain
 unimplemented. See [goods requirements](./features/goods-marketplace.md) for
-the chosen initial scope and remaining release gates.
+the initial scope and remaining release gates.
 
-| Role                      | Planned endpoints                                                                                                                                                                               | Status                                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Customer                  | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                                                                 | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned       |
-| Customer                  | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                                                            | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                             |
-| Customer / owner / dealer | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status` | Implemented; customer cancel/complete, seller confirm/decline and transactional email notifications                      |
-| Customer                  | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`, `GET /listings/:listingId/reviews`, `GET /services/:serviceId/reviews`                                             | Implemented (P1); recorded enquiry required, one review per target, and only approved reviews are public                 |
-| Admin                     | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                                                      | Implemented (P1); moderation supports `USER`, `LISTING` and `SERVICE` contexts                                           |
-| Visitor                   | Discover services: `GET /services/categories`, `GET /services`, `GET /services/:id`, `GET /services/:id/reviews`                                                                                | API implemented (P1); UUID detail IDs, active providers/categories/localities and current identity verification required |
-| Service provider          | Manage own services: `GET/POST /provider/services`, `PATCH/DELETE /provider/services/:id`, `POST /provider/services/:id/submit`                                                                 | API implemented (P1); submission requires a current verified identity; photos and provider management UI are deferred    |
-| Customer                  | Enquire about a service: `POST /services/:id/enquiries`                                                                                                                                         | Implemented; authentication and explicit, versioned consent required; customers must not contact their own service       |
-| Service provider          | View customer service enquiries: `GET /provider/service-enquiries`                                                                                                                              | Implemented; active provider profile required; verified customer contacts are returned only after recorded consent       |
-| Admin                     | Manage service categories: `GET/POST /admin/service-categories`, `PATCH /admin/service-categories/:id`                                                                                          | API implemented; global `CONFIGURATION` permission required                                                              |
-| Admin                     | Moderate services: `GET /admin/services`, `PATCH /admin/services/:id/decision`                                                                                                                  | API implemented (P1); CITY grants must cover every service-area locality; multi-city services require a GLOBAL grant     |
-| Seller / admin            | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund`                                     | Not implemented (Phase 2; subject to founder approval)                                                                   |
+| Role                      | Planned endpoints                                                                                                                                                                               | Status                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Customer                  | Saved listings: `GET/POST /saved-listings`, `DELETE /saved-listings/:listingId`                                                                                                                 | Implemented; authentication required, repeat saves are idempotent, and only currently public listings are returned  |
+| Customer                  | Saved searches and alert preferences: `GET/POST /saved-searches`, `PATCH/DELETE /saved-searches/:id`                                                                                            | Implemented; alerts are opt-in email digests (`DAILY`/`WEEKLY`) for currently public matches                        |
+| Customer / owner / dealer | Viewing requests: `POST /listings/:id/viewing-requests`, `GET /viewing-requests/me`, `GET /seller/viewing-requests`, `PATCH /seller/viewing-requests/:id`, `PATCH /viewing-requests/:id/status` | Implemented; customer cancel/complete, seller confirm/decline and transactional email notifications                 |
+| Customer                  | Submit and read reviews: `POST /reviews`, `GET /profiles/:username/reviews`, `GET /listings/:listingId/reviews`, `GET /services/:serviceId/reviews`                                             | Implemented; recorded enquiry required, one review per target, and only approved reviews are public                 |
+| Admin                     | Review moderation: `GET /admin/reviews`, `PATCH /admin/reviews/:id/status`                                                                                                                      | Implemented; moderation supports `USER`, `LISTING` and `SERVICE` contexts                                           |
+| Visitor                   | Discover services: `GET /services/categories`, `GET /services`, `GET /services/:id`, `GET /services/:id/reviews`                                                                                | API implemented; UUID detail IDs, active providers/categories/localities and current identity verification required |
+| Service provider          | Manage own services: `GET/POST /provider/services`, `PATCH/DELETE /provider/services/:id`, `POST /provider/services/:id/submit`                                                                 | API implemented; submission requires a current verified identity; photos and provider management UI are deferred    |
+| Customer                  | Enquire about a service: `POST /services/:id/enquiries`                                                                                                                                         | Implemented; authentication and explicit, versioned consent required; customers must not contact their own service  |
+| Service provider          | View customer service enquiries: `GET /provider/service-enquiries`                                                                                                                              | Implemented; active provider profile required; verified customer contacts are returned only after recorded consent  |
+| Admin                     | Manage service categories: `GET/POST /admin/service-categories`, `PATCH /admin/service-categories/:id`                                                                                          | API implemented; global `CONFIGURATION` permission required                                                         |
+| Admin                     | Moderate services: `GET /admin/services`, `PATCH /admin/services/:id/decision`                                                                                                                  | API implemented; CITY grants must cover every service-area locality; multi-city services require a GLOBAL grant     |
+| Seller / admin            | Payments and refunds: `POST /payments/orders`, `POST /payments/verify`, `POST /payments/webhooks/razorpay`, `GET /payments/me`, `POST /payments/:id/refund`                                     | Not implemented (Phase 2; subject to founder approval)                                                              |
 
 ### Service enquiries
 

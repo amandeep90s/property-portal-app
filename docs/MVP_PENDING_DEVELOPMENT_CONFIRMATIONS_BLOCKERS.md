@@ -3,36 +3,35 @@
 **Review date:** 2026-12-14
 **Scope reviewed:** `apps/web`, `apps/api`, `apps/worker`, shared packages and
 the checked-in MVP documentation
-**MVP baseline:** Punjab property marketplace P0
+**MVP scope:** Punjab property marketplace, goods marketplace, local services,
+saved listings/searches and alerts, viewing requests, and customer reviews
 
 ## Executive status
 
-The P0 property marketplace is substantially implemented in source, but it is
-not yet launch-ready. The main web and API workflows exist, and the
-transactional worker is implemented. Remaining work is concentrated in
-integration, migration/deployment, real-data and legal/privacy gates,
-responsive/keyboard/browser validation, and operational readiness.
-
-The approved P0 scope is a property marketplace only. Goods, services,
-saved features, viewing requests, reviews and payments may exist in source or
-as follow-on work, but they must not be treated as launch blockers or as
-approved MVP scope unless founder change control is completed.
+The current MVP scope includes the P0 property marketplace plus goods, local
+services, saved listings/searches and alerts, viewing requests, and customer
+reviews. Significant source foundations exist across the web, API and worker,
+but these workflows and the MVP as a whole are not launch-ready. Remaining
+work is concentrated in feature completion, integration, migration/deployment,
+real-data and legal/privacy gates, responsive/keyboard/browser validation, and
+operational readiness. Scope inclusion does not imply implementation
+completion.
 
 ## Release decision
 
 **Overall MVP status: In progress, not ready for public launch.**
 
-| Area | Status | Summary |
-|---|---|---|
-| Web application P0 | In progress | Core routes and role workflows exist; browser, responsive, runtime and acceptance validation are incomplete. |
-| API P0 | In progress | Core endpoints exist; migrations, storage, live providers, Redis and deployed-environment validation remain. |
-| Identity and seller verification | Blocked | Real document collection and approval are gated by legal/privacy and evidence safeguards. |
-| Property moderation | In progress | Listing review source exists; migration, Prisma regeneration and deployed PostgreSQL/browser validation remain. |
-| Punjab inventory coverage | Blocked | The development catalog is Pathankot-focused and does not provide complete Punjab-wide coverage. |
-| Operational launch | Blocked | No measured pilot SLI/alert, backup/restore, recovery, ingress or incident plan is confirmed in the repository. |
-| Public personal-data launch | Blocked | Approved policy, consent, retention, deletion and grievance evidence is not recorded. |
+| Area                             | Status      | Summary                                                                                                         |
+| -------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Web application MVP              | In progress | Core routes and role workflows exist; browser, responsive, runtime and acceptance validation are incomplete.    |
+| API MVP                          | In progress | Core endpoints exist; migrations, storage, live providers, Redis and deployed-environment validation remain.    |
+| Identity and seller verification | Blocked     | Real document collection and approval are gated by legal/privacy and evidence safeguards.                       |
+| Property moderation              | In progress | Listing review source exists; migration, Prisma regeneration and deployed PostgreSQL/browser validation remain. |
+| Punjab inventory coverage        | Blocked     | The development catalog is Pathankot-focused and does not provide complete Punjab-wide coverage.                |
+| Operational launch               | Blocked     | No measured pilot SLI/alert, backup/restore, recovery, ingress or incident plan is confirmed in the repository. |
+| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.                           |
 
-## P0 work by application
+## MVP work by application
 
 ### `apps/web`
 
@@ -47,6 +46,10 @@ approved MVP scope unless founder change control is completed.
 - Seller phone OTP onboarding UI (WEB-07).
 - Seller listing drafts, photos and lifecycle pages (WEB-08/WEB-09).
 - Seller enquiry inbox and response status (WEB-10).
+- Saved listings/searches and opt-in alerts, customer viewing requests and
+  reviews (WEB-05/WEB-11/WEB-12).
+- Goods draft management, public services discovery, provider service
+  management and service enquiries (WEB-21/WEB-22/WEB-29).
 - Privacy-request submission and status page (WEB-13).
 - Separate administrator sign-in, profile, password and grant-aware shell
   (WEB-14).
@@ -71,14 +74,17 @@ approved MVP scope unless founder change control is completed.
 6. Complete WEB-03 storage-coordinated gallery deployment and signed URL
    recovery validation.
 7. Complete WEB-09/WEB-18 moderation and lifecycle browser validation.
-8. Complete the visual-system route rollout and remove/replace any
+8. Complete WEB-05/WEB-11/WEB-12/WEB-20/WEB-21/WEB-22/WEB-29 acceptance
+   validation, including saved alerts, viewing requests, reviews and
+   moderation, service/provider workflows and goods flows.
+9. Complete the visual-system route rollout and remove/replace any
    implementation that differs from `docs/design-system.md`.
-9. Replace placeholder policy/team content only after the corresponding
-   founder, legal/privacy and confirmed-data decisions.
+10. Replace placeholder policy/team content only after the corresponding
+    founder, legal/privacy and confirmed-data decisions.
 
 ### `apps/api`
 
-#### Implemented P0 foundations
+#### Implemented MVP foundations
 
 - Session-based customer authentication and separate admin email-code
   authentication.
@@ -86,6 +92,10 @@ approved MVP scope unless founder change control is completed.
 - WhatsApp OTP phone verification source implementation.
 - Listing draft, details, image, lifecycle, submission and public discovery
   contracts.
+- Goods category and private seller-draft APIs; provider service management,
+  discovery and consented enquiry APIs.
+- Saved listings/searches, viewing requests, review submission and public
+  approved-review APIs.
 - Consent, duplicate suppression and seller lead APIs.
 - Transactional enquiry notification and listing expiry outbox events.
 - Admin dashboard, user support, catalog, listing moderation and privacy
@@ -95,9 +105,10 @@ approved MVP scope unless founder change control is completed.
 
 1. Apply required migrations and regenerate the Prisma client before deployment:
    - `20261210150000_listing_under_review`
+   - goods-drafts migration
    - duplicate generation/material-change migrations
    - session-version migration for suspension/reactivation
-   - saved-search-alert migration, when saved alerts are enabled
+   - saved-search-alert migration
 2. Complete PostgreSQL and API integration validation for duplicate candidates
    and appeals.
 3. Complete listing-image S3 configuration and public gallery validation.
@@ -111,16 +122,20 @@ approved MVP scope unless founder change control is completed.
    migration/deployment validation.
 10. Complete the release profile for availability, latency, capacity and
     recovery instead of using the non-SLA enterprise targets as public claims.
+11. Complete PostgreSQL/API and worker validation for goods, services, saved
+    searches/alerts, viewing requests and reviews.
 
 ## Confirmations required
 
-### Resolved product decisions
+### Current product scope direction
 
-- The P0 pilot baseline is the Punjab property marketplace. P1 services,
-  reviews, saved features and viewing requests remain outside the pilot unless
-  founder change control promotes them. This is recorded in
-  [launch readiness](./launch-readiness.md#release-gates) and the
-  [PRD](./PRD.md).
+- The current MVP scope includes the Punjab property marketplace, the separate
+  goods marketplace, local services, saved listings/searches and alerts,
+  viewing requests, and customer reviews. This scope expansion was requested
+  on 2026-12-14 and is recorded in [launch readiness](./launch-readiness.md)
+  and the [PRD](./PRD.md). Formal founder change-control approval and cost,
+  schedule, security and launch-date effects remain to be recorded. This does
+  not close any technical or release gate.
 
 ### Open founder/product confirmations
 
@@ -172,29 +187,23 @@ approved MVP scope unless founder change control is completed.
 
 ## Active blockers
 
-| Priority | Blocker | Impact | Required resolution |
-|---|---|---|---|
-| P0 | Legal/privacy approval not recorded | Real personal data, verification evidence and public contact handling remain prohibited. | Obtain and record written approval covering consent, retention, deletion, grievance and policies. |
-| P0 | Verification evidence processing disabled | Seller identity, dealer-business and listing-authority approval cannot be completed. | Complete legal/privacy controls and evidence storage before enabling WEB-17 and evidence endpoints. |
-| P0 | Meta WhatsApp delivery not confirmed | Sellers cannot complete live phone verification through the only approved OTP channel. | Configure Meta and test request, resend, expiry and failure behavior. |
-| P0 | Listing-image storage not confirmed | Draft/admin/public listing photos cannot be production-validated. | Configure private S3 bucket and validate upload, cover, signed URL and recovery flows. |
-| P0 | Required migrations not deployed/validated | Listing moderation and duplicate appeals may not run against the deployed database. | Apply migrations, regenerate Prisma client and run PostgreSQL/API validation. |
-| P0 | Punjab-wide catalog incomplete | Public search cannot claim complete Punjab coverage. | Supply and approve the locality catalog, aliases and loading/ownership plan. |
-| P0 | Operational deployment profile missing | Public launch lacks proven availability, backup/restore and incident evidence. | Document topology, limits, SLI/alert thresholds, restore/RTO/RPO exercise, rollback and incident owner. |
-| P1 | Redis and trusted-ingress configuration missing | Shared/production rate limiting and forwarded-IP behavior are not release-ready. | Configure Redis and ingress/proxy allowlisting; test rate limits. |
-| P1 | Email notification delivery not validated | Enquiries and account/worker workflows may fail silently or remain uncertain. | Configure provider and validate live delivery, retry, failure and privacy-safe content. |
-| P1 | Rendered and authenticated browser validation incomplete | Responsive and role workflows are not acceptance-verified. | Run browser checks across all P0 role journeys and screen sizes. |
+| Priority | Blocker                                                  | Impact                                                                                                                 | Required resolution                                                                                     |
+| -------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| P0       | Legal/privacy approval not recorded                      | Real personal data, verification evidence and public contact handling remain prohibited.                               | Obtain and record written approval covering consent, retention, deletion, grievance and policies.       |
+| P0       | Verification evidence processing disabled                | Seller identity, dealer-business and listing-authority approval cannot be completed.                                   | Complete legal/privacy controls and evidence storage before enabling WEB-17 and evidence endpoints.     |
+| P0       | Meta WhatsApp delivery not confirmed                     | Sellers cannot complete live phone verification through the only approved OTP channel.                                 | Configure Meta and test request, resend, expiry and failure behavior.                                   |
+| P0       | Listing-image storage not confirmed                      | Draft/admin/public listing photos cannot be production-validated.                                                      | Configure private S3 bucket and validate upload, cover, signed URL and recovery flows.                  |
+| P0       | Required migrations not deployed/validated               | Goods drafts, saved-search alerts, listing moderation and duplicate appeals may not run against the deployed database. | Apply all required MVP migrations, regenerate Prisma client and run PostgreSQL/API validation.          |
+| P0       | Punjab-wide catalog incomplete                           | Public search cannot claim complete Punjab coverage.                                                                   | Supply and approve the locality catalog, aliases and loading/ownership plan.                            |
+| P0       | Operational deployment profile missing                   | Public launch lacks proven availability, backup/restore and incident evidence.                                         | Document topology, limits, SLI/alert thresholds, restore/RTO/RPO exercise, rollback and incident owner. |
+| MVP      | Redis and trusted-ingress configuration missing          | Shared/production rate limiting and forwarded-IP behavior are not release-ready.                                       | Configure Redis and ingress/proxy allowlisting; test rate limits.                                       |
+| MVP      | Email notification delivery not validated                | Enquiries, viewing requests, saved-search alerts and account/worker workflows are not release-validated.               | Configure provider and validate live delivery, retry, failure and privacy-safe content.                 |
+| MVP      | Rendered and authenticated browser validation incomplete | Responsive and role workflows across the expanded MVP are not acceptance-verified.                                     | Run browser checks across all MVP role journeys and screen sizes.                                       |
 
-## Deferred or excluded from P0
+## Deferred or excluded from the current MVP
 
-- Goods marketplace: follow-on; category and discovery/publication APIs, photos
-  and final release gates remain incomplete.
-- Services: follow-on P1; public/provider flows may exist in source but require
-  validation and must not block P0.
-- Saved listings/searches and viewing requests: P1 unless promoted by change
-  control.
-- Reviews, duplicate/report moderator workflows and service enquiries: P1 or
-  follow-on validation, not required for the approved P0 baseline.
+- Customer safety/content reports and public FAQ/contact/team pages remain
+  follow-on scope.
 - Paid subscriptions, promotions, lead credits and payment/refund processing:
   post-pilot and deferred.
 - District-level discovery: excluded from scope.
@@ -203,12 +212,13 @@ approved MVP scope unless founder change control is completed.
 
 ## Delivery sequence
 
-### Phase 1: Complete P0 integration and validation
+### Phase 1: Complete property and expanded MVP integration and validation
 
 1. Deploy migrations and regenerate Prisma clients.
 2. Configure database, Redis, storage and approved email/WhatsApp providers.
 3. Complete PostgreSQL/API integration tests.
-4. Complete P0 customer, seller and admin browser journeys.
+4. Complete property, goods, service-provider, saved-feature, viewing-request
+   and review browser journeys for customer, seller/provider and admin roles.
 5. Complete responsive, keyboard and localization validation.
 6. Complete production topology, backup/restore and rollback evidence.
 
@@ -292,7 +302,7 @@ switching worked in Punjabi, Hindi and English, and light/dark/system theme
 selection worked. `pnpm --filter web lint` and `pnpm --filter web check-types`
 passed. The production build was not run while the developer's dev server was
 using the Web workspace output. These checks remain partial and do not complete
-the documented P0 role, catalog, storage, mutation or route acceptance.
+the documented MVP role, catalog, storage, mutation or route acceptance.
 
 This completes a read-only browser pass of the demo dealer's main P0 seller
 screens, not the full authenticated acceptance review. Existing listing

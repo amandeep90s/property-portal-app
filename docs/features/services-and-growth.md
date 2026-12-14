@@ -1,10 +1,10 @@
 # Services and growth requirements
 
-P1 and post-pilot requirements for service providers, reviews and
-monetization. These are planned capabilities, not commitments to implement
-before the P0 property marketplace pilot.
+MVP requirements for service providers and reviews, plus post-pilot
+requirements for monetization. MVP scope inclusion does not mean these
+workflows are complete or launch-ready.
 
-## Service providers (P1; API core implemented)
+## Service providers (MVP; API core implemented)
 
 - Providers create a profile, select service categories, define service areas,
   describe offerings and optionally provide starting prices and photos.
@@ -25,7 +25,8 @@ table and uses a large dialog for creation and editing. Catalog records are
 deactivated rather than deleted, with confirmation before deactivation.
 Property types and service categories require global configuration access;
 locality results remain scoped by the API. Category management does not imply
-that provider onboarding or enquiry submission are available in the web app.
+that provider onboarding or enquiry submission are fully validated in the web
+app.
 Read-only browser validation on 2026-12-14 loaded active records on all three
 catalog pages; responsive overflow checks passed at 320, 390, 768, 1024 and
 1440 px. Catalog edits and deactivation remain unvalidated.
@@ -64,7 +65,7 @@ Provider onboarding and identity verification remain gated, and service photos
 remain deferred. Authenticated API, responsive and browser validation remain
 outstanding.
 
-## Reviews (P1; API implemented, UI pending)
+## Reviews (MVP; API implemented, UI validation pending)
 
 - Rating is 1–5; written text is optional.
 - Support `USER`, `LISTING` and `SERVICE` review contexts.

@@ -200,8 +200,9 @@ at the default viewport. No profile, password or support action was submitted.
 6. Publish only after all required seller, authority, content and moderation
    checks pass.
 
-Service-provider onboarding is a P1 follow-on; requirements are in
-[Services and growth](./services-and-growth.md).
+Service-provider onboarding is included in the current MVP scope; requirements
+are in [Services and growth](./services-and-growth.md). Its verification and
+launch gates still apply.
 
 Local development includes separate synthetic owner, dealer, unverified owner,
 customer, verified service-provider and unverified service-provider sign-in
