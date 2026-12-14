@@ -1,9 +1,3 @@
-CREATE TABLE "admin_login_codes" (
-  "user_id" UUID NOT NULL PRIMARY KEY REFERENCES "users"("id") ON DELETE CASCADE,
-  "code_hash" CHAR(64) NOT NULL,
-  "expires_at" TIMESTAMPTZ(6) NOT NULL
-);
-
 CREATE FUNCTION "revoke_admin_sessions_on_email_change"() RETURNS trigger AS $$
 BEGIN
   IF OLD."email" IS DISTINCT FROM NEW."email" THEN

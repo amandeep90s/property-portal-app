@@ -23,6 +23,8 @@ feature requirements.
   pilot/enterprise operational targets.
 - [Web UI plan](./web-ui-plan.md) — role-based web UI roadmap and per-feature
   implementation status.
+- [MVP pending development, confirmations and blockers](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md)
+  — consolidated MVP review across the web, API and worker applications.
 
 ## Current implementation references
 

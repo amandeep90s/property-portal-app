@@ -1,13 +1,3 @@
-ALTER TABLE "refresh_tokens" ADD COLUMN "is_admin_session" BOOLEAN NOT NULL DEFAULT false;
-
-CREATE TABLE "admin_login_limits" (
-  "identity_hash" CHAR(64) NOT NULL,
-  "attempts" INTEGER NOT NULL,
-  "window_start" TIMESTAMPTZ(6) NOT NULL,
-  CONSTRAINT "admin_login_limits_pkey" PRIMARY KEY ("identity_hash")
-);
-CREATE INDEX "admin_login_limits_window_start_idx" ON "admin_login_limits"("window_start");
-
 CREATE FUNCTION "revoke_sessions_on_admin_role_change"() RETURNS trigger AS $$
 DECLARE
   affected_user UUID;

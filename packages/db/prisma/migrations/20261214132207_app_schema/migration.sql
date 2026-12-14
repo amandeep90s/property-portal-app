@@ -8,6 +8,9 @@ CREATE TYPE "user_status" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED');
 CREATE TYPE "user_role" AS ENUM ('OWNER', 'DEALER', 'SERVICE_PROVIDER', 'ADMIN');
 
 -- CreateEnum
+CREATE TYPE "goods_listing_status" AS ENUM ('DRAFT');
+
+-- CreateEnum
 CREATE TYPE "preferred_language" AS ENUM ('EN', 'HI', 'PA');
 
 -- CreateEnum
@@ -47,7 +50,7 @@ CREATE TYPE "price_type" AS ENUM ('TOTAL', 'MONTHLY', 'YEARLY', 'PER_UNIT', 'PER
 CREATE TYPE "furnishing" AS ENUM ('UNFURNISHED', 'SEMI_FURNISHED', 'FURNISHED', 'NOT_APPLICABLE');
 
 -- CreateEnum
-CREATE TYPE "listing_status" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'PAUSED', 'SOLD', 'RENTED', 'LEASED', 'EXPIRED', 'ARCHIVED');
+CREATE TYPE "listing_status" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'UNDER_REVIEW', 'PUBLISHED', 'REJECTED', 'PAUSED', 'SOLD', 'RENTED', 'LEASED', 'EXPIRED', 'ARCHIVED');
 
 -- CreateEnum
 CREATE TYPE "brokerage_disclosure" AS ENUM ('NONE', 'AMOUNT', 'NEGOTIABLE', 'UNKNOWN');
@@ -66,6 +69,9 @@ CREATE TYPE "possession_status" AS ENUM ('READY_TO_MOVE', 'UNDER_CONSTRUCTION', 
 
 -- CreateEnum
 CREATE TYPE "duplicate_review_status" AS ENUM ('PENDING', 'DUPLICATE', 'NOT_DUPLICATE', 'AUTHORIZED_CO_LISTING');
+
+-- CreateEnum
+CREATE TYPE "duplicate_appeal_status" AS ENUM ('PENDING', 'UPHELD', 'OVERTURNED');
 
 -- CreateEnum
 CREATE TYPE "enquiry_response_status" AS ENUM ('NEW', 'CONTACTED', 'VIEWING_ARRANGED', 'CLOSED', 'SPAM');
@@ -152,6 +158,7 @@ CREATE TABLE "users" (
     "phone" VARCHAR(32),
     "password_hash" VARCHAR(255),
     "status" "user_status" NOT NULL DEFAULT 'PENDING',
+    "session_version" INTEGER NOT NULL DEFAULT 0,
     "email_verified_at" TIMESTAMPTZ(6),
     "phone_verified_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -231,6 +238,9 @@ CREATE TABLE "user_profiles" (
 CREATE TABLE "user_verifications" (
     "id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
+    "country_code" CHAR(2),
+    "state_code" VARCHAR(12),
+    "city_name" VARCHAR(120),
     "verification_type" "verification_type" NOT NULL,
     "status" "verification_status" NOT NULL DEFAULT 'PENDING',
     "submitted_at" TIMESTAMPTZ(6),
@@ -262,6 +272,7 @@ CREATE TABLE "verification_documents" (
     "file_size" BIGINT NOT NULL,
     "document_number_encrypted" TEXT,
     "uploaded_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "superseded_at" TIMESTAMPTZ(6),
 
     CONSTRAINT "verification_documents_pkey" PRIMARY KEY ("id")
 );
@@ -303,6 +314,34 @@ CREATE TABLE "localities" (
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
 
     CONSTRAINT "localities_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "goods_listings" (
+    "id" UUID NOT NULL,
+    "seller_user_id" UUID NOT NULL,
+    "title" VARCHAR(240) NOT NULL,
+    "description" TEXT NOT NULL,
+    "condition" VARCHAR(120) NOT NULL,
+    "category_details" JSONB NOT NULL,
+    "offer" JSONB NOT NULL,
+    "country_code" CHAR(2) NOT NULL,
+    "country_name" VARCHAR(120) NOT NULL,
+    "state_code" VARCHAR(12) NOT NULL,
+    "state_name" VARCHAR(120) NOT NULL,
+    "city_name" VARCHAR(120) NOT NULL,
+    "locality_id" UUID,
+    "availability" VARCHAR(500),
+    "status" "goods_listing_status" NOT NULL DEFAULT 'DRAFT',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "deleted_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "goods_listings_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "goods_listings_category_details_object_check"
+        CHECK (jsonb_typeof("category_details") = 'object'),
+    CONSTRAINT "goods_listings_offer_object_check"
+        CHECK (jsonb_typeof("offer") = 'object')
 );
 
 -- CreateTable
@@ -351,6 +390,7 @@ CREATE TABLE "listings" (
     "area_unit" "area_unit",
     "area_basis" "area_basis" NOT NULL DEFAULT 'UNSPECIFIED',
     "area_sqm_normalized" DECIMAL(14,4),
+    "duplicate_match_revision" INTEGER NOT NULL DEFAULT 0,
     "bedrooms" INTEGER,
     "bathrooms" INTEGER,
     "furnishing" "furnishing",
@@ -414,15 +454,37 @@ CREATE TABLE "listing_duplicate_candidates" (
     "id" UUID NOT NULL,
     "listing_id" UUID NOT NULL,
     "candidate_listing_id" UUID NOT NULL,
+    "generation" INTEGER NOT NULL DEFAULT 0,
+    "first_match_revision" INTEGER NOT NULL DEFAULT 0,
+    "second_match_revision" INTEGER NOT NULL DEFAULT 0,
     "similarity_score" DECIMAL(5,4) NOT NULL,
     "matched_signals" JSONB NOT NULL DEFAULT '{}',
     "review_status" "duplicate_review_status" NOT NULL DEFAULT 'PENDING',
     "reviewed_by" UUID,
     "review_reason" TEXT,
+    "rejected_listing_id" UUID,
     "reviewed_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT "listing_duplicate_candidates_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "listing_duplicate_candidates_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "duplicate_rejected_listing_pair_check"
+        CHECK ("rejected_listing_id" IS NULL OR "rejected_listing_id" IN ("listing_id", "candidate_listing_id"))
+);
+
+-- CreateTable
+CREATE TABLE "listing_duplicate_appeals" (
+    "id" UUID NOT NULL,
+    "candidate_id" UUID NOT NULL,
+    "listing_id" UUID NOT NULL,
+    "seller_id" UUID NOT NULL,
+    "reason" TEXT NOT NULL,
+    "status" "duplicate_appeal_status" NOT NULL DEFAULT 'PENDING',
+    "reviewed_by" UUID,
+    "review_reason" TEXT,
+    "reviewed_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "listing_duplicate_appeals_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -498,6 +560,7 @@ CREATE TABLE "saved_searches" (
     "criteria" JSONB NOT NULL,
     "alert_frequency" "alert_frequency" NOT NULL DEFAULT 'OFF',
     "last_notified_at" TIMESTAMPTZ(6),
+    "last_checked_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
 
@@ -545,7 +608,26 @@ CREATE TABLE "reviews" (
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
 
-    CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "reviews_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "reviews_rating_range_check"
+        CHECK ("rating" BETWEEN 1 AND 5),
+    CONSTRAINT "reviews_no_self_review_check"
+        CHECK ("reviewer_user_id" <> "reviewed_user_id"),
+    CONSTRAINT "reviews_context_target_check"
+        CHECK (
+        ("context_type" = 'USER'
+            AND "context_id" = "reviewed_user_id"
+            AND "listing_id" IS NULL
+            AND "service_id" IS NULL)
+        OR
+        ("context_type" = 'LISTING'
+            AND ("listing_id" IS NULL OR "context_id" = "listing_id")
+            AND "service_id" IS NULL)
+        OR
+        ("context_type" = 'SERVICE'
+            AND ("service_id" IS NULL OR "context_id" = "service_id")
+            AND "listing_id" IS NULL)
+        )
 );
 
 -- CreateTable
@@ -577,6 +659,27 @@ CREATE TABLE "services" (
     "deleted_at" TIMESTAMPTZ(6),
 
     CONSTRAINT "services_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "service_enquiries" (
+    "id" UUID NOT NULL,
+    "service_id" UUID NOT NULL,
+    "provider_user_id" UUID NOT NULL,
+    "customer_user_id" UUID NOT NULL,
+    "message" TEXT,
+    "consent" BOOLEAN NOT NULL,
+    "consent_at" TIMESTAMPTZ(6) NOT NULL,
+    "consent_notice_version" VARCHAR(80) NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "service_enquiries_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "service_enquiries_consent_notice_version_check"
+        CHECK (length(trim("consent_notice_version")) > 0),
+    CONSTRAINT "service_enquiries_consent_check"
+        CHECK ("consent" = true),
+    CONSTRAINT "service_enquiries_message_length_check"
+        CHECK ("message" IS NULL OR length("message") <= 2000)
 );
 
 -- CreateTable
@@ -749,6 +852,8 @@ CREATE TABLE "otp_requests" (
     "attempt_count" INTEGER NOT NULL DEFAULT 0,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "verified_at" TIMESTAMPTZ(6),
+    "whatsapp_opt_in_at" TIMESTAMPTZ(6),
+    "whatsapp_opt_in_version" VARCHAR(80),
 
     CONSTRAINT "otp_requests_pkey" PRIMARY KEY ("id")
 );
@@ -759,11 +864,31 @@ CREATE TABLE "refresh_tokens" (
     "user_id" UUID NOT NULL,
     "token_hash" VARCHAR(255) NOT NULL,
     "device_label" VARCHAR(160),
+    "is_admin_session" BOOLEAN NOT NULL DEFAULT false,
     "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "absolute_expires_at" TIMESTAMPTZ(6) NOT NULL DEFAULT (CURRENT_TIMESTAMP + '30 days'::interval),
     "revoked_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "refresh_tokens_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "admin_login_limits" (
+    "identity_hash" CHAR(64) NOT NULL,
+    "attempts" INTEGER NOT NULL,
+    "window_start" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "admin_login_limits_pkey" PRIMARY KEY ("identity_hash")
+);
+
+-- CreateTable
+CREATE TABLE "admin_login_codes" (
+    "user_id" UUID NOT NULL,
+    "code_hash" CHAR(64) NOT NULL,
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "admin_login_codes_pkey" PRIMARY KEY ("user_id")
 );
 
 -- CreateTable
@@ -819,10 +944,16 @@ CREATE INDEX "user_verifications_status_expires_at_idx" ON "user_verifications"(
 CREATE INDEX "user_verifications_reviewed_by_reviewed_at_idx" ON "user_verifications"("reviewed_by", "reviewed_at");
 
 -- CreateIndex
+CREATE INDEX "user_verifications_country_code_state_code_city_name_status_idx" ON "user_verifications"("country_code", "state_code", "city_name", "status");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "verification_documents_storage_key_key" ON "verification_documents"("storage_key");
 
 -- CreateIndex
 CREATE INDEX "verification_documents_verification_id_idx" ON "verification_documents"("verification_id");
+
+-- CreateIndex
+CREATE INDEX "verification_documents_verification_id_superseded_at_idx" ON "verification_documents"("verification_id", "superseded_at");
 
 -- CreateIndex
 CREATE INDEX "verification_documents_listing_authorization_id_idx" ON "verification_documents"("listing_authorization_id");
@@ -841,6 +972,9 @@ CREATE INDEX "localities_country_code_state_code_city_name_is_active_idx" ON "lo
 
 -- CreateIndex
 CREATE UNIQUE INDEX "localities_country_code_state_code_city_name_slug_key" ON "localities"("country_code", "state_code", "city_name", "slug");
+
+-- CreateIndex
+CREATE INDEX "goods_listings_seller_user_id_status_created_at_idx" ON "goods_listings"("seller_user_id", "status", "created_at");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "property_types_slug_key" ON "property_types"("slug");
@@ -885,7 +1019,22 @@ CREATE INDEX "listing_duplicate_candidates_review_status_created_at_idx" ON "lis
 CREATE INDEX "listing_duplicate_candidates_candidate_listing_id_idx" ON "listing_duplicate_candidates"("candidate_listing_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "listing_duplicate_candidates_listing_id_candidate_listing_i_key" ON "listing_duplicate_candidates"("listing_id", "candidate_listing_id");
+CREATE INDEX "listing_duplicate_candidates_rejected_listing_id_idx" ON "listing_duplicate_candidates"("rejected_listing_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_duplicate_candidates_pair_generation_key" ON "listing_duplicate_candidates"("listing_id", "candidate_listing_id", "generation");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_duplicate_candidates_one_pending_pair_idx" ON "listing_duplicate_candidates" ("listing_id", "candidate_listing_id") WHERE "review_status" = 'PENDING';
+
+-- CreateIndex
+CREATE INDEX "listing_duplicate_appeals_status_created_at_idx" ON "listing_duplicate_appeals"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "listing_duplicate_appeals_seller_id_created_at_idx" ON "listing_duplicate_appeals"("seller_id", "created_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "listing_duplicate_appeals_one_pending_idx" ON "listing_duplicate_appeals"("candidate_id") WHERE "status" = 'PENDING';
 
 -- CreateIndex
 CREATE UNIQUE INDEX "listing_features_slug_key" ON "listing_features"("slug");
@@ -919,6 +1068,9 @@ CREATE INDEX "saved_listings_listing_id_idx" ON "saved_listings"("listing_id");
 
 -- CreateIndex
 CREATE INDEX "saved_searches_user_id_alert_frequency_idx" ON "saved_searches"("user_id", "alert_frequency");
+
+-- CreateIndex
+CREATE INDEX "saved_searches_alert_frequency_last_checked_at_idx" ON "saved_searches"("alert_frequency", "last_checked_at");
 
 -- CreateIndex
 CREATE INDEX "viewing_requests_seller_user_id_status_created_at_idx" ON "viewing_requests"("seller_user_id", "status", "created_at");
@@ -958,6 +1110,12 @@ CREATE INDEX "services_provider_user_id_status_idx" ON "services"("provider_user
 
 -- CreateIndex
 CREATE INDEX "services_category_id_status_idx" ON "services"("category_id", "status");
+
+-- CreateIndex
+CREATE INDEX "service_enquiries_provider_user_id_created_at_idx" ON "service_enquiries"("provider_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "service_enquiries_service_id_customer_user_id_created_at_idx" ON "service_enquiries"("service_id", "customer_user_id", "created_at");
 
 -- CreateIndex
 CREATE INDEX "reports_target_type_target_id_idx" ON "reports"("target_type", "target_id");
@@ -1056,6 +1214,9 @@ CREATE INDEX "refresh_tokens_user_id_expires_at_idx" ON "refresh_tokens"("user_i
 CREATE INDEX "refresh_tokens_expires_at_revoked_at_idx" ON "refresh_tokens"("expires_at", "revoked_at");
 
 -- CreateIndex
+CREATE INDEX "admin_login_limits_window_start_idx" ON "admin_login_limits"("window_start");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "auth_tokens_token_hash_key" ON "auth_tokens"("token_hash");
 
 -- CreateIndex
@@ -1104,6 +1265,12 @@ ALTER TABLE "listing_authorizations" ADD CONSTRAINT "listing_authorizations_subm
 ALTER TABLE "listing_authorizations" ADD CONSTRAINT "listing_authorizations_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "goods_listings" ADD CONSTRAINT "goods_listings_seller_user_id_fkey" FOREIGN KEY ("seller_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "goods_listings" ADD CONSTRAINT "goods_listings_locality_id_fkey" FOREIGN KEY ("locality_id") REFERENCES "localities"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "property_type_purposes" ADD CONSTRAINT "property_type_purposes_property_type_id_fkey" FOREIGN KEY ("property_type_id") REFERENCES "property_types"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1129,6 +1296,21 @@ ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_can
 
 -- AddForeignKey
 ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_candidates_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_candidates" ADD CONSTRAINT "listing_duplicate_candidates_rejected_listing_id_fkey" FOREIGN KEY ("rejected_listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_appeals" ADD CONSTRAINT "listing_duplicate_appeals_candidate_id_fkey" FOREIGN KEY ("candidate_id") REFERENCES "listing_duplicate_candidates"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_appeals" ADD CONSTRAINT "listing_duplicate_appeals_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_appeals" ADD CONSTRAINT "listing_duplicate_appeals_seller_id_fkey" FOREIGN KEY ("seller_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "listing_duplicate_appeals" ADD CONSTRAINT "listing_duplicate_appeals_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "listing_feature_values" ADD CONSTRAINT "listing_feature_values_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1191,6 +1373,15 @@ ALTER TABLE "services" ADD CONSTRAINT "services_provider_user_id_fkey" FOREIGN K
 ALTER TABLE "services" ADD CONSTRAINT "services_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "service_categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "service_enquiries" ADD CONSTRAINT "service_enquiries_service_id_fkey" FOREIGN KEY ("service_id") REFERENCES "services"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "service_enquiries" ADD CONSTRAINT "service_enquiries_provider_user_id_fkey" FOREIGN KEY ("provider_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "service_enquiries" ADD CONSTRAINT "service_enquiries_customer_user_id_fkey" FOREIGN KEY ("customer_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "reports" ADD CONSTRAINT "reports_reporter_user_id_fkey" FOREIGN KEY ("reporter_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1234,6 +1425,9 @@ ALTER TABLE "otp_requests" ADD CONSTRAINT "otp_requests_user_id_fkey" FOREIGN KE
 
 -- AddForeignKey
 ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "admin_login_codes" ADD CONSTRAINT "admin_login_codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "auth_tokens" ADD CONSTRAINT "auth_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
