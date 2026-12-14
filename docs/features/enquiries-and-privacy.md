@@ -120,20 +120,22 @@ optional email was rejected; and editing fields cleared their validation
 errors. Marketing opt-in remained independent and optional. The dialog stayed
 open on Escape as specified by the shared dialog policy and closed with its
 explicit Close button. Its layout had no horizontal overflow at 320, 390, 768,
-1024 and 1440 px. No enquiry was submitted. API success, post-submit contact
-reveal, rate-limit/error responses and the authenticated-customer path remain
-unvalidated.
-The unavailable state covers both an ineligible listing and unavailable seller
-contact details. Local demo-seeded sellers have no phone or phone verification,
-so their listings support discovery previews but cannot complete contact reveal.
-Use an eligible test seller with a verified phone for successful enquiry tests;
-do not bypass phone verification or attach arbitrary real numbers to demo users.
+1024 and 1440 px. A guest test used synthetic customer details on two published
+listings owned by the supplied demo seller. Listing 0097 returned the unavailable
+listing/contact message; listing 0098 returned a temporary-unavailability
+message. Neither attempt revealed seller contact or created a lead, as confirmed
+in the seller's empty enquiry inbox. Successful API response and contact reveal,
+rate-limit behavior, authenticated-customer flow and non-empty seller lead
+handling remain unvalidated. Use a listing whose seller's verified contact is
+available; do not bypass phone verification or attach arbitrary real numbers to
+demo users.
 
 The seller web workspace at `/seller/enquiries` lists the authenticated seller's
 own leads, links to the related public listing, and supports response status
 updates. Phone and optional email are shown only in this seller-authenticated
-view, matching the API's ownership scope. Responsive and runtime/browser
-validation remain outstanding.
+view, matching the API's ownership scope. The supplied demo seller's empty inbox
+loaded after two failed guest enquiries and showed no lead; non-empty lead
+details, status updates, responsive review and API behavior remain outstanding.
 
 ## P1 viewing requests
 
