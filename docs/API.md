@@ -11,6 +11,17 @@ deployment boundary before public exposure. Request and response schemas are
 shared in `packages/contracts`; `packages/api-client` provides a typed client.
 All paths in this document include the `/api/v1` prefix unless stated otherwise.
 
+The public `GET /contact/status` reports whether delivery is configured and
+enabled without exposing the recipient. The public `POST /contact` endpoint
+accepts `{ name, email, message }` and
+returns `{ sent: true }` inside the standard success envelope only after
+Resend accepts the message. It is limited to five requests per client IP per
+minute. Configure `RESEND_API_KEY`, `EMAIL_FROM`, `CONTACT_ADMIN_EMAIL`, and
+`CONTACT_FORM_ENABLED=true` in `apps/.env` or the API process environment
+only after privacy/legal approval. Disabled or missing configuration and
+provider errors return an unavailable error. Messages are not persisted or
+retried by the application; timeout outcomes can be uncertain.
+
 ## Route overview
 
 - **Service status and health:** `GET /`, `GET /health/live`,
@@ -21,6 +32,9 @@ All paths in this document include the `/api/v1` prefix unless stated otherwise.
   `/auth/reset-password` and `/auth/change-password`.
 - **Phone verification:** `POST /auth/otp/request`,
   `/auth/otp/verify`.
+- **Contact:** `GET /contact/status` reports availability; `POST /contact`
+  validates a name, email and message and sends an email to the configured
+  admin inbox, subject to the privacy/legal gate.
 - **Profiles:** `GET /profiles/me`, `GET /profiles/:username`,
   `PUT /profiles/me`, `PATCH /profiles/me` and
   `POST /profiles/me/capabilities`.
@@ -287,7 +301,7 @@ browser requests use the configured `WEB_ORIGIN`.
 
 Registration, password reset and password change require new passwords of
 8–128 characters, including an uppercase English letter, a lowercase English
-letter, a digit and an punctuation symbol. Existing passwords remain
+letter, a digit and an ASCII punctuation symbol. Existing passwords remain
 valid for sign-in.
 
 `POST /auth/change-password` requires a regular authenticated session and
@@ -620,7 +634,7 @@ slug returns 409. Creation examples:
 ```
 
 City values are resolved against `country-state-city` and stored canonically.
-Slugs use lowercase letters, numbers and single hyphens; names and
+Slugs use lowercase ASCII letters, numbers and single hyphens; names and
 aliases may use local languages. At most 30 aliases are accepted. Property
 types need at least one unique purpose from SALE, RENT, LEASE and PG. PATCH
 accepts a non-empty subset of mutable fields; `postalCode` can be cleared with

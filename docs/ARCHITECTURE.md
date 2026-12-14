@@ -41,6 +41,13 @@ including customer contact details or message text. The worker also checks
 opted-in saved searches every minute, queues digests for newly published
 public listings, and sends them through the same email/outbox pipeline.
 
+The public contact form submits through a feature-owned server action to a
+rate-limited API endpoint. When explicitly enabled after the privacy/legal
+gate, the API sends an escaped HTML and plain-text message synchronously to
+one configured admin inbox via Resend, with the visitor's email as reply-to.
+The API does not store or queue contact messages; provider acceptance is not
+proof of inbox delivery, and timeouts can leave the outcome uncertain.
+
 ## Web UI foundation
 
 The web app uses Tailwind CSS v4 and the installed shadcn/ui `base-nova`

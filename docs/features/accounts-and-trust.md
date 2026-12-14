@@ -48,7 +48,7 @@ current administrator grants server-side before rendering; the API remains
 authoritative for every operation. Registration collects email and password;
 profile details and seller capabilities are collected later. New passwords for
 registration, reset and change require 8–128 characters, including uppercase
-and lowercase English letters, a digit and an punctuation symbol.
+and lowercase English letters, a digit and an ASCII punctuation symbol.
 Existing passwords remain usable for sign-in. Authentication pages use a
 shared responsive Card layout with clear hierarchy, semantic
 tokens from the shared design system, standard Button and form controls,
@@ -89,6 +89,10 @@ Verification emails use a responsive, restrained PunjabAcres card with the
 shared light palette, a verification action, expiry and safety
 guidance, and a copyable link. A plain-text version is also sent. Email-client
 rendering and live delivery still require validation.
+Administrator sign-in codes use a separate responsive email with the code,
+expiry derived from the configured code lifetime, single-use and safety
+guidance, and a plain-text alternative. Email-client and live delivery checks
+remain outstanding.
 
 ## Web account profile and capabilities
 

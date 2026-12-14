@@ -6,6 +6,7 @@ import { v7 as uuidv7 } from "uuid";
 import { fileURLToPath } from "node:url";
 import { AdminModule } from "@/admin/admin.module.js";
 import { AuthModule } from "@/auth/auth.module.js";
+import { ContactModule } from "@/contact/contact.module.js";
 import { AppController } from "@/app.controller.js";
 import { HealthController } from "@/health/health.controller.js";
 import { GoodsModule } from "@/goods/goods.module.js";
@@ -63,6 +64,7 @@ import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interce
     }),
     DatabaseModule,
     AuthModule,
+    ContactModule,
     AdminModule,
     ProfilesModule,
     VerificationsModule,

@@ -94,7 +94,9 @@ choice before calling a feature-owned Next.js server action. Seller phone and
 WhatsApp details render only after the API confirms and persists the enquiry.
 Localized loading, validation, rate-limit, unavailable and request-error states
 are included. Field-level validation errors clear when the corresponding input
-changes. Runtime and browser verification remain outstanding.
+changes. The phone field explains the required international format before
+submission, and name, phone and email input limits match the shared contract.
+Runtime and browser verification remain outstanding.
 The unavailable state covers both an ineligible listing and unavailable seller
 contact details. Local demo-seeded sellers have no phone or phone verification,
 so their listings support discovery previews but cannot complete contact reveal.

@@ -26,6 +26,6 @@ import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
     PhoneVerificationService,
     WhatsappCloudService,
   ],
-  exports: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService],
+  exports: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService, EmailService],
 })
 export class AuthModule {}

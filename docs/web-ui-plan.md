@@ -76,6 +76,7 @@ browser is not access control.
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer links to account, settings, protected password change and sign out. Settings expose language, theme, profile and privacy controls. Password changes require the current password and revoke other sessions. Authenticated, responsive and keyboard browser validation remains outstanding. |
 | WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | Follow-on | Blocked     | Requirement: [Goods marketplace](./features/goods-marketplace.md). `/seller/goods` supports localized private draft creation, editing and deletion via server actions. The goods migration, generated client, API integration, browser and responsive validation remain outstanding. Photo, submission, moderation, discovery and contact APIs are pending; release also depends on privacy and operational gates. |
+| WEB-30 | Visitor                                                 | Public FAQ, contact form and team overview                                             | P1         | In progress | FAQ answers reflect current product behavior. The localized contact form sends to a configured admin inbox via the rate-limited API; delivery remains disabled until configured and the privacy/legal gate is approved. The team overview shows labeled examples pending confirmed member details. API, live email, responsive and browser validation remain outstanding. |
 
 Status audit (2026-12-11): WEB-01 and WEB-24 retain their previously recorded
 acceptance status. WEB-25 has reopened for the new visual-system direction;
@@ -155,6 +156,9 @@ changes remains outstanding.
    moderation.
 3. Build WEB-16, WEB-21 and WEB-22: service category setup, provider tools and
    public discovery/enquiry workflows.
+4. Build WEB-30: public FAQ, contact form and team overview. Enable contact
+   delivery only after privacy/legal approval and server-side inbox setup; add
+   team profiles only after confirmed details are supplied.
 
 ### Phase 4 — Post-pilot commercial workflows
 

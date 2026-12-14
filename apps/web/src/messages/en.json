@@ -497,6 +497,7 @@
     "description": "Share your details only if you consent to reveal the seller's verified contact number.",
     "name": "Your name",
     "phone": "Phone number",
+    "phoneFormat": "Enter the full number with + and country code, e.g. +919876543210.",
     "email": "Email (optional)",
     "message": "Message (optional)",
     "consent": "I consent to this enquiry",
@@ -965,7 +966,7 @@
     "confirmPassword": "Confirm password",
     "passwordHint": "Use 8 to 128 characters.",
     "passwordRequirementsTitle": "Password requirements",
-    "passwordRequirements": "8–128 characters: English uppercase and lowercase, number, and symbol.",
+    "passwordRequirements": "8–128 characters, including uppercase and lowercase letters, a number, and a symbol.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "loading": "Loading...",
@@ -1016,7 +1017,7 @@
       "passwordRequired": "Enter your password.",
       "passwordTooShort": "Password must be at least 8 characters.",
       "passwordTooLong": "Password must be 128 characters or fewer.",
-      "passwordComplexity": "Include English uppercase and lowercase, a number, and a symbol.",
+      "passwordComplexity": "Include uppercase and lowercase letters, a number, and a symbol.",
       "passwordMismatch": "Passwords do not match."
     },
     "links": {
@@ -1663,10 +1664,90 @@
       "sellerListings": "Create and manage your property listings."
     }
   },
+  "Faq": {
+    "title": "Frequently asked questions",
+    "description": "Answers about finding properties, contacting sellers, listings and privacy.",
+    "supportPrompt": "Still need help?",
+    "contactLink": "Contact us",
+    "questions": {
+      "search": {
+        "question": "How do I find properties?",
+        "answer": "Choose a purpose, property type and location, then narrow results with available price, area and sorting filters. Available localities depend on configured location data."
+      },
+      "contact": {
+        "question": "How can I contact a seller?",
+        "answer": "Use Contact seller on a listing and provide your name, phone number and consent. The seller's eligible verified contact details are shown only after the enquiry is successfully saved. Marketing updates are optional and separate."
+      },
+      "listing": {
+        "question": "How do listings become public?",
+        "answer": "Owners and dealers create listing drafts and submit them for moderation. A listing is shown publicly only after it meets publication requirements and is approved."
+      },
+      "verification": {
+        "question": "What does seller or listing verification mean?",
+        "answer": "Phone verification, identity review, dealer-business checks and listing-authority review are separate checks. They do not mean every listing detail is independently confirmed or guarantee that a property is suitable for you."
+      },
+      "privacy": {
+        "question": "Are exact addresses and seller phone numbers public?",
+        "answer": "Exact private addresses and coordinates are not shown on public listing pages. Seller phone details are revealed only through the consented enquiry flow after the enquiry is saved."
+      },
+      "privacyRequests": {
+        "question": "What happens when I submit a privacy request?",
+        "answer": "Signed-in customers can submit a request and track its status in their account. The current workflow tracks the request only; it does not itself export, correct or delete data or change consent."
+      }
+    }
+  },
+  "Contact": {
+    "title": "Contact us",
+    "description": "Use the form below to get in touch with the PunjabAcres team.",
+    "formTitle": "Contact form",
+    "name": "Your name",
+    "email": "Email address",
+    "message": "How can we help?",
+    "submit": "Send message",
+    "privacyNotice": "Your name, email and message will be sent to our support team so they can respond. Please do not include sensitive documents or information.",
+    "sending": "Sending message...",
+    "successTitle": "Message sent",
+    "successDescription": "Your message has been accepted for delivery to our support team.",
+    "sendAnother": "Send another message",
+    "errorTitle": "Message could not be confirmed",
+    "requestFailed": "We could not confirm delivery. Your message may have been sent; please check before trying again.",
+    "unavailableTitle": "Contact form unavailable",
+    "unavailable": "Contact support is currently unavailable. Please try again later.",
+    "rateLimited": "Too many messages were submitted. Please try again later.",
+    "validation": {
+      "name": "Enter a name of up to 160 characters on one line.",
+      "email": "Enter a valid email address of up to 320 characters.",
+      "message": "Enter a message of up to 4,000 characters."
+    }
+  },
+  "Team": {
+    "title": "Our team",
+    "description": "Meet the people behind PunjabAcres.",
+    "members": {
+      "first": {
+        "name": "Example member 1",
+        "role": "Example role: Product",
+        "bio": "Placeholder biography for a product team member."
+      },
+      "second": {
+        "name": "Example member 2",
+        "role": "Example role: Design",
+        "bio": "Placeholder biography for a design team member."
+      },
+      "third": {
+        "name": "Example member 3",
+        "role": "Example role: Operations",
+        "bio": "Placeholder biography for an operations team member."
+      }
+    }
+  },
   "Footer": {
     "label": "Footer",
     "copyright": "© {year} PunjabAcres",
     "browse": "Browse properties",
+    "faq": "FAQ",
+    "contact": "Contact us",
+    "team": "Our team",
     "privacyPolicy": "Privacy Policy",
     "termsAndConditions": "Terms and Conditions"
   },
