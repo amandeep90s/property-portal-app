@@ -113,7 +113,11 @@ appropriate sign-in page. API failures retain the session UI and show an error.
 The admin shell reuses the shared theme and locale controls and shows avatar
 menus in its header and sidebar footer. Identity comes from the existing
 admin-only session renewal response; credentials are never exposed.
-The user menu links to account details, settings, a protected password-change page and sign out.
+Its user menu links to the protected `/admin/profile` and
+`/admin/change-password` pages and sign out. The admin profile uses the shared
+profile API and editor; administrator accounts remain unable to activate seller
+capabilities. Admin password changes authenticate through the current admin
+session, preserve it, and revoke other sessions and outstanding reset links.
 Settings reuse the current language and theme controls and link to profile and
 privacy-request workflows. The password-change form uses an authenticated
 server action and preserves the current session while revoking other sessions

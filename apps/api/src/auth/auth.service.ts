@@ -272,7 +272,10 @@ export class AuthService {
   }
 
   async changePassword(principal: AuthPrincipal, currentPassword: string, newPassword: string): Promise<string> {
-    if (!principal.sessionId || principal.adminSessionId) {
+    const hasRegularSession = typeof principal.sessionId === "string";
+    const isAdminSession = typeof principal.adminSessionId === "string";
+    const sessionId = isAdminSession ? principal.adminSessionId : principal.sessionId;
+    if (!sessionId || hasRegularSession === isAdminSession) {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
     const user = await this.authRepository.findPasswordUser(principal.userId);
@@ -285,17 +288,18 @@ export class AuthService {
       {
         sub: principal.userId,
         tokenUse: "access",
-        sessionId: principal.sessionId,
+        sessionId,
         sessionVersion: user.sessionVersion + 1,
       } satisfies AccessTokenPayload,
       { secret: this.accessTokenSecret(), expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     );
     await this.authRepository.changePassword(
       principal.userId,
-      principal.sessionId,
+      sessionId,
       user.sessionVersion,
       user.passwordHash,
       passwordHash,
+      isAdminSession,
     );
     return accessToken;
   }

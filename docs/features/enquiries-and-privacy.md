@@ -120,7 +120,7 @@ access and seller decisions using the existing `ViewingRequest` model.
 Customers can cancel requested or confirmed requests and mark confirmed
 viewings completed. Request, decision, cancellation and completion emails use
 the transactional outbox and omit customer contact details. The customer UI
-remains unimplemented.
+confirms before removing a time option from the request form.
 
 ## Acceptance outcomes
 

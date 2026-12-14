@@ -108,6 +108,11 @@ surface follows the active theme.
   preserve recoverable values.
 - Every control needs a meaningful action, accessible name, visible keyboard
   focus and pending, disabled, success or failure feedback as applicable.
+- Dialogs and confirmation dialogs do not close on outside presses or Escape.
+  Provide a keyboard-accessible close or cancel control; successful actions may
+  still close them programmatically. Mobile navigation sheets remain separate.
+- Confirm destructive deletion or removal before applying it, with clear
+  pending and recoverable error states for server-backed operations.
 - Use React Query for server state where already established. Preserve the
   server-only Web-to-API boundary in [Architecture](./ARCHITECTURE.md).
 

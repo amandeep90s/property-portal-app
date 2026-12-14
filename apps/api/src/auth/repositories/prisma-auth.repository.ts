@@ -362,13 +362,18 @@ export class PrismaAuthRepository {
     sessionVersion: number,
     previousHash: string,
     passwordHash: string,
+    isAdminSession: boolean,
   ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
-      await lockActiveSessionUser(transaction, userId, sessionVersion);
+      if (isAdminSession) {
+        await lockActiveAdminSessionUser(transaction, userId, sessionVersion);
+      } else {
+        await lockActiveSessionUser(transaction, userId, sessionVersion);
+      }
       const session = await transaction.$queryRaw<{ id: string }[]>`
         SELECT "id" FROM "refresh_tokens"
         WHERE "id" = ${sessionId}::uuid AND "user_id" = ${userId}::uuid
-          AND "is_admin_session" = false AND "revoked_at" IS NULL
+          AND "is_admin_session" = ${isAdminSession} AND "revoked_at" IS NULL
           AND "expires_at" > statement_timestamp() AND "absolute_expires_at" > statement_timestamp()
         FOR UPDATE
       `;

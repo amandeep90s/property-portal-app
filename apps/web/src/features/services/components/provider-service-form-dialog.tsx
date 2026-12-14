@@ -58,6 +58,7 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
   const [formError, setFormError] = useState("");
   const [localitySearch, setLocalitySearch] = useState("");
   const form = useForm<ProviderServiceFormValues>({ defaultValues });
+  const { reset } = form;
   const priceType = useWatch({ control: form.control, name: "priceType" });
   const selectedLocalities = useWatch({ control: form.control, name: "localityIds" });
 
@@ -88,7 +89,8 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
 
   useEffect(() => {
     if (!open) return;
-    form.reset(
+
+    reset(
       service
         ? {
             categoryId: service.category.id,
@@ -100,7 +102,7 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
           }
         : defaultValues,
     );
-  }, [form, open, service]);
+  }, [reset, open, service]);
 
   const filteredLocalities = useMemo(() => {
     const query = localitySearch.trim().toLocaleLowerCase(locale);
@@ -172,10 +174,18 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen && save.isPending) return;
+        if (!nextOpen) {
+          save.reset();
+          setFormError("");
+          setLocalitySearch("");
+        }
         onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl"
+        showCloseButton={!save.isPending}
+      >
         <DialogHeader>
           <DialogTitle>{t(service ? "editProviderService" : "createProviderService")}</DialogTitle>
           <DialogDescription>{t(service ? "providerEditDescription" : "providerCreateDescription")}</DialogDescription>

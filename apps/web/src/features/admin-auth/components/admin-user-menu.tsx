@@ -2,7 +2,8 @@
 
 import type { SessionResponse } from "@repo/contracts";
 import { useTranslations } from "next-intl";
-import { CircleUserRound, LogOutIcon } from "lucide-react";
+import { CircleUserRound, KeyRound, LogOutIcon, UserRound } from "lucide-react";
+import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,17 @@ export function AdminUserMenu({ user, sidebar = false, signingOut, onSignOut }: 
             <span className="truncate font-medium">{displayName}</span>
             {user?.email && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
           </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem render={<Link href="/admin/profile" />}>
+            <UserRound aria-hidden="true" />
+            {menuT("myAccount")}
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/admin/change-password" />}>
+            <KeyRound aria-hidden="true" />
+            {menuT("changePassword")}
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signingOut} onClick={onSignOut}>

@@ -42,6 +42,9 @@ export function ServiceEnquiryDialog({ serviceId }: { serviceId: string }) {
   });
 
   function submit(values: EnquiryValues) {
+    if (mutation.isPending) return;
+    form.clearErrors();
+    mutation.reset();
     if (!values.consent) {
       form.setError("consent", { message: t("consentRequired") });
       return;
@@ -69,9 +72,19 @@ export function ServiceEnquiryDialog({ serviceId }: { serviceId: string }) {
       : t("requestFailed");
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && mutation.isPending) return;
+        setOpen(nextOpen);
+        if (!nextOpen) {
+          mutation.reset();
+          form.reset();
+        }
+      }}
+    >
       <DialogTrigger render={<Button />}>{t("enquire")}</DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg" showCloseButton={!mutation.isPending}>
         <DialogHeader>
           <DialogTitle>{t("enquiryTitle")}</DialogTitle>
           <DialogDescription>{t("enquiryDescription")}</DialogDescription>
@@ -96,6 +109,7 @@ export function ServiceEnquiryDialog({ serviceId }: { serviceId: string }) {
                 label={t("enquiryMessage")}
                 rows={4}
                 maxLength={2000}
+                disabled={mutation.isPending}
               />
               <FormCheckbox
                 control={form.control}
@@ -103,6 +117,7 @@ export function ServiceEnquiryDialog({ serviceId }: { serviceId: string }) {
                 label={t("consentLabel")}
                 description={t("consentNotice")}
                 requiredIndicator
+                disabled={mutation.isPending}
               />
             </FieldGroup>
             <DialogFooter>

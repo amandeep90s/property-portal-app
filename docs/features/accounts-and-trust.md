@@ -144,6 +144,11 @@ responsive gutters; public pages retain their existing constrained width.
 Administrator header and sidebar-footer avatar menus use identity returned
 by administrator session renewal and both offer sign-out. The admin header
 also reuses the shared theme toggle and Punjabi, English and Hindi switcher.
+The admin menu also links to separate `/admin/profile` and
+`/admin/change-password` pages. The profile page uses the shared profile
+editor/API without seller capability controls; password changes use the active
+admin session, preserve it, and revoke other sessions and outstanding reset
+links.
 The local-only administrator seed defaults to all global permissions; explicit
 restricted permission/scope overrides remain supported. This does not change
 production least-privilege provisioning or existing administrator accounts.

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ApiClientError } from "@repo/api-client";
 import { Bookmark, Trash2, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
@@ -20,6 +21,7 @@ const pageSize = 20;
 export function SavedListingsPage() {
   const t = useTranslations("SavedListings");
   const listingsT = useTranslations("Listings");
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; title: string } | null>(null);
   const sessionQuery = useQuery({
     queryKey: ["auth-session"],
     queryFn: authApi.getSession,
@@ -37,6 +39,7 @@ export function SavedListingsPage() {
   const removeMutation = useMutation({
     mutationFn: (listingId: string) => savedItemsApi.removeListing(listingId),
     onSuccess: async () => {
+      setRemoveTarget(null);
       await queryClient.invalidateQueries({ queryKey: ["saved-listings"] });
     },
   });
@@ -121,7 +124,10 @@ export function SavedListingsPage() {
                     size="sm"
                     aria-label={t("removeListing", { title: listing.title })}
                     disabled={removeMutation.isPending}
-                    onClick={() => removeMutation.mutate(listing.id)}
+                    onClick={() => {
+                      removeMutation.reset();
+                      setRemoveTarget({ id: listing.id, title: listing.title });
+                    }}
                   >
                     <Trash2 aria-hidden="true" />
                     {removeMutation.isPending && removeMutation.variables === listing.id ? t("removing") : t("remove")}
@@ -133,7 +139,18 @@ export function SavedListingsPage() {
         </div>
       )}
 
-      {removeMutation.isError && <RequestError message={t("requestFailed")} />}
+      <DeleteConfirmationDialog
+        open={removeTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+        onConfirm={() => {
+          if (removeTarget) removeMutation.mutate(removeTarget.id);
+        }}
+        description={t("confirmRemove", { title: removeTarget?.title ?? "" })}
+        pending={removeMutation.isPending}
+        error={removeMutation.isError ? t("requestFailed") : undefined}
+      />
       {listingsQuery.hasNextPage && (
         <div className="flex justify-center">
           <Button

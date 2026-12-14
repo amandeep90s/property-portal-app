@@ -140,7 +140,8 @@ WEB-05 now includes authenticated saved-listing and saved-search screens. Public
 search results expose a save action below the price and property features;
 saved listings reuse the same responsive listing card as public search, adding
 view and remove actions. Customers can review and remove saved listings, and
-create, edit or delete searches with alerts off by default.
+create, edit or delete searches with alerts off by default. Removing a saved
+listing or deleting a saved search requires confirmation.
 Discovery URL filters seed the saved-search form so shared criteria are
 preserved. Daily and weekly digest preferences are available only as opt-in
 settings; delivery still requires the saved-search migration and worker email
@@ -155,6 +156,8 @@ review and confirm or decline their own pending requests at
 `/seller/viewing-requests`. The UI does not treat requests as reservations,
 collect deposits, or expose customer contact details. Responsive and
 runtime/browser validation remain outstanding.
+Listing enquiry and viewing request dialogs remain open while a submission is
+pending so its result is not lost.
 
 Implemented public pages share a cohesive responsive visual system: a spacious
 discovery introduction and bordered filter panel, scannable listing rows, and
@@ -247,6 +250,7 @@ use shared listing contracts and server actions for API access, load active
 property-type and locality catalogs, and support core location, pricing, area
 and property fields. Draft photos can be uploaded, removed and selected as the
 cover image; signed image URLs are refreshed while the editor is open.
+Deleting a draft or removing a photo requires confirmation.
 Draft creation and editing use `/seller/listings/new` and
 `/seller/listings/:id`.
 Exact addresses remain in the private draft API and are not rendered on public

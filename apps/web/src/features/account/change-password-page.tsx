@@ -16,14 +16,22 @@ import { getFieldIssue, getPasswordError } from "@/features/auth/lib/validation"
 
 type FormValues = { currentPassword: string; newPassword: string; confirmPassword: string };
 
-export function ChangePasswordPage() {
+export function ChangePasswordPage({
+  changePassword = authApi.changePassword,
+  backHref = "/account/settings",
+  admin = false,
+}: Readonly<{
+  changePassword?: typeof authApi.changePassword;
+  backHref?: string;
+  admin?: boolean;
+}>) {
   const t = useTranslations("ChangePassword");
   const authT = useTranslations("Auth");
   const form = useForm<FormValues>({
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
   const mutation = useMutation({
-    mutationFn: authApi.changePassword,
+    mutationFn: changePassword,
     onSuccess: () => form.reset(),
   });
 
@@ -75,7 +83,7 @@ export function ChangePasswordPage() {
           : undefined;
 
   return (
-    <main className="flex w-full flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="flex w-full flex-1 flex-col gap-6">
       <header className="space-y-2 border-b border-border pb-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
@@ -121,8 +129,8 @@ export function ChangePasswordPage() {
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending ? authT("submitting") : t("submit")}
               </Button>
-              <Link href="/account/settings" className={buttonVariants({ variant: "outline" })}>
-                {t("back")}
+              <Link href={backHref} className={buttonVariants({ variant: "outline" })}>
+                {t(admin ? "backToProfile" : "back")}
               </Link>
             </div>
           </form>

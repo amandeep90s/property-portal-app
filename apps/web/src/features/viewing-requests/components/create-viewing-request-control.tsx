@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -43,6 +44,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   const t = useTranslations("ViewingRequests");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; number: number } | null>(null);
   const sessionQuery = useQuery({
     queryKey: ["auth-session"],
     queryFn: authApi.getSession,
@@ -60,6 +62,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   });
 
   function submit(values: ViewingWindowForm) {
+    if (mutation.isPending) return;
     form.clearErrors();
     mutation.reset();
     const { now, latestAllowed } = getViewingRequestSubmissionTime();
@@ -110,9 +113,10 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   }
 
   function handleOpenChange(nextOpen: boolean, eventDetails: { reason?: string }) {
-    if (!nextOpen && eventDetails.reason !== "close-press") return;
+    if (!nextOpen && (mutation.isPending || eventDetails.reason !== "close-press")) return;
     setOpen(nextOpen);
     if (!nextOpen) {
+      setRemoveTarget(null);
       mutation.reset();
       form.reset();
     }
@@ -157,7 +161,10 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
       <DialogTrigger render={<Button variant="outline" className="h-auto min-h-10 w-full py-2 whitespace-normal" />}>
         {t("requestViewing")}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg"
+        showCloseButton={!mutation.isPending}
+      >
         <DialogHeader>
           <DialogTitle>{t("createTitle")}</DialogTitle>
           <DialogDescription>{t("createDescription")}</DialogDescription>
@@ -245,7 +252,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
                       variant="ghost"
                       className="w-fit"
                       disabled={mutation.isPending}
-                      onClick={() => fieldArray.remove(index)}
+                      onClick={() => setRemoveTarget({ id: field.id, number: index + 1 })}
                     >
                       <Trash2 aria-hidden="true" />
                       {t("removeOption")}
@@ -273,6 +280,19 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
             </DialogFooter>
           </form>
         )}
+        <DeleteConfirmationDialog
+          open={removeTarget !== null}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) setRemoveTarget(null);
+          }}
+          onConfirm={() => {
+            const index = fieldArray.fields.findIndex((field) => field.id === removeTarget?.id);
+            if (index !== -1) fieldArray.remove(index);
+            setRemoveTarget(null);
+          }}
+          description={t("confirmRemoveOption", { number: removeTarget?.number ?? 0 })}
+          pending={false}
+        />
       </DialogContent>
     </Dialog>
   );

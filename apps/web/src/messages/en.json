@@ -3,6 +3,12 @@
     "success": "Action completed successfully.",
     "close": "Close notification"
   },
+  "DeleteConfirmation": {
+    "title": "Confirm removal",
+    "cancel": "Cancel",
+    "confirm": "Remove",
+    "pending": "Removing..."
+  },
   "SellerGoods": {
     "title": "Goods drafts",
     "description": "Prepare separate listings for vehicles and personal goods for sale or rent.",
@@ -594,6 +600,7 @@
     "loadMore": "Load more",
     "remove": "Remove",
     "removeListing": "Remove {title} from saved listings",
+    "confirmRemove": "Remove “{title}” from your saved listings?",
     "removing": "Removing...",
     "requestFailed": "Could not complete the request. Please try again."
   },
@@ -1021,6 +1028,7 @@
     "makeCover": "Make cover",
     "coverPhoto": "Cover photo",
     "photoAlt": "{title}, photo {index} of {count}",
+    "confirmDeletePhoto": "Delete {photo}?",
     "photoFailed": "This photo could not be displayed."
   },
   "Auth": {
@@ -1215,6 +1223,8 @@
     "apiAuthorizationNote": "The API checks administrator access for every operation.",
     "signOut": "Sign out",
     "signingOut": "Signing out...",
+    "profileTitle": "Administrator profile",
+    "profileDescription": "Manage the profile associated with your administrator account.",
     "errors": {
       "invalidCredentials": "The email, password, or sign-in code is incorrect or expired.",
       "rateLimited": "Too many sign-in attempts. Wait a few minutes before trying again.",
@@ -1707,6 +1717,7 @@
     "submitting": "Sending...",
     "addOption": "Add another time option",
     "removeOption": "Remove option",
+    "confirmRemoveOption": "Remove viewing time option {number}?",
     "startAt": "Start",
     "endAt": "End",
     "requestNotice": "A viewing request is not a reservation or guarantee. No deposit is collected, and customer contact details are not shared through this request.",
@@ -1921,6 +1932,7 @@
     "newPassword": "New password",
     "submit": "Change password",
     "back": "Back to settings",
+    "backToProfile": "Back to profile",
     "success": "Your password has been changed.",
     "incorrectPassword": "Your current password is incorrect.",
     "sessionExpired": "Your session has expired. Please sign in again.",
