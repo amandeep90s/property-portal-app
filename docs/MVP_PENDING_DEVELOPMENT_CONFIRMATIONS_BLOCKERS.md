@@ -114,11 +114,16 @@ approved MVP scope unless founder change control is completed.
 
 ## Confirmations required
 
-### Founder/product confirmations
+### Resolved product decisions
 
-- Confirm that the P0 property marketplace remains the exact MVP scope.
-- Confirm whether P1 modules must remain excluded or whether any P1 item is
-  promoted to launch scope.
+- The P0 pilot baseline is the Punjab property marketplace. P1 services,
+  reviews, saved features and viewing requests remain outside the pilot unless
+  founder change control promotes them. This is recorded in
+  [launch readiness](./launch-readiness.md#release-gates) and the
+  [PRD](./PRD.md).
+
+### Open founder/product confirmations
+
 - Confirm the final Punjab city/locality catalog owner and the data-loading
   process.
 - Confirm whether customer and seller supply for the pilot is sufficient for
@@ -244,9 +249,73 @@ path:
 
 `C:\Users\amsingh\AppData\Local\pnpm\global\v11\5eb8-1a080e7be55\node_modules\pnpm\pnpm`
 
-This should be recorded as a developer-environment blocker until pnpm can run
-workspace build, lint, type-check and test commands. It does not by itself
-prove source failures.
+That was the result in the earlier review environment. A recheck on
+2026-12-14 found pnpm 12.28.0 and the root and Web workspace dependencies
+available, so this is no longer a blocker in the current checkout. Workspace
+build, lint, type-check and test commands were not run in this pass.
+
+Responsive review on 2026-12-14 covered the public home/discovery, sign-in,
+registration, password recovery, FAQ, contact, team, privacy-policy and terms
+routes at 320, 390, 768, 1024 and 1440 px. The document and body widths matched
+the viewport on these routes. The mobile navigation opened with Enter and
+closed with Escape at 320 px. This is a partial completion of the route review:
+authenticated seller/admin journeys, remaining public detail routes, all
+locales, visual review at each viewport and keyboard validation of dialogs,
+forms and destructive confirmations remain outstanding. During that initial
+review the API was not running, so discovery and contact showed their retry or
+unavailable states.
+
+Follow-up live validation on 2026-12-14, with the developer's Web and API
+servers running, confirmed that the public discovery filter catalog loads.
+The public locality selector had no options in that pass, though the admin
+catalog later showed active Pathankot localities. The initial discovery view
+showed no results, then an explicit Search returned 12 synthetic demo
+listings. A House filter returned 12; the tested ₹10–20 lakh range returned
+five. An invalid numeric URL parameter displayed field-level validation. The
+contact form remains unavailable. The developer's dealer credentials signed in
+successfully. Seller onboarding showed synthetic identity and dealer-business
+checks as verified; real evidence submission remained unavailable. Drafts,
+submitted listings, published/closed listings, rejected/appeal listings and
+the enquiry inbox loaded their empty states. The blank listing editor reported
+the required title and active property type errors on an empty submission; no
+draft was saved. The onboarding, listing editor, enquiry inbox, account,
+settings and privacy-request pages had no horizontal overflow at 320, 390,
+768, 1024 and 1440 px. The dealer session was signed out after review. No
+listing, photo, OTP or enquiry was created or sent.
+
+Public listing and seller detail pages also loaded. The seeded listing kept
+contact details gated and showed no approved reviews; gallery loading and its
+retry failed. The consent dialog opened and closed with its Close control; an
+Escape key did not dismiss it. Account, settings, privacy-request and
+password-change views loaded without changes or submissions. Language
+switching worked in Punjabi, Hindi and English, and light/dark/system theme
+selection worked. `pnpm --filter web lint` and `pnpm --filter web check-types`
+passed. The production build was not run while the developer's dev server was
+using the Web workspace output. These checks remain partial and do not complete
+the documented P0 role, catalog, storage, mutation or route acceptance.
+
+This completes a read-only browser pass of the demo dealer's main P0 seller
+screens, not the full authenticated acceptance review. Existing listing
+content, photo upload/recovery, submission and lifecycle transitions,
+moderation feedback, enquiry status changes, keyboard dialogs and destructive
+confirmations remain unvalidated because this account has no listings or
+enquiries. Customer workflows, authenticated admin mutations and remaining
+public detail routes also remain. Team and legal pages still contain
+placeholders pending confirmed team details and approved legal/privacy
+content.
+
+Admin read-only validation on 2026-12-14 covered the dashboard, user support,
+privacy requests, listing moderation, duplicate candidates and appeals, report
+and review queues, service moderation, configuration catalogs, profile and
+password pages. Dashboard grants and queue/catalog states rendered. Empty
+queues prevented decision-path checks; no account, privacy, moderation,
+configuration, profile or password change was made. Thirteen admin routes had
+no horizontal overflow at 320, 390, 768, 1024 and 1440 px; service moderation
+was checked at the default viewport. One admin session unexpectedly redirected
+to sign-in during account-menu inspection; a second sign-in and keyboard
+sign-out succeeded, and the redirect's cause remains unknown. See the
+[Web UI plan](./web-ui-plan.md#admin-portal-validation-record-2026-12-14) for
+route-level evidence.
 
 ## Source references
 

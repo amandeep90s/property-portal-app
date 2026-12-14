@@ -119,13 +119,13 @@ export function NavUser() {
                 <UserRound aria-hidden="true" />
                 {t("myAccount")}
               </DropdownMenuItem>
-              <DropdownMenuItem render={<Link href="/account/settings" />}>
-                <Settings aria-hidden="true" />
-                {t("settings")}
-              </DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/account/change-password" />}>
                 <KeyRound aria-hidden="true" />
                 {t("changePassword")}
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/account/settings" />}>
+                <Settings aria-hidden="true" />
+                {t("settings")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

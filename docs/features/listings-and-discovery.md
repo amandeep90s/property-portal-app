@@ -293,10 +293,13 @@ queue pages retain navigation to earlier pages. Successful approval or rejection
 shows confirmation before returning to the queue; failed decisions leave the
 review and any rejection reason available for retry.
 Punjabi, English and Hindi messages and loading, empty, retry and permission
-states are included. Runtime, responsive and authenticated browser validation
-remain outstanding. The `20261210150000_listing_under_review` database
-migration and regenerated Prisma client are required for moderation queries
-and review transitions.
+states are included. Read-only browser validation on 2026-12-14 loaded the
+queue and confirmed the empty state for Pending review, Under review and All
+statuses. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px.
+No detail or decision was available to inspect. Mutation, photo and keyboard
+validation remain outstanding. The `20261210150000_listing_under_review`
+database migration and regenerated Prisma client are required for moderation
+queries and review transitions.
 
 ### Administrator catalog configuration (WEB-16)
 
@@ -307,8 +310,13 @@ deletion. Property-type changes are available only with a global
 `CONFIGURATION` grant; locality lists and writes remain scoped by the API to
 global or matching city grants. Locality city identifiers and slugs are
 immutable after creation. All catalog reads and writes go through the
-server-only API client and feature-owned server actions. Authenticated,
-responsive and browser validation remain outstanding.
+server-only API client and feature-owned server actions. Read-only browser
+validation on 2026-12-14 loaded active property types, localities and service
+categories. Responsive overflow checks passed on all three pages at 320, 390,
+768, 1024 and 1440 px. No create, edit or deactivate action was submitted, so
+mutation and API scope checks remain outstanding. The admin locality catalog
+was populated although the public search locality selector had appeared
+disabled in the separate dealer pass; that discrepancy remains unresolved.
 
 Discovery and saved-search forms default to Punjab and Pathankot and use
 `country-state-city` for Indian state and dependent city choices. Users can

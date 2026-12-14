@@ -3,7 +3,7 @@
 This document is the implementation roadmap and status tracker for the
 `apps/web` experience. Feature requirements remain in the linked product
 documents; API availability does not mean that a web workflow is implemented.
-The plan reflects the checked-in web UI as of 2026-12-11.
+The plan reflects the checked-in web UI as of 2026-12-14.
 
 ## Status definitions
 
@@ -69,21 +69,21 @@ retry. Browser and accessibility validation of these confirmations is pending.
 | WEB-11 | Customer, owner/dealer                                  | Viewing request creation, tracking and seller decisions                               | P1         | In progress | Listing details support up to three future time windows within 30 days; `/viewing-requests` tracks customer requests and `/seller/viewing-requests` supports seller decisions. The UI states requests are not reservations and does not display customer contact details. Responsive/browser and runtime validation remain outstanding.                                                                                                                                                                                                                                                                                                                             |
 | WEB-12 | Customer, visitor                                       | Duplicate listing reports and customer reviews                                        | P1         | In progress | Listing details and seller profiles display paginated approved reviews with approved-only rating summaries. Service details display paginated approved reviews and a service-specific aggregate, and allow customers to submit an optional written review after a recorded, consented enquiry. Runtime/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                      |
 | WEB-13 | Customer                                                | Privacy request submission and personal request tracking                              | P0         | In progress | `/account/privacy-requests` submits request types and shows the signed-in user's paginated status history. UI tracks requests only; export, correction, deletion and consent changes remain gated. Authenticated, responsive and runtime/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                                    |
-| WEB-14 | Administrator                                           | Password and email-code sign-in, profile, password change, session handling and grant-aware admin shell | P0 | In progress | `/admin/login` uses password and email-code authentication; `/admin/profile` reuses the shared profile editor without seller capabilities, and `/admin/change-password` preserves the active admin session while revoking other sessions and reset links. `/admin` checks grants server-side. The session redesign adds activity-based renewal and resume, subject to database migration and authenticated browser validation. Admin endpoints remain the authorization authority. Operational support and moderation workflows remain separate features. |
-| WEB-15 | Administrator with `USER_SUPPORT`                       | Support dashboard, user lookup/status and privacy-request queue                       | P0         | In progress | `/admin` shows grant-scoped API metrics as cards and charts. `/admin/support` lists non-admin accounts in a paginated table with reason-required suspension/reactivation; `/admin/privacy-requests` provides the filtered privacy queue. Status controls require the session-version migration and updated authentication code on every API instance before enablement. Runtime, responsive, keyboard and authenticated browser validation remain outstanding. |
-| WEB-16 | Administrator with `CONFIGURATION`                      | Property-type, locality and service-category configuration                            | P0/P1      | In progress | `/admin/configuration/property-types`, `/admin/configuration/localities` and `/admin/configuration/service-categories` are separate paginated table pages with large create/edit dialogs and confirmation before deactivation. Property types and service categories require global grants; locality results remain API-scoped. Service-category tooling is P1 and does not enable provider workflows. Authenticated runtime, responsive and browser validation remain outstanding.                                                                                          |
+| WEB-14 | Administrator                                           | Password and email-code sign-in, profile, password change, session handling and grant-aware admin shell | P0 | In progress | `/admin/login` password and emailed-code sign-in succeeded twice; the administrator dashboard and grant list loaded. The first session unexpectedly redirected to sign-in during account-menu inspection; repeat sign-in succeeded, and the redirect cause is unknown. `/admin/profile` showed its empty profile setup form and `/admin/change-password` loaded; neither form was submitted. Responsive overflow checks passed for both pages at 320, 390, 768, 1024 and 1440 px. Admin endpoints remain the authorization authority. |
+| WEB-15 | Administrator with `USER_SUPPORT`                       | Support dashboard, user lookup/status and privacy-request queue                       | P0         | In progress | `/admin` showed grant-scoped overview counts; `/admin/support` loaded the non-admin account table and `/admin/privacy-requests` the empty queue with status filter. Responsive overflow checks passed for both routes at 320, 390, 768, 1024 and 1440 px. No account status or privacy decision was changed. Status controls still require the session-version migration and updated authentication code on every API instance before enablement. |
+| WEB-16 | Administrator with `CONFIGURATION`                      | Property-type, locality and service-category configuration                            | P0/P1      | In progress | The property-type, locality and service-category tables loaded active catalog rows. Responsive overflow checks passed on all three routes at 320, 390, 768, 1024 and 1440 px. No records were added or edited, and no category was deactivated; catalog mutations and scope behavior remain unverified. Service-category tooling is P1 and does not enable provider workflows. |
 | WEB-17 | Administrator with moderation grant                     | Identity, dealer-business and listing-authority review                                | P0         | Blocked     | Production evidence review is gated by legal/privacy and evidence safeguards; UI must not imply approval is available while API returns unavailable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| WEB-18 | Administrator with `LISTING_MODERATION`                 | Listing review, image gallery and approve/reject decisions                            | P0         | In progress | `/admin/listings` provides a paginated, status-filtered table and scoped review details with signed photos, start-review, approve and reason-required reject actions. Decision confirmations, photo refresh recovery and navigation from empty queue pages are supported. API remains authoritative for city/global scope and publication prerequisites. Runtime, responsive and browser validation remain outstanding.                                                                                                                                                                                                                                             |
-| WEB-19 | Administrator with `LISTING_MODERATION`                 | Duplicate candidate and seller-appeal review                                          | P0         | In progress | `/admin/duplicates/candidates` and `/admin/duplicates/appeals` provide separate scoped tables, pair comparisons with signed photos, reason-required decisions and notices for outdated match signals. Photo access requires listing-image storage. The new generation/revision migrations, regenerated Prisma client, PostgreSQL/API, authenticated browser and responsive validation remain outstanding.                                                                                                                                                                                                                   |
-| WEB-20 | Administrator with moderation grant                     | Safety/content report and review moderation queues                                    | P1         | In progress | `/admin/moderation/reports` and `/admin/moderation/reviews` provide separate grant-aware paginated tables, status filters and reason-required decisions. Report resolution does not change the target. API/PostgreSQL, authenticated browser and responsive validation remain outstanding.                                                                                                                                                                                                                                                                                                                                                                              |
+| WEB-18 | Administrator with `LISTING_MODERATION`                 | Listing review, image gallery and approve/reject decisions                            | P0         | In progress | `/admin/listings` loaded and Pending review, Under review and All queue statuses each showed the empty state. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. No review details or photos were available; decisions remain unvalidated. The moderation migration and regenerated Prisma client remain required. |
+| WEB-19 | Administrator with `LISTING_MODERATION`                 | Duplicate candidate and seller-appeal review                                          | P0         | In progress | Candidate and seller-appeal pages loaded with status filters and empty queues. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. Pair details, photos and decisions could not be exercised without queue entries; migrations, regenerated Prisma client and PostgreSQL/API requirements remain. |
+| WEB-20 | Administrator with moderation grant                     | Safety/content report and review moderation queues                                    | P1         | In progress | Reports and customer reviews pages loaded with status filters and empty states; responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. Service moderation loaded its empty state at the default viewport. No review, report or service decision was submitted; target-specific decisions and remaining API/PostgreSQL validation are outstanding. |
 | WEB-21 | Visitor, customer, service provider                     | Public service discovery, service details, enquiries and provider review context      | P1         | In progress | `/services` offers paginated public results, searchable category/locality combobox URL filters, a clear-filters action and UUID detail pages. Published service details include consented enquiry submission, service-scoped approved reviews and aggregates, and an enquiry-eligible review form. Runtime/API/browser validation remains outstanding.                                                                                                                                                                                                                                                                                 |
 | WEB-22 | Service provider                                        | Provider onboarding, service drafts, submission and service lead inbox                | P1         | In progress | `/provider/service-enquiries` displays the signed-in provider's consented leads. `/provider/services` uses React Hook Form and shared service contracts, a paginated services table, large create/edit dialogs for drafts and rejected services, a details dialog, and archive confirmation; submission remains available. Provider onboarding and identity verification remain gated; photos are deferred. Authenticated runtime/API/browser validation remains outstanding.                                                                                                                                                                                                 |
 | WEB-23 | Customer, owner/dealer, service provider, administrator | Payments, subscriptions, promotions and lead credits                                  | Post-pilot | Deferred    | Requires approved commercial policy, pricing, provider and operational readiness.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | WEB-24 | Visitor, customer, owner/dealer, service provider       | Responsive header navigation, language switcher and theme control                     | P0         | Complete    | Cookie-backed Punjabi, English and Hindi switching is implemented for the shared site header; profile preference remains separate. Browse and session links use a shadcn dropdown on mobile. Browser validation confirmed keyboard open/Escape behavior, language switching in all three locales, light/dark theme selection, Punjabi preference persistence after reload, and no horizontal overflow at 320, 390, 768 and 1440 px in each locale.                                                                                                                                                                                                                                      |
 | WEB-25 | Visitor, customer, owner/dealer                         | Cross-route visual design refresh                                                     | P0         | In progress | Refined shared light/dark semantic tokens and moved interface typography from monospace to Geist Sans. Public discovery now uses a two-column editorial introduction, grouped search surface and polished text-first property cards. Existing auth, detail, account, seller, provider and admin screens inherit the shared tokens. No photo or inventory data was fabricated. Full route-by-route review, responsive/browser review and rendered-page acceptance remain outstanding.                                                                                                                                                          |
-| WEB-26 | Customer, owner/dealer                                  | Protected workspace sidebar and post-login dashboard                                  | P0         | In progress | Protected account and seller routes share a responsive sidebar shell; login opens a localized dashboard with links to implemented workflows. Demo-only rows and metrics are excluded. Responsive/browser and authenticated runtime validation remain outstanding.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| WEB-26 | Customer, owner/dealer                                  | Protected workspace sidebar and post-login dashboard                                  | P0         | Complete    | Protected account and seller routes share a responsive sidebar shell; login opens a localized dashboard with links to implemented workflows. Demo-only rows and metrics are excluded. Live validation on 2026-12-14 confirmed the signed-in dealer dashboard and protected account/seller pages; responsive checks passed at 320, 390, 768, 1024 and 1440 px.                                                                                                                                                                                                                                                                                                                  |
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
-| WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer links to account, settings, protected password change and sign out. Settings expose language, theme, profile and privacy controls. Password changes require the current password and revoke other sessions. Authenticated, responsive and keyboard browser validation remains outstanding. |
+| WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer links to account, settings, protected password change and sign out. Settings expose language, theme, profile and privacy controls. Password changes require the current password and revoke other sessions. The demo dealer's menu and password-requirements disclosure passed keyboard open, navigation and close checks; responsive review of the password page and password-change operation remain outstanding. |
 | WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | Follow-on | Blocked     | Requirement: [Goods marketplace](./features/goods-marketplace.md). `/seller/goods` lists private drafts, with separate `/seller/goods/new` and `/seller/goods/:id` editor routes; deletion and edits use feature-owned server actions. The goods migration, generated client, API integration, browser and responsive validation remain outstanding. Photo, submission, moderation, discovery and contact APIs are pending; release also depends on privacy and operational gates. |
 | WEB-30 | Visitor                                                 | Public FAQ, contact form and team overview                                             | P1         | In progress | FAQ answers reflect current product behavior. The localized contact form sends to a configured admin inbox via the rate-limited API; delivery remains disabled until configured and the privacy/legal gate is approved. The team overview shows labeled examples pending confirmed member details. API, live email, responsive and browser validation remain outstanding. |
 
@@ -98,14 +98,16 @@ is defined in the web package.
 
 Status update (2026-12-14): WEB-04 adds capability removal with API-side
 auditing and protection for active or in-review seller content. WEB-15 now
-includes the API's active-inventory and valid-enquiry metrics. Both remain in
-progress pending authenticated/runtime and responsive validation.
+includes the API's active-inventory and valid-enquiry metrics. WEB-04 remains
+in progress pending profile and capability mutation validation. WEB-15 remains
+in progress pending status-change and full API/action validation.
 
-WEB-14 now uses password and emailed one-time codes and shares the full-viewport
-site layout used by customer sign-in. The developer confirmed that successful
-admin sign-in now reaches the dashboard. Session renewal, sign-out, the new
-workspace controls and responsive validation remain checks; the feature
-remains in progress.
+WEB-14 uses password and emailed one-time codes and shares the full-viewport
+site layout used by customer sign-in. The admin dashboard, profile setup state
+and password page were checked in the 2026-12-14 admin pass. Sign-out and admin
+menu keyboard navigation worked, but one session unexpectedly redirected to
+sign-in; the redirect cause remains unknown. Profile/password mutations and
+session behavior need further validation.
 
 WEB-02, WEB-03 and WEB-24 now emphasize public navigation and listing links,
 and completed user-initiated mutations use the shared localized success
@@ -118,10 +120,14 @@ changes remains outstanding.
 
 ### Protected workspace layout and session follow-up
 
-- WEB-14, WEB-26 and WEB-28 remain **In progress** pending authenticated and
-  responsive browser validation. All implemented protected account, seller and
-  admin page shells now use full workspace width, including loading/error
-  wrappers and the protected footer; public layouts remain constrained.
+- WEB-26 is **Complete** after authenticated dealer dashboard and protected
+  account/seller shell checks, including responsive viewport review. WEB-14
+  remains **In progress** pending admin profile/password mutations and
+  investigation of the unexpected redirect. WEB-28 remains **In progress**
+  pending password-page responsive review and the password-change operation.
+  All implemented protected account, seller and admin page shells
+  use full workspace width, including loading/error wrappers and the protected
+  footer; public layouts remain constrained.
 - WEB-14 adds shared theme/language controls and session-backed avatar menus
   in both the admin header and sidebar footer. The local-only admin seed
   defaults to every global permission, with explicit restricted overrides;
@@ -286,6 +292,89 @@ transitions can be validated.
   Shared tokens and representative public, account, seller and admin layouts
   are updated; work remains in progress until all route groups receive
   responsive, accessibility and rendered-page review.
+
+## Live validation record (2026-12-14)
+
+The local Web and API servers were already running. A read-only browser pass
+covered public discovery, listing and seller detail pages, plus demo-dealer
+account and seller pages. WEB-02 search preserved URL filters for property
+type and INR price ranges; House returned 12 demo listings and the tested
+₹10–20 lakh range returned five. An invalid numeric query showed field-level
+validation. The listing catalog is synthetic demo data, and the Pathankot
+locality selector had no configured options. These checks do not establish
+Punjab-wide catalog coverage.
+
+The seeded listing and seller profile rendered their public details without
+revealing gated contact data. The listing had no approved reviews. Gallery
+loading failed and the explicit retry continued to fail, so photo delivery
+remains blocked on storage configuration. Unknown listing and seller routes
+showed their unavailable states. The contact consent dialog opened and its
+Close button dismissed it; Escape left it open. No enquiry was submitted.
+
+With the demo dealer signed in, dashboard, profile, settings, privacy requests,
+password-change form, onboarding, listing drafts, in-review, published/closed,
+rejected/appeals and enquiry inbox pages loaded. The profile and privacy
+requests were inspected without edits or submissions. Empty listing creation
+showed required title and property-type errors and saved no draft. Lifecycle
+lists and inbox were empty, so their mutations could not be exercised.
+Onboarding showed synthetic identity and dealer-business checks as verified;
+evidence submission remained unavailable and no OTP was requested. The dealer
+was signed out after review.
+
+Responsive overflow checks at 320, 390, 768, 1024 and 1440 px passed on the
+tested public listing/profile pages and dealer onboarding, listing editor,
+inbox, profile, settings and privacy-request pages. Discovery was checked at
+320, 390, 768, 1024, 1440 and 1920 px. Language switching rendered Punjabi,
+Hindi and English; light, dark and system theme choices worked. This is a
+partial route review, not full WEB-25 acceptance. `pnpm --filter web lint` and
+`pnpm --filter web check-types` passed. No Web test script is defined. A
+production build was not run while the developer's dev server was using the
+Web workspace, to avoid competing over its `.next` output.
+
+WEB-02/03/04/06/07/08/09/10/13/14/15/16/18/19/20/25/27/28 remain **In progress**: these
+observations cover rendered and empty/error states, but do not satisfy their
+remaining catalog, storage, mutation, role, keyboard, legal-content or full
+route acceptance criteria. Customer and provider workflows were not covered in
+this admin follow-up. WEB-17 remains **Blocked** by the existing legal/privacy
+and evidence-processing gates.
+
+WEB-28 keyboard follow-up (2026-12-14): with the demo dealer signed in, the
+sidebar account and language menus opened with Enter and closed with Escape,
+returning focus to their triggers. Arrow navigation reached the sidebar menu's
+settings and password links and moved through the language options. The
+password-requirements disclosure also opened and closed with the keyboard. The
+dealer was signed out. No password form was submitted. Password-page responsive
+review and a real password change remain outstanding.
+
+## Admin portal validation record (2026-12-14)
+
+The administrator signed in successfully with the emailed one-time code on two
+attempts. The dashboard displayed the active global grants and operational
+counts. The first session unexpectedly redirected to `/admin/login` during
+account-menu inspection; a second sign-in reached the dashboard, and keyboard
+sign-out returned to the login page. The redirect cause is unknown. The admin
+profile showed its empty setup form; the
+password-change page loaded without changes.
+
+Read-only review covered user accounts, privacy requests, listing moderation,
+duplicate candidates and appeals, reports and customer reviews, service
+moderation, and property-type/locality/service-category configuration. The
+support table contained account rows; the privacy, listing, duplicate, report,
+review and service queues showed empty states. Listing status filters for
+Pending, Under review and All returned their empty states. Catalog pages showed
+active records. The public search locality selector appeared disabled in the
+separate dealer pass, so the populated admin locality table does not resolve
+that discovery discrepancy.
+
+Document and body widths matched the viewport at 320, 390, 768, 1024 and
+1440 px on `/admin`, support, privacy, listing moderation, duplicate candidate
+and appeal, report and review queues, all three catalog pages, admin profile
+and admin password pages. Service moderation was reviewed at the default
+viewport only. No account, privacy, moderation, catalog, profile or password
+mutation was submitted. WEB-14/15/16/18/19 remain **In progress**; WEB-20
+remains **In progress** as P1, and WEB-17 remains **Blocked**. Authenticated
+mutations, non-empty queue details, photo access and session-renewal behavior
+still need validation.
 
 ## Source references
 

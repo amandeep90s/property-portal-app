@@ -51,7 +51,11 @@ The admin `/admin/moderation` workspace lists authorized reports with status
 filters and supports reason-required resolution or dismissal. Resolving a report
 does not modify its target. The API enforces the moderator's listing scope and
 requires a global grant for non-listing targets. PostgreSQL/API, authenticated
-browser and responsive validation remain outstanding.
+Read-only browser validation on 2026-12-14 loaded the Open reports queue and the
+customer reviews queue; both showed empty states. Responsive overflow checks
+passed on both routes at 320, 390, 768, 1024 and 1440 px. No resolution, dismissal
+or review decision was submitted. Non-empty queue action, PostgreSQL/API and
+full keyboard validation remain outstanding.
 
 The API now supports authenticated privacy-request submission and personal
 request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It
@@ -62,9 +66,11 @@ blocked on approved privacy, retention and legal policies.
 The `/admin/privacy-requests` workspace provides a paginated, global-`USER_SUPPORT`-gated
 queue with status filters and reason-required, audited status updates. It also
 shows account identifiers and request timestamps only; it does not execute the
-requested data operation. User account support is on a separate page.
-Runtime and authenticated browser validation remain
-outstanding.
+requested data operation. User account support is on a separate page. Read-only
+browser validation on 2026-12-14 loaded its status filter and empty state;
+responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px. No status
+decision was made. Non-empty queue, audited decision, keyboard and API behavior
+remain outstanding.
 
 The account page links to `/account/privacy-requests`, where signed-in users
 can submit a request type and review their own paginated request statuses and

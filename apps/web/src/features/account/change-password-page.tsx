@@ -83,7 +83,7 @@ export function ChangePasswordPage({
           : undefined;
 
   return (
-    <main className="flex w-full flex-1 flex-col gap-6">
+    <main className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <header className="space-y-2 border-b border-border pb-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
