@@ -43,7 +43,9 @@ test("confirmation runs only when the confirm control is pressed", () => {
     open: true,
     description: "Remove this item?",
     pending: false,
-    onConfirm: () => { confirmed++; },
+    onConfirm: () => {
+      confirmed++;
+    },
     onOpenChange: (open) => changes.push(open),
   });
   assert.equal(confirmed, 0);
@@ -63,7 +65,9 @@ test("pending confirmation cannot be dismissed or submitted again, and errors re
     pending: true,
     error: "Try again",
     onConfirm: () => {},
-    onOpenChange: () => { changes++; },
+    onOpenChange: () => {
+      changes++;
+    },
   });
   dialog.props.onOpenChange(false);
   assert.equal(changes, 0);

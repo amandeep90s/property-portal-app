@@ -11,16 +11,16 @@ Punjab-wide location coverage remains future expansion.
 
 The MVP is in progress and is not ready for public launch.
 
-| Area                             | Status      | Summary                                                                                |
-| -------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
-| Web application MVP              | Partial     | Core routes exist, but mutations and acceptance validation are incomplete.             |
-| API MVP                          | In progress | Core endpoints exist; providers, integration tests and deployed validation remain.     |
-| Identity and seller verification | Blocked     | Real evidence processing is gated by legal/privacy approval.                           |
-| Property moderation              | Partial     | Source exists and local migrations are applied; browser validation remains.            |
+| Area                             | Status      | Summary                                                                                   |
+| -------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
+| Web application MVP              | Partial     | Core routes exist, but mutations and acceptance validation are incomplete.                |
+| API MVP                          | In progress | Core endpoints exist; providers, integration tests and deployed validation remain.        |
+| Identity and seller verification | Blocked     | Real evidence processing is gated by legal/privacy approval.                              |
+| Property moderation              | Partial     | Source exists and local migrations are applied; browser validation remains.               |
 | Goods marketplace                | Partial     | Core source exists and local migrations are applied; photos, validation and gates remain. |
-| Pathankot discovery              | Partial     | Public and admin catalog behavior must be reconciled.                                  |
-| Operational launch               | Blocked     | SLI/alert, backup/restore, recovery and incident evidence are missing.                 |
-| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.  |
+| Pathankot discovery              | Partial     | Public and admin catalog behavior must be reconciled.                                     |
+| Operational launch               | Blocked     | SLI/alert, backup/restore, recovery and incident evidence are missing.                    |
+| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.     |
 
 ## In progress
 
@@ -165,18 +165,18 @@ but remain outside their documented acceptance completion:
 
 ## Active blockers
 
-| Priority | Blocker                                                    | Impact                                                                                       | Required resolution                                                                               |
-| -------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| P0       | Legal/privacy approval not recorded                        | Real personal data, verification evidence and public contact handling remain prohibited.     | Obtain and record written approval covering consent, retention, deletion, grievance and policies. |
-| P0       | Verification evidence processing disabled                  | Seller identity, dealer-business and listing-authority approval cannot complete.             | Complete legal/privacy controls and evidence storage before enabling evidence workflows.          |
-| P0       | Meta WhatsApp delivery not confirmed                       | Live phone OTP verification is unavailable.                                                  | Configure Meta and test request, resend, expiry and failures.                                     |
-| P0       | Listing-image storage not confirmed                        | Production gallery and goods photos cannot be validated.                                     | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                |
+| Priority | Blocker                                                         | Impact                                                                                                                                                                                         | Required resolution                                                                                                        |
+| -------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Legal/privacy approval not recorded                             | Real personal data, verification evidence and public contact handling remain prohibited.                                                                                                       | Obtain and record written approval covering consent, retention, deletion, grievance and policies.                          |
+| P0       | Verification evidence processing disabled                       | Seller identity, dealer-business and listing-authority approval cannot complete.                                                                                                               | Complete legal/privacy controls and evidence storage before enabling evidence workflows.                                   |
+| P0       | Meta WhatsApp delivery not confirmed                            | Live phone OTP verification is unavailable.                                                                                                                                                    | Configure Meta and test request, resend, expiry and failures.                                                              |
+| P0       | Listing-image storage not confirmed                             | Production gallery and goods photos cannot be validated.                                                                                                                                       | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                                         |
 | P0       | Target-environment migration deployment & DB validation pending | Local migrations (`20261214132207_app_schema`–`20261214132211_admin_email_otp`) are applied without errors, but target/production deployment and PostgreSQL/API integration validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation. |
-| P0       | Pathankot locality data not reconciled                     | Public discovery and admin catalog behavior are inconsistent.                                | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.            |
-| P0       | Operational deployment profile missing                     | Public launch lacks availability, backup/restore and incident evidence.                      | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.   |
-| MVP      | Redis and trusted-ingress configuration missing            | Shared and production rate limits are not release-ready.                                     | Configure Redis and ingress/proxy allowlisting.                                                   |
-| MVP      | Email notification delivery not validated                  | Enquiries, viewing requests, alerts and account workflows are not release-validated.         | Configure provider and validate delivery, retry, failure and privacy-safe content.                |
-| MVP      | Browser and authenticated acceptance validation incomplete | Role workflows are not acceptance-verified.                                                  | Complete mutation, responsive, keyboard and accessibility validation.                             |
+| P0       | Pathankot locality data not reconciled                          | Public discovery and admin catalog behavior are inconsistent.                                                                                                                                  | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.                                     |
+| P0       | Operational deployment profile missing                          | Public launch lacks availability, backup/restore and incident evidence.                                                                                                                        | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.                            |
+| MVP      | Redis and trusted-ingress configuration missing                 | Shared and production rate limits are not release-ready.                                                                                                                                       | Configure Redis and ingress/proxy allowlisting.                                                                            |
+| MVP      | Email notification delivery not validated                       | Enquiries, viewing requests, alerts and account workflows are not release-validated.                                                                                                           | Configure provider and validate delivery, retry, failure and privacy-safe content.                                         |
+| MVP      | Browser and authenticated acceptance validation incomplete      | Role workflows are not acceptance-verified.                                                                                                                                                    | Complete mutation, responsive, keyboard and accessibility validation.                                                      |
 
 ## Deferred or excluded
 

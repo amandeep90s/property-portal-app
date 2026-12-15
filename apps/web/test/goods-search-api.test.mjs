@@ -32,7 +32,10 @@ const { listPublicGoods } = await import("../src/features/goods-public/lib/serve
 
 test("forwards the maximum mileage, including zero, without dropping other filters", async () => {
   for (const mileage of [0, 12000]) {
-    const url = new URL(await listPublicGoods({ category: "CARS", maxMileageKm: mileage, page: 2 }), "https://example.test");
+    const url = new URL(
+      await listPublicGoods({ category: "CARS", maxMileageKm: mileage, page: 2 }),
+      "https://example.test",
+    );
     assert.equal(url.searchParams.get("maxMileageKm"), String(mileage));
     assert.equal(url.searchParams.get("category"), "CARS");
     assert.equal(url.searchParams.get("page"), "2");

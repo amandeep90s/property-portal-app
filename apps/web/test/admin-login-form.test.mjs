@@ -6,7 +6,10 @@ import { runInNewContext } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
-const source = readFileSync(new URL("../src/features/admin-auth/components/admin-login-form.tsx", import.meta.url), "utf8");
+const source = readFileSync(
+  new URL("../src/features/admin-auth/components/admin-login-form.tsx", import.meta.url),
+  "utf8",
+);
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
@@ -22,7 +25,9 @@ function setup() {
     control: {},
     handleSubmit: (submit) => () => submit({ ...values }),
     clearErrors: () => {},
-    reset: () => { Object.assign(values, { email: "", password: "", code: "" }); },
+    reset: () => {
+      Object.assign(values, { email: "", password: "", code: "" });
+    },
   };
   const element = (type, props) => ({ type, props });
   const testModule = { exports: {} };
@@ -31,28 +36,37 @@ function setup() {
     exports: testModule.exports,
     require: (name) => {
       if (name === "react/jsx-runtime") return { jsx: element, jsxs: element, Fragment: "Fragment" };
-      if (name === "react") return {
-        useEffect: () => {},
-        useState: (initial) => {
-          const index = stateIndex++;
-          if (!(index in states)) states[index] = initial;
-          return [states[index], (value) => { states[index] = value; }];
-        },
-      };
+      if (name === "react")
+        return {
+          useEffect: () => {},
+          useState: (initial) => {
+            const index = stateIndex++;
+            if (!(index in states)) states[index] = initial;
+            return [
+              states[index],
+              (value) => {
+                states[index] = value;
+              },
+            ];
+          },
+        };
       if (name === "next-intl") return { useTranslations: () => (key) => key };
       if (name === "next/navigation") return { useRouter: () => ({}) };
       if (name === "react-hook-form") return { useForm: () => form };
-      if (name === "@tanstack/react-query") return {
-        useMutation: (options) => {
-          const index = mutationIndex++;
-          mutations[index] ??= {
-            reset: () => {},
-            mutate: (input) => { calls.push({ index, input }); },
-          };
-          mutations[index].options = options;
-          return mutations[index];
-        },
-      };
+      if (name === "@tanstack/react-query")
+        return {
+          useMutation: (options) => {
+            const index = mutationIndex++;
+            mutations[index] ??= {
+              reset: () => {},
+              mutate: (input) => {
+                calls.push({ index, input });
+              },
+            };
+            mutations[index].options = options;
+            return mutations[index];
+          },
+        };
       if (name === "@repo/api-client") return { ApiClientError: class extends Error {} };
       if (name === "@repo/contracts") {
         const schema = { safeParse: (input) => ({ success: true, data: input }) };
