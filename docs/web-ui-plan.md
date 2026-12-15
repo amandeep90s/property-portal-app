@@ -337,9 +337,10 @@ Prisma client for its moderation queue and review transitions.
 
 ## UX improvement notes
 
-- The public header exposes property, goods and service discovery in the
-  visitor menu below the desktop breakpoint and in the signed-in account menu;
-  goods discovery is also linked from the shared footer.
+- Both the public header and the protected workspace header expose property,
+  goods and service discovery before the language switcher on desktop and in
+  the visitor/account menus below the desktop breakpoint; goods discovery is
+  also linked from the shared footer.
 - The new-listing editor explains that a draft must be saved before photos can
   be added; its photo-upload control has a focus-within outline. WEB-08 remains
   in progress pending the existing evidence gate and browser validation.

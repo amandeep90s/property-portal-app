@@ -1,25 +1,25 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { State } from "country-state-city";
+import { buttonVariants } from "@/components/ui/button";
+import { publicListingQuerySchema } from "@repo/contracts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { State } from "country-state-city";
+import { Bookmark, MapPin, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQueryStates } from "nuqs";
-import { Bookmark, MapPin, Search } from "lucide-react";
-import { publicListingQuerySchema } from "@repo/contracts";
-import { buttonVariants } from "@/components/ui/button";
-import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
+import { useMemo, useState, type FormEvent } from "react";
+import { ListingResults } from "./components/listing-results";
+import { ListingSearchForm } from "./components/listing-search-form";
 import { savedSearchHref, searchFilterErrors, toListingQueryInput, updateSearchFilter } from "./lib/discovery-search";
+import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
 import {
   defaultFilters,
   isPurpose,
   searchParsers,
-  type SearchFilters,
   type SearchFilterErrors,
+  type SearchFilters,
 } from "./lib/search-state";
-import { ListingResults } from "./components/listing-results";
-import { ListingSearchForm } from "./components/listing-search-form";
 
 export function ListingsPage() {
   const [urlFilters, setUrlFilters] = useQueryStates(searchParsers);
@@ -171,9 +171,6 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                {servicesT("browse")}
-              </Link>
               <Link
                 href="/saved-listings"
                 className={buttonVariants({
