@@ -19,7 +19,7 @@ export class GoodsLifecycleRepository {
         where: {
           sellerUserId: userId,
           deletedAt: null,
-          status: { in: ["PUBLISHED", "PAUSED", "SOLD", "RENTED"] },
+          status: { in: ["PUBLISHED", "PAUSED", "SOLD", "RENTED", "EXPIRED"] },
         },
         select: {
           id: true,
@@ -29,6 +29,7 @@ export class GoodsLifecycleRepository {
           cityName: true,
           stateName: true,
           status: true,
+          expiresAt: true,
           updatedAt: true,
         },
         orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
@@ -36,7 +37,11 @@ export class GoodsLifecycleRepository {
         take: pageSize + 1,
       });
       return sellerGoodsLifecycleListResponseSchema.parse({
-        items: rows.slice(0, pageSize).map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() })),
+        items: rows.slice(0, pageSize).map((row) => ({
+          ...row,
+          expiresAt: row.expiresAt?.toISOString() ?? null,
+          updatedAt: row.updatedAt.toISOString(),
+        })),
         page,
         pageSize,
         hasMore: rows.length > pageSize,
@@ -47,8 +52,9 @@ export class GoodsLifecycleRepository {
   async transition(userId: string, id: string, input: SellerGoodsLifecycleAction) {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSellerCapability(transaction, userId);
-      const rows = await transaction.$queryRaw<{ status: string; offer: unknown }[]>`
-        SELECT "status"::text AS "status", "offer"
+      const rows = await transaction.$queryRaw<{ status: string; offer: unknown; expired: boolean }[]>`
+        SELECT "status"::text AS "status", "offer",
+          COALESCE("expires_at" <= statement_timestamp(), true) AS "expired"
         FROM "goods_listings"
         WHERE "id" = ${id}::uuid AND "seller_user_id" = ${userId}::uuid
           AND "deleted_at" IS NULL
@@ -57,8 +63,12 @@ export class GoodsLifecycleRepository {
       const listing = rows[0];
       if (!listing) throw new ApplicationError("NOT_FOUND", "Goods listing not found");
       const offer = goodsOfferSchema.parse(listing.offer);
-      let nextStatus: "PUBLISHED" | "PAUSED" | "SOLD" | "RENTED";
-      if (input.action === "PAUSE" && listing.status === "PUBLISHED") {
+      let nextStatus: "DRAFT" | "PUBLISHED" | "PAUSED" | "SOLD" | "RENTED";
+      if (input.action === "RENEW" && listing.status === "EXPIRED") {
+        nextStatus = "DRAFT";
+      } else if (listing.expired && (listing.status === "PUBLISHED" || listing.status === "PAUSED")) {
+        throw new ApplicationError("CONFLICT", "This goods listing has expired");
+      } else if (input.action === "PAUSE" && listing.status === "PUBLISHED") {
         nextStatus = "PAUSED";
       } else if (input.action === "CONFIRM_AVAILABLE" && listing.status === "PAUSED") {
         const sellers = await transaction.$queryRaw<{ eligible: boolean }[]>`
@@ -89,7 +99,7 @@ export class GoodsLifecycleRepository {
 
       const updated = await transaction.goodsListing.update({
         where: { id },
-        data: { status: nextStatus },
+        data: { status: nextStatus, ...(nextStatus === "DRAFT" ? { expiresAt: null, moderationReason: null } : {}) },
         select: { id: true, updatedAt: true },
       });
       await transaction.auditLog.create({

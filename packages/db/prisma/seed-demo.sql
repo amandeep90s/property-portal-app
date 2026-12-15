@@ -471,18 +471,18 @@ END $$;
 
 INSERT INTO goods_listings (
     id, seller_user_id, title, description, condition, category_details, offer,
-    country_code, country_name, state_code, state_name, city_name, status, created_at, updated_at
+    country_code, country_name, state_code, state_name, city_name, status, expires_at, created_at, updated_at
 ) VALUES
     ('ae000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000001',
      'Demo household table for sale', 'Synthetic table listing for local goods contact testing only.',
      'Used', '{"category":"FURNITURE","schemaVersion":1,"attributes":{"dimensions":"120 x 60 cm"}}'::jsonb,
      '{"type":"SALE","askingPriceInr":"2500"}'::jsonb,
-     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP + INTERVAL '90 days', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
     ('ae000000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000002',
      'Demo tools for rent', 'Synthetic tools listing for local goods contact testing only.',
      'Used', '{"category":"TOOLS","schemaVersion":1,"attributes":{"workingCondition":"Working"}}'::jsonb,
      '{"type":"RENT","priceInr":"500","period":"DAY","depositInr":"1000"}'::jsonb,
-     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP + INTERVAL '90 days', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO goods_enquiries (

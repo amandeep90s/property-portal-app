@@ -30,6 +30,7 @@ export class GoodsEnquiriesRepository {
         JOIN "users" seller ON seller."id" = listing."seller_user_id"
         JOIN "user_profiles" profile ON profile."user_id" = seller."id"
         WHERE listing."id" = ${id}::uuid AND listing."status" = 'PUBLISHED'
+          AND listing."expires_at" > statement_timestamp()
           AND listing."deleted_at" IS NULL AND ${eligibleGoodsSeller}
         FOR SHARE OF listing, seller
       `);

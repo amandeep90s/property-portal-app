@@ -772,6 +772,7 @@ model GoodsListing {
   localityId       String?            @map("locality_id") @db.Uuid
   availability     String?            @db.VarChar(500)
   status           GoodsListingStatus @default(DRAFT)
+  expiresAt        DateTime?          @map("expires_at") @db.Timestamptz(6)
   duplicateMatchRevision Int          @default(0) @map("duplicate_match_revision")
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -785,6 +786,7 @@ model GoodsListing {
 
   @@index([sellerUserId, status, createdAt])
   @@index([status, countryCode, stateCode, cityName])
+  @@index([expiresAt, status])
   @@map("goods_listings")
 }
 

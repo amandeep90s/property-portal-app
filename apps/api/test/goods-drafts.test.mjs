@@ -73,6 +73,9 @@ test("validates lifecycle actions and uses the authenticated seller", async () =
       .send({ action: "PAUSE" }).expect("Cache-Control", "no-store").expect(200);
     expect(lifecycle.transition).toHaveBeenCalledTimes(1);
     expect(lifecycle.transition).toHaveBeenCalledWith(userId, draftId, { action: "PAUSE" });
+    await request(app.getHttpServer()).post(url).set("Cookie", "property_access=valid")
+      .send({ action: "RENEW" }).expect("Cache-Control", "no-store").expect(200);
+    expect(lifecycle.transition).toHaveBeenCalledWith(userId, draftId, { action: "RENEW" });
   } finally {
     await app.close();
   }

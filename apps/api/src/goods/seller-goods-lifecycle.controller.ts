@@ -32,7 +32,7 @@ export class SellerGoodsLifecycleController {
 
   @Get()
   @Header("Cache-Control", "no-store")
-  @ApiOperation({ summary: "List the seller's published, paused and closed goods" })
+  @ApiOperation({ summary: "List the seller's published, paused, expired and closed goods" })
   @ApiAccessAuth()
   @ApiZodResponse(sellerGoodsLifecycleListResponseSchema)
   list(

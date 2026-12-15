@@ -55,11 +55,15 @@ retried by the application; timeout outcomes can be uncertain.
   rejection reasons; returning a rejected listing to draft is audited and
   does not publish it. Publication requires scoped human moderation and
   current seller eligibility. Lifecycle actions are `PAUSE`,
-  `CONFIRM_AVAILABLE`, `MARK_SOLD` and `MARK_RENTED`. Only an owned
+  `CONFIRM_AVAILABLE`, `MARK_SOLD`, `MARK_RENTED` and `RENEW`. Only an owned
   published item can be paused; only an owned paused item can be resumed,
   after rechecking seller eligibility. Published or paused sale/rental items
   can respectively be marked sold/rented; these seller-reported outcomes
-  cannot currently be reversed. All transitions are audited.
+  cannot currently be reversed. Publication sets a 90-day expiry. Expired
+  goods are excluded from public reads and enquiries; `RENEW` returns an
+  owned expired item to draft for editing and resubmission. All transitions
+  are audited. Apply the goods expiry migration and regenerate Prisma before
+  deployment; database and browser validation remain outstanding.
   Public search accepts `category`, `offerType`, `stateCode`, `cityName`,
   inclusive `minPriceInr`/`maxPriceInr`, `makeOrBrand`, inclusive
   `minYear`/`maxYear`, inclusive `maxMileageKm`, and `sort`. Make/brand is an exact,
@@ -69,12 +73,14 @@ retried by the application; timeout outcomes can be uncertain.
   amount or rental rate without normalizing rental periods.
   The duplicate queue requires a live admin session and location-scoped
   `LISTING_MODERATION` grant. It suggests pending goods matching another
-  pending, published or paused item's normalized exact title, city, category
-  and offer type. Decisions include both IDs, revision numbers, exact
+  pending, published or paused item's exact normalized or similar title, city,
+  category and offer type. Similar titles share at least two distinct words of
+  three or more characters and at least two-thirds of each title's eligible
+  words. Decisions include both IDs, revision numbers, exact
   `updatedAt` values from the queue, `SAME_ITEM` or `DIFFERENT_ITEMS`, and a
   required reason. Stale or already-reviewed pairs return conflict.
   Assessments are audited and advisory; they do not publish, reject or block
-  either item, and the exact-title heuristic is not exhaustive.
+  either item, and the heuristic is not exhaustive.
   Goods enquiries require affirmative consent, accept guest or signed-in
   customers and return only the seller's verified phone after persistence.
   A shared five-per-phone rolling 24-hour limit applies across property and
@@ -198,8 +204,9 @@ present in source; the catalog is code-defined and is not yet administrable.
 The app schema migration and regenerated Prisma client are required.
 Migration, build and PostgreSQL/API validation remain outstanding. Goods
 enquiry endpoints, scoped repository operations and email outbox handling are
-implemented in source. Photo management, near-duplicate matching and
-expiry/renewal remain unimplemented.
+implemented in source. Goods expiry/renewal and advisory similar-title matching
+require migration and database/API/browser validation. Photo management remains
+unimplemented.
 See [goods requirements](./features/goods-marketplace.md) for
 the initial scope and remaining release gates.
 

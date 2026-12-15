@@ -153,6 +153,7 @@ export class GoodsDiscoveryRepository {
         ${goodsJoins}
         WHERE listing."status" = 'PUBLISHED'
           AND listing."deleted_at" IS NULL
+          AND listing."expires_at" > statement_timestamp()
           AND ${eligibleGoodsSeller}
           ${categoryFilter} ${offerFilter} ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
           ${makeOrBrandFilter} ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
@@ -177,6 +178,7 @@ export class GoodsDiscoveryRepository {
       WHERE listing."id" = ${id}::uuid
         AND listing."status" = 'PUBLISHED'
         AND listing."deleted_at" IS NULL
+        AND listing."expires_at" > statement_timestamp()
         AND ${eligibleGoodsSeller}
       LIMIT 1
     `);
@@ -270,6 +272,8 @@ export class GoodsDiscoveryRepository {
           UPDATE "goods_listings" AS listing
           SET "status" = ${parsed.status}::goods_listing_status,
             "moderation_reason" = ${parsed.status === "REJECTED" ? parsed.reason : null},
+            "expires_at" = CASE WHEN ${parsed.status} = 'PUBLISHED'
+              THEN statement_timestamp() + INTERVAL '90 days' ELSE NULL END,
             "updated_at" = statement_timestamp()
           WHERE listing."id" = ${id}::uuid
             AND listing."seller_user_id" = ${sellerId}::uuid

@@ -28,6 +28,7 @@ databaseTest("records goods consent, suppresses repeats and restricts seller acc
         condition: "Used", categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: {} },
         offer: { type: "SALE", askingPriceInr: "1000" }, countryCode: "IN", countryName: "India",
         stateCode: "PB", stateName: "Punjab", cityName: "Pathankot", status: "PUBLISHED",
+        expiresAt: new Date(Date.now() + 86400000),
       } });
       const repository = new GoodsEnquiriesRepository({ client: { $transaction: (callback) => callback(tx) } });
       const input = {
@@ -54,6 +55,7 @@ databaseTest("records goods consent, suppresses repeats and restricts seller acc
         condition: "Used", categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: {} },
         offer: { type: "SALE", askingPriceInr: "1000" }, countryCode: "IN", countryName: "India",
         stateCode: "PB", stateName: "Punjab", cityName: "Pathankot", status: "PUBLISHED",
+        expiresAt: new Date(Date.now() + 86400000),
       } });
       await expect(repository.create(anotherListing.id, { ...input, customerPhone: "+919876543212" }))
         .rejects.toMatchObject({ code: "RATE_LIMITED" });
@@ -62,6 +64,8 @@ databaseTest("records goods consent, suppresses repeats and restricts seller acc
       await expect(repository.updateStatus(otherSellerId, created.id, { status: "CONTACTED" })).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect((await repository.updateStatus(sellerId, created.id, { status: "CONTACTED" })).status).toBe("CONTACTED");
       await expect(repository.create(listing.id, input, sellerId)).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await tx.goodsListing.update({ where: { id: listing.id }, data: { expiresAt: new Date(Date.now() - 86400000) } });
+      await expect(repository.create(listing.id, input)).rejects.toMatchObject({ code: "NOT_FOUND" });
       await tx.goodsListing.update({ where: { id: listing.id }, data: { status: "PAUSED" } });
       await expect(repository.create(listing.id, input)).rejects.toMatchObject({ code: "NOT_FOUND" });
       throw rollback;

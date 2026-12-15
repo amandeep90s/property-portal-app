@@ -199,8 +199,11 @@ for session and permission details.
 ## Background processing
 
 The worker requires `DATABASE_URL`, polls pending outbox rows and dispatches
-events to pg-boss. It also scans published and paused listings for expired
-lifetimes and records each expiry with an audit event. Add a handler in
+events to pg-boss. It also scans published and paused property and goods
+listings for expired lifetimes and records each expiry with an audit event.
+Goods use a 90-day lifetime and public reads reject expired goods independently
+of the worker. The goods expiry migration and integration validation are
+required before deployment. Add a handler in
 `apps/worker/src/handlers.ts` before producing a new event type. A missing
 handler is treated as a failed event and is retried; it is not silently
 discarded.
@@ -244,8 +247,9 @@ authenticated owner/dealer draft endpoints. Drafts use a separate
 `GoodsListing` model; mutations are audited, and category-specific attributes
 and sale/rental offers are validated on both writes and reads. Seller submission
 requires a verified phone and moves a complete draft to `PENDING_REVIEW`; the
-transition is audited. Category administration, photos and contact reveal
-remain pending. Apply the app schema migration
+transition is audited. Category administration and photos remain pending.
+Consented phone reveal is present in source but needs validation and privacy
+approval. Apply the app schema and goods expiry migrations
 and regenerate the Prisma client before deploying. Database/API validation is
 outstanding.
 Goods publication has scoped admin queue/decision APIs and isolated public
@@ -272,10 +276,10 @@ item IDs and API 404 responses show a separate unavailable-item page. Other
 failures propagate to the error boundary.
 The separate `/admin/goods-duplicates` queue compares pending goods against
 pending, published and paused goods in the same city, category and offer type
-using normalized exact titles. Grant-scoped moderators record an audited
+using normalized exact or similar titles. Grant-scoped moderators record an audited
 assessment against both listing revisions and timestamps. The queue is
 advisory: it does not change statuses, block publication or detect all
-duplicates. Photo-based and near-duplicate matching remain pending.
+duplicates. Photo-based matching and PostgreSQL validation remain pending.
 The dedicated `/admin/goods` web queue uses feature-owned server actions and
 the shared API contracts for grant-scoped review and reasoned rejection.
 The protected web `/seller/goods` workspace uses feature-owned server actions
@@ -288,10 +292,10 @@ publication requires resubmission and moderation. A separate
 `/seller/goods/listings` screen manages published and paused goods and records
 seller-reported sold/rented outcomes. The API locks the seller and owned item,
 checks transitions and offer type, rechecks publication eligibility on resume,
-and writes an audit record in the same transaction. Paused and closed goods
-are excluded from public reads. Goods photos, expiry and renewal remain
-pending. API, authenticated browser, accessibility and responsive validation
-remain outstanding.
+and writes an audit record in the same transaction. Paused, closed and expired
+goods are excluded from public reads. Expired goods can return to draft for
+resubmission. Goods photos remain pending. Migration, API, authenticated
+browser, accessibility and responsive validation remain outstanding.
 
 ## Provider services
 

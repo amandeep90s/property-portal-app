@@ -169,7 +169,13 @@ export const sellerGoodsReturnToDraftResponseSchema = z.strictObject({
 
 export const sellerGoodsLifecycleQuerySchema = goodsDraftListQuerySchema;
 export const sellerGoodsLifecycleActionSchema = z.strictObject({
-  action: z.enum(["PAUSE", "CONFIRM_AVAILABLE", "MARK_SOLD", "MARK_RENTED"]),
+  action: z.enum([
+    "PAUSE",
+    "CONFIRM_AVAILABLE",
+    "MARK_SOLD",
+    "MARK_RENTED",
+    "RENEW",
+  ]),
 });
 export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
   items: z.array(
@@ -180,7 +186,8 @@ export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
       offer: goodsOfferSchema,
       cityName: z.string(),
       stateName: z.string(),
-      status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED"]),
+      status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED", "EXPIRED"]),
+      expiresAt: z.iso.datetime().nullable(),
       updatedAt: z.iso.datetime(),
     }),
   ),
@@ -190,7 +197,7 @@ export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
 });
 export const sellerGoodsLifecycleResponseSchema = z.strictObject({
   id: z.uuid(),
-  status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED"]),
+  status: z.enum(["DRAFT", "PUBLISHED", "PAUSED", "SOLD", "RENTED"]),
   updatedAt: z.iso.datetime(),
 });
 

@@ -55,12 +55,12 @@ client before deploying the moderation workflow. Verification and
 listing-authority review records are separate so that identity verification is
 not conflated with permission to advertise a particular property.
 
-`GoodsListing` currently supports private drafts only. The API validates its
-versioned category details and offer JSON against shared contracts on writes
-and reads, validates location references, and records draft mutations in the
-audit log. Deletion is soft. Apply `20261211120000_goods_drafts` and regenerate
-the Prisma client before deploying; migration and database/API validation are
-outstanding. The presence of the model does not enable publication.
+`GoodsListing` supports private drafts and moderated publication. The API
+validates versioned category details and offers, and records mutations in the
+audit log. Deletion is soft. Apply the app schema and
+`20261215120000_goods_listing_expiry` migrations and regenerate the Prisma
+client before deploying. The expiry migration gives existing published and
+paused goods a fresh 90-day lifetime. Database/API validation is outstanding.
 
 Provider services reference their provider account and service category.
 Their service-area locality UUIDs are stored in the `service_area` JSONB value
