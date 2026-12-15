@@ -23,19 +23,18 @@ See [Architecture](./ARCHITECTURE.md) and [Launch readiness](./launch-readiness.
 
 ## 2. Deployment strategies
 
-### Strategy A: Single-Region Cloud VPC in India (Recommended for MVP + eKYC)
+### Strategy A: Single-Region AWS VPC in India (Recommended for MVP + eKYC)
 
-Deploy all three runtimes and managed services inside a single Indian cloud region — **AWS `ap-south-1` (Mumbai)** or **GCP `asia-south1` (Mumbai)**.
+Deploy all three runtimes and managed services inside a single Indian AWS region — **AWS `ap-south-1` (Mumbai)** (with **AWS `ap-south-2` (Hyderabad)** as an optional secondary/DR region in India).
 
 - **Compute:**
-  - *AWS:* **ECS Fargate** (or App Runner with VPC connector) behind an **Application Load Balancer (ALB)**
-  - *GCP:* **Cloud Run** (with Direct VPC Egress) behind a **Cloud Load Balancer**
+  - **AWS ECS Fargate** (or AWS App Runner with a VPC connector) behind an **Application Load Balancer (ALB)**
 - **Data & storage:**
-  - Managed PostgreSQL + PostGIS (Amazon RDS / Cloud SQL)
-  - Managed Redis (ElastiCache / Memorystore)
-  - Private S3 / Cloud Storage buckets with **KMS encryption**
+  - Managed PostgreSQL + PostGIS (**Amazon RDS**)
+  - Managed Redis (**Amazon ElastiCache**)
+  - Private **Amazon S3** buckets with **AWS KMS** encryption
 - **Network boundary:**
-  - Only `apps/web` is exposed to public traffic through the ALB / Cloud Load Balancer (optionally fronted by Cloudflare).
+  - Only `apps/web` is exposed to public traffic through the ALB (optionally fronted by Amazon CloudFront or Cloudflare).
   - `apps/api` and `apps/worker` run in **private subnets** with no direct public ingress.
   - `apps/web` communicates with `apps/api` over internal VPC DNS (`API_BASE_URL`) using `AUTH_PROXY_SECRET`.
 - **Pros:**
@@ -60,9 +59,9 @@ Run `apps/web`, `apps/api`, and `apps/worker` via Docker Compose (or Coolify/Dok
 
 ---
 
-### Strategy C: Hybrid Split — Vercel (`apps/web`) + Private Backend (`apps/api`, `apps/worker`, DB)
+### Strategy C: Hybrid Split — Vercel (`apps/web`) + Private AWS Backend (`apps/api`, `apps/worker`, DB)
 
-Host `apps/web` on Vercel and run `apps/api`, `apps/worker`, PostgreSQL, and Redis on AWS/GCP in India.
+Host `apps/web` on Vercel and run `apps/api`, `apps/worker`, Amazon RDS, and ElastiCache on AWS in India.
 
 - **Pros:**
   - Zero-config Next.js preview deployments and edge asset caching.
@@ -78,7 +77,7 @@ Host `apps/web` on Vercel and run `apps/api`, `apps/worker`, PostgreSQL, and Red
 The codebase already includes `UserVerification`, `VerificationDocument`, `ListingAuthorization`, `AuditLog`, and the `apps/worker` outbox. Prepare the deployment environment with these five controls so eKYC can be added without re-architecting infrastructure:
 
 1. **Indian data residency:**
-   - Keep PostgreSQL, Redis, S3 buckets, backups, and application logs strictly within Indian regions (`ap-south-1` / `ap-south-2` or `asia-south1` / `asia-south2`) to align with India's **DPDP Act** and eKYC provider terms (e.g., DigiLocker, PAN/CKYC, or licensed KUA/ASA aggregators).
+   - Keep Amazon RDS, ElastiCache, S3 buckets, CloudWatch logs, and backups strictly within Indian AWS regions (`ap-south-1` / `ap-south-2`) to align with India's **DPDP Act** and eKYC provider terms (e.g., DigiLocker, PAN/CKYC, or licensed KUA/ASA aggregators).
 2. **Static egress IP + isolated webhook ingress:**
    - Most Indian eKYC APIs require **IP allowlisting** for outbound API calls. Route `apps/api` and `apps/worker` outbound traffic through a **NAT Gateway with a static Elastic IP**.
    - When adding eKYC callbacks/webhooks, expose only the dedicated webhook path (e.g., `/api/v1/webhooks/ekyc`) via the load balancer/API Gateway with **HMAC signature verification** and **provider IP allowlisting**, keeping the rest of `apps/api` private.
@@ -95,7 +94,7 @@ The codebase already includes `UserVerification`, `VerificationDocument`, `Listi
 ## 4. Recommended rollout path
 
 1. **Phase 1 — Pathankot Pilot (Strategy A, minimal sizing):**
-   - Single-AZ RDS PostgreSQL + PostGIS, small ElastiCache Redis, 1 small Fargate/Cloud Run instance each for `apps/web`, `apps/api`, and `apps/worker`, and private S3 for `LISTING_IMAGES_BUCKET`.
+   - Single-AZ Amazon RDS PostgreSQL + PostGIS, small ElastiCache Redis, 1 small ECS Fargate task each for `apps/web`, `apps/api`, and `apps/worker`, and private Amazon S3 for `LISTING_IMAGES_BUCKET`.
    - Deploy checked-in Prisma migrations (`packages/db/prisma/migrations/`) and validate PostgreSQL/API integration, Meta WhatsApp OTP, Resend email, and S3 image signed URLs.
 2. **Phase 2 — Real Personal Data & eKYC Enablement:**
    - Record legal/privacy approval (consent, retention, deletion, grievance).
