@@ -8,8 +8,15 @@ test("outside presses, focus leaving and Escape cannot dismiss a dialog", () => 
     let notified = false;
     handleDialogOpenChange(
       false,
-      { reason, cancel: () => { cancelled = true; } },
-      () => { notified = true; },
+      {
+        reason,
+        cancel: () => {
+          cancelled = true;
+        },
+      },
+      () => {
+        notified = true;
+      },
     );
     assert.equal(cancelled, true);
     assert.equal(notified, false);
@@ -23,9 +30,16 @@ test("open, explicit close and imperative changes reach the original handler", (
     [false, "imperative-action"],
   ]) {
     let cancelled = false;
-    const details = { reason, cancel: () => { cancelled = true; } };
+    const details = {
+      reason,
+      cancel: () => {
+        cancelled = true;
+      },
+    };
     let received;
-    handleDialogOpenChange(open, details, (next, event) => { received = [next, event]; });
+    handleDialogOpenChange(open, details, (next, event) => {
+      received = [next, event];
+    });
     assert.equal(cancelled, false);
     assert.deepEqual(received, [open, details]);
   }

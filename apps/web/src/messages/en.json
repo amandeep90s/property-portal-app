@@ -37,7 +37,12 @@
     "stale": "This pair has changed or was already reviewed. Refresh the queue before continuing.",
     "refresh": "Refresh queue",
     "pagination": "Potential duplicate goods pages",
-    "statuses": { "PENDING_REVIEW": "Pending review", "UNDER_REVIEW": "Under review", "PUBLISHED": "Published", "PAUSED": "Paused" }
+    "statuses": {
+      "PENDING_REVIEW": "Pending review",
+      "UNDER_REVIEW": "Under review",
+      "PUBLISHED": "Published",
+      "PAUSED": "Paused"
+    }
   },
   "AdminGoods": {
     "title": "Goods moderation",
@@ -157,8 +162,20 @@
     "confirmTitle": "Update {title}?",
     "cancel": "Cancel",
     "saving": "Updating…",
-    "statuses": { "PUBLISHED": "Published", "PAUSED": "Paused", "SOLD": "Reported sold", "RENTED": "Reported rented", "EXPIRED": "Expired" },
-    "actions": { "PAUSE": "Pause", "CONFIRM_AVAILABLE": "Make available", "MARK_SOLD": "Mark sold", "MARK_RENTED": "Mark rented", "RENEW": "Return to draft" },
+    "statuses": {
+      "PUBLISHED": "Published",
+      "PAUSED": "Paused",
+      "SOLD": "Reported sold",
+      "RENTED": "Reported rented",
+      "EXPIRED": "Expired"
+    },
+    "actions": {
+      "PAUSE": "Pause",
+      "CONFIRM_AVAILABLE": "Make available",
+      "MARK_SOLD": "Mark sold",
+      "MARK_RENTED": "Mark rented",
+      "RENEW": "Return to draft"
+    },
     "confirmations": {
       "PAUSE": "This item will no longer appear publicly. You can make it available again later.",
       "CONFIRM_AVAILABLE": "This item will appear publicly again if your account remains eligible.",

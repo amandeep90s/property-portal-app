@@ -20,7 +20,16 @@ test("charts preserve authorized zero and overlapping counts", () => {
     listings: { pendingReview: 0, published: 7, activeInventory: 5 },
     enquiries: { total: 9, valid: 8, spam: 1, contactRevealed: 6 },
   });
-  assert.deepEqual(groups.map((group) => group.title), ["listingsChart", "enquiriesChart"]);
-  assert.deepEqual(groups[0].items.map((item) => item.value), [0, 7, 5]);
-  assert.deepEqual(groups[1].items.map((item) => item.value), [9, 8, 1, 6]);
+  assert.deepEqual(
+    groups.map((group) => group.title),
+    ["listingsChart", "enquiriesChart"],
+  );
+  assert.deepEqual(
+    groups[0].items.map((item) => item.value),
+    [0, 7, 5],
+  );
+  assert.deepEqual(
+    groups[1].items.map((item) => item.value),
+    [9, 8, 1, 6],
+  );
 });
