@@ -14,6 +14,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Package,
   UserPlus,
   UserRound,
 } from "lucide-react";
@@ -42,6 +43,7 @@ const getServerPortalTargetSnapshot = () => null;
 export function SessionControls() {
   const t = useTranslations("Auth");
   const homeT = useTranslations("Home");
+  const goodsT = useTranslations("GoodsPublic");
   const servicesT = useTranslations("Services");
   const portalTarget = useSyncExternalStore(
     subscribeToPortalTarget,
@@ -52,6 +54,8 @@ export function SessionControls() {
   const pathname = usePathname();
   const browseActive = isPublicNavigationActive(pathname, "/");
   const browseCurrent = pathname === "/" ? "page" : browseActive ? "location" : undefined;
+  const goodsActive = isPublicNavigationActive(pathname, "/goods");
+  const goodsCurrent = pathname === "/goods" ? "page" : goodsActive ? "location" : undefined;
   const servicesActive = isPublicNavigationActive(pathname, "/services");
   const servicesCurrent = pathname === "/services" ? "page" : servicesActive ? "location" : undefined;
   const queryClient = useQueryClient();
@@ -108,6 +112,13 @@ export function SessionControls() {
             >
               <House aria-hidden="true" />
               {homeT("browse")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={goodsActive ? "bg-accent text-accent-foreground" : ""}
+              render={<Link href="/goods" aria-current={goodsCurrent} />}
+            >
+              <Package aria-hidden="true" />
+              {goodsT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={servicesActive ? "bg-accent text-accent-foreground" : ""}
@@ -185,6 +196,13 @@ export function SessionControls() {
             >
               <House aria-hidden="true" />
               {homeT("browse")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={goodsActive ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/goods" aria-current={goodsCurrent} />}
+            >
+              <Package aria-hidden="true" />
+              {goodsT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={servicesActive ? "bg-accent text-accent-foreground underline" : ""}

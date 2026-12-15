@@ -145,6 +145,9 @@ server-side and updates the same locale cookie used by profile saves; changing
 the header control does not update the stored profile preference. Feature
 screens should use the shared design system and avoid unsupported decorative
 surfaces.
+Public discovery navigation links to property, goods and service listings from
+the desktop header and responsive visitor/account menus. The shared footer also
+links to goods discovery.
 
 ## API composition
 
@@ -253,12 +256,20 @@ offer, coarse location and a public seller summary; private phone, document and
 photo data are not exposed. Moderation and public discovery still require
 PostgreSQL/API and browser validation.
 Goods discovery validates price and vehicle-year ranges and supports
-case-insensitive exact make/brand matching. Year filtering is limited to
-vehicle categories; listed rental rates are not normalized by period.
-Search filters and pagination are reflected in the public URL.
+case-insensitive exact make/brand matching. The API also supports an inclusive
+maximum vehicle mileage, excluding listings without mileage. Year and mileage
+filtering are limited to vehicle categories; listed rental rates are not
+normalized by period. Web filters and pagination are reflected in the public
+URL. State and city filters use searchable `country-state-city` comboboxes and
+default to Punjab and Pathankot, with all-state and all-city options; the
+web also exposes the maximum mileage filter.
 Public goods details render only the category-specific fields supplied by the
 validated contract, and distinguish asking prices, rental rates and optional
-rental deposits.
+rental deposits. Search cards also show the supplied condition and
+category-specific fields, with asking-price or rental-rate labels.
+Goods search and detail pages have localized loading and retry states; invalid
+item IDs and API 404 responses show a separate unavailable-item page. Other
+failures propagate to the error boundary.
 The separate `/admin/goods-duplicates` queue compares pending goods against
 pending, published and paused goods in the same city, category and offer type
 using normalized exact titles. Grant-scoped moderators record an audited

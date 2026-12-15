@@ -62,9 +62,10 @@ retried by the application; timeout outcomes can be uncertain.
   cannot currently be reversed. All transitions are audited.
   Public search accepts `category`, `offerType`, `stateCode`, `cityName`,
   inclusive `minPriceInr`/`maxPriceInr`, `makeOrBrand`, inclusive
-  `minYear`/`maxYear`, and `sort`. Make/brand is an exact,
-  case-insensitive match. Year bounds apply only to vehicles; a non-vehicle
-  category with a year bound is invalid. Price bounds compare the listed sale
+  `minYear`/`maxYear`, inclusive `maxMileageKm`, and `sort`. Make/brand is an exact,
+  case-insensitive match. Year and mileage bounds apply only to vehicles; a non-vehicle
+  category with either bound is invalid. Mileage is a non-negative safe integer;
+  vehicles without mileage are excluded when filtering. Price bounds compare the listed sale
   amount or rental rate without normalizing rental periods.
   The duplicate queue requires a live admin session and location-scoped
   `LISTING_MODERATION` grant. It suggests pending goods matching another

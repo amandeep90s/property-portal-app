@@ -203,7 +203,7 @@ databaseTest("filters eligible public goods by price, make or brand, and vehicle
         stateCode: "PB", stateName: "Punjab", cityName: city, status: "PUBLISHED",
       };
       const car = await tx.goodsListing.create({ data: {
-        ...base, categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018 } },
+        ...base, categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018, mileageKm: 12000 } },
         offer: { type: "SALE", askingPriceInr: "1000" },
       } });
       const tools = await tx.goodsListing.create({ data: {
@@ -226,6 +226,18 @@ databaseTest("filters eligible public goods by price, make or brand, and vehicle
       expect(await ids({ minPriceInr: "100", maxPriceInr: "100" })).toEqual([tools.id]);
       expect(await ids({ offerType: "SALE", minPriceInr: "1000", maxPriceInr: "1000" })).toEqual([car.id]);
       expect(await ids({ makeOrBrand: "exam" })).toEqual([]);
+      const zeroMileage = await tx.goodsListing.create({ data: {
+        ...base, categoryDetails: { category: "TRACTORS", schemaVersion: 1, attributes: { mileageKm: 0 } },
+        offer: { type: "SALE", askingPriceInr: "1000" },
+      } });
+      await tx.goodsListing.create({ data: {
+        ...base, categoryDetails: { category: "CARS", schemaVersion: 1, attributes: {} },
+        offer: { type: "SALE", askingPriceInr: "1000" },
+      } });
+      expect(await ids({ maxMileageKm: 12000 })).toEqual(expect.arrayContaining([car.id, zeroMileage.id]));
+      expect(await ids({ maxMileageKm: 12000 })).toHaveLength(2);
+      expect(await ids({ maxMileageKm: 11999 })).toEqual([zeroMileage.id]);
+      expect(await ids({ maxMileageKm: 0 })).toEqual([zeroMileage.id]);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

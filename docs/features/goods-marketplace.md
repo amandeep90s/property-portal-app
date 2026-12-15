@@ -163,6 +163,9 @@ remain gates before processing real data or launching the vertical.
    and inclusive vehicle year bounds. Year filters apply to vehicle categories
    only; when no category is selected they match vehicles across categories.
    Prices are compared as listed, without normalizing rental periods.
+   The API also accepts a maximum vehicle mileage in kilometres; it excludes
+   vehicles without mileage and does not apply to non-vehicle categories.
+   The web search exposes this filter.
    A separate, grant-scoped duplicate queue suggests pairs with matching
    case-insensitive, whitespace-normalized titles, category, offer type and
    city. A pending item is compared with other pending, published or paused
@@ -218,12 +221,24 @@ and records reasoned moderator assessments. It is advisory and does not
 replace a publication or rejection decision in `/admin/goods`. Both
 workspaces display listing IDs to help moderators identify the same item.
 The public goods search exposes these filters and sorting in shareable URLs;
-pagination retains them. Invalid filter combinations show an error instead of
-silently broadening results. Category-specific discovery is currently limited
-to make/brand and vehicle year.
+pagination retains them. State and city use searchable `country-state-city`
+comboboxes, defaulting to Punjab and Pathankot; users can choose all states and
+all cities. Invalid filter combinations show an error instead of silently
+broadening results. Category-specific discovery includes make/brand, vehicle
+year and maximum vehicle mileage in kilometres. The mileage filter also
+excludes listings without a stated mileage.
+Visitors can reach goods discovery from the shared site header's desktop and
+mobile/account navigation and from the shared footer.
+Search cards show the supplied condition and category-specific attributes,
+and label sale prices and rental rates without implying that they are final.
+Search and detail pages provide localized loading and retry states. Invalid
+item IDs and API 404 responses show an unavailable-item page linking back to
+goods search; other errors remain failures rather than empty results.
 The public detail page shows supplied version-1 category attributes and
 explicitly labels the asking price or rental rate. It shows a rental deposit
-only when supplied, including a zero deposit.
+only when supplied, including a zero deposit. Its container layout separates
+the item description and specifications from the offer and seller contact
+panel, without placeholder imagery.
 The goods detail page offers consented phone reveal; `/seller/goods-enquiries`
 is a separate seller-scoped inbox for customer details and response status.
 After a successful enquiry, the contact card shows the seller or dealer name,
