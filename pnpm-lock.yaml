@@ -270,7 +270,7 @@ importers:
         version: 4.0.1
       pg-boss:
         specifier: ^12.40.1
-        version: 12.41.0(@opentelemetry/api@1.9.1)
+        version: 12.42.0(@opentelemetry/api@1.9.1)
       pino:
         specifier: 10.4.0
         version: 10.4.0
@@ -427,7 +427,7 @@ importers:
         version: 19.3.1
       react-day-picker:
         specifier: ^10.0.2
-        version: 10.0.2(@types/react@19.3.3)(react@19.3.1)
+        version: 10.0.3(@types/react@19.3.3)(react@19.3.1)
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -503,7 +503,7 @@ importers:
         version: 18.0.10
       pg-boss:
         specifier: ^12.40.1
-        version: 12.41.0(@opentelemetry/api@1.9.1)
+        version: 12.42.0(@opentelemetry/api@1.9.1)
       pino:
         specifier: 10.4.0
         version: 10.4.0
@@ -3888,8 +3888,8 @@ packages:
     resolution: {integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==}
     engines: {node: '>=8.0.0'}
 
-  fast-copy@4.3.4:
-    resolution: {integrity: sha512-o+7Dj5GG97OeQdPAVAo9EQE3O8YmRqUjCg0iqk9P2xH3IXI7rQPRyanWdoqK1QIzGje1oKF+kQudEStF93atyw==}
+  fast-copy@4.3.5:
+    resolution: {integrity: sha512-4keNYP87PnJfBT+SpiiX+/sYoLxEgzLb4E57vyRW38Stig7vS7RTMllcwHqOeUwJLd/f6m0dTuAHwOhYgqEUew==}
 
   fast-decode-uri-component@1.0.1:
     resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
@@ -5077,8 +5077,8 @@ packages:
   perfect-debounce@2.1.0:
     resolution: {integrity: sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g==}
 
-  pg-boss@12.41.0:
-    resolution: {integrity: sha512-ZYkxHbBmgMOD7WnTtkJFAQmHJa9B8DPy2zJdLCiiXH1Q0Cw+EdbQcosMzg8ElI+Y4+PAiOFaRvn+6A7YpDD4Cg==}
+  pg-boss@12.42.0:
+    resolution: {integrity: sha512-I5OTayWbUeCiTZqhYZc7x8fVHOGUFwy4KdcWhIHXBe83JrNBxOEz/q2NYos/NQHlGlI5T0cZASkbQKBVL7VJbA==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -5328,8 +5328,8 @@ packages:
   rc9@3.1.0:
     resolution: {integrity: sha512-ufjkNVzbRHKcCOmTahZkmVsyc3W+MSk3jY03m+a7tGHkIsdVMG9l10/3HvFbWkkKzY5VFp3pkRsIo/UYgmFL7Q==}
 
-  react-day-picker@10.0.2:
-    resolution: {integrity: sha512-QetiKtZWE9Uaw/pM/SYNv6WPYOTRnSJ2puL0GgwkmUFMIwiY0dtjH1W4B7DOVXVNQM0ZOClGpH/heOfBSzWeiA==}
+  react-day-picker@10.0.3:
+    resolution: {integrity: sha512-FIKiz+fa1xZfxaPV16vTuVwFMjGh+XCNcRNVht7wIyXjHUc+9ITlWAB5AqfuTMbAo0RKsl/9Vp0coWPJjVxBAA==}
     engines: {node: '>=18'}
     peerDependencies:
       '@types/react': '>=16.8.0'
@@ -9379,7 +9379,7 @@ snapshots:
     dependencies:
       pure-rand: 6.1.0
 
-  fast-copy@4.3.4: {}
+  fast-copy@4.3.5: {}
 
   fast-decode-uri-component@1.0.1: {}
 
@@ -10672,7 +10672,7 @@ snapshots:
 
   perfect-debounce@2.1.0: {}
 
-  pg-boss@12.41.0(@opentelemetry/api@1.9.1):
+  pg-boss@12.42.0(@opentelemetry/api@1.9.1):
     dependencies:
       '@opentelemetry/api': 1.9.1
       cron-parser: 5.10.7
@@ -10738,7 +10738,7 @@ snapshots:
     dependencies:
       colorette: 2.0.20
       dateformat: 4.6.3
-      fast-copy: 4.3.4
+      fast-copy: 4.3.5
       fast-safe-stringify: 2.1.1
       help-me: 5.0.0
       joycon: 3.1.1
@@ -10984,7 +10984,7 @@ snapshots:
       defu: 6.1.7
       destr: 2.0.5
 
-  react-day-picker@10.0.2(@types/react@19.3.3)(react@19.3.1):
+  react-day-picker@10.0.3(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       '@date-fns/tz': 1.5.0
       date-fns: 4.4.0

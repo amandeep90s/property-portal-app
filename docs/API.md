@@ -41,9 +41,47 @@ retried by the application; timeout outcomes can be uncertain.
 - **Verification:** `GET /verifications/me`; `POST /verifications/drafts`,
   `/verifications/:id/documents` and `/verifications/:id/submit`.
 - **Listing catalogs:** `GET /property-types`, `GET /localities`.
-- **Goods:** `GET /goods/categories`; `POST/GET /goods/drafts`,
-  `GET/PATCH/DELETE /goods/drafts/:id`. Drafts are owner/dealer-scoped and
-  private; category administration and publication are not implemented.
+- **Goods:** `GET /goods/categories`, `GET /goods`, `GET /goods/:id`;
+  `POST/GET /goods/drafts`, `GET/PATCH/DELETE /goods/drafts/:id` and
+  `POST /goods/drafts/:id/submit`; `GET /seller/goods/reviews`,
+  `POST /seller/goods/reviews/:id/return-to-draft`;
+  `GET /seller/goods/listings`, `POST /seller/goods/listings/:id/lifecycle`;
+  `POST /goods/:id/enquiries`, `GET /seller/goods-enquiries`, and
+  `PATCH /seller/goods-enquiries/:id/status`;
+  `GET /admin/goods` and
+  `PATCH /admin/goods/:id/decision`; `GET /admin/goods-duplicates` and
+  `POST /admin/goods-duplicates/resolve`. Drafts are private and seller-scoped.
+  The seller review list exposes only the owner's submitted goods and
+  rejection reasons; returning a rejected listing to draft is audited and
+  does not publish it. Publication requires scoped human moderation and
+  current seller eligibility. Lifecycle actions are `PAUSE`,
+  `CONFIRM_AVAILABLE`, `MARK_SOLD` and `MARK_RENTED`. Only an owned
+  published item can be paused; only an owned paused item can be resumed,
+  after rechecking seller eligibility. Published or paused sale/rental items
+  can respectively be marked sold/rented; these seller-reported outcomes
+  cannot currently be reversed. All transitions are audited.
+  Public search accepts `category`, `offerType`, `stateCode`, `cityName`,
+  inclusive `minPriceInr`/`maxPriceInr`, `makeOrBrand`, inclusive
+  `minYear`/`maxYear`, and `sort`. Make/brand is an exact,
+  case-insensitive match. Year bounds apply only to vehicles; a non-vehicle
+  category with a year bound is invalid. Price bounds compare the listed sale
+  amount or rental rate without normalizing rental periods.
+  The duplicate queue requires a live admin session and location-scoped
+  `LISTING_MODERATION` grant. It suggests pending goods matching another
+  pending, published or paused item's normalized exact title, city, category
+  and offer type. Decisions include both IDs, revision numbers, exact
+  `updatedAt` values from the queue, `SAME_ITEM` or `DIFFERENT_ITEMS`, and a
+  required reason. Stale or already-reviewed pairs return conflict.
+  Assessments are audited and advisory; they do not publish, reject or block
+  either item, and the exact-title heuristic is not exhaustive.
+  Goods enquiries require affirmative consent, accept guest or signed-in
+  customers and return only the seller's verified phone after persistence.
+  A shared five-per-phone rolling 24-hour limit applies across property and
+  goods enquiries; repeated goods enquiries for the same item and phone are
+  suppressed for 24 hours. Goods leads and status changes are seller-scoped
+  and audited. An email notification is queued transactionally without
+  customer contact information. Runtime validation and privacy approval
+  remain required.
 - **Listing drafts:** `POST /listings/drafts`; `GET /listings/drafts` and
   `/listings/drafts/:id`; `PATCH /listings/drafts/:id`; `DELETE
 /listings/drafts/:id`; `GET` and `PATCH /listings/drafts/:id/details`.
@@ -154,12 +192,14 @@ validated for release. Payments remain post-pilot, while customer
 safety/content reports remain follow-on scope.
 
 The separate goods vertical is included in the MVP but remains incomplete. Its
-category endpoint and private seller draft APIs are present in source; the
-catalog is code-defined and is not yet administrable. Drafts need the
-`20261211120000_goods_drafts` migration and regenerated Prisma client.
-Migration, build and PostgreSQL/API validation remain outstanding. Photo
-management, publication, discovery, moderation and contact reveal remain
-unimplemented. See [goods requirements](./features/goods-marketplace.md) for
+category endpoint, private draft, moderation and public discovery APIs are
+present in source; the catalog is code-defined and is not yet administrable.
+The app schema migration and regenerated Prisma client are required.
+Migration, build and PostgreSQL/API validation remain outstanding. Goods
+enquiry endpoints, scoped repository operations and email outbox handling are
+implemented in source. Photo management, near-duplicate matching and
+expiry/renewal remain unimplemented.
+See [goods requirements](./features/goods-marketplace.md) for
 the initial scope and remaining release gates.
 
 | Role                      | Planned endpoints                                                                                                                                                                               | Status                                                                                                              |

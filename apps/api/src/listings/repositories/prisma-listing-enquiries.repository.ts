@@ -86,13 +86,16 @@ export class PrismaListingEnquiriesRepository {
       }
 
       const phoneEnquiries = await transaction.$queryRaw<{ count: number }[]>`
-        SELECT count(*)::int AS "count"
-        FROM "enquiries"
-        WHERE "customer_phone" = ${input.customerPhone}
-          AND "contact_revealed_at" IS NOT NULL
-          AND "created_at" >= ${windowStart}
+        SELECT (
+          (SELECT count(*) FROM "enquiries"
+            WHERE "customer_phone" = ${input.customerPhone}
+              AND "contact_revealed_at" IS NOT NULL AND "created_at" >= ${windowStart}) +
+          (SELECT count(*) FROM "goods_enquiries"
+            WHERE "customer_phone" = ${input.customerPhone} AND "created_at" >= ${windowStart})
+        )::int AS "count"
       `;
-      if ((phoneEnquiries[0]?.count ?? 0) >= MAX_PHONE_ENQUIRIES_PER_WINDOW) {
+      if (!phoneEnquiries[0]) throw new Error("Could not count enquiries");
+      if (phoneEnquiries[0].count >= MAX_PHONE_ENQUIRIES_PER_WINDOW) {
         throw new ApplicationError("RATE_LIMITED", "Too many enquiries for this phone number. Try again later.");
       }
 

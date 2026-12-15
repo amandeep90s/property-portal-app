@@ -8,7 +8,7 @@ CREATE TYPE "user_status" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED');
 CREATE TYPE "user_role" AS ENUM ('OWNER', 'DEALER', 'SERVICE_PROVIDER', 'ADMIN');
 
 -- CreateEnum
-CREATE TYPE "goods_listing_status" AS ENUM ('DRAFT');
+CREATE TYPE "goods_listing_status" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'UNDER_REVIEW', 'PUBLISHED', 'REJECTED', 'PAUSED', 'SOLD', 'RENTED', 'EXPIRED', 'ARCHIVED');
 
 -- CreateEnum
 CREATE TYPE "preferred_language" AS ENUM ('EN', 'HI', 'PA');
@@ -325,6 +325,7 @@ CREATE TABLE "goods_listings" (
     "condition" VARCHAR(120) NOT NULL,
     "category_details" JSONB NOT NULL,
     "offer" JSONB NOT NULL,
+    "moderation_reason" TEXT,
     "country_code" CHAR(2) NOT NULL,
     "country_name" VARCHAR(120) NOT NULL,
     "state_code" VARCHAR(12) NOT NULL,
@@ -333,6 +334,7 @@ CREATE TABLE "goods_listings" (
     "locality_id" UUID,
     "availability" VARCHAR(500),
     "status" "goods_listing_status" NOT NULL DEFAULT 'DRAFT',
+    "duplicate_match_revision" INTEGER NOT NULL DEFAULT 0,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
     "deleted_at" TIMESTAMPTZ(6),
@@ -342,6 +344,24 @@ CREATE TABLE "goods_listings" (
         CHECK (jsonb_typeof("category_details") = 'object'),
     CONSTRAINT "goods_listings_offer_object_check"
         CHECK (jsonb_typeof("offer") = 'object')
+);
+
+-- CreateTable
+CREATE TABLE "goods_duplicate_decisions" (
+    "id" UUID NOT NULL,
+    "source_id" UUID NOT NULL,
+    "candidate_id" UUID NOT NULL,
+    "source_updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "candidate_updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "source_revision" INTEGER NOT NULL,
+    "candidate_revision" INTEGER NOT NULL,
+    "outcome" VARCHAR(32) NOT NULL,
+    "reason" TEXT NOT NULL,
+    "reviewed_by" UUID,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "goods_duplicate_decisions_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "goods_duplicate_decisions_distinct_check" CHECK ("source_id" <> "candidate_id"),
+    CONSTRAINT "goods_duplicate_decisions_outcome_check" CHECK ("outcome" IN ('SAME_ITEM', 'DIFFERENT_ITEMS'))
 );
 
 -- CreateTable
@@ -529,6 +549,29 @@ CREATE TABLE "enquiries" (
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
 
     CONSTRAINT "enquiries_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "goods_enquiries" (
+    "id" UUID NOT NULL,
+    "goods_listing_id" UUID NOT NULL,
+    "seller_user_id" UUID NOT NULL,
+    "customer_user_id" UUID,
+    "customer_name" VARCHAR(160) NOT NULL,
+    "customer_phone" VARCHAR(32) NOT NULL,
+    "customer_email" VARCHAR(320),
+    "message" TEXT,
+    "consent" BOOLEAN NOT NULL,
+    "consent_at" TIMESTAMPTZ(6) NOT NULL,
+    "consent_notice_version" VARCHAR(80) NOT NULL,
+    "marketing_opt_in" BOOLEAN NOT NULL DEFAULT false,
+    "marketing_opt_in_at" TIMESTAMPTZ(6),
+    "contact_revealed_at" TIMESTAMPTZ(6) NOT NULL,
+    "seller_response_status" "enquiry_response_status" NOT NULL DEFAULT 'NEW',
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "goods_enquiries_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -976,6 +1019,10 @@ CREATE UNIQUE INDEX "localities_country_code_state_code_city_name_slug_key" ON "
 -- CreateIndex
 CREATE INDEX "goods_listings_seller_user_id_status_created_at_idx" ON "goods_listings"("seller_user_id", "status", "created_at");
 
+CREATE INDEX "goods_listings_status_country_code_state_code_city_name_idx" ON "goods_listings"("status", "country_code", "state_code", "city_name");
+CREATE UNIQUE INDEX "goods_duplicate_decisions_versions_key" ON "goods_duplicate_decisions"("source_id", "candidate_id", "source_updated_at", "candidate_updated_at", "source_revision", "candidate_revision");
+CREATE INDEX "goods_duplicate_decisions_candidate_id_idx" ON "goods_duplicate_decisions"("candidate_id");
+
 -- CreateIndex
 CREATE UNIQUE INDEX "property_types_slug_key" ON "property_types"("slug");
 
@@ -1053,6 +1100,11 @@ CREATE INDEX "enquiries_customer_user_id_created_at_idx" ON "enquiries"("custome
 
 -- CreateIndex
 CREATE INDEX "enquiries_customer_phone_created_at_idx" ON "enquiries"("customer_phone", "created_at");
+
+CREATE INDEX "goods_enquiries_goods_listing_id_created_at_idx" ON "goods_enquiries"("goods_listing_id", "created_at");
+CREATE INDEX "goods_enquiries_seller_status_created_idx" ON "goods_enquiries"("seller_user_id", "seller_response_status", "created_at");
+CREATE INDEX "goods_enquiries_customer_user_id_created_at_idx" ON "goods_enquiries"("customer_user_id", "created_at");
+CREATE INDEX "goods_enquiries_customer_phone_created_at_idx" ON "goods_enquiries"("customer_phone", "created_at");
 
 -- CreateIndex
 CREATE INDEX "listing_views_listing_id_created_at_idx" ON "listing_views"("listing_id", "created_at");
@@ -1270,6 +1322,10 @@ ALTER TABLE "goods_listings" ADD CONSTRAINT "goods_listings_seller_user_id_fkey"
 -- AddForeignKey
 ALTER TABLE "goods_listings" ADD CONSTRAINT "goods_listings_locality_id_fkey" FOREIGN KEY ("locality_id") REFERENCES "localities"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE "goods_duplicate_decisions" ADD CONSTRAINT "goods_duplicate_decisions_source_id_fkey" FOREIGN KEY ("source_id") REFERENCES "goods_listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "goods_duplicate_decisions" ADD CONSTRAINT "goods_duplicate_decisions_candidate_id_fkey" FOREIGN KEY ("candidate_id") REFERENCES "goods_listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "goods_duplicate_decisions" ADD CONSTRAINT "goods_duplicate_decisions_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
 -- AddForeignKey
 ALTER TABLE "property_type_purposes" ADD CONSTRAINT "property_type_purposes_property_type_id_fkey" FOREIGN KEY ("property_type_id") REFERENCES "property_types"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -1326,6 +1382,10 @@ ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_seller_user_id_fkey" FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_customer_user_id_fkey" FOREIGN KEY ("customer_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "goods_enquiries" ADD CONSTRAINT "goods_enquiries_goods_listing_id_fkey" FOREIGN KEY ("goods_listing_id") REFERENCES "goods_listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "goods_enquiries" ADD CONSTRAINT "goods_enquiries_seller_user_id_fkey" FOREIGN KEY ("seller_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "goods_enquiries" ADD CONSTRAINT "goods_enquiries_customer_user_id_fkey" FOREIGN KEY ("customer_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "listing_views" ADD CONSTRAINT "listing_views_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;

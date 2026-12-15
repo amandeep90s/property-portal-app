@@ -142,20 +142,53 @@ remain gates before processing real data or launching the vertical.
 2. **Started:** goods-specific draft persistence and owner/dealer-scoped
    create, list, read, update and soft-delete APIs. Stored category attributes
    and offers are validated on writes and reads; mutations are audited.
-   Apply the goods drafts migration and regenerate the Prisma client before
+   Apply the app schema migration and regenerate the Prisma client before
    deploying. Database/API validation remains outstanding. An administrable
-   category catalog, photos and submission are pending; verified-phone and
-   moderation checks must be enforced before publication is implemented.
-3. **Pending:** scoped human moderation, duplicate handling, audit records,
-   seller lifecycle and expiry; then isolated public search and detail.
-4. **Pending:** consented contact reveal, abuse controls, seller-scoped leads
-   and transactional notifications. Integrate privacy and retention policy
-   before real-data release.
+   category catalog and photos are pending. Submission transitions a draft to
+   `PENDING_REVIEW` only for an owner/dealer with a verified phone and a
+   description of at least 20 characters.
+3. **Started:** scoped human moderation and isolated public search/detail
+   endpoints are implemented behind the goods domain. Moderation decisions
+   require an active `LISTING_MODERATION` grant, remain city-scoped, and are
+   audited. Publication rechecks that the seller is active, has a profile,
+   verified email and phone, and an owner/dealer capability. Public
+   search/detail only return `PUBLISHED`, non-deleted listings whose sellers
+   still meet those account and capability requirements. Sellers can pause
+   published goods, resume paused goods after an eligibility recheck, and
+   report sale items sold or rental items rented. These transitions are
+   owner-scoped and audited; closed items cannot currently be reopened.
+   Expiry and renewal remain pending.
+   Public search supports category, offer type, state code, city, inclusive
+   whole-INR price bounds, exact case-insensitive vehicle make or goods brand,
+   and inclusive vehicle year bounds. Year filters apply to vehicle categories
+   only; when no category is selected they match vehicles across categories.
+   Prices are compared as listed, without normalizing rental periods.
+   A separate, grant-scoped duplicate queue suggests pairs with matching
+   case-insensitive, whitespace-normalized titles, category, offer type and
+   city. A pending item is compared with other pending, published or paused
+   items. Moderators can record a reasoned same-item/different-items
+   assessment; this does not change listing status or block publication.
+   Reviews are tied to both listing versions and are audited. This exact-title
+   heuristic is not exhaustive and does not use photos; near-duplicate
+   detection and an enforced duplicate-review gate remain pending.
+4. **Started:** guest and signed-in goods enquiries, consented phone reveal,
+   shared phone-rate limits, seller-scoped lead reads and status updates, and
+   an email outbox handler are implemented in source. Validate the API and web
+   journeys and integrate privacy and retention policy before real-data release.
 
-The category endpoint persists no data. Drafts are private, and there is no
-goods publication or contact-reveal endpoint yet. Local type-check, migration
-and API tests require installed workspace dependencies and remain unverified
-in this environment.
+### Goods contact decisions
+
+- Visitors and signed-in users may submit an enquiry.
+- After consent and successful enquiry recording, reveal the seller's verified
+  phone number only; do not offer a WhatsApp link.
+- Seller-owned goods enquiries belong on a separate seller page.
+- Send a seller email through the existing notification system.
+- Approved consent copy, retention and privacy policies remain prerequisites
+  for real-data use; these decisions do not constitute that approval. The API
+  has no launch flag, so deployment access must be restricted until approval.
+
+The category endpoint persists no data. Drafts are private. Local type-check,
+migration and API tests remain unverified in this environment.
 
 ### Web implementation
 
@@ -166,10 +199,41 @@ server actions. The form uses the goods category and draft contracts, supports
 the version-1 optional category attributes and both offer types, and keeps
 drafts private. New drafts use a city-level location; editing preserves an
 existing locality when the location is unchanged. The screen does not offer
-photos or publication.
+photos or direct publication.
 Draft deletion requires confirmation.
+The dedicated `/admin/goods` workspace provides a paginated, grant-scoped
+review queue and lets moderators publish or reject with a reason. The review
+shows the stored item details and notes that goods photos are not available.
+The separate `/seller/goods/reviews` screen shows the seller's submitted
+statuses and rejection reasons. A seller can return an owned rejected item to
+draft, edit it and resubmit it for review. The return is audited; the
+rejection reason remains stored until resubmission. The separate
+`/seller/goods/listings` screen manages published, paused and seller-reported
+sold or rented goods with confirmation. Paused and closed items disappear from
+public search and detail; resuming requires current seller eligibility.
+Reported outcomes are not platform-verified transactions. Expiry and renewal
+remain pending.
+The separate `/admin/goods-duplicates` workspace compares suggested pairs
+and records reasoned moderator assessments. It is advisory and does not
+replace a publication or rejection decision in `/admin/goods`. Both
+workspaces display listing IDs to help moderators identify the same item.
+The public goods search exposes these filters and sorting in shareable URLs;
+pagination retains them. Invalid filter combinations show an error instead of
+silently broadening results. Category-specific discovery is currently limited
+to make/brand and vehicle year.
+The public detail page shows supplied version-1 category attributes and
+explicitly labels the asking price or rental rate. It shows a rental deposit
+only when supplied, including a zero deposit.
+The goods detail page offers consented phone reveal; `/seller/goods-enquiries`
+is a separate seller-scoped inbox for customer details and response status.
+After a successful enquiry, the contact card shows the seller or dealer name,
+phone number and call action; Goods does not offer a WhatsApp action.
+Both flows and notification delivery require validation before use.
+The local demo seed creates one synthetic published item and enquiry each for
+the demo owner and dealer. It does not enqueue notifications for those
+fixtures. Their fictional phone numbers must not be called or messaged.
 Punjabi, English and Hindi copy is included. Authenticated API, responsive,
-accessibility and browser validation remain outstanding; the goods migration
+accessibility and browser validation remain outstanding; the app schema migration
 and regenerated Prisma client are required for the API.
 
 The UI delivery sequence and dependency gates are tracked under WEB-29 in

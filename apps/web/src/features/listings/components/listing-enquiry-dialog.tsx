@@ -1,12 +1,13 @@
 "use client";
 
 import { ApiClientError } from "@repo/api-client";
-import { enquiryCreateSchema, type EnquiryCreateResponse } from "@repo/contracts";
+import { enquiryCreateSchema } from "@repo/contracts";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, ExternalLink } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { ContactRevealSuccess } from "@/components/contact-reveal-success";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormInput } from "@/components/form/form-input";
 import { FormTextarea } from "@/components/form/form-textarea";
@@ -126,13 +127,16 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
         className="max-h-[calc(100%-2rem)] max-w-lg overflow-y-auto sm:max-w-lg"
         showCloseButton={!mutation.isPending}
       >
+        <span className="sr-only" role="status">
+          {mutation.isSuccess ? t("successTitle") : ""}
+        </span>
         <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogTitle>{mutation.isSuccess ? t("successTitle") : t("title")}</DialogTitle>
+          <DialogDescription>{mutation.isSuccess ? t("successDescription") : t("description")}</DialogDescription>
         </DialogHeader>
 
         {mutation.isSuccess ? (
-          <EnquirySuccess data={mutation.data} />
+          <ContactRevealSuccess seller={mutation.data.seller} whatsappUrl={mutation.data.seller.whatsappUrl} />
         ) : (
           <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
             {mutation.isError && (
@@ -209,33 +213,5 @@ export function ListingEnquiryDialog({ slug }: { slug: string }) {
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-function EnquirySuccess({ data }: { data: EnquiryCreateResponse }) {
-  const t = useTranslations("ListingEnquiry");
-  return (
-    <Alert>
-      <CheckCircle2 />
-      <AlertTitle>{t("successTitle")}</AlertTitle>
-      <AlertDescription className="space-y-3">
-        <p>{t("successDescription")}</p>
-        <div className="grid gap-2 rounded-lg border border-border bg-background p-3 text-foreground">
-          <p className="font-medium">{data.seller.name}</p>
-          <a className="font-medium underline underline-offset-4" href={`tel:${data.seller.phone}`}>
-            {data.seller.phone}
-          </a>
-          <a
-            className="inline-flex items-center gap-2 font-medium underline underline-offset-4"
-            href={data.seller.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("whatsapp")}
-            <ExternalLink className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-      </AlertDescription>
-    </Alert>
   );
 }

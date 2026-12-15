@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Header, HttpCode, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import {
   ApiForbiddenResponse,
@@ -16,6 +16,7 @@ import {
   goodsDraftListResponseSchema,
   goodsDraftPatchSchema,
   goodsDraftResponseSchema,
+  goodsSubmitResponseSchema,
   type GoodsDraftInput,
   type GoodsDraftListQuery,
   type GoodsDraftPatch,
@@ -39,6 +40,23 @@ import { GoodsDraftsRepository } from "@/goods/goods-drafts.repository.js";
 @ApiForbiddenResponse({ description: "An owner or dealer capability is required." })
 export class GoodsDraftsController {
   constructor(private readonly drafts: GoodsDraftsRepository) {}
+
+  @Post(":id/submit")
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({
+    summary: "Submit a goods draft for human moderation",
+    description: "Requires an active owner or dealer capability and a verified phone number.",
+  })
+  @ApiAccessAuth()
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiZodResponse(goodsSubmitResponseSchema, HttpStatus.ACCEPTED)
+  submit(
+    @CurrentUser() principal: AuthPrincipal,
+    @Param(new ZodValidationPipe(goodsDraftIdSchema)) params: { id: string },
+  ) {
+    return this.drafts.submit(principal.userId, params.id);
+  }
 
   @Post()
   @Header("Cache-Control", "no-store")

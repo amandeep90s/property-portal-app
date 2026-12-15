@@ -131,6 +131,227 @@ export const goodsDraftListResponseSchema = z.strictObject({
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
 });
+export const goodsSubmitResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.literal("PENDING_REVIEW"),
+  submittedAt: z.iso.datetime(),
+});
+
+export const sellerGoodsReviewQuerySchema = goodsDraftListQuerySchema;
+export const sellerGoodsReviewListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      title: z.string(),
+      categoryDetails: goodsCategoryDetailsSchema,
+      offer: goodsOfferSchema,
+      cityName: z.string(),
+      stateName: z.string(),
+      status: z.enum([
+        "PENDING_REVIEW",
+        "UNDER_REVIEW",
+        "PUBLISHED",
+        "REJECTED",
+      ]),
+      moderationReason: z.string().nullable(),
+      updatedAt: z.iso.datetime(),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const sellerGoodsReturnToDraftResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.literal("DRAFT"),
+  updatedAt: z.iso.datetime(),
+});
+
+export const sellerGoodsLifecycleQuerySchema = goodsDraftListQuerySchema;
+export const sellerGoodsLifecycleActionSchema = z.strictObject({
+  action: z.enum(["PAUSE", "CONFIRM_AVAILABLE", "MARK_SOLD", "MARK_RENTED"]),
+});
+export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      title: z.string(),
+      categoryDetails: goodsCategoryDetailsSchema,
+      offer: goodsOfferSchema,
+      cityName: z.string(),
+      stateName: z.string(),
+      status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED"]),
+      updatedAt: z.iso.datetime(),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const sellerGoodsLifecycleResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED"]),
+  updatedAt: z.iso.datetime(),
+});
+
+const goodsPagination = {
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+};
+
+export const goodsPublicListQuerySchema = z
+  .strictObject({
+    ...goodsPagination,
+    category: goodsCategorySchema.optional(),
+    offerType: z.enum(["SALE", "RENT"]).optional(),
+    stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),
+    cityName: z.string().trim().min(1).max(120).optional(),
+    minPriceInr: wholeInrSchema.optional(),
+    maxPriceInr: wholeInrSchema.optional(),
+    makeOrBrand: shortText.optional(),
+    minYear: z.coerce.number().int().min(1886).max(9999).optional(),
+    maxYear: z.coerce.number().int().min(1886).max(9999).optional(),
+    sort: z.enum(["NEWEST", "PRICE_ASC", "PRICE_DESC"]).default("NEWEST"),
+  })
+  .superRefine((query, context) => {
+    if (
+      query.minPriceInr !== undefined &&
+      query.maxPriceInr !== undefined &&
+      isWholeInrAmount(query.minPriceInr) &&
+      isWholeInrAmount(query.maxPriceInr) &&
+      BigInt(query.minPriceInr) > BigInt(query.maxPriceInr)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["maxPriceInr"],
+        message: "Maximum price must not be less than minimum price",
+      });
+    }
+    if (
+      query.minYear !== undefined &&
+      query.maxYear !== undefined &&
+      query.minYear > query.maxYear
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["maxYear"],
+        message: "Maximum year must not be less than minimum year",
+      });
+    }
+    if (
+      (query.minYear !== undefined || query.maxYear !== undefined) &&
+      query.category !== undefined &&
+      !["CARS", "MOTORCYCLES_SCOOTERS", "TRACTORS"].includes(query.category)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["category"],
+        message: "Year filters apply only to vehicles",
+      });
+    }
+  });
+
+const goodsPublicSellerSchema = z.strictObject({
+  username: z.string(),
+  fullName: z.string(),
+  role: z.enum(["OWNER", "DEALER"]),
+});
+
+export const goodsPublicResponseSchema = z.strictObject({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string(),
+  condition: z.string(),
+  categoryDetails: goodsCategoryDetailsSchema,
+  offer: goodsOfferSchema,
+  countryCode: z.string(),
+  countryName: z.string(),
+  stateCode: z.string(),
+  stateName: z.string(),
+  cityName: z.string(),
+  localityId: z.uuid().nullable(),
+  availability: z.string().nullable(),
+  seller: goodsPublicSellerSchema,
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const goodsPublicListResponseSchema = z.strictObject({
+  items: z.array(goodsPublicResponseSchema),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+
+export const adminGoodsQuerySchema = z.strictObject(goodsPagination);
+export const adminGoodsDecisionSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("PUBLISHED") }),
+  z.strictObject({
+    status: z.literal("REJECTED"),
+    reason: z.string().trim().min(1).max(2_000),
+  }),
+]);
+export const adminGoodsQueueResponseSchema = z.strictObject({
+  items: z.array(
+    goodsPublicResponseSchema.extend({
+      status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW"]),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const adminGoodsDecisionResponseSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(["PUBLISHED", "REJECTED"]),
+  updatedAt: z.iso.datetime(),
+});
+
+const goodsDuplicateListingSchema = z.strictObject({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string(),
+  condition: z.string(),
+  categoryDetails: goodsCategoryDetailsSchema,
+  offer: goodsOfferSchema,
+  cityName: z.string(),
+  stateName: z.string(),
+  status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "PAUSED"]),
+  revision: z.number().int().nonnegative(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const adminGoodsDuplicateQuerySchema = z.strictObject(goodsPagination);
+export const adminGoodsDuplicateListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      source: goodsDuplicateListingSchema,
+      candidate: goodsDuplicateListingSchema,
+      sameSeller: z.boolean(),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export const adminGoodsDuplicateDecisionSchema = z
+  .strictObject({
+    sourceId: z.uuid(),
+    candidateId: z.uuid(),
+    sourceUpdatedAt: z.iso.datetime(),
+    candidateUpdatedAt: z.iso.datetime(),
+    sourceRevision: z.number().int().nonnegative(),
+    candidateRevision: z.number().int().nonnegative(),
+    outcome: z.enum(["SAME_ITEM", "DIFFERENT_ITEMS"]),
+    reason: z.string().trim().min(1).max(2000),
+  })
+  .refine((value) => value.sourceId !== value.candidateId, {
+    path: ["candidateId"],
+    message: "A listing cannot be compared with itself",
+  });
+export const adminGoodsDuplicateDecisionResponseSchema = z.strictObject({
+  id: z.uuid(),
+});
 
 export type GoodsCategory = z.infer<typeof goodsCategorySchema>;
 export type GoodsCategoryDetails = z.infer<typeof goodsCategoryDetailsSchema>;
@@ -142,3 +363,35 @@ export type GoodsDraftInput = z.infer<typeof goodsDraftInputSchema>;
 export type GoodsDraftPatch = z.infer<typeof goodsDraftPatchSchema>;
 export type GoodsDraftListQuery = z.infer<typeof goodsDraftListQuerySchema>;
 export type GoodsDraftResponse = z.infer<typeof goodsDraftResponseSchema>;
+export type GoodsSubmitResponse = z.infer<typeof goodsSubmitResponseSchema>;
+export type SellerGoodsReviewQuery = z.infer<
+  typeof sellerGoodsReviewQuerySchema
+>;
+export type SellerGoodsReviewListResponse = z.infer<
+  typeof sellerGoodsReviewListResponseSchema
+>;
+export type SellerGoodsLifecycleAction = z.infer<
+  typeof sellerGoodsLifecycleActionSchema
+>;
+export type SellerGoodsLifecycleQuery = z.infer<
+  typeof sellerGoodsLifecycleQuerySchema
+>;
+export type GoodsPublicListQuery = z.infer<typeof goodsPublicListQuerySchema>;
+export type GoodsPublicResponse = z.infer<typeof goodsPublicResponseSchema>;
+export type GoodsPublicListResponse = z.infer<
+  typeof goodsPublicListResponseSchema
+>;
+export type AdminGoodsQuery = z.infer<typeof adminGoodsQuerySchema>;
+export type AdminGoodsDecision = z.infer<typeof adminGoodsDecisionSchema>;
+export type AdminGoodsQueueResponse = z.infer<
+  typeof adminGoodsQueueResponseSchema
+>;
+export type AdminGoodsDuplicateQuery = z.infer<
+  typeof adminGoodsDuplicateQuerySchema
+>;
+export type AdminGoodsDuplicateDecision = z.infer<
+  typeof adminGoodsDuplicateDecisionSchema
+>;
+export type AdminGoodsDuplicateListResponse = z.infer<
+  typeof adminGoodsDuplicateListResponseSchema
+>;

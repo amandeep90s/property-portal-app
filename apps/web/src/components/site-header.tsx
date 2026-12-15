@@ -20,6 +20,8 @@ const routeTitles = [
   ["/seller/listings/in-review", "sellerListingReview"],
   ["/seller/listings/appeals", "sellerListingAppeals"],
   ["/seller/listings", "sellerListings"],
+  ["/seller/goods/reviews", "sellerGoodsReviews"],
+  ["/seller/goods/listings", "sellerGoodsListings"],
   ["/seller/goods", "sellerGoods"],
   ["/seller/enquiries", "sellerEnquiries"],
   ["/seller/viewing-requests", "sellerViewingRequests"],

@@ -6,13 +6,20 @@ import {
   goodsCategoryListResponseSchema,
   goodsCategorySchema,
   goodsOfferSchema,
+  goodsPublicListQuerySchema,
 } from "@repo/contracts";
 
 const { GoodsController } = await import("@/goods/goods.controller.js");
 const { ApiSuccessInterceptor } = await import("@/common/interceptors/api-success.interceptor.js");
 
 test("serves the supported versioned category catalog", async () => {
-  const module = await Test.createTestingModule({ controllers: [GoodsController] }).compile();
+  const module = await Test.createTestingModule({
+    controllers: [GoodsController],
+    providers: [{
+      provide: (await import("@/goods/goods-discovery.repository.js")).GoodsDiscoveryRepository,
+      useValue: { listPublic: async () => ({ items: [], page: 1, pageSize: 20, hasMore: false }), getPublic: async () => null },
+    }],
+  }).compile();
   const app = module.createNestApplication();
   app.use((req, _res, next) => {
     req.id = "01953d32-62b9-7a52-97df-d76a72b6c0d2";
@@ -73,4 +80,27 @@ test("distinguishes sale asking prices from rental rates and optional deposits",
     type: "SALE", askingPriceInr: "25000", depositInr: "5000",
   }).success).toBe(false);
   expect(goodsOfferSchema.safeParse({ type: "SALE", askingPriceInr: "1.5" }).success).toBe(false);
+});
+
+test("validates public goods discovery filters", () => {
+  expect(goodsPublicListQuerySchema.safeParse({
+    category: "CARS",
+    offerType: "SALE",
+    stateCode: "pb",
+    cityName: "Pathankot",
+    minPriceInr: "10000",
+    maxPriceInr: "500000",
+    sort: "PRICE_ASC",
+  }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ offerType: "LEASE" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ minPriceInr: "-1" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({
+    category: "CARS", makeOrBrand: " Example ", minYear: "2000", maxYear: "2020",
+    minPriceInr: "0", maxPriceInr: "9223372036854775807",
+  }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ minPriceInr: "9223372036854775807", maxPriceInr: "9" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ minYear: "2020", maxYear: "2019" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ minYear: "1885" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ category: "TOOLS", minYear: "2000" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ makeOrBrand: " " }).success).toBe(false);
 });

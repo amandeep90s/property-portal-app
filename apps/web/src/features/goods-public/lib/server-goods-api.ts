@@ -1,0 +1,42 @@
+import "server-only";
+
+import {
+  goodsDraftIdSchema,
+  goodsPublicListQuerySchema,
+  goodsPublicListResponseSchema,
+  goodsPublicResponseSchema,
+} from "@repo/contracts";
+import { apiClient } from "@/lib/server-api-client";
+
+export async function listPublicGoods(input: unknown) {
+  const query = goodsPublicListQuerySchema.parse({
+    ...(typeof input === "object" && input ? input : {}),
+    pageSize: 20,
+  });
+  const search = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+    sort: query.sort,
+  });
+  if (query.category) search.set("category", query.category);
+  if (query.offerType) search.set("offerType", query.offerType);
+  if (query.stateCode) search.set("stateCode", query.stateCode);
+  if (query.cityName) search.set("cityName", query.cityName);
+  if (query.minPriceInr) search.set("minPriceInr", query.minPriceInr);
+  if (query.maxPriceInr) search.set("maxPriceInr", query.maxPriceInr);
+  if (query.makeOrBrand) search.set("makeOrBrand", query.makeOrBrand);
+  if (query.minYear !== undefined) search.set("minYear", String(query.minYear));
+  if (query.maxYear !== undefined) search.set("maxYear", String(query.maxYear));
+  return apiClient.request(`goods?${search}`, goodsPublicListResponseSchema, {
+    credentials: "omit",
+    cache: "no-store",
+  });
+}
+
+export async function getPublicGoods(id: string) {
+  const parsedId = goodsDraftIdSchema.parse({ id }).id;
+  return apiClient.request(`goods/${encodeURIComponent(parsedId)}`, goodsPublicResponseSchema, {
+    credentials: "omit",
+    cache: "no-store",
+  });
+}

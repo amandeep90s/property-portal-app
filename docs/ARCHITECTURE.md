@@ -40,6 +40,9 @@ outbox event transactionally; the worker sends it through Resend without
 including customer contact details or message text. The worker also checks
 opted-in saved searches every minute, queues digests for newly published
 public listings, and sends them through the same email/outbox pipeline.
+Goods enquiries use separate persistence, an API and email handler, with a
+dedicated seller inbox. Goods phone reveal and lead handling remain unvalidated;
+real-data release is subject to privacy and retention approval.
 
 The public contact form submits through a feature-owned server action to a
 rate-limited API endpoint. When explicitly enabled after the privacy/legal
@@ -233,16 +236,48 @@ the worker expiry scan defaults to once per minute.
 The goods module exposes a code-defined, versioned category catalog and
 authenticated owner/dealer draft endpoints. Drafts use a separate
 `GoodsListing` model; mutations are audited, and category-specific attributes
-and sale/rental offers are validated on both writes and reads. Category
-administration, photos, submission, public listings, moderation and contact
-reveal are not implemented. Apply the goods drafts migration and regenerate
-the Prisma client before deploying. Database/API validation is outstanding.
+and sale/rental offers are validated on both writes and reads. Seller submission
+requires a verified phone and moves a complete draft to `PENDING_REVIEW`; the
+transition is audited. Category administration, photos and contact reveal
+remain pending. Apply the app schema migration
+and regenerate the Prisma client before deploying. Database/API validation is
+outstanding.
+Goods publication has scoped admin queue/decision APIs and isolated public
+search/detail APIs. Publication rechecks the seller's active account, profile,
+verified email and phone, and owner/dealer capability. Public reads exclude
+listings whose seller no longer meets those requirements. Public responses contain category details, the sale/rental
+offer, coarse location and a public seller summary; private phone, document and
+photo data are not exposed. Moderation and public discovery still require
+PostgreSQL/API and browser validation.
+Goods discovery validates price and vehicle-year ranges and supports
+case-insensitive exact make/brand matching. Year filtering is limited to
+vehicle categories; listed rental rates are not normalized by period.
+Search filters and pagination are reflected in the public URL.
+Public goods details render only the category-specific fields supplied by the
+validated contract, and distinguish asking prices, rental rates and optional
+rental deposits.
+The separate `/admin/goods-duplicates` queue compares pending goods against
+pending, published and paused goods in the same city, category and offer type
+using normalized exact titles. Grant-scoped moderators record an audited
+assessment against both listing revisions and timestamps. The queue is
+advisory: it does not change statuses, block publication or detect all
+duplicates. Photo-based and near-duplicate matching remain pending.
+The dedicated `/admin/goods` web queue uses feature-owned server actions and
+the shared API contracts for grant-scoped review and reasoned rejection.
 The protected web `/seller/goods` workspace uses feature-owned server actions
 and the server-only API client for private draft management. The list, create
 and edit screens use `/seller/goods`, `/seller/goods/new` and
-`/seller/goods/:id` respectively. It does not offer goods photos, submission or
-public discovery; authenticated browser and responsive validation remain
-outstanding.
+`/seller/goods/:id` respectively. The separate `/seller/goods/reviews` screen
+lists the seller's submitted items and rejection reasons. Rejected goods can
+return to draft for editing; the transition is seller-scoped and audited, and
+publication requires resubmission and moderation. A separate
+`/seller/goods/listings` screen manages published and paused goods and records
+seller-reported sold/rented outcomes. The API locks the seller and owned item,
+checks transitions and offer type, rechecks publication eligibility on resume,
+and writes an audit record in the same transaction. Paused and closed goods
+are excluded from public reads. Goods photos, expiry and renewal remain
+pending. API, authenticated browser, accessibility and responsive validation
+remain outstanding.
 
 ## Provider services
 

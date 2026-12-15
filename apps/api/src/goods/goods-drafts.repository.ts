@@ -3,6 +3,7 @@ import {
   goodsCategoryDetailsSchema,
   goodsDraftInputSchema,
   goodsOfferSchema,
+  sellerGoodsReviewListResponseSchema,
   type GoodsDraftInput,
   type GoodsDraftPatch,
   type GoodsDraftResponse,
@@ -118,6 +119,49 @@ async function lockDraft(transaction: Transaction, userId: string, id: string): 
 export class GoodsDraftsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async submit(userId: string, id: string) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockSellerCapability(transaction, userId);
+      const seller = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "users"
+        WHERE "id" = ${userId}::uuid AND "phone_verified_at" IS NOT NULL
+        FOR UPDATE
+      `;
+      if (!seller[0]) {
+        throw new ApplicationError("INVALID_INPUT", "A verified phone number is required to submit a goods listing");
+      }
+      await lockDraft(transaction, userId, id);
+      const current = await transaction.goodsListing.findUniqueOrThrow({
+        where: { id },
+        select: draftSelect,
+      });
+      if (current.description.trim().length < 20) {
+        throw new ApplicationError(
+          "INVALID_INPUT",
+          "A goods listing description of at least 20 characters is required",
+        );
+      }
+      const row = await transaction.goodsListing.update({
+        where: { id },
+        data: { status: "PENDING_REVIEW", moderationReason: null, duplicateMatchRevision: { increment: 1 } },
+        select: { id: true, status: true, updatedAt: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "GOODS_DRAFT_SUBMITTED",
+          entityType: "GOODS_LISTING",
+          entityId: id,
+        },
+      });
+      return {
+        id: row.id,
+        status: "PENDING_REVIEW" as const,
+        submittedAt: row.updatedAt.toISOString(),
+      };
+    });
+  }
+
   async create(userId: string, input: GoodsDraftInput): Promise<GoodsDraftResponse> {
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSellerCapability(transaction, userId);
@@ -154,6 +198,77 @@ export class GoodsDraftsRepository {
         pageSize,
         hasMore: rows.length > pageSize,
       };
+    });
+  }
+
+  async listReviews(userId: string, page: number, pageSize: number) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockSellerCapability(transaction, userId);
+      const rows = await transaction.goodsListing.findMany({
+        where: {
+          sellerUserId: userId,
+          deletedAt: null,
+          status: { in: ["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"] },
+        },
+        select: {
+          id: true,
+          title: true,
+          categoryDetails: true,
+          offer: true,
+          cityName: true,
+          stateName: true,
+          status: true,
+          moderationReason: true,
+          updatedAt: true,
+        },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize + 1,
+      });
+      return sellerGoodsReviewListResponseSchema.parse({
+        items: rows.slice(0, pageSize).map((row) => {
+          return {
+            id: row.id,
+            title: row.title,
+            categoryDetails: goodsCategoryDetailsSchema.parse(row.categoryDetails),
+            offer: goodsOfferSchema.parse(row.offer),
+            cityName: row.cityName,
+            stateName: row.stateName,
+            status: row.status,
+            moderationReason: row.status === "REJECTED" ? row.moderationReason : null,
+            updatedAt: row.updatedAt.toISOString(),
+          };
+        }),
+        page,
+        pageSize,
+        hasMore: rows.length > pageSize,
+      });
+    });
+  }
+
+  async returnRejectedToDraft(userId: string, id: string) {
+    return this.prisma.client.$transaction(async (transaction) => {
+      await lockSellerCapability(transaction, userId);
+      const rows = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "goods_listings"
+        WHERE "id" = ${id}::uuid AND "seller_user_id" = ${userId}::uuid
+          AND "status" = 'REJECTED' AND "deleted_at" IS NULL FOR UPDATE
+      `;
+      if (!rows[0]) throw new ApplicationError("NOT_FOUND", "Rejected goods listing not found");
+      const updated = await transaction.goodsListing.update({
+        where: { id },
+        data: { status: "DRAFT" },
+        select: { id: true, updatedAt: true },
+      });
+      await transaction.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "GOODS_REJECTED_RETURNED_TO_DRAFT",
+          entityType: "GOODS_LISTING",
+          entityId: id,
+        },
+      });
+      return { id: updated.id, status: "DRAFT" as const, updatedAt: updated.updatedAt.toISOString() };
     });
   }
 

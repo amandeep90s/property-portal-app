@@ -177,10 +177,13 @@ reject production mode and non-loopback hosts, but a loopback connection can
 still point at a shared or forwarded database; verify the target first.
 
 These are synthetic checks, not real approvals. The verified accounts use
-fictional US 555 numbers for local testing, not deliverable WhatsApp contacts;
-never call or message them. They have no seeded listings. The public demo
-listing sellers remain separate, cannot sign in and have no verified phones,
-so contact reveal for those listings remains unavailable. Identity or dealer
+fictional US 555 numbers for local testing, not deliverable contacts; never
+call or message them. The demo owner and dealer each have one published
+synthetic goods listing and one synthetic goods enquiry for inbox testing.
+Those fixtures do not enqueue emails, and reseeding preserves their status and
+other changes. The public demo property listing sellers remain separate, cannot
+sign in and have no verified phones, so contact reveal for those property
+listings remains unavailable. Identity or dealer
 business verification does not grant listing authority: new listings still
 need separate authority approval, photos and moderation. The default demo
 seed does not create an admin login. A separate local-only admin seed is
