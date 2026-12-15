@@ -9,9 +9,11 @@ import { isPublicNavigationActive } from "./public-navigation-active";
 export function PublicNavigation() {
   const pathname = usePathname();
   const homeT = useTranslations("Home");
+  const goodsT = useTranslations("GoodsPublic");
   const servicesT = useTranslations("Services");
   const links = [
     { href: "/", label: homeT("browse") },
+    { href: "/goods", label: goodsT("browse") },
     { href: "/services", label: servicesT("browse") },
   ] as const;
 

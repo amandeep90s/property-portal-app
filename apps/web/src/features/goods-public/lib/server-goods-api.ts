@@ -27,6 +27,7 @@ export async function listPublicGoods(input: unknown) {
   if (query.makeOrBrand) search.set("makeOrBrand", query.makeOrBrand);
   if (query.minYear !== undefined) search.set("minYear", String(query.minYear));
   if (query.maxYear !== undefined) search.set("maxYear", String(query.maxYear));
+  if (query.maxMileageKm !== undefined) search.set("maxMileageKm", String(query.maxMileageKm));
   return apiClient.request(`goods?${search}`, goodsPublicListResponseSchema, {
     credentials: "omit",
     cache: "no-store",

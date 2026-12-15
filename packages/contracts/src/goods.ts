@@ -211,6 +211,10 @@ export const goodsPublicListQuerySchema = z
     makeOrBrand: shortText.optional(),
     minYear: z.coerce.number().int().min(1886).max(9999).optional(),
     maxYear: z.coerce.number().int().min(1886).max(9999).optional(),
+    maxMileageKm: z
+      .union([z.number(), z.string().regex(/^\d+$/)])
+      .pipe(z.coerce.number<string | number>().int().safe().min(0))
+      .optional(),
     sort: z.enum(["NEWEST", "PRICE_ASC", "PRICE_DESC"]).default("NEWEST"),
   })
   .superRefine((query, context) => {
@@ -239,14 +243,16 @@ export const goodsPublicListQuerySchema = z
       });
     }
     if (
-      (query.minYear !== undefined || query.maxYear !== undefined) &&
+      (query.minYear !== undefined ||
+        query.maxYear !== undefined ||
+        query.maxMileageKm !== undefined) &&
       query.category !== undefined &&
       !["CARS", "MOTORCYCLES_SCOOTERS", "TRACTORS"].includes(query.category)
     ) {
       context.addIssue({
         code: "custom",
         path: ["category"],
-        message: "Year filters apply only to vehicles",
+        message: "Year and mileage filters apply only to vehicles",
       });
     }
   });

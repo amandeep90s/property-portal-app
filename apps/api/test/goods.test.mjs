@@ -103,4 +103,14 @@ test("validates public goods discovery filters", () => {
   expect(goodsPublicListQuerySchema.safeParse({ minYear: "1885" }).success).toBe(false);
   expect(goodsPublicListQuerySchema.safeParse({ category: "TOOLS", minYear: "2000" }).success).toBe(false);
   expect(goodsPublicListQuerySchema.safeParse({ makeOrBrand: " " }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.parse({ category: "CARS", maxMileageKm: "0" }).maxMileageKm).toBe(0);
+  expect(goodsPublicListQuerySchema.parse({ maxMileageKm: 12000 }).maxMileageKm).toBe(12000);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: "9007199254740991" }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: "9007199254740992" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: "-1" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: "" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: "1.5" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: null }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: true }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ category: "TOOLS", maxMileageKm: "10" }).success).toBe(false);
 });

@@ -131,6 +131,14 @@ export class GoodsDiscoveryRepository {
       query.minYear !== undefined ? Prisma.sql`AND (${vehicleYear}) >= ${query.minYear}` : Prisma.empty;
     const maxYearFilter =
       query.maxYear !== undefined ? Prisma.sql`AND (${vehicleYear}) <= ${query.maxYear}` : Prisma.empty;
+    const maxMileageFilter =
+      query.maxMileageKm !== undefined
+        ? Prisma.sql`AND CASE
+            WHEN listing."category_details"->>'category' IN ('CARS', 'MOTORCYCLES_SCOOTERS', 'TRACTORS')
+              AND jsonb_typeof(listing."category_details"->'attributes'->'mileageKm') = 'number'
+            THEN (listing."category_details"->'attributes'->>'mileageKm')::numeric <= ${query.maxMileageKm}
+            ELSE false END`
+        : Prisma.empty;
     const order =
       query.sort === "PRICE_ASC"
         ? Prisma.sql`COALESCE((listing."offer"->>'askingPriceInr')::numeric, (listing."offer"->>'priceInr')::numeric) ASC`
@@ -147,7 +155,7 @@ export class GoodsDiscoveryRepository {
           AND listing."deleted_at" IS NULL
           AND ${eligibleGoodsSeller}
           ${categoryFilter} ${offerFilter} ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
-          ${makeOrBrandFilter} ${minYearFilter} ${maxYearFilter}
+          ${makeOrBrandFilter} ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
         ORDER BY ${order}, listing."id" DESC
         LIMIT ${query.pageSize + 1} OFFSET ${(query.page - 1) * query.pageSize}
       `,

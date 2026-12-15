@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: boolean }>) {
   const t = await getTranslations("Footer");
+  const goodsT = await getTranslations("GoodsPublic");
   const year = new Date().getFullYear();
 
   return (
@@ -21,6 +22,12 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
             className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             {t("browse")}
+          </Link>
+          <Link
+            href="/goods"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {goodsT("browse")}
           </Link>
           <Link
             href="/faq"
