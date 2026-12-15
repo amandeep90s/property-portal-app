@@ -11,8 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
 
 type Verification = VerificationListResponse["items"][number];
@@ -29,24 +29,8 @@ const verificationStatusMessages = {
 export function ProviderOnboardingPage() {
   const t = useTranslations("ProviderOnboarding");
   const locale = useLocale();
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(sessionQuery.data),
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
+  const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const hasProviderCapability = profileQuery.data?.capabilities.includes("SERVICE_PROVIDER") ?? false;
   const verificationQuery = useQuery({
     queryKey: ["provider-onboarding-verifications"],
@@ -225,7 +209,7 @@ function RequestError({ onRetry, message }: { onRetry: () => void; message: stri
 
 function StateCard({ title, description, action }: { title: string; description: string; action: ReactNode }) {
   return (
-    <Card className="mx-auto max-w-2xl border-border shadow-none">
+    <Card className="w-full border-border shadow-none">
       <CardHeader>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <CardDescription>{description}</CardDescription>

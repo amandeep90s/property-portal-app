@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { ApiClientError } from "@repo/api-client";
@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { ListingCard } from "./components/listing-card";
 import { savedItemsApi } from "./lib/saved-items-api";
 
@@ -22,11 +22,7 @@ export function SavedListingsPage() {
   const t = useTranslations("SavedListings");
   const listingsT = useTranslations("Listings");
   const [removeTarget, setRemoveTarget] = useState<{ id: string; title: string } | null>(null);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const queryClient = useQueryClient();
   const listingsQuery = useInfiniteQuery({
     queryKey: ["saved-listings"],

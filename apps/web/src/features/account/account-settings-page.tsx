@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import { ArrowUpRight, CircleUserRound, Languages, LockKeyhole, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -11,15 +10,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 
 export function AccountSettingsPage() {
   const t = useTranslations("AccountSettings");
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
 
   if (sessionQuery.isPending) {
     return (

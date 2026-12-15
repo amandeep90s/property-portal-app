@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
@@ -14,8 +14,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerEnquiriesApi } from "./lib/seller-enquiries-api";
 
 const responseStatuses = ["CONTACTED", "VIEWING_ARRANGED", "CLOSED", "SPAM"] as const;
@@ -28,24 +28,8 @@ export function SellerEnquiriesPage() {
   const t = useTranslations("SellerEnquiries");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(sessionQuery.data),
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
+  const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageEnquiries = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );

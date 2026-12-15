@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
@@ -15,8 +15,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
 import { sellerListingsApi } from "./lib/seller-listings-api";
 
@@ -27,24 +27,8 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const queryClient = useQueryClient();
   const [appealReasons, setAppealReasons] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(sessionQuery.data),
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
+  const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );

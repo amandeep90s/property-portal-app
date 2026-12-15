@@ -2,16 +2,11 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 
 export function AuthGuestGuard({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter();
-  const session = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const session = useAuthSessionQuery();
 
   useEffect(() => {
     if (session.data) router.replace("/dashboard");

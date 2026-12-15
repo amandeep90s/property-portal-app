@@ -2,7 +2,7 @@
 
 import { ApiClientError } from "@repo/api-client";
 import { createReviewSchema, type CreateReviewInput } from "@repo/contracts";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Rating } from "@/components/ui/rating";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { reviewsApi } from "../lib/reviews-api";
 
 type ReviewFormValues = {
@@ -41,11 +41,7 @@ type ReviewSubmissionFormProps =
 
 export function ReviewSubmissionForm(props: ReviewSubmissionFormProps) {
   const t = useTranslations(props.translationNamespace);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const form = useForm<ReviewFormValues>({ defaultValues: { rating: 0, review: "" } });
   const mutation = useMutation({
     mutationFn: (input: CreateReviewInput) => reviewsApi.create(input),
