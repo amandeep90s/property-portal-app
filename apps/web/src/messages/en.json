@@ -14,7 +14,7 @@
   },
   "AdminGoodsDuplicates": {
     "title": "Potential duplicate goods",
-    "description": "Review items with matching titles, categories, offer types and cities. These are suggestions, not verified duplicates. Reviews do not publish or reject listings.",
+    "description": "Review items with matching or similar titles and the same category, offer type and city. These are suggestions, not verified duplicates. Reviews do not publish or reject listings.",
     "loading": "Loading potential duplicate goods",
     "loadFailed": "Could not load potential duplicates. Please try again.",
     "empty": "No potential duplicate goods need review on this page.",
@@ -145,24 +145,26 @@
   },
   "SellerGoodsListings": {
     "title": "Manage goods listings",
-    "description": "Pause a published item, make it available again, or report it sold or rented. These outcomes are reported by you, not verified by the platform.",
+    "description": "Pause a published item, make it available again, renew an expired item, or report it sold or rented. These outcomes are reported by you, not verified by the platform.",
     "loading": "Loading goods listings",
     "loadFailed": "Could not load goods listings. Please try again.",
     "changeFailed": "Could not update this listing. Check your account eligibility, refresh and try again.",
-    "empty": "You have no published, paused or closed goods listings.",
+    "empty": "You have no published, paused, expired or closed goods listings.",
     "viewReviews": "View submitted goods",
     "updated": "Updated {date}",
+    "expires": "Expires {date}",
     "saved": "The listing was updated.",
     "confirmTitle": "Update {title}?",
     "cancel": "Cancel",
     "saving": "Updating…",
-    "statuses": { "PUBLISHED": "Published", "PAUSED": "Paused", "SOLD": "Reported sold", "RENTED": "Reported rented" },
-    "actions": { "PAUSE": "Pause", "CONFIRM_AVAILABLE": "Make available", "MARK_SOLD": "Mark sold", "MARK_RENTED": "Mark rented" },
+    "statuses": { "PUBLISHED": "Published", "PAUSED": "Paused", "SOLD": "Reported sold", "RENTED": "Reported rented", "EXPIRED": "Expired" },
+    "actions": { "PAUSE": "Pause", "CONFIRM_AVAILABLE": "Make available", "MARK_SOLD": "Mark sold", "MARK_RENTED": "Mark rented", "RENEW": "Return to draft" },
     "confirmations": {
       "PAUSE": "This item will no longer appear publicly. You can make it available again later.",
       "CONFIRM_AVAILABLE": "This item will appear publicly again if your account remains eligible.",
       "MARK_SOLD": "This item will be removed from public view and marked as sold by you. This action cannot be undone here.",
-      "MARK_RENTED": "This item will be removed from public view and marked as rented by you. This action cannot be undone here."
+      "MARK_RENTED": "This item will be removed from public view and marked as rented by you. This action cannot be undone here.",
+      "RENEW": "This item will return to your goods drafts. Edit it and submit it for moderation before it can appear publicly again."
     }
   },
   "SellerGoodsReviews": {

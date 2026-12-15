@@ -338,6 +338,7 @@ CREATE TABLE "goods_listings" (
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
     "deleted_at" TIMESTAMPTZ(6),
+    "expires_at" TIMESTAMPTZ(6),
 
     CONSTRAINT "goods_listings_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "goods_listings_category_details_object_check"
@@ -1018,7 +1019,7 @@ CREATE UNIQUE INDEX "localities_country_code_state_code_city_name_slug_key" ON "
 
 -- CreateIndex
 CREATE INDEX "goods_listings_seller_user_id_status_created_at_idx" ON "goods_listings"("seller_user_id", "status", "created_at");
-
+CREATE INDEX "goods_listings_expires_at_status_idx" ON "goods_listings"("expires_at", "status");
 CREATE INDEX "goods_listings_status_country_code_state_code_city_name_idx" ON "goods_listings"("status", "country_code", "state_code", "city_name");
 CREATE UNIQUE INDEX "goods_duplicate_decisions_versions_key" ON "goods_duplicate_decisions"("source_id", "candidate_id", "source_updated_at", "candidate_updated_at", "source_revision", "candidate_revision");
 CREATE INDEX "goods_duplicate_decisions_candidate_id_idx" ON "goods_duplicate_decisions"("candidate_id");

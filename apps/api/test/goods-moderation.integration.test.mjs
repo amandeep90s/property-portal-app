@@ -72,6 +72,8 @@ databaseTest("checks scoped moderation and current seller eligibility before pub
         .rejects.toMatchObject({ code: "CONFLICT" });
       await tx.userRole.create({ data: { userId: sellerId, role: "OWNER" } });
       expect((await repository.decide(principal, listing.id, { status: "PUBLISHED" })).status).toBe("PUBLISHED");
+      const published = await tx.goodsListing.findUniqueOrThrow({ where: { id: listing.id } });
+      expect(published.expiresAt.getTime() - published.updatedAt.getTime()).toBe(90 * 86400000);
       expect((await repository.getPublic(listing.id)).id).toBe(listing.id);
       await tx.user.update({ where: { id: sellerId }, data: { phoneVerifiedAt: null } });
       await expect(repository.getPublic(listing.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
@@ -125,7 +127,7 @@ databaseTest("reviews scoped goods duplicate suggestions without changing listin
         stateCode: "PB", stateName: "Punjab", cityName: city,
       };
       const source = await tx.goodsListing.create({ data: { ...base, status: "PENDING_REVIEW" } });
-      const match = await tx.goodsListing.create({ data: { ...base, title: "synthetic car", status: "PUBLISHED" } });
+      const match = await tx.goodsListing.create({ data: { ...base, title: "synthetic car", status: "PUBLISHED", expiresAt: new Date(Date.now() + 86400000) } });
       await tx.goodsListing.create({ data: { ...base, status: "DRAFT" } });
       await tx.goodsListing.create({ data: { ...base, status: "PUBLISHED", cityName: "Outside" } });
       await tx.goodsListing.create({ data: { ...base, status: "PENDING_REVIEW", cityName: "Outside" } });
@@ -139,6 +141,24 @@ databaseTest("reviews scoped goods duplicate suggestions without changing listin
       const first = await list();
       expect(first.items).toHaveLength(1);
       expect(first.items[0]).toMatchObject({ source: { id: source.id }, candidate: { id: match.id }, sameSeller: true });
+      const nearMatch = await tx.goodsListing.create({ data: {
+        ...base, title: "Blue synthetic car", status: "PUBLISHED", expiresAt: new Date(Date.now() + 86400000),
+      } });
+      const unrelated = await tx.goodsListing.create({ data: {
+        ...base, title: "Synthetic bicycle", status: "PUBLISHED", expiresAt: new Date(Date.now() + 86400000),
+      } });
+      const candidateIds = (await list()).items.map((item) => item.candidate.id);
+      expect(candidateIds).toContain(nearMatch.id);
+      expect(candidateIds).not.toContain(unrelated.id);
+      const nearPair = (await list()).items.find((item) => item.candidate.id === nearMatch.id);
+      await repository.resolve(principal, {
+        sourceId: nearPair.source.id, candidateId: nearPair.candidate.id,
+        sourceUpdatedAt: nearPair.source.updatedAt, candidateUpdatedAt: nearPair.candidate.updatedAt,
+        sourceRevision: nearPair.source.revision, candidateRevision: nearPair.candidate.revision,
+        outcome: "DIFFERENT_ITEMS", reason: "Synthetic assessment",
+      });
+      expect((await list()).items.map((item) => item.candidate.id)).not.toContain(nearMatch.id);
+      await tx.goodsListing.deleteMany({ where: { id: { in: [nearMatch.id, unrelated.id] } } });
       const pair = first.items[0];
       const decision = {
         sourceId: pair.source.id, candidateId: pair.candidate.id,
@@ -201,6 +221,7 @@ databaseTest("filters eligible public goods by price, make or brand, and vehicle
         sellerUserId: sellerId, title: "Search fixture", description: "Synthetic goods search fixture.",
         condition: "Used", countryCode: "IN", countryName: "India",
         stateCode: "PB", stateName: "Punjab", cityName: city, status: "PUBLISHED",
+        expiresAt: new Date(Date.now() + 86400000),
       };
       const car = await tx.goodsListing.create({ data: {
         ...base, categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018, mileageKm: 12000 } },
@@ -277,10 +298,10 @@ databaseTest("enforces owned goods lifecycle transitions, eligibility, visibilit
         countryCode: "IN", countryName: "India", stateCode: "PB", stateName: "Punjab", cityName: city,
       };
       const sale = await tx.goodsListing.create({
-        data: { ...base, offer: { type: "SALE", askingPriceInr: "1000" }, status: "PUBLISHED" },
+        data: { ...base, offer: { type: "SALE", askingPriceInr: "1000" }, status: "PUBLISHED", expiresAt: new Date(Date.now() + 86400000) },
       });
       const rental = await tx.goodsListing.create({
-        data: { ...base, offer: { type: "RENT", priceInr: "100", period: "DAY" }, status: "PUBLISHED" },
+        data: { ...base, offer: { type: "RENT", priceInr: "100", period: "DAY" }, status: "PUBLISHED", expiresAt: new Date(Date.now() + 86400000) },
       });
       const draft = await tx.goodsListing.create({
         data: { ...base, offer: { type: "SALE", askingPriceInr: "1000" }, status: "DRAFT" },
@@ -320,6 +341,19 @@ databaseTest("enforces owned goods lifecycle transitions, eligibility, visibilit
       expect(await publicItems()).toHaveLength(0);
       expect(await tx.auditLog.count({ where: { entityId: sale.id, action: "GOODS_LIFECYCLE_CHANGED" } })).toBe(3);
       expect(await tx.auditLog.count({ where: { entityId: rental.id, action: "GOODS_LIFECYCLE_CHANGED" } })).toBe(2);
+      const expired = await tx.goodsListing.create({
+        data: { ...base, offer: { type: "SALE", askingPriceInr: "1000" }, status: "PUBLISHED", expiresAt: new Date(Date.now() - 86400000) },
+      });
+      await expect(discovery.getPublic(expired.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect((await publicItems()).map((item) => item.id)).not.toContain(expired.id);
+      await expect(lifecycle.transition(sellerId, expired.id, { action: "PAUSE" })).rejects.toMatchObject({ code: "CONFLICT" });
+      await expect(lifecycle.transition(sellerId, expired.id, { action: "RENEW" })).rejects.toMatchObject({ code: "CONFLICT" });
+      await tx.goodsListing.update({ where: { id: expired.id }, data: { status: "EXPIRED" } });
+      expect((await lifecycle.list(sellerId, 1, 20)).items.some((item) => item.id === expired.id && item.status === "EXPIRED")).toBe(true);
+      await expect(lifecycle.transition(otherId, expired.id, { action: "RENEW" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect((await lifecycle.transition(sellerId, expired.id, { action: "RENEW" })).status).toBe("DRAFT");
+      expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: expired.id } })).expiresAt).toBeNull();
+      expect(await tx.auditLog.count({ where: { entityId: expired.id, action: "GOODS_LIFECYCLE_CHANGED" } })).toBe(1);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

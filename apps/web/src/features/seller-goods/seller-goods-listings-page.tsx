@@ -50,6 +50,7 @@ export function SellerGoodsListingsPage() {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["seller-goods-listings", userId] }),
         client.invalidateQueries({ queryKey: ["seller-goods-reviews", userId] }),
+        client.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] }),
       ]);
     },
   });
@@ -151,6 +152,15 @@ export function SellerGoodsListingsPage() {
                           ),
                         })}
                       </p>
+                      {item.expiresAt && (item.status === "PUBLISHED" || item.status === "PAUSED") && (
+                        <p className="text-sm text-muted-foreground">
+                          {t("expires", {
+                            date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+                              new Date(item.expiresAt),
+                            ),
+                          })}
+                        </p>
+                      )}
                     </div>
                     {(item.status === "PUBLISHED" || item.status === "PAUSED") && (
                       <div className="flex flex-wrap gap-2">
@@ -183,6 +193,16 @@ export function SellerGoodsListingsPage() {
                           {t(item.offer.type === "SALE" ? "actions.MARK_SOLD" : "actions.MARK_RENTED")}
                         </Button>
                       </div>
+                    )}
+                    {item.status === "EXPIRED" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={change.isPending}
+                        onClick={() => select({ id: item.id, title: item.title, action: "RENEW" })}
+                      >
+                        {t("actions.RENEW")}
+                      </Button>
                     )}
                   </CardContent>
                 </Card>

@@ -157,7 +157,12 @@ remain gates before processing real data or launching the vertical.
    published goods, resume paused goods after an eligibility recheck, and
    report sale items sold or rental items rented. These transitions are
    owner-scoped and audited; closed items cannot currently be reopened.
-   Expiry and renewal remain pending.
+   Publication sets a 90-day expiry. The worker expires published and paused
+   goods; public search, details and enquiries exclude expired goods even
+   before the worker runs. An owner can return an expired item to draft for
+   editing and resubmission; renewal does not publish it. Existing active
+   goods receive a fresh 90-day lifetime when the expiry migration runs.
+   Migration, generated-client, database and browser validation remain pending.
    Public search supports category, offer type, state code, city, inclusive
    whole-INR price bounds, exact case-insensitive vehicle make or goods brand,
    and inclusive vehicle year bounds. Year filters apply to vehicle categories
@@ -167,13 +172,16 @@ remain gates before processing real data or launching the vertical.
    vehicles without mileage and does not apply to non-vehicle categories.
    The web search exposes this filter.
    A separate, grant-scoped duplicate queue suggests pairs with matching
-   case-insensitive, whitespace-normalized titles, category, offer type and
-   city. A pending item is compared with other pending, published or paused
+   case-insensitive, whitespace-normalized exact titles or similar titles,
+   category, offer type and city. Similar titles need at least two shared
+   distinct words of three or more characters, representing at least two-thirds
+   of each title's eligible words. A pending item is compared with other pending, published or paused
    items. Moderators can record a reasoned same-item/different-items
    assessment; this does not change listing status or block publication.
    Reviews are tied to both listing versions and are audited. This exact-title
-   heuristic is not exhaustive and does not use photos; near-duplicate
-   detection and an enforced duplicate-review gate remain pending.
+   heuristic is advisory, not exhaustive and does not use photos. Its
+   PostgreSQL and browser validation and an enforced duplicate-review gate
+   remain pending.
 4. **Started:** guest and signed-in goods enquiries, consented phone reveal,
    shared phone-rate limits, seller-scoped lead reads and status updates, and
    an email outbox handler are implemented in source. Validate the API and web
@@ -214,8 +222,8 @@ rejection reason remains stored until resubmission. The separate
 `/seller/goods/listings` screen manages published, paused and seller-reported
 sold or rented goods with confirmation. Paused and closed items disappear from
 public search and detail; resuming requires current seller eligibility.
-Reported outcomes are not platform-verified transactions. Expiry and renewal
-remain pending.
+Reported outcomes are not platform-verified transactions. Expired goods can be
+returned to draft for editing and resubmission; browser validation remains pending.
 The separate `/admin/goods-duplicates` workspace compares suggested pairs
 and records reasoned moderator assessments. It is advisory and does not
 replace a publication or rejection decision in `/admin/goods`. Both

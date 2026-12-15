@@ -5,6 +5,7 @@ import pino from "pino";
 import { createPrismaClient } from "@repo/db";
 import { createOutboxEventHandlers } from "./handlers.ts";
 import { expireListings } from "./listing-expiry.ts";
+import { expireGoods } from "./goods-expiry.ts";
 import { dispatchDueSavedSearchAlerts } from "./saved-search-alerts.ts";
 import {
   dispatchPendingOutboxEvents,
@@ -54,6 +55,7 @@ const boss = new PgBoss({
 });
 const abortController = new AbortController();
 let lastListingExpiryRunAt = 0;
+let lastGoodsExpiryRunAt = 0;
 let lastSavedSearchAlertRunAt = 0;
 
 boss.on("error", (error) => logger.error({ err: error }, "pg-boss error"));
@@ -80,6 +82,16 @@ async function runDispatcher(): Promise<void> {
         if (expired > 0) logger.info({ expired }, "Expired listings");
       } catch (error) {
         logger.error({ err: error }, "Listing expiry cycle failed");
+      }
+
+      if (Date.now() - lastGoodsExpiryRunAt >= listingExpiryPollIntervalMs) {
+        lastGoodsExpiryRunAt = Date.now();
+        try {
+          const expired = await expireGoods(prisma);
+          if (expired > 0) logger.info({ expired }, "Expired goods listings");
+        } catch (error) {
+          logger.error({ err: error }, "Goods expiry cycle failed");
+        }
       }
     }
 

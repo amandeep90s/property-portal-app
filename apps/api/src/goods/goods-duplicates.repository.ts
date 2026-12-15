@@ -23,8 +23,31 @@ const duplicatePair = Prisma.sql`
   AND source."city_name" = candidate."city_name"
   AND source."category_details"->>'category' = candidate."category_details"->>'category'
   AND source."offer"->>'type' = candidate."offer"->>'type'
-  AND lower(regexp_replace(trim(source."title"), '[[:space:]]+', ' ', 'g')) =
+  AND (candidate."status" NOT IN ('PUBLISHED', 'PAUSED')
+    OR candidate."expires_at" > statement_timestamp())
+  AND (
+    lower(regexp_replace(trim(source."title"), '[[:space:]]+', ' ', 'g')) =
       lower(regexp_replace(trim(candidate."title"), '[[:space:]]+', ' ', 'g'))
+    OR EXISTS (
+      WITH source_words AS (
+        SELECT DISTINCT word
+        FROM regexp_split_to_table(lower(source."title"), '[[:space:][:punct:]]+') AS words(word)
+        WHERE length(word) >= 3
+      ), candidate_words AS (
+        SELECT DISTINCT word
+        FROM regexp_split_to_table(lower(candidate."title"), '[[:space:][:punct:]]+') AS words(word)
+        WHERE length(word) >= 3
+      ), counts AS (
+        SELECT (SELECT count(*) FROM source_words) AS source_count,
+          (SELECT count(*) FROM candidate_words) AS candidate_count,
+          (SELECT count(*) FROM source_words JOIN candidate_words USING (word)) AS shared_count
+      )
+      SELECT 1 FROM counts
+      WHERE shared_count >= 2
+        AND shared_count * 3 >= source_count * 2
+        AND shared_count * 3 >= candidate_count * 2
+    )
+  )
 `;
 
 function listingPayload(alias: "source" | "candidate"): Prisma.Sql {
