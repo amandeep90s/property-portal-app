@@ -1,29 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileEditor } from "@/features/account/components/profile-editor";
-import { accountApi } from "@/features/account/lib/account-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 
 export function AdminProfilePage() {
   const t = useTranslations("Account");
   const adminT = useTranslations("AdminAuth");
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    retry: false,
-  });
+  const profileQuery = useAccountProfileQuery();
 
   return (
     <div className="flex w-full flex-1 flex-col gap-7">

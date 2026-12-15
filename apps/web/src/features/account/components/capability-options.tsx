@@ -20,7 +20,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { accountProfileQueryKey } from "../lib/use-account-profile-query";
 import { accountApi } from "../lib/account-api";
+import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
 
 const capabilityOptions = [
   { capability: "OWNER", title: "ownerTitle", description: "ownerDescription", Icon: Building2 },
@@ -43,7 +45,7 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
     mutationFn: ({ capability, active }: { capability: Capability; active: boolean }) =>
       active ? accountApi.removeCapability(capability) : accountApi.activateCapability(capability),
     onSuccess: async ({ capabilities }) => {
-      queryClient.setQueryData<ProfileResponse | null>(["account-profile"], (current) =>
+      queryClient.setQueryData<ProfileResponse | null>(accountProfileQueryKey, (current) =>
         current
           ? {
               ...current,
@@ -52,8 +54,8 @@ export function CapabilityOptions({ profile }: { profile: ProfileResponse | null
           : current,
       );
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["account-profile"] }),
-        queryClient.invalidateQueries({ queryKey: ["auth-session"] }),
+        queryClient.invalidateQueries({ queryKey: accountProfileQueryKey }),
+        queryClient.invalidateQueries({ queryKey: authSessionQueryKey }),
       ]);
     },
   });

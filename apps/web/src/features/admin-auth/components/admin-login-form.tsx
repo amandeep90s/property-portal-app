@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
-import { adminLoginSchema, loginSchema, type AdminLoginInput } from "@repo/contracts";
+import { adminLoginSchema, loginSchema, type AdminLoginInput, type LoginInput } from "@repo/contracts";
 import { FormInput } from "@/components/form/form-input";
 import { FormInputOTP } from "@/components/form/form-input-otp";
 import { FormPasswordInput } from "@/components/form/form-password-input";
@@ -23,7 +23,8 @@ export function AdminLoginForm() {
   const t = useTranslations("AdminAuth");
   const authT = useTranslations("Auth");
   const router = useRouter();
-  const [codeSent, setCodeSent] = useState(false);
+  const [credentials, setCredentials] = useState<LoginInput | null>(null);
+  const codeSent = credentials !== null;
   const [resumeError, setResumeError] = useState(false);
   const form = useForm<AdminLoginInput>({
     defaultValues: { email: "", password: "", code: "" },
@@ -31,6 +32,7 @@ export function AdminLoginForm() {
   const mutation = useMutation({
     mutationFn: adminAuthApi.login,
     onSuccess: () => {
+      setCredentials(null);
       form.reset();
       router.replace("/admin");
       router.refresh();
@@ -38,9 +40,9 @@ export function AdminLoginForm() {
   });
   const codeMutation = useMutation({
     mutationFn: adminAuthApi.requestCode,
-    onSuccess: () => {
-      form.resetField("code");
-      setCodeSent(true);
+    onSuccess: (_data, input) => {
+      setCredentials(input);
+      form.reset();
     },
   });
   const resumeMutation = useMutation({
@@ -70,7 +72,8 @@ export function AdminLoginForm() {
     form.clearErrors();
     mutation.reset();
     codeMutation.reset();
-    const result = codeSent ? adminLoginSchema.safeParse(values) : loginSchema.safeParse(values);
+    const input = credentials ? { ...credentials, code: values.code } : values;
+    const result = codeSent ? adminLoginSchema.safeParse(input) : loginSchema.safeParse(input);
     if (!result.success) {
       const emailIssue = getFieldIssue(result.error.issues, "email");
       const passwordIssue = getFieldIssue(result.error.issues, "password");
@@ -103,7 +106,7 @@ export function AdminLoginForm() {
     }
 
     if (codeSent) {
-      const login = adminLoginSchema.safeParse(values);
+      const login = adminLoginSchema.safeParse(input);
       if (login.success) mutation.mutate(login.data);
     } else {
       codeMutation.mutate({ email: values.email, password: values.password });
@@ -132,27 +135,7 @@ export function AdminLoginForm() {
     >
       <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
         <FieldGroup>
-          <FormInput
-            control={form.control}
-            name="email"
-            label={t("email")}
-            requiredIndicator
-            required
-            autoComplete="username"
-            type="email"
-            placeholder="admin@example.com"
-            readOnly={codeSent}
-          />
-          <FormPasswordInput
-            control={form.control}
-            name="password"
-            label={t("password")}
-            requiredIndicator
-            required
-            autoComplete="current-password"
-            readOnly={codeSent}
-          />
-          {codeSent && (
+          {codeSent ? (
             <FormInputOTP
               control={form.control}
               name="code"
@@ -163,6 +146,27 @@ export function AdminLoginForm() {
               inputMode="numeric"
               autoComplete="one-time-code"
             />
+          ) : (
+            <>
+              <FormInput
+                control={form.control}
+                name="email"
+                label={t("email")}
+                requiredIndicator
+                required
+                autoComplete="username"
+                type="email"
+                placeholder="admin@example.com"
+              />
+              <FormPasswordInput
+                control={form.control}
+                name="password"
+                label={t("password")}
+                requiredIndicator
+                required
+                autoComplete="current-password"
+              />
+            </>
           )}
         </FieldGroup>
         {codeSent && !codeMutation.isError && <AuthMessage variant="success">{t("codeSent")}</AuthMessage>}
@@ -189,10 +193,7 @@ export function AdminLoginForm() {
               disabled={mutation.isPending || codeMutation.isPending}
               onClick={() => {
                 mutation.reset();
-                codeMutation.mutate({
-                  email: form.getValues("email"),
-                  password: form.getValues("password"),
-                });
+                codeMutation.mutate(credentials);
               }}
             >
               {t("resendCode")}
@@ -202,8 +203,8 @@ export function AdminLoginForm() {
               variant="ghost"
               disabled={mutation.isPending || codeMutation.isPending}
               onClick={() => {
-                setCodeSent(false);
-                form.resetField("code");
+                setCredentials(null);
+                form.reset();
                 mutation.reset();
                 codeMutation.reset();
               }}

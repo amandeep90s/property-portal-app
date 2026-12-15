@@ -1,23 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { unwrapApiAction } from "@/lib/api-action-result";
 import { listProviderServiceEnquiriesAction } from "./lib/service-actions";
 
 export function ProviderEnquiriesPage() {
   const t = useTranslations("Services");
   const locale = useLocale();
-  const session = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const session = useAuthSessionQuery();
   const enquiries = useInfiniteQuery({
     queryKey: ["provider-service-enquiries"],
     queryFn: async ({ pageParam }) =>

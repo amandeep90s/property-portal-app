@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import { privacyRequestCreateSchema, privacyRequestTypeSchema, type PrivacyRequestCreate } from "@repo/contracts";
 import { ArrowLeft, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -14,18 +14,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { privacyRequestsApi } from "./lib/privacy-requests-api";
 
 type RequestForm = { requestType: string };
 
 export function PrivacyRequestsPage() {
   const t = useTranslations("PrivacyRequests");
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
 
   if (sessionQuery.isPending) {
     return (

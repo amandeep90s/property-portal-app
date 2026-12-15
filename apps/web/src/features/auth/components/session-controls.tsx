@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
   BriefcaseBusiness,
@@ -32,6 +32,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { getInitials } from "@/lib/utils";
 
 const subscribeToPortalTarget = () => () => {};
@@ -55,17 +56,13 @@ export function SessionControls() {
   const servicesCurrent = pathname === "/services" ? "page" : servicesActive ? "location" : undefined;
   const queryClient = useQueryClient();
 
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: async () => {
       await queryClient.cancelQueries();
       queryClient.clear();
-      queryClient.setQueryData(["auth-session"], null);
+      queryClient.setQueryData(authSessionQueryKey, null);
       router.replace("/login");
       router.refresh();
     },

@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "./components/public-page-layout";
 import { PublicStructuredData } from "./components/public-structured-data";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
+import { UserReviewForm } from "@/features/reviews/components/user-review-form";
 import { loadPublicSellerProfile } from "./lib/public-page-data";
 
 export async function getSellerMetadata(username: string): Promise<Metadata> {
@@ -89,6 +90,7 @@ export async function SellerProfilePage({ username }: { username: string }) {
         )}
       </div>
       <PublicReviewList target={{ type: "profile", username: profile.username }} />
+      <UserReviewForm username={profile.username} />
     </PublicPageLayout>
   );
 }

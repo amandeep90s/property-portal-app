@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import { CircleUserRound, KeyRound, LogOut, Settings, UserRound } from "lucide-react";
@@ -20,6 +20,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { getInitials } from "@/lib/utils";
 
 export function NavUser() {
@@ -28,17 +29,13 @@ export function NavUser() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: async () => {
       await queryClient.cancelQueries();
       queryClient.clear();
-      queryClient.setQueryData(["auth-session"], null);
+      queryClient.setQueryData(authSessionQueryKey, null);
       router.replace("/login");
       router.refresh();
     },

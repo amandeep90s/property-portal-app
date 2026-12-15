@@ -14,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { accountApi } from "../lib/account-api";
+import { accountProfileQueryKey } from "../lib/use-account-profile-query";
+import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
 import { ProfileLocationFields } from "./profile-location-fields";
 
 export type ProfileFormValues = {
@@ -76,10 +78,10 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
   const saveMutation = useMutation({
     mutationFn: (values: ProfileFormValues) => accountApi.saveMyProfile(profile, values),
     onSuccess: async (savedProfile) => {
-      queryClient.setQueryData(["account-profile"], savedProfile);
+      queryClient.setQueryData(accountProfileQueryKey, savedProfile);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["account-profile"] }),
-        queryClient.invalidateQueries({ queryKey: ["auth-session"] }),
+        queryClient.invalidateQueries({ queryKey: accountProfileQueryKey }),
+        queryClient.invalidateQueries({ queryKey: authSessionQueryKey }),
       ]);
       router.refresh();
     },

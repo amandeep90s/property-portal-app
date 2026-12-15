@@ -43,7 +43,13 @@ HttpOnly application cookies. It signs the forwarded client IP with the shared
 `AUTH_PROXY_SECRET`, which the API verifies for rate limiting. Administrator
 sign-in is separate from customer authentication. The Web `/admin/login` flow
 verifies email and password, then requires a six-digit, single-use code sent
-to the verified email address; access and refresh credentials remain in HttpOnly cookies. The `/admin` workspace checks the
+to the verified email address. After a successful code request, only the code
+input is shown and the email and password form values are reset. The empty
+credential inputs return when the administrator chooses to change credentials.
+Resend and sign-in retain the submitted credentials in memory for the current
+attempt, cleared on successful sign-in or choosing to change credentials.
+Access and refresh credentials remain in
+HttpOnly cookies. The `/admin` workspace checks the
 current administrator grants server-side before rendering; the API remains
 authoritative for every operation. Registration collects email and password;
 profile details and seller capabilities are collected later. New passwords for
@@ -76,8 +82,10 @@ request fails, rather than as an unconditional link.
 Below the desktop breakpoint, property and service discovery and the visitor
 session actions are grouped in a dropdown menu; signed-in users can find both
 discovery links in their account menu. Language and theme controls remain
-directly available in the header. Responsive and keyboard validation of this
-navigation remains outstanding.
+directly available in the header. Browser validation confirmed keyboard
+open/Escape behavior, language switching in Punjabi, Hindi and English,
+light/dark theme selection, Punjabi preference persistence after reload, and
+no horizontal overflow at 320, 390, 768 and 1440 px in each locale.
 Public header links indicate the current discovery section, and sign-in and
 registration links indicate the current page. Completed user-initiated
 mutations show a localized success toast in addition to existing detailed

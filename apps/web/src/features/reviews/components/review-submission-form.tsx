@@ -2,7 +2,7 @@
 
 import { ApiClientError } from "@repo/api-client";
 import { createReviewSchema, type CreateReviewInput } from "@repo/contracts";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Rating } from "@/components/ui/rating";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { reviewsApi } from "../lib/reviews-api";
 
 type ReviewFormValues = {
@@ -22,24 +22,26 @@ type ReviewFormValues = {
   review: string;
 };
 
-type ReviewContext = "LISTING" | "SERVICE";
-type ReviewNamespace = "ListingReview" | "ServiceReview";
+type ReviewSubmissionFormProps =
+  | {
+      contextType: "USER";
+      targetUsername: string;
+      translationNamespace: "ProfileReview";
+    }
+  | {
+      contextType: "LISTING";
+      contextId: string;
+      translationNamespace: "ListingReview";
+    }
+  | {
+      contextType: "SERVICE";
+      contextId: string;
+      translationNamespace: "ServiceReview";
+    };
 
-export function ReviewSubmissionForm({
-  contextType,
-  contextId,
-  translationNamespace,
-}: {
-  contextType: ReviewContext;
-  contextId: string;
-  translationNamespace: ReviewNamespace;
-}) {
-  const t = useTranslations(translationNamespace);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+export function ReviewSubmissionForm(props: ReviewSubmissionFormProps) {
+  const t = useTranslations(props.translationNamespace);
+  const sessionQuery = useAuthSessionQuery();
   const form = useForm<ReviewFormValues>({ defaultValues: { rating: 0, review: "" } });
   const mutation = useMutation({
     mutationFn: (input: CreateReviewInput) => reviewsApi.create(input),
@@ -55,20 +57,28 @@ export function ReviewSubmissionForm({
     }
 
     const review = values.review.trim();
+    const reviewFields = {
+      rating: values.rating,
+      ...(review ? { review } : {}),
+    };
     const input: CreateReviewInput =
-      contextType === "LISTING"
+      props.contextType === "USER"
         ? {
-            contextType: "LISTING",
-            contextId,
-            rating: values.rating,
-            ...(review ? { review } : {}),
+            contextType: "USER",
+            targetUsername: props.targetUsername,
+            ...reviewFields,
           }
-        : {
-            contextType: "SERVICE",
-            contextId,
-            rating: values.rating,
-            ...(review ? { review } : {}),
-          };
+        : props.contextType === "LISTING"
+          ? {
+              contextType: "LISTING",
+              contextId: props.contextId,
+              ...reviewFields,
+            }
+          : {
+              contextType: "SERVICE",
+              contextId: props.contextId,
+              ...reviewFields,
+            };
     const parsed = createReviewSchema.safeParse(input);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {

@@ -102,7 +102,10 @@ feature folders.
 Signed-in account and seller pages use the separate
 `apps/web/src/app/(protected)` route group. It provides the shared shadcn
 sidebar shell, active route navigation, a session-backed user menu at the
-bottom of the sidebar and a compact workspace header; public
+bottom of the sidebar and a compact workspace header. Sidebar links are grouped
+by account, customer activity, property listings and leads, goods, and provider
+services. Admin navigation is grouped by support, moderation type, catalog
+settings, and active grants while preserving grant-aware visibility; public
 marketplace and authentication routes remain under `(site)`. Login returns to
 `/dashboard`, which links to implemented account and seller workflows without
 displaying sample marketplace metrics or records. Route UI remains a
@@ -308,8 +311,10 @@ their own service drafts at `/provider/services` and read consented leads at
 `/provider/service-enquiries`. The provider services page uses a paginated
 table, large create/edit dialogs, a detail dialog and archive confirmation;
 editing remains limited to drafts and rejected services. Service forms use
-shared contracts and React Hook Form. Onboarding and identity verification
-remain gated, and service photos are not supported.
+shared contracts and React Hook Form. `/provider/onboarding` displays the
+authenticated provider's capability and identity-verification records without
+accepting evidence or approving verification. The API remains authoritative
+for current identity eligibility; service photos are not supported.
 `GET /api/v1/services/:serviceId/reviews` confirms that the service is public
 and returns its paginated approved reviews and service-specific rating
 aggregate.
@@ -351,7 +356,9 @@ existing `ViewingRequest`, `Notification` and `OutboxEvent` models are used
 without a migration.
 The Web app lets customers create and track requests from listing details and
 lets sellers confirm or decline their own pending requests through
-feature-owned server actions.
+feature-owned server actions. Customer and seller request lists are invalidated
+after create and status actions settle, reconciling ambiguous outcomes with the
+server.
 
 ## Enquiries and contact reveal
 
@@ -454,7 +461,10 @@ tables with status filters and reason-required decisions through validated
 feature-owned server actions and the server-only API client. The API remains
 authoritative for scope and transitions; report resolution does not change the
 reported target. Listing and service detail pages support review submission
-and public review reads; profile pages show approved reviews across contexts.
+and public review reads; profile pages show approved reviews across contexts
+and provide `USER`-context review submission by username. The API enforces a
+matching property or consented service enquiry, prevents self-review, and keeps
+new reviews pending moderation.
 PostgreSQL/API, authenticated browser and responsive validation of the
 moderation workspace remain outstanding.
 

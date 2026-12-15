@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import type { ViewingRequestStatusInput } from "@repo/contracts";
 import { ArrowLeft, CalendarClock, TriangleAlert } from "lucide-react";
@@ -13,8 +13,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { ViewingRequestTimeWindows } from "./components/viewing-request-time-windows";
 import { viewingRequestsApi } from "./lib/viewing-requests-api";
 
@@ -22,24 +22,8 @@ export function SellerViewingRequestsPage() {
   const t = useTranslations("ViewingRequests");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(sessionQuery.data),
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
+  const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageRequests = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );
@@ -54,7 +38,7 @@ export function SellerViewingRequestsPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ViewingRequestStatusInput["status"] }) =>
       viewingRequestsApi.updateForSeller(id, { status }),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["seller-viewing-requests"] });
     },
   });

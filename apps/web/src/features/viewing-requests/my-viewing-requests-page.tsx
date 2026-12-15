@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import type { ViewingRequestCustomerStatusInput } from "@repo/contracts";
 import { CalendarClock, TriangleAlert } from "lucide-react";
@@ -13,7 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { ViewingRequestTimeWindows } from "./components/viewing-request-time-windows";
 import { viewingRequestsApi } from "./lib/viewing-requests-api";
 
@@ -21,11 +21,7 @@ export function MyViewingRequestsPage() {
   const t = useTranslations("ViewingRequests");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const requestsQuery = useInfiniteQuery({
     queryKey: ["my-viewing-requests"],
     queryFn: ({ pageParam }) => viewingRequestsApi.getMine({ page: pageParam, pageSize: 20 }),
@@ -37,7 +33,7 @@ export function MyViewingRequestsPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ViewingRequestCustomerStatusInput["status"] }) =>
       viewingRequestsApi.updateForCustomer(id, { status }),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["my-viewing-requests"] });
     },
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import { viewingRequestTimeWindowsSchema, type ViewingRequestCreateInput } from "@repo/contracts";
 import { AlertCircle, CheckCircle2, Plus, Trash2 } from "lucide-react";
@@ -23,7 +23,7 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { viewingRequestsApi } from "../lib/viewing-requests-api";
 
 type ViewingWindowForm = {
@@ -45,18 +45,14 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<{ id: string; number: number } | null>(null);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const form = useForm<ViewingWindowForm>({
     defaultValues: { requestedTimeWindows: [{ startAt: "", endAt: "" }] },
   });
   const fieldArray = useFieldArray({ control: form.control, name: "requestedTimeWindows" });
   const mutation = useMutation({
     mutationFn: (input: ViewingRequestCreateInput) => viewingRequestsApi.create(listingId, input),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["my-viewing-requests"] });
     },
   });

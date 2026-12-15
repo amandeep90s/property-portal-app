@@ -2,7 +2,9 @@ import type { EnquiryNotificationEmailSender } from "./enquiry-notification-emai
 import type { OutboxEventHandlers } from "./outbox.ts";
 
 function isRecord(payload: unknown): payload is Record<string, unknown> {
-  return typeof payload === "object" && payload !== null && !Array.isArray(payload);
+  return (
+    typeof payload === "object" && payload !== null && !Array.isArray(payload)
+  );
 }
 
 function payloadId(

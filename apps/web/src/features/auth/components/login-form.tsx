@@ -14,6 +14,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
+import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
 import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
@@ -28,7 +29,7 @@ export function LoginForm() {
     mutationFn: authApi.login,
     onSuccess: (session) => {
       form.reset();
-      queryClient.setQueryData(["auth-session"], session);
+      queryClient.setQueryData(authSessionQueryKey, session);
       router.replace("/dashboard");
       router.refresh();
     },

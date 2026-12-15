@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { State } from "country-state-city";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
 import { ApiClientError } from "@repo/api-client";
@@ -25,7 +25,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { SavedSearchForm } from "./components/saved-search-form";
 import { searchParsers } from "./lib/search-state";
 import { savedItemsApi } from "./lib/saved-items-api";
@@ -37,11 +37,7 @@ export function SavedSearchesPage() {
   const [filters] = useQueryStates(searchParsers);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<"created" | "updated" | null>(null);
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
   const queryClient = useQueryClient();
   const searchesQuery = useInfiniteQuery({
     queryKey: ["saved-searches"],

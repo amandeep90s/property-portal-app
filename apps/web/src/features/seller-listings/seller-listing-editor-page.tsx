@@ -10,31 +10,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerListingsApi } from "./lib/seller-listings-api";
 import { SellerListingForm } from "./components/seller-listing-form";
 
 export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
   const t = useTranslations("SellerListings");
-  const sessionQuery = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const profileQuery = useQuery({
-    queryKey: ["account-profile"],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(sessionQuery.data),
-    retry: false,
-  });
+  const sessionQuery = useAuthSessionQuery();
+  const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );
