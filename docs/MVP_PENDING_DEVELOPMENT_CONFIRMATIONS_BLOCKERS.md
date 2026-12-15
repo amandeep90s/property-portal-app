@@ -14,10 +14,10 @@ The MVP is in progress and is not ready for public launch.
 | Area                             | Status      | Summary                                                                                |
 | -------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
 | Web application MVP              | Partial     | Core routes exist, but mutations and acceptance validation are incomplete.             |
-| API MVP                          | In progress | Core endpoints exist; migrations, providers and deployed validation remain.            |
+| API MVP                          | In progress | Core endpoints exist; providers, integration tests and deployed validation remain.     |
 | Identity and seller verification | Blocked     | Real evidence processing is gated by legal/privacy approval.                           |
-| Property moderation              | Partial     | Source exists; migration, Prisma regeneration and browser validation remain.           |
-| Goods marketplace                | Partial     | Core source exists; migrations, photos, remaining validation and release gates remain. |
+| Property moderation              | Partial     | Source exists and local migrations are applied; browser validation remains.            |
+| Goods marketplace                | Partial     | Core source exists and local migrations are applied; photos, validation and gates remain. |
 | Pathankot discovery              | Partial     | Public and admin catalog behavior must be reconciled.                                  |
 | Operational launch               | Blocked     | SLI/alert, backup/restore, recovery and incident evidence are missing.                 |
 | Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.  |
@@ -45,13 +45,11 @@ The MVP is in progress and is not ready for public launch.
 
 ### API and infrastructure
 
-1. Apply and validate migrations and regenerate the Prisma client:
-   - `20261210150000_listing_under_review`
-   - goods-drafts migration
-   - goods listing expiry migration
-   - duplicate generation/material-change migrations
-   - session-version migration for suspension/reactivation
-   - saved-search-alert migration
+1. Deploy the consolidated checked-in migrations (`20261214132207_app_schema`,
+   `20261214132208_admin_sessions`, `20261214132209_verification_location_snapshot`,
+   `20261214132211_admin_email_otp`) to target/production environments and
+   ensure the Prisma client is regenerated (already applied locally without
+   errors).
 2. Complete PostgreSQL and API integration validation for goods, services,
    saved searches/alerts, viewing requests, reviews, duplicate candidates and
    appeals.
@@ -71,13 +69,14 @@ The MVP is in progress and is not ready for public launch.
 
 ### Goods marketplace
 
-1. Apply and validate the goods schema migration and generated Prisma client.
+1. Complete PostgreSQL/API integration validation for the consolidated goods
+   schema and generated Prisma client (migrations are already applied locally).
 2. Complete authenticated API, browser, responsive and accessibility validation
    for seller, customer and moderator journeys.
 3. Configure listing photos and validate public display, upload and moderation.
 4. Validate advisory similar-title duplicate detection and implement the
    duplicate-review publication gate.
-5. Apply the goods expiry migration and validate expiry and renewal.
+5. Validate goods listing expiry and renewal against the applied schema.
 6. Complete further category-specific filters where required by the first
    release without expanding beyond the approved catalog.
 7. Complete goods enquiry notification delivery and privacy/retention
@@ -172,7 +171,7 @@ but remain outside their documented acceptance completion:
 | P0       | Verification evidence processing disabled                  | Seller identity, dealer-business and listing-authority approval cannot complete.             | Complete legal/privacy controls and evidence storage before enabling evidence workflows.          |
 | P0       | Meta WhatsApp delivery not confirmed                       | Live phone OTP verification is unavailable.                                                  | Configure Meta and test request, resend, expiry and failures.                                     |
 | P0       | Listing-image storage not confirmed                        | Production gallery and goods photos cannot be validated.                                     | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                |
-| P0       | Required migrations not deployed/validated                 | Goods, alerts, moderation and duplicate workflows may not run against the deployed database. | Apply migrations, regenerate Prisma client and run PostgreSQL/API validation.                     |
+| P0       | Target-environment migration deployment & DB validation pending | Local migrations (`20261214132207_app_schema`–`20261214132211_admin_email_otp`) are applied without errors, but target/production deployment and PostgreSQL/API integration validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation. |
 | P0       | Pathankot locality data not reconciled                     | Public discovery and admin catalog behavior are inconsistent.                                | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.            |
 | P0       | Operational deployment profile missing                     | Public launch lacks availability, backup/restore and incident evidence.                      | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.   |
 | MVP      | Redis and trusted-ingress configuration missing            | Shared and production rate limits are not release-ready.                                     | Configure Redis and ingress/proxy allowlisting.                                                   |
@@ -195,7 +194,8 @@ but remain outside their documented acceptance completion:
 
 ### Phase 1: Integration and validation
 
-1. Deploy migrations and regenerate Prisma clients.
+1. Deploy the consolidated migrations to target environments and verify Prisma
+   clients.
 2. Configure database, Redis, storage and approved email/WhatsApp providers.
 3. Complete PostgreSQL/API integration tests.
 4. Complete property, goods, service-provider, saved-feature, viewing-request

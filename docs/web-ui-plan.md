@@ -311,9 +311,9 @@ been removed. Locality search matches configured aliases, and the save-search
 link preserves the selected state and explicitly empty city. Geographic catalog
 coverage and keyboard/mobile browser verification remain outstanding.
 
-WEB-18 requires the `20261210150000_listing_under_review` database migration
-and a regenerated Prisma client before its moderation queue and review
-transitions can be validated.
+WEB-18 relies on the `UNDER_REVIEW` status in the consolidated
+`20261214132207_app_schema` migration (applied locally) and a regenerated
+Prisma client for its moderation queue and review transitions.
 
 ## WEB-03 implementation notes
 

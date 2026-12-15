@@ -49,18 +49,16 @@ API documentation.
 Listings reference the configured property-type and locality catalogs and
 store property-specific details separately. Seller drafts are private to their
 owner; deletion is soft deletion. Publication and moderation use explicit
-listing status transitions, including `UNDER_REVIEW`. Apply the
-`20261210150000_listing_under_review` migration and regenerate the Prisma
-client before deploying the moderation workflow. Verification and
+listing status transitions, including `UNDER_REVIEW` (included in the
+consolidated `20261214132207_app_schema` migration). Verification and
 listing-authority review records are separate so that identity verification is
 not conflated with permission to advertise a particular property.
 
-`GoodsListing` supports private drafts and moderated publication. The API
+`GoodsListing` supports private drafts, moderated publication, and 90-day
+listing expiry (included in `20261214132207_app_schema`). The API
 validates versioned category details and offers, and records mutations in the
-audit log. Deletion is soft. Apply the app schema and
-`20261215120000_goods_listing_expiry` migrations and regenerate the Prisma
-client before deploying. The expiry migration gives existing published and
-paused goods a fresh 90-day lifetime. Database/API validation is outstanding.
+audit log. Deletion is soft. Database/API integration validation remains
+outstanding.
 
 Provider services reference their provider account and service category.
 Their service-area locality UUIDs are stored in the `service_area` JSONB value
@@ -93,8 +91,9 @@ be appealed through this workflow.
 an `AlertFrequency` that defaults to `OFF`, a digest-window checkpoint and an
 optional last-notified timestamp. The worker advances the checkpoint even
 when no listings match, and updates the last-notified timestamp only after
-successful email delivery. Apply the saved-search-alerts migration before
-deploying the updated API and worker.
+successful email delivery. The `SavedSearch` model and alert fields are
+included in `20261214132207_app_schema`; ensure target environments have the
+current migrations applied before deploying the updated API and worker.
 
 Sensitive actions are audited. Outbox events are persisted in the same
 transaction as the domain write that emits them, then dispatched by the
@@ -103,6 +102,19 @@ synthetic verification-document foundation are held in private object storage;
 the database stores document metadata and references, not the file content.
 
 ## Migrations and local database commands
+
+Current checked-in migrations in `packages/db/prisma/migrations/` (verified
+applied locally without errors):
+
+- `20261214132207_app_schema` — consolidated application schema (accounts,
+  verification, property/goods/service models, enquiries, saved searches/alerts,
+  reviews, duplicates/appeals, audit/outbox, and auth tokens).
+- `20261214132208_admin_sessions` — PostgreSQL triggers revoking refresh tokens
+  when `ADMIN` role assignments change.
+- `20261214132209_verification_location_snapshot` — location completeness check
+  and immutability trigger on `user_verifications`.
+- `20261214132211_admin_email_otp` — PostgreSQL triggers revoking admin sessions
+  and invalidating login codes on admin email or account changes.
 
 Run commands from the repository root:
 

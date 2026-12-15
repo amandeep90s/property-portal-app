@@ -314,9 +314,10 @@ states are included. Read-only browser validation on 2026-12-14 loaded the
 queue and confirmed the empty state for Pending review, Under review and All
 statuses. Responsive overflow checks passed at 320, 390, 768, 1024 and 1440 px.
 No detail or decision was available to inspect. Mutation, photo and keyboard
-validation remain outstanding. The `20261210150000_listing_under_review`
-database migration and regenerated Prisma client are required for moderation
-queries and review transitions.
+validation remain outstanding. Moderation queries and review transitions rely
+on the `UNDER_REVIEW` status included in the consolidated
+`20261214132207_app_schema` migration (applied locally) and the regenerated
+Prisma client.
 
 ### Administrator catalog configuration (WEB-16)
 
