@@ -54,7 +54,7 @@ export function SellerViewingRequestsPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ViewingRequestStatusInput["status"] }) =>
       viewingRequestsApi.updateForSeller(id, { status }),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["seller-viewing-requests"] });
     },
   });

@@ -40,8 +40,10 @@ Pathankot as the current default search location and excluded district-level
 browsing. The existing Pathankot-focused development catalog does not satisfy
 Punjab-wide geographic coverage. Completing the catalog and assessing its
 associated cost, operational readiness and launch-date impacts remain
-outstanding. This approval does not supersede the legal, privacy, security or
-operational release gates.
+outstanding for broader geographic expansion. The PRD sets Pathankot as the
+initial launch and treats wider Punjab location coverage as future expansion,
+not an initial launch gate. This approval does not supersede the legal,
+privacy, security or operational release gates.
 
 On 2026-12-14, the requested MVP scope was expanded to include the separate
 goods marketplace, local services, saved listings/searches and alerts, viewing

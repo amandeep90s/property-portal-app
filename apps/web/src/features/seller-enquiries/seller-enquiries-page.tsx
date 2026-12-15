@@ -60,7 +60,7 @@ export function SellerEnquiriesPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: SellerEnquiryStatusInput["status"] }) =>
       sellerEnquiriesApi.updateStatus(id, { status }),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["seller-enquiries"] });
     },
   });

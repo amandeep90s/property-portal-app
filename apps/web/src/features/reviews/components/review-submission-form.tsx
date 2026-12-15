@@ -22,19 +22,25 @@ type ReviewFormValues = {
   review: string;
 };
 
-type ReviewContext = "LISTING" | "SERVICE";
-type ReviewNamespace = "ListingReview" | "ServiceReview";
+type ReviewSubmissionFormProps =
+  | {
+      contextType: "USER";
+      targetUsername: string;
+      translationNamespace: "ProfileReview";
+    }
+  | {
+      contextType: "LISTING";
+      contextId: string;
+      translationNamespace: "ListingReview";
+    }
+  | {
+      contextType: "SERVICE";
+      contextId: string;
+      translationNamespace: "ServiceReview";
+    };
 
-export function ReviewSubmissionForm({
-  contextType,
-  contextId,
-  translationNamespace,
-}: {
-  contextType: ReviewContext;
-  contextId: string;
-  translationNamespace: ReviewNamespace;
-}) {
-  const t = useTranslations(translationNamespace);
+export function ReviewSubmissionForm(props: ReviewSubmissionFormProps) {
+  const t = useTranslations(props.translationNamespace);
   const sessionQuery = useQuery({
     queryKey: ["auth-session"],
     queryFn: authApi.getSession,
@@ -55,20 +61,28 @@ export function ReviewSubmissionForm({
     }
 
     const review = values.review.trim();
+    const reviewFields = {
+      rating: values.rating,
+      ...(review ? { review } : {}),
+    };
     const input: CreateReviewInput =
-      contextType === "LISTING"
+      props.contextType === "USER"
         ? {
-            contextType: "LISTING",
-            contextId,
-            rating: values.rating,
-            ...(review ? { review } : {}),
+            contextType: "USER",
+            targetUsername: props.targetUsername,
+            ...reviewFields,
           }
-        : {
-            contextType: "SERVICE",
-            contextId,
-            rating: values.rating,
-            ...(review ? { review } : {}),
-          };
+        : props.contextType === "LISTING"
+          ? {
+              contextType: "LISTING",
+              contextId: props.contextId,
+              ...reviewFields,
+            }
+          : {
+              contextType: "SERVICE",
+              contextId: props.contextId,
+              ...reviewFields,
+            };
     const parsed = createReviewSchema.safeParse(input);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {

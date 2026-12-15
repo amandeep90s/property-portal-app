@@ -136,7 +136,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
+            <SidebarGroupLabel>{t("overviewGroup")}</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton isActive={pathname === "/admin"} render={<Link href="/admin" />}>
@@ -144,7 +144,12 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   <span>{t("dashboard")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {canAccessSupport && (
+            </SidebarMenu>
+          </SidebarGroup>
+          {canAccessSupport && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("supportGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/support")}
@@ -154,8 +159,6 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("support")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canAccessSupport && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/privacy-requests")}
@@ -165,8 +168,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("privacyRequests")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canModerateListings && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("propertyModerationGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/listings")}
@@ -176,8 +184,6 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("listingModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/duplicates")}
@@ -187,8 +193,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("duplicateReview")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canModerateListings && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("contentModerationGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/moderation")}
@@ -198,8 +209,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("contentModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canModerateListings && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("goodsModerationGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname === "/admin/goods" || pathname.startsWith("/admin/goods/")}
@@ -209,8 +225,6 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("goodsModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/goods-duplicates")}
@@ -220,8 +234,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("goodsDuplicateReview")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canModerateListings && (
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canModerateListings && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("serviceModerationGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/services")}
@@ -231,8 +250,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("serviceModeration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-              {canConfigureCatalog && (
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canConfigureCatalog && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{t("configurationGroup")}</SidebarGroupLabel>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/admin/configuration")}
@@ -242,9 +266,9 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     <span>{t("configuration")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
           <SidebarGroup>
             <SidebarGroupLabel>{t("accessTitle")}</SidebarGroupLabel>
             <ul className="space-y-2 px-2 text-sm" aria-label={t("accessTitle")}>

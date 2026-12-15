@@ -30,11 +30,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const workspaceLinks = [
-  { href: "/dashboard", key: "dashboard", icon: LayoutDashboardIcon },
+const accountLinks = [
   { href: "/account", key: "account", icon: UserRoundIcon },
   { href: "/account/settings", key: "settings", icon: SettingsIcon },
   { href: "/account/privacy-requests", key: "privacyRequests", icon: ShieldCheckIcon },
+] as const;
+
+const activityLinks = [
   { href: "/saved-listings", key: "savedListings", icon: BookmarkIcon },
   { href: "/saved-searches", key: "savedSearches", icon: SearchIcon },
   { href: "/viewing-requests", key: "viewingRequests", icon: CalendarClockIcon },
@@ -92,13 +94,28 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("groupOverview")}</SidebarGroupLabel>
           <SidebarMenu>
-            {workspaceLinks.map(({ href, key, icon: Icon }) => (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={t("dashboard")}
+                isActive={pathname === "/dashboard"}
+                render={<Link href="/dashboard" />}
+              >
+                <LayoutDashboardIcon aria-hidden="true" />
+                <span>{t("dashboard")}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("groupAccount")}</SidebarGroupLabel>
+          <SidebarMenu>
+            {accountLinks.map(({ href, key, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   tooltip={t(key)}
-                  isActive={pathname === href || (href.startsWith("/seller/") && pathname.startsWith(`${href}/`))}
+                  isActive={pathname === href || pathname.startsWith(`${href}/`)}
                   render={<Link href={href} />}
                 >
                   <Icon aria-hidden="true" />
@@ -109,13 +126,13 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>{t("sellerWorkspace")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("groupActivity")}</SidebarGroupLabel>
           <SidebarMenu>
-            {sellerLinks.map(({ href, key, icon: Icon }) => (
+            {activityLinks.map(({ href, key, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   tooltip={t(key)}
-                  isActive={isSellerLinkActive(pathname, href)}
+                  isActive={pathname === href || pathname.startsWith(`${href}/`)}
                   render={<Link href={href} />}
                 >
                   <Icon aria-hidden="true" />
@@ -126,8 +143,75 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>{servicesT("providerTools")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("groupPropertyListings")}</SidebarGroupLabel>
           <SidebarMenu>
+            {sellerLinks
+              .filter(({ href }) => href === "/seller/onboarding" || href.startsWith("/seller/listings"))
+              .map(({ href, key, icon: Icon }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    tooltip={t(key)}
+                    isActive={isSellerLinkActive(pathname, href)}
+                    render={<Link href={href} />}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{t(key)}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("groupPropertyLeads")}</SidebarGroupLabel>
+          <SidebarMenu>
+            {sellerLinks
+              .filter(({ href }) => href === "/seller/enquiries" || href === "/seller/viewing-requests")
+              .map(({ href, key, icon: Icon }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    tooltip={t(key)}
+                    isActive={isSellerLinkActive(pathname, href)}
+                    render={<Link href={href} />}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{t(key)}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("groupGoods")}</SidebarGroupLabel>
+          <SidebarMenu>
+            {sellerLinks
+              .filter(({ href }) => href.startsWith("/seller/goods"))
+              .map(({ href, key, icon: Icon }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    tooltip={t(key)}
+                    isActive={isSellerLinkActive(pathname, href)}
+                    render={<Link href={href} />}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{t(key)}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{t("groupServices")}</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={servicesT("providerOnboardingTitle")}
+                isActive={pathname === "/provider/onboarding"}
+                render={<Link href="/provider/onboarding" />}
+              >
+                <ShieldCheckIcon aria-hidden="true" />
+                <span>{servicesT("providerOnboardingTitle")}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip={servicesT("providerServicesTitle")}

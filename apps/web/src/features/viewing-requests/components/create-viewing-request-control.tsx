@@ -56,7 +56,7 @@ export function CreateViewingRequestControl({ listingId }: { listingId: string }
   const fieldArray = useFieldArray({ control: form.control, name: "requestedTimeWindows" });
   const mutation = useMutation({
     mutationFn: (input: ViewingRequestCreateInput) => viewingRequestsApi.create(listingId, input),
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["my-viewing-requests"] });
     },
   });

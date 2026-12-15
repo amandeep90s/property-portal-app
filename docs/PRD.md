@@ -32,8 +32,9 @@ with larger portals.
 
 ## User experience and visual direction
 
-- Use the shared warm ivory and forest-green visual system, Geist Mono and JetBrains Mono
-  typography, and installed shadcn/ui components. See the
+- Use the shared warm ivory and forest-green visual system, Geist Sans for
+  interface typography and Geist Mono for tabular or technical values, and
+  installed shadcn/ui components. See the
   [design system](./design-system.md) for implementation guidance.
 - Keep core journeys mobile-first, accessible and easy to scan, with editorial
   hierarchy, reusable controls, clear property details, data-backed trust

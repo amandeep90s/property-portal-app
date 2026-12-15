@@ -143,6 +143,8 @@ updates. Phone and optional email are shown only in this seller-authenticated
 view, matching the API's ownership scope. The supplied demo seller's empty inbox
 loaded after two failed guest enquiries and showed no lead; non-empty lead
 details, status updates, responsive review and API behavior remain outstanding.
+The inbox query is invalidated after either a successful or failed update so
+the server remains the source of truth after an ambiguous request outcome.
 
 ## MVP viewing requests
 
@@ -157,7 +159,9 @@ access and seller decisions using the existing `ViewingRequest` model.
 Customers can cancel requested or confirmed requests and mark confirmed
 viewings completed. Request, decision, cancellation and completion emails use
 the transactional outbox and omit customer contact details. The customer UI
-confirms before removing a time option from the request form.
+confirms before removing a time option from the request form. The customer and
+seller request lists are invalidated after create or status actions settle, so
+ambiguous request outcomes can be reconciled against the server.
 
 ## Acceptance outcomes
 

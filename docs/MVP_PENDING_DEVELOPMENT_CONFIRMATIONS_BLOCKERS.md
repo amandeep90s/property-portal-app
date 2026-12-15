@@ -1,44 +1,53 @@
 # MVP Pending Development, Confirmations and Blockers
 
-**Review date:** 2026-12-14
-**Scope reviewed:** `apps/web`, `apps/api`, `apps/worker`, shared packages and
-the checked-in MVP documentation
-**MVP scope:** Punjab property marketplace, goods marketplace, local services,
-saved listings/searches and alerts, viewing requests, and customer reviews
+**Review date:** 2026-12-15
+**Scope reviewed:** Pending MVP items reconciled with the current PRD, Web UI
+plan, API/database status and recorded validation.
+**MVP scope:** Pathankot initial property pilot, goods marketplace, local
+services, saved listings/searches and alerts, viewing requests, and customer
+reviews. Punjab-wide location coverage is future expansion.
 
 ## Executive status
 
-The current MVP scope includes the P0 property marketplace plus goods, local
+The current MVP scope includes the Pathankot property pilot plus goods, local
 services, saved listings/searches and alerts, viewing requests, and customer
-reviews. Significant source foundations exist across the web, API and worker,
-but these workflows and the MVP as a whole are not launch-ready. Remaining
-work is concentrated in feature completion, integration, migration/deployment,
-real-data and legal/privacy gates, responsive/keyboard/browser validation, and
-operational readiness. Scope inclusion does not imply implementation
-completion.
+reviews. Several web features are complete or have substantial implementation,
+but the MVP as a whole is not launch-ready. Remaining work is concentrated in
+unfinished feature acceptance, integration, migration/deployment, real-data and
+legal/privacy gates, responsive/keyboard/browser validation, and operational
+readiness. Scope inclusion does not imply implementation completion.
 
 ## Release decision
 
 **Overall MVP status: In progress, not ready for public launch.**
 
-| Area                             | Status      | Summary                                                                                                         |
-| -------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| Web application MVP              | In progress | Core routes and role workflows exist; browser, responsive, runtime and acceptance validation are incomplete.    |
-| API MVP                          | In progress | Core endpoints exist; migrations, storage, live providers, Redis and deployed-environment validation remain.    |
-| Identity and seller verification | Blocked     | Real document collection and approval are gated by legal/privacy and evidence safeguards.                       |
-| Property moderation              | In progress | Listing review source exists; migration, Prisma regeneration and deployed PostgreSQL/browser validation remain. |
-| Punjab inventory coverage        | Blocked     | The development catalog is Pathankot-focused and does not provide complete Punjab-wide coverage.                |
-| Operational launch               | Blocked     | No measured pilot SLI/alert, backup/restore, recovery, ingress or incident plan is confirmed in the repository. |
-| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.                           |
+| Area                             | Status      | Summary                                                                                                                                                                            |
+| -------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web application MVP              | In progress | Core routes and role workflows exist; browser, responsive, runtime and acceptance validation are incomplete.                                                                       |
+| API MVP                          | In progress | Core endpoints exist; migrations, storage, live providers, Redis and deployed-environment validation remain.                                                                       |
+| Identity and seller verification | Blocked     | Real document collection and approval are gated by legal/privacy and evidence safeguards.                                                                                          |
+| Property moderation              | In progress | Listing review source exists; migration, Prisma regeneration and deployed PostgreSQL/browser validation remain.                                                                    |
+| Pathankot discovery catalog      | In progress | The Pathankot catalog exists, but public locality availability and filtering still need to be reconciled. Broader Punjab coverage is future expansion, not an initial launch gate. |
+| Operational launch               | Blocked     | No measured pilot SLI/alert, backup/restore, recovery, ingress or incident plan is confirmed in the repository.                                                                    |
+| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.                                                                                              |
 
 ## MVP work by application
 
 ### `apps/web`
 
-#### Implemented, pending final validation
+#### Completed web features
 
-- Customer registration, email verification, sign-in, recovery/reset, sign-out
-  and password change (WEB-01).
+- Registration, email verification, sign-in/sign-out and password recovery
+  (WEB-01).
+- Shared language/theme navigation (WEB-24).
+- Protected workspace shell and dashboard (WEB-26).
+
+These are complete in the [Web UI plan](./web-ui-plan.md); do not treat them as
+open implementation items. Remaining route or acceptance work is tracked
+separately below.
+
+#### Implemented foundations, pending final validation
+
 - Account profile, location, language preference and owner/dealer/provider
   capability activation/removal (WEB-04).
 - Public discovery and listing detail foundations (WEB-02/WEB-03).
@@ -55,30 +64,36 @@ completion.
   (WEB-14).
 - Support, privacy, catalog, listing and duplicate administration pages
   (WEB-15/WEB-16/WEB-18/WEB-19).
-- Shared navigation, language/theme controls and the protected/sidebar
-  workspace (WEB-24/WEB-25/WEB-26/WEB-28).
+- Cross-route visual rollout and account settings/password navigation
+  (WEB-25/WEB-28).
 - Public legal placeholder routes and shared footer (WEB-27).
 
 #### Remaining web development
 
-1. Complete full route-by-route responsive and rendered-page review at 320,
-   390, 768, 1024, 1440 px and wider layouts.
-2. Complete authenticated browser validation for customer, owner/dealer,
-   administrator and seller workflows.
-3. Complete keyboard validation for dialogs, menus, forms and destructive
+1. Finish route-by-route rendered and responsive review at 320, 390, 768,
+   1024, 1440 px and wider layouts, focusing on routes and states not covered
+   by the recorded passes.
+2. Complete authenticated browser validation for the remaining customer,
+   owner/dealer, service-provider and administrator workflows.
+3. Finish keyboard validation for dialogs, menus, forms and destructive
    confirmation flows.
-4. Complete runtime validation for loading, empty, error, unavailable,
-   permission-restricted and retry states.
-5. Complete WEB-02 Punjab catalog coverage and verify state/city/locality
-   filtering, URL persistence and keyboard behavior.
+4. Validate remaining loading, empty, error, unavailable,
+   permission-restricted and retry states against the running API.
+5. Reconcile Pathankot locality availability in public discovery with the
+   active admin catalog; verify dependent filters, URL persistence and
+   keyboard behavior. Punjab-wide coverage is future expansion, not an
+   initial pilot gate.
 6. Complete WEB-03 storage-coordinated gallery deployment and signed URL
    recovery validation.
 7. Complete WEB-09/WEB-18 moderation and lifecycle browser validation.
-8. Complete WEB-05/WEB-11/WEB-12/WEB-20/WEB-21/WEB-22/WEB-29 acceptance
-   validation, including saved alerts, viewing requests, reviews and
-   moderation, service/provider workflows and goods flows.
-9. Complete the visual-system route rollout and remove/replace any
-   implementation that differs from `docs/design-system.md`.
+8. Complete WEB-05/WEB-10/WEB-11/WEB-12/WEB-20/WEB-21/WEB-22/WEB-29
+   acceptance validation, including saved alerts, non-empty enquiry and
+   viewing-request flows, reviews/moderation, service/provider workflows and
+   goods flows.
+9. Complete the WEB-25 visual-system route rollout. The newly grouped
+   customer/seller and admin sidebars still need rendered, responsive and
+   keyboard review in all three locales; admin grant-aware visibility must
+   remain intact.
 10. Replace placeholder policy/team content only after the corresponding
     founder, legal/privacy and confirmed-data decisions.
 
@@ -129,18 +144,19 @@ completion.
 
 ### Current product scope direction
 
-- The current MVP scope includes the Punjab property marketplace, the separate
-  goods marketplace, local services, saved listings/searches and alerts,
-  viewing requests, and customer reviews. This scope expansion was requested
-  on 2026-12-14 and is recorded in [launch readiness](./launch-readiness.md)
-  and the [PRD](./PRD.md). Formal founder change-control approval and cost,
-  schedule, security and launch-date effects remain to be recorded. This does
-  not close any technical or release gate.
+- The product covers Punjab, but the initial property pilot is Pathankot only;
+  broader location coverage is future expansion. The current MVP also includes
+  the separate goods marketplace, local services, saved listings/searches and
+  alerts, viewing requests, and customer reviews. The 2026-12-14 scope update
+  is recorded in [launch readiness](./launch-readiness.md) and the [PRD](./PRD.md).
+  Formal founder change-control approval and cost, schedule, security and
+  launch-date effects remain to be recorded. This does not close any technical
+  or release gate.
 
 ### Open founder/product confirmations
 
-- Confirm the final Punjab city/locality catalog owner and the data-loading
-  process.
+- Confirm the Pathankot pilot catalog owner and data-loading process; plan
+  broader Punjab coverage as future expansion.
 - Confirm whether customer and seller supply for the pilot is sufficient for
   real-data launch.
 - Confirm the pilot launch date only after legal, privacy, operations and
@@ -182,8 +198,8 @@ completion.
 - Provide confirmed team names, roles and approved descriptions before
   publishing the team page.
 - Replace the placeholder privacy and terms pages with approved content.
-- Confirm the Punjab-wide catalog and whether any localities may be launched
-  as unverified or developer-maintained values.
+- Confirm the Pathankot pilot locality catalog and whether any location values
+  may be launched as unverified or developer-maintained.
 
 ## Active blockers
 
@@ -194,11 +210,14 @@ completion.
 | P0       | Meta WhatsApp delivery not confirmed                     | Sellers cannot complete live phone verification through the only approved OTP channel.                                 | Configure Meta and test request, resend, expiry and failure behavior.                                   |
 | P0       | Listing-image storage not confirmed                      | Draft/admin/public listing photos cannot be production-validated.                                                      | Configure private S3 bucket and validate upload, cover, signed URL and recovery flows.                  |
 | P0       | Required migrations not deployed/validated               | Goods drafts, saved-search alerts, listing moderation and duplicate appeals may not run against the deployed database. | Apply all required MVP migrations, regenerate Prisma client and run PostgreSQL/API validation.          |
-| P0       | Punjab-wide catalog incomplete                           | Public search cannot claim complete Punjab coverage.                                                                   | Supply and approve the locality catalog, aliases and loading/ownership plan.                            |
+| P0       | Pathankot locality data not reconciled                   | Public discovery did not consistently expose locality options despite active Pathankot catalog records.                | Reconcile public catalog/API behavior and validate Pathankot filters, URL state and keyboard selection. |
 | P0       | Operational deployment profile missing                   | Public launch lacks proven availability, backup/restore and incident evidence.                                         | Document topology, limits, SLI/alert thresholds, restore/RTO/RPO exercise, rollback and incident owner. |
 | MVP      | Redis and trusted-ingress configuration missing          | Shared/production rate limiting and forwarded-IP behavior are not release-ready.                                       | Configure Redis and ingress/proxy allowlisting; test rate limits.                                       |
 | MVP      | Email notification delivery not validated                | Enquiries, viewing requests, saved-search alerts and account/worker workflows are not release-validated.               | Configure provider and validate live delivery, retry, failure and privacy-safe content.                 |
 | MVP      | Rendered and authenticated browser validation incomplete | Responsive and role workflows across the expanded MVP are not acceptance-verified.                                     | Run browser checks across all MVP role journeys and screen sizes.                                       |
+
+Punjab-wide geographic expansion is not an initial pilot blocker; keep it in
+future scope unless the approved launch scope changes.
 
 ## Deferred or excluded from the current MVP
 
@@ -232,13 +251,16 @@ completion.
 
 ### Phase 3: Pilot launch
 
-1. Load an approved Punjab catalog with measured, current inventory.
+1. Load an approved Pathankot catalog with measured, current inventory.
 2. Onboard a small number of verified sellers and publish moderated listings.
 3. Measure availability, latency, enquiry validity, duplicate/spam and support
    operations.
 4. Document known limitations and cost/recovery behavior.
 5. Reassess P1 scope only after pilot demand and operational evidence are
    available.
+
+Punjab-wide location expansion requires its own approved catalog, operations
+and change-control review before it is scheduled.
 
 ## Validation record
 

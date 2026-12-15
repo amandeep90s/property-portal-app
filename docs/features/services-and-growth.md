@@ -61,9 +61,12 @@ Closing a service form clears its previous errors and locality search; reopening
 it initializes the form for the selected service or a new draft.
 Service enquiry dialogs reset on close and remain open while submitting.
 The API remains responsible for public eligibility and provider access.
-Provider onboarding and identity verification remain gated, and service photos
-remain deferred. Authenticated API, responsive and browser validation remain
-outstanding.
+The new `/provider/onboarding` route shows the signed-in provider's capability
+and identity-verification status. It is read-only: identity evidence submission
+and approval remain gated, and the API remains authoritative for whether an
+identity record is current and eligible for service publication. Service
+photos remain deferred. Authenticated API, responsive and browser validation
+remain outstanding.
 
 ## Reviews (MVP; API implemented, UI validation pending)
 
@@ -99,7 +102,11 @@ enforces one review per customer and target, and returns a pending-moderation
 status; the interface does not claim pending reviews are public. Listing detail
 pages display approved listing reviews with a paginated feed and approved-only
 aggregate. Public seller profiles display approved reviews across their review
-contexts, labeling seller, property and service reviews separately.
+contexts, labeling seller, property and service reviews separately. They also
+provide a `USER`-context review form addressed by profile username. The API
+requires a recorded property enquiry or consented service enquiry involving
+that person, prevents self-review, and keeps submitted reviews pending until
+moderation.
 
 ## Monetization (post-pilot)
 

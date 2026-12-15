@@ -88,9 +88,11 @@ and applies rate limits. The interface confirms submission without claiming
 that a listing has been removed. Runtime and browser validation remain
 outstanding; moderator report queues are separate work. The listing detail page
 shows paginated approved customer reviews and an average/count derived only
-from approved reviews. Public review reads are limited to currently public
-listings and expose reviewer profile names only. Profile/service review
-workflows and runtime/browser validation remain outstanding.
+from approved reviews. Public seller profiles show approved reviews and provide
+a `USER`-context submission form; eligibility, self-review prevention and
+moderation remain enforced by the API. Profile and listing review runtime and
+browser validation remain outstanding; service-review validation is also
+pending.
 
 The admin `/admin/duplicates/candidates` and `/admin/duplicates/appeals` pages
 provide separate grant-scoped tables with filters and advisory signals.
@@ -156,7 +158,9 @@ or confirmed request, and mark a confirmed viewing complete. Sellers can
 review and confirm or decline their own pending requests at
 `/seller/viewing-requests`. The UI does not treat requests as reservations,
 collect deposits, or expose customer contact details. Responsive and
-runtime/browser validation remain outstanding.
+runtime/browser validation remain outstanding. Customer and seller request
+lists are invalidated after create or status mutations settle so ambiguous
+outcomes can be reconciled against the server.
 Listing enquiry and viewing request dialogs remain open while a submission is
 pending so its result is not lost.
 
