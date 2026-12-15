@@ -8,6 +8,7 @@ export * from "./saved-listings.js";
 export * from "./viewing-requests.js";
 export * from "./services.js";
 export * from "./goods.js";
+export * from "./goods-enquiries.js";
 export * from "./service-enquiries.js";
 export * from "./saved-searches.js";
 export * from "./listing-duplicates.js";

@@ -47,11 +47,21 @@ const sellerLinks = [
   { href: "/seller/listings", key: "sellerActiveListings", icon: Building2Icon },
   { href: "/seller/listings/appeals", key: "sellerListingAppeals", icon: SearchIcon },
   { href: "/seller/goods", key: "sellerGoods", icon: PackageIcon },
+  { href: "/seller/goods/reviews", key: "sellerGoodsReviews", icon: CalendarClockIcon },
+  { href: "/seller/goods/listings", key: "sellerGoodsListings", icon: PackageIcon },
+  { href: "/seller/goods-enquiries", key: "sellerGoodsEnquiries", icon: SearchIcon },
   { href: "/seller/enquiries", key: "sellerEnquiries", icon: SearchIcon },
   { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarClockIcon },
 ] as const;
 
 function isSellerLinkActive(pathname: string, href: string) {
+  if (href === "/seller/goods") {
+    return (
+      (pathname === href || pathname.startsWith(`${href}/`)) &&
+      pathname !== "/seller/goods/reviews" &&
+      pathname !== "/seller/goods/listings"
+    );
+  }
   if (href === "/seller/listings") return pathname === href;
   if (href === "/seller/listings/drafts") {
     return (

@@ -31,6 +31,15 @@ enum UserRoleType {
 
 enum GoodsListingStatus {
   DRAFT
+  PENDING_REVIEW
+  UNDER_REVIEW
+  PUBLISHED
+  REJECTED
+  PAUSED
+  SOLD
+  RENTED
+  EXPIRED
+  ARCHIVED
 
   @@map("goods_listing_status")
 }
@@ -516,6 +525,7 @@ model User {
   verifications                  UserVerification[]          @relation("VerificationSubject")
   verificationReviews            UserVerification[]          @relation("VerificationReviewer")
   reviewedDuplicateCandidates    ListingDuplicateCandidate[] @relation("DuplicateCandidateReviewer")
+  reviewedGoodsDuplicates        GoodsDuplicateDecision[]    @relation("GoodsDuplicateReviewer")
   duplicateAppeals               ListingDuplicateAppeal[]    @relation("DuplicateAppealSeller")
   reviewedDuplicateAppeals       ListingDuplicateAppeal[]    @relation("DuplicateAppealReviewer")
   submittedListingAuthorizations ListingAuthorization[]      @relation("AuthorizationSubmitter")
@@ -524,6 +534,8 @@ model User {
   goodsListings                  GoodsListing[]              @relation("GoodsListingSeller")
   customerEnquiries              Enquiry[]                   @relation("EnquiryCustomer")
   sellerEnquiries                Enquiry[]                   @relation("EnquirySeller")
+  customerGoodsEnquiries         GoodsEnquiry[]              @relation("GoodsEnquiryCustomer")
+  sellerGoodsEnquiries           GoodsEnquiry[]              @relation("GoodsEnquirySeller")
   customerServiceEnquiries       ServiceEnquiry[]            @relation("ServiceEnquiryCustomer")
   providerServiceEnquiries       ServiceEnquiry[]            @relation("ServiceEnquiryProvider")
   listingViews                   ListingView[]
@@ -744,30 +756,58 @@ model Locality {
 }
 
 model GoodsListing {
-  id              String             @id @default(uuid(7)) @db.Uuid
-  sellerUserId    String             @map("seller_user_id") @db.Uuid
-  title           String             @db.VarChar(240)
-  description     String             @db.Text
-  condition       String             @db.VarChar(120)
-  categoryDetails Json               @map("category_details") @db.JsonB
-  offer           Json               @db.JsonB
-  countryCode     String             @map("country_code") @db.Char(2)
-  countryName     String             @map("country_name") @db.VarChar(120)
-  stateCode       String             @map("state_code") @db.VarChar(12)
-  stateName       String             @map("state_name") @db.VarChar(120)
-  cityName        String             @map("city_name") @db.VarChar(120)
-  localityId      String?            @map("locality_id") @db.Uuid
-  availability    String?            @db.VarChar(500)
-  status          GoodsListingStatus @default(DRAFT)
-  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt       DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  id               String             @id @default(uuid(7)) @db.Uuid
+  sellerUserId     String             @map("seller_user_id") @db.Uuid
+  title            String             @db.VarChar(240)
+  description      String             @db.Text
+  condition        String             @db.VarChar(120)
+  categoryDetails  Json               @map("category_details") @db.JsonB
+  offer            Json               @db.JsonB
+  moderationReason String?            @map("moderation_reason") @db.Text
+  countryCode      String             @map("country_code") @db.Char(2)
+  countryName      String             @map("country_name") @db.VarChar(120)
+  stateCode        String             @map("state_code") @db.VarChar(12)
+  stateName        String             @map("state_name") @db.VarChar(120)
+  cityName         String             @map("city_name") @db.VarChar(120)
+  localityId       String?            @map("locality_id") @db.Uuid
+  availability     String?            @db.VarChar(500)
+  status           GoodsListingStatus @default(DRAFT)
+  duplicateMatchRevision Int          @default(0) @map("duplicate_match_revision")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime?          @map("deleted_at") @db.Timestamptz(6)
 
   seller   User      @relation("GoodsListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
   locality Locality? @relation(fields: [localityId], references: [id], onDelete: SetNull)
+  duplicateDecisions GoodsDuplicateDecision[] @relation("GoodsDuplicateSource")
+  duplicateMatches   GoodsDuplicateDecision[] @relation("GoodsDuplicateCandidate")
+  enquiries          GoodsEnquiry[]
 
   @@index([sellerUserId, status, createdAt])
+  @@index([status, countryCode, stateCode, cityName])
   @@map("goods_listings")
+}
+
+model GoodsDuplicateDecision {
+  id                 String   @id @default(uuid(7)) @db.Uuid
+  sourceId           String   @map("source_id") @db.Uuid
+  candidateId        String   @map("candidate_id") @db.Uuid
+  sourceUpdatedAt    DateTime @map("source_updated_at") @db.Timestamptz(6)
+  candidateUpdatedAt DateTime @map("candidate_updated_at") @db.Timestamptz(6)
+  sourceRevision     Int      @map("source_revision")
+  candidateRevision  Int      @map("candidate_revision")
+  outcome            String   @db.VarChar(32)
+  reason             String   @db.Text
+  reviewedById       String?  @map("reviewed_by") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  source    GoodsListing @relation("GoodsDuplicateSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  candidate GoodsListing @relation("GoodsDuplicateCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
+  reviewer  User?        @relation("GoodsDuplicateReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([sourceId, candidateId, sourceUpdatedAt, candidateUpdatedAt, sourceRevision, candidateRevision], map: "goods_duplicate_decisions_versions_key")
+  @@index([candidateId])
+  @@map("goods_duplicate_decisions")
 }
 
 model PropertyType {
@@ -1015,6 +1055,36 @@ model Enquiry {
   @@index([customerUserId, createdAt])
   @@index([customerPhone, createdAt])
   @@map("enquiries")
+}
+
+model GoodsEnquiry {
+  id                   String                @id @default(uuid(7)) @db.Uuid
+  goodsListingId       String                @map("goods_listing_id") @db.Uuid
+  sellerUserId         String                @map("seller_user_id") @db.Uuid
+  customerUserId       String?               @map("customer_user_id") @db.Uuid
+  customerName         String                @map("customer_name") @db.VarChar(160)
+  customerPhone        String                @map("customer_phone") @db.VarChar(32)
+  customerEmail        String?               @map("customer_email") @db.VarChar(320)
+  message              String?               @db.Text
+  consent              Boolean
+  consentAt            DateTime              @map("consent_at") @db.Timestamptz(6)
+  consentNoticeVersion String                @map("consent_notice_version") @db.VarChar(80)
+  marketingOptIn       Boolean               @default(false) @map("marketing_opt_in")
+  marketingOptInAt     DateTime?             @map("marketing_opt_in_at") @db.Timestamptz(6)
+  contactRevealedAt    DateTime              @map("contact_revealed_at") @db.Timestamptz(6)
+  sellerResponseStatus EnquiryResponseStatus @default(NEW) @map("seller_response_status")
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing  GoodsListing @relation(fields: [goodsListingId], references: [id], onDelete: Restrict)
+  seller   User         @relation("GoodsEnquirySeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  customer User?        @relation("GoodsEnquiryCustomer", fields: [customerUserId], references: [id], onDelete: SetNull)
+
+  @@index([goodsListingId, createdAt])
+  @@index([sellerUserId, sellerResponseStatus, createdAt], map: "goods_enquiries_seller_status_created_idx")
+  @@index([customerUserId, createdAt])
+  @@index([customerPhone, createdAt])
+  @@map("goods_enquiries")
 }
 
 model ListingView {

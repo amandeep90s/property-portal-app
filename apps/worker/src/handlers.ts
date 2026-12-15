@@ -1,11 +1,13 @@
 import {
   ENQUIRY_NOTIFICATION_REQUESTED_EVENT,
+  GOODS_ENQUIRY_NOTIFICATION_REQUESTED_EVENT,
   SAVED_SEARCH_ALERT_REQUESTED_EVENT,
   SERVICE_ENQUIRY_NOTIFICATION_REQUESTED_EVENT,
   VIEWING_REQUEST_NOTIFICATION_REQUESTED_EVENT,
 } from "@repo/db";
 import type { OutboxEventHandlers } from "./outbox.ts";
 import { createEnquiryNotificationHandler } from "./enquiry-notification-handler.ts";
+import { createGoodsEnquiryNotificationHandler } from "./goods-enquiry-notification-handler.ts";
 import { createResendEmailSender } from "./enquiry-notification-email.ts";
 import { createSavedSearchAlertHandler } from "./saved-search-alert-handler.ts";
 import { createServiceEnquiryNotificationHandler } from "./service-enquiry-notification-handler.ts";
@@ -19,6 +21,8 @@ export function createOutboxEventHandlers(): OutboxEventHandlers {
   return {
     [ENQUIRY_NOTIFICATION_REQUESTED_EVENT]:
       createEnquiryNotificationHandler(sendEmail),
+    [GOODS_ENQUIRY_NOTIFICATION_REQUESTED_EVENT]:
+      createGoodsEnquiryNotificationHandler(sendEmail),
     [SERVICE_ENQUIRY_NOTIFICATION_REQUESTED_EVENT]:
       createServiceEnquiryNotificationHandler(sendEmail),
     [SAVED_SEARCH_ALERT_REQUESTED_EVENT]:

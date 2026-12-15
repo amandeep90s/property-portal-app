@@ -13,6 +13,7 @@ import {
   FlagIcon,
   LayoutDashboardIcon,
   LockKeyholeIcon,
+  PackageIcon,
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
@@ -195,6 +196,28 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <FlagIcon aria-hidden="true" />
                     <span>{t("contentModeration")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canModerateListings && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname === "/admin/goods" || pathname.startsWith("/admin/goods/")}
+                    render={<Link href="/admin/goods" />}
+                  >
+                    <PackageIcon aria-hidden="true" />
+                    <span>{t("goodsModeration")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {canModerateListings && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/goods-duplicates")}
+                    render={<Link href="/admin/goods-duplicates" />}
+                  >
+                    <CopyCheckIcon aria-hidden="true" />
+                    <span>{t("goodsDuplicateReview")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

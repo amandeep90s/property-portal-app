@@ -47,6 +47,9 @@ browser is not access control.
 Listing enquiry, viewing request and service enquiry dialogs remain open while
 submitting; service enquiry state resets when the dialog closes. Authenticated
 and responsive browser validation remains outstanding.
+Property and Goods enquiry success screens now share a seller/dealer contact
+card with a call action; only property includes WhatsApp. Successful reveals
+and the updated screens still need runtime, responsive and accessibility checks.
 Shared dialogs and confirmation dialogs ignore outside presses and Escape;
 close and cancel controls remain keyboard accessible. Browser validation is
 outstanding. Saved-listing, seller draft, draft photo and viewing-time option
@@ -84,7 +87,7 @@ retry. Browser and accessibility validation of these confirmations is pending.
 | WEB-26 | Customer, owner/dealer                                  | Protected workspace sidebar and post-login dashboard                                  | P0         | Complete    | Protected account and seller routes share a responsive sidebar shell; login opens a localized dashboard with links to implemented workflows. Demo-only rows and metrics are excluded. Live validation on 2026-12-14 confirmed the signed-in dealer dashboard and protected account/seller pages; responsive checks passed at 320, 390, 768, 1024 and 1440 px.                                                                                                                                                                                                                                                                                                                  |
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer links to account, settings, protected password change and sign out. Settings expose language, theme, profile and privacy controls. Password changes require the current password and revoke other sessions. The demo dealer's menu and password-requirements disclosure passed keyboard open, navigation and close checks; responsive review of the password page and password-change operation remain outstanding. |
-| WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | MVP        | In progress | Requirement: [Goods marketplace](./features/goods-marketplace.md). `/seller/goods` lists private drafts, with separate `/seller/goods/new` and `/seller/goods/:id` editor routes; deletion and edits use feature-owned server actions. The goods migration, generated client, API integration, browser and responsive validation remain outstanding. Photo, submission, moderation, discovery and contact APIs are pending; release also depends on privacy and operational gates. |
+| WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | MVP        | In progress | Requirement: [Goods marketplace](./features/goods-marketplace.md). Seller draft, review and `/seller/goods/listings` availability routes, public search/detail, consented phone reveal, separate `/seller/goods-enquiries` inbox, `/admin/goods` moderation and a separate advisory `/admin/goods-duplicates` queue are implemented in source. Duplicate suggestions use exact normalized titles and do not block publication or change status; near-duplicate matching remains pending. Public details show supplied category attributes and optional rental deposit. Search supports URL-based location, price, make/brand and vehicle-year filters; further category-specific filters remain pending. Rejected items can return to draft; sellers can pause/resume and report sold/rented. Moderator decisions and resume recheck seller eligibility; photos are deferred until storage credentials are available, and expiry/renewal remain pending. The app schema migration, generated client, API integration, notification, browser, accessibility and responsive validation remain outstanding; release also depends on privacy and operational gates. |
 | WEB-30 | Visitor                                                 | Public FAQ, contact form and team overview                                             | P1         | In progress | FAQ answers reflect current product behavior. The localized contact form sends to a configured admin inbox via the rate-limited API; delivery remains disabled until configured and the privacy/legal gate is approved. The team overview shows labeled examples pending confirmed member details. API, live email, responsive and browser validation remain outstanding. |
 
 Status audit (2026-12-11): WEB-01 and WEB-24 retain their previously recorded
@@ -204,6 +207,12 @@ changes remains outstanding.
    and public discovery/enquiry workflows.
 4. Complete WEB-29: goods seller workflows, moderation, discovery and
    consented contact. Do not add checkout, booking or fulfilment.
+
+Goods contact decisions and implementation status are recorded in the
+[goods requirements](./features/goods-marketplace.md#goods-contact-decisions).
+The customer contact dialog and separate `/seller/goods-enquiries` page are
+implemented in source; API, browser, accessibility and notification validation
+and privacy approval remain outstanding.
 
 ### Follow-on public information pages
 

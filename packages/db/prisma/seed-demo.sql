@@ -288,10 +288,11 @@ INSERT INTO seed_login_accounts VALUES
      'demo-login-provider', 'Demo Verified Service Provider', 'SERVICE_PROVIDER', '+12025550105',
      'ab000000-0000-4000-8000-000000000005', NULL),
     ('aa000000-0000-4000-8000-000000000006', 'demo-unverified-provider@example.test',
-     'demo-login-unverified-provider', 'Demo Unverified Service Provider', 'SERVICE_PROVIDER', NULL, NULL, NULL),
-    ((SELECT id FROM users WHERE email = 'demo-seller-033@example.test'),
-     'demo-seller-033@example.test', 'demo-seller-033', 'Demo Seller 033',
-     'OWNER', '+12025550133', NULL, NULL);
+     'demo-login-unverified-provider', 'Demo Unverified Service Provider', 'SERVICE_PROVIDER', NULL, NULL, NULL);
+
+INSERT INTO seed_login_accounts
+SELECT id, email, 'demo-seller-033', 'Demo Seller 033', 'OWNER'::user_role, '+12025550133', NULL, NULL
+FROM users WHERE email = 'demo-seller-033@example.test';
 
 DO $$
 BEGIN
@@ -445,5 +446,60 @@ ON CONFLICT (id) DO UPDATE SET
     status = 'PUBLISHED',
     deleted_at = NULL,
     updated_at = CURRENT_TIMESTAMP;
+
+-- Reserved synthetic goods and enquiries are inserted once so seller actions survive reseeding.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM goods_listings
+        WHERE (id = 'ae000000-0000-4000-8000-000000000001'::uuid
+               AND seller_user_id <> 'aa000000-0000-4000-8000-000000000001'::uuid)
+           OR (id = 'ae000000-0000-4000-8000-000000000002'::uuid
+               AND seller_user_id <> 'aa000000-0000-4000-8000-000000000002'::uuid)
+    ) OR EXISTS (
+        SELECT 1 FROM goods_enquiries
+        WHERE (id = 'af000000-0000-4000-8000-000000000001'::uuid
+               AND (goods_listing_id <> 'ae000000-0000-4000-8000-000000000001'::uuid
+                    OR seller_user_id <> 'aa000000-0000-4000-8000-000000000001'::uuid))
+           OR (id = 'af000000-0000-4000-8000-000000000002'::uuid
+               AND (goods_listing_id <> 'ae000000-0000-4000-8000-000000000002'::uuid
+                    OR seller_user_id <> 'aa000000-0000-4000-8000-000000000002'::uuid))
+    ) THEN
+        RAISE EXCEPTION 'Demo goods identifiers conflict with existing data; resolve the conflict before seeding';
+    END IF;
+END $$;
+
+INSERT INTO goods_listings (
+    id, seller_user_id, title, description, condition, category_details, offer,
+    country_code, country_name, state_code, state_name, city_name, status, created_at, updated_at
+) VALUES
+    ('ae000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000001',
+     'Demo household table for sale', 'Synthetic table listing for local goods contact testing only.',
+     'Used', '{"category":"FURNITURE","schemaVersion":1,"attributes":{"dimensions":"120 x 60 cm"}}'::jsonb,
+     '{"type":"SALE","askingPriceInr":"2500"}'::jsonb,
+     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('ae000000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000002',
+     'Demo tools for rent', 'Synthetic tools listing for local goods contact testing only.',
+     'Used', '{"category":"TOOLS","schemaVersion":1,"attributes":{"workingCondition":"Working"}}'::jsonb,
+     '{"type":"RENT","priceInr":"500","period":"DAY","depositInr":"1000"}'::jsonb,
+     'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO goods_enquiries (
+    id, goods_listing_id, seller_user_id, customer_user_id, customer_name, customer_phone,
+    customer_email, message, consent, consent_at, consent_notice_version, marketing_opt_in,
+    contact_revealed_at, seller_response_status, created_at, updated_at
+) VALUES
+    ('af000000-0000-4000-8000-000000000001', 'ae000000-0000-4000-8000-000000000001',
+     'aa000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000004',
+     'Demo Customer', '+12025550110', 'demo-customer@example.test', 'Demo enquiry about the table.',
+     true, CURRENT_TIMESTAMP - INTERVAL '3 days', 'goods-contact-consent-v1', false,
+     CURRENT_TIMESTAMP - INTERVAL '3 days', 'NEW', CURRENT_TIMESTAMP - INTERVAL '3 days', CURRENT_TIMESTAMP),
+    ('af000000-0000-4000-8000-000000000002', 'ae000000-0000-4000-8000-000000000002',
+     'aa000000-0000-4000-8000-000000000002', NULL,
+     'Demo Guest', '+12025550111', NULL, 'Demo enquiry about renting the tools.',
+     true, CURRENT_TIMESTAMP - INTERVAL '4 days', 'goods-contact-consent-v1', false,
+     CURRENT_TIMESTAMP - INTERVAL '4 days', 'NEW', CURRENT_TIMESTAMP - INTERVAL '4 days', CURRENT_TIMESTAMP)
+ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

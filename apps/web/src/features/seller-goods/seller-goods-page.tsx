@@ -13,11 +13,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { accountApi } from "@/features/account/lib/account-api";
-import { authApi } from "@/features/auth/lib/auth-api";
 import { formatInrAmount } from "@/lib/format-inr";
 import { GoodsDraftForm } from "./components/goods-draft-form";
 import { goodsApi } from "./lib/goods-api";
+import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
 export function SellerGoodsPage() {
   const t = useTranslations("SellerGoods");
@@ -38,6 +37,15 @@ export function SellerGoodsPage() {
     onSuccess: async () => {
       setDeleteTarget(null);
       await queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
+    },
+  });
+  const submit = useMutation({
+    mutationFn: goodsApi.submit,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] }),
+        queryClient.invalidateQueries({ queryKey: ["seller-goods-reviews", userId] }),
+      ]);
     },
   });
   function errorMessage(error: unknown, fallback: string) {
@@ -68,6 +76,24 @@ export function SellerGoodsPage() {
         <Alert>
           <AlertDescription>{t("privateNotice")}</AlertDescription>
         </Alert>
+        {submit.isError && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {submit.error instanceof ApiClientError && submit.error.status === 401
+                ? t("signInRequired")
+                : submit.error instanceof ApiClientError && submit.error.status === 403
+                  ? t("permissionFailed")
+                  : submit.error instanceof ApiClientError && submit.error.status === 429
+                    ? t("rateLimited")
+                    : t("submitFailed")}
+            </AlertDescription>
+          </Alert>
+        )}
+        {submit.isSuccess && (
+          <Alert>
+            <AlertDescription>{t("submitted")}</AlertDescription>
+          </Alert>
+        )}
         {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
         {session.isError && (
           <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />
@@ -147,6 +173,13 @@ export function SellerGoodsPage() {
                         }}
                       >
                         {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
+                      </Button>
+                      <Button
+                        type="button"
+                        disabled={submit.isPending || remove.isPending}
+                        onClick={() => submit.mutate(item.id)}
+                      >
+                        {submit.isPending && submit.variables === item.id ? t("submitting") : t("submitForReview")}
                       </Button>
                     </div>
                   </CardContent>
@@ -271,31 +304,6 @@ export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
       </div>
     </main>
   );
-}
-
-function useSellerGoodsAccess() {
-  const session = useQuery({
-    queryKey: ["auth-session"],
-    queryFn: authApi.getSession,
-    retry: false,
-  });
-  const userId = session.data?.user.id;
-  const profile = useQuery({
-    queryKey: ["account-profile", userId],
-    queryFn: async () => {
-      try {
-        return await accountApi.getMyProfile();
-      } catch (error) {
-        if (error instanceof ApiClientError && error.status === 404) return null;
-        throw error;
-      }
-    },
-    enabled: Boolean(userId),
-    retry: false,
-  });
-  const canManage = Boolean(profile.data?.capabilities.some((role) => role === "OWNER" || role === "DEALER"));
-
-  return { session, userId, profile, canManage };
 }
 
 function Loading({ label }: { label: string }) {

@@ -7,6 +7,8 @@ import { createPrismaClient } from "@repo/db";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import { PrismaServicesRepository } from "@/services/repositories/prisma-services.repository.js";
+import { GoodsDiscoveryRepository } from "@/goods/goods-discovery.repository.js";
+import { GoodsEnquiriesRepository } from "@/goods/goods-enquiries.repository.js";
 
 // This test seeds and modifies the explicitly provided disposable database.
 const databaseUrl = process.env.DEMO_SEED_INTEGRATION_DATABASE_URL;
@@ -43,6 +45,23 @@ databaseTest(
     try {
       seed(password, 24);
       const services = new PrismaServicesRepository({ client });
+      const goods = new GoodsDiscoveryRepository({ client });
+      const goodsEnquiries = new GoodsEnquiriesRepository({ client });
+      const ownerId = "aa000000-0000-4000-8000-000000000001";
+      const dealerId = "aa000000-0000-4000-8000-000000000002";
+      const ownerGoodsId = "ae000000-0000-4000-8000-000000000001";
+      const dealerGoodsId = "ae000000-0000-4000-8000-000000000002";
+      const ownerEnquiryId = "af000000-0000-4000-8000-000000000001";
+      const dealerEnquiryId = "af000000-0000-4000-8000-000000000002";
+      expect((await goods.getPublic(ownerGoodsId)).offer.type).toBe("SALE");
+      expect((await goods.getPublic(dealerGoodsId)).offer.type).toBe("RENT");
+      const ownerLeads = (await goodsEnquiries.listForSeller(ownerId, { page: 1, pageSize: 20 })).items;
+      const dealerLeads = (await goodsEnquiries.listForSeller(dealerId, { page: 1, pageSize: 20 })).items;
+      expect(ownerLeads.map((item) => item.id)).toContain(ownerEnquiryId);
+      expect(ownerLeads.map((item) => item.id)).not.toContain(dealerEnquiryId);
+      expect(dealerLeads.map((item) => item.id)).toContain(dealerEnquiryId);
+      expect(dealerLeads.map((item) => item.id)).not.toContain(ownerEnquiryId);
+      await goodsEnquiries.updateStatus(ownerId, ownerEnquiryId, { status: "CONTACTED" });
       const categories = await services.listCategories();
       const plumber = categories.find((category) => category.slug === "plumber");
       expect(plumber).toMatchObject({ name: "Plumber" });
@@ -111,6 +130,9 @@ databaseTest(
       await expect(auth.login("demo-owner@example.test", nextPassword)).rejects.toThrow();
 
       seed(nextPassword, 1);
+      expect((await client.goodsEnquiry.findUniqueOrThrow({ where: { id: ownerEnquiryId } })).sellerResponseStatus)
+        .toBe("CONTACTED");
+      expect(await client.goodsEnquiry.count({ where: { id: { in: [ownerEnquiryId, dealerEnquiryId] } } })).toBe(2);
       expect((await services.listCategories()).find((category) => category.slug === "plumber")).toMatchObject({
         id: plumber.id,
         name: "Plumber",

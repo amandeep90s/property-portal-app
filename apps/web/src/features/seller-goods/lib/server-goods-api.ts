@@ -8,6 +8,14 @@ import {
   goodsDraftListResponseSchema,
   goodsDraftPatchSchema,
   goodsDraftResponseSchema,
+  goodsSubmitResponseSchema,
+  sellerGoodsReviewListResponseSchema,
+  sellerGoodsReviewQuerySchema,
+  sellerGoodsReturnToDraftResponseSchema,
+  sellerGoodsLifecycleActionSchema,
+  sellerGoodsLifecycleListResponseSchema,
+  sellerGoodsLifecycleQuerySchema,
+  sellerGoodsLifecycleResponseSchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 
@@ -49,4 +57,57 @@ export async function deleteGoodsDraft(id: unknown) {
   return apiClient.requestNoContent(`goods/drafts/${encodeURIComponent(parsed.id)}`, {
     method: "DELETE",
   });
+}
+
+export async function submitGoodsDraft(id: unknown) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/submit`, goodsSubmitResponseSchema, {
+    method: "POST",
+  });
+}
+
+export async function listSellerGoodsReviews(query: unknown) {
+  const { page, pageSize } = sellerGoodsReviewQuerySchema.parse(query);
+  return apiClient.request(
+    `seller/goods/reviews?page=${page}&pageSize=${pageSize}`,
+    sellerGoodsReviewListResponseSchema,
+    {
+      cache: "no-store",
+    },
+  );
+}
+
+export async function returnRejectedGoodsToDraft(id: unknown) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  return apiClient.request(
+    `seller/goods/reviews/${encodeURIComponent(parsed.id)}/return-to-draft`,
+    sellerGoodsReturnToDraftResponseSchema,
+    { method: "POST", cache: "no-store" },
+  );
+}
+
+export async function listSellerGoodsListings(query: unknown) {
+  const { page, pageSize } = sellerGoodsLifecycleQuerySchema.parse(query);
+  return apiClient.request(
+    `seller/goods/listings?page=${page}&pageSize=${pageSize}`,
+    sellerGoodsLifecycleListResponseSchema,
+    {
+      cache: "no-store",
+    },
+  );
+}
+
+export async function changeSellerGoodsLifecycle(id: unknown, input: unknown) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  const body = sellerGoodsLifecycleActionSchema.parse(input);
+  return apiClient.request(
+    `seller/goods/listings/${encodeURIComponent(parsed.id)}/lifecycle`,
+    sellerGoodsLifecycleResponseSchema,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    },
+  );
 }

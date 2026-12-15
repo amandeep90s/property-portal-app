@@ -104,12 +104,19 @@ Enquiry abuse controls now include a five-per-phone rolling 24-hour limit and
 24-hour suppression of repeated enquiries for the same listing and phone.
 Suppressed repeats reuse the prior response without creating another lead or
 seller notification. CAPTCHA escalation remains unimplemented.
+Goods enquiries share that phone limit with property enquiries. The app schema
+migration must be reapplied before the updated property enquiry query can run.
+Goods contact and seller-inbox implementation still requires validation and
+approved privacy, consent and retention policies before real-data use.
 
 The listing detail web journey exposes an accessible consent dialog for visitor
 and authenticated enquiries. It validates the name, canonical E.164 phone,
 optional email/message, affirmative contact consent and separate marketing
 choice before calling a feature-owned Next.js server action. Seller phone and
 WhatsApp details render only after the API confirms and persists the enquiry.
+The successful reveal presents the seller or dealer name, phone number and
+call action together, with the existing WhatsApp action for property enquiries.
+The updated success screen still needs browser and accessibility validation.
 Localized loading, validation, rate-limit, unavailable and request-error states
 are included. Field-level validation errors clear when the corresponding input
 changes. The phone field explains the required international format before
