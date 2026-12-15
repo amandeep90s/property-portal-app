@@ -31,6 +31,8 @@ feature requirements.
 - [Architecture](./ARCHITECTURE.md) — current system boundaries and workflows.
 - [API](./API.md) — implemented API contracts and implementation status.
 - [Database](./DATABASE.md) — current data model and migration guidance.
+- [Deployment strategies](./deployment-strategies.md) — pilot and production
+  deployment topologies and eKYC infrastructure readiness.
 - [Design system](./design-system.md) — visual foundation and conventions
   and accessible responsive UI guidance.
 

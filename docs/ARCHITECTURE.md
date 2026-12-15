@@ -317,8 +317,8 @@ contact details.
 Enquiries, consent timestamps, audit records, provider notifications and outbox
 events are persisted transactionally. Providers can read only their own
 consented leads; contact fields are limited to verified email/phone, reads are
-audited and responses are not cacheable. The
-`20261208140000_service_enquiries` migration adds the consent-bearing
+audited and responses are not cacheable. The consolidated
+`20261214132207_app_schema` migration includes the consent-bearing
 `ServiceEnquiry` model. The web app now provides public `/services` discovery
 with category and locality URL
 filters, UUID detail pages and consented service enquiries. Providers manage
