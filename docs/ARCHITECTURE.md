@@ -146,7 +146,8 @@ the header control does not update the stored profile preference. Feature
 screens should use the shared design system and avoid unsupported decorative
 surfaces.
 Public discovery navigation links to property, goods and service listings from
-the desktop header and responsive visitor/account menus. The shared footer also
+the desktop public and protected workspace headers (before the language switcher)
+and responsive below-desktop visitor/account menus. The shared footer also
 links to goods discovery.
 
 ## API composition

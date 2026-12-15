@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { PublicNavigation } from "@/components/layout/public-navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SessionControls } from "@/features/auth/components/session-controls";
 
@@ -54,6 +55,7 @@ export function SiteHeader() {
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-1 px-3 sm:gap-2 sm:px-4">
+        <PublicNavigation />
         <LanguageSwitcher />
         <ThemeToggle />
         <SessionControls />

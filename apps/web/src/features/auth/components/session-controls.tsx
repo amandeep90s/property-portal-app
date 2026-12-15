@@ -34,7 +34,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { getInitials } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 
 const subscribeToPortalTarget = () => () => {};
 const getPortalTargetSnapshot = () => document.body;
@@ -107,21 +107,21 @@ export function SessionControls() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className={browseActive ? "bg-accent text-accent-foreground" : ""}
+              className={cn("lg:hidden", browseActive && "bg-accent text-accent-foreground")}
               render={<Link href="/" aria-current={browseCurrent} />}
             >
               <House aria-hidden="true" />
               {homeT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              className={goodsActive ? "bg-accent text-accent-foreground" : ""}
+              className={cn("lg:hidden", goodsActive && "bg-accent text-accent-foreground")}
               render={<Link href="/goods" aria-current={goodsCurrent} />}
             >
               <Package aria-hidden="true" />
               {goodsT("browse")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              className={servicesActive ? "bg-accent text-accent-foreground" : ""}
+              className={cn("lg:hidden", servicesActive && "bg-accent text-accent-foreground")}
               render={<Link href="/services" aria-current={servicesCurrent} />}
             >
               <BriefcaseBusiness aria-hidden="true" />
