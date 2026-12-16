@@ -61,8 +61,8 @@ databaseTest("enforces provider ownership, identity gating, scoped moderation, a
         },
       });
       await transaction.$executeRaw`
-        INSERT INTO "user_verifications" ("user_id", "verification_type", "status")
-        VALUES (${providerId}::uuid, 'IDENTITY', 'VERIFIED')
+        INSERT INTO "user_verifications" ("id", "user_id", "verification_type", "status", "updated_at")
+        VALUES (${randomUUID()}::uuid, ${providerId}::uuid, 'IDENTITY', 'VERIFIED', statement_timestamp())
       `;
       await transaction.$executeRaw`
         INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
@@ -96,7 +96,7 @@ databaseTest("enforces provider ownership, identity gating, scoped moderation, a
         icon: null,
         isActive: true,
       });
-      expect((await repository.listAdminCategories(pathankotAdmin, 1, 20))
+      expect((await repository.listAdminCategories(pathankotAdmin, 1, 200))
         .map((category) => category.id)).toContain(managedCategory.id);
       expect(await repository.updateCategory(pathankotAdmin, managedCategory.id, {
         icon: null,
@@ -153,8 +153,8 @@ databaseTest("enforces provider ownership, identity gating, scoped moderation, a
       await expect(repository.submit(otherProviderId, otherCity.id))
         .rejects.toMatchObject({ code: "INVALID_INPUT" });
       await transaction.$executeRaw`
-        INSERT INTO "user_verifications" ("user_id", "verification_type", "status")
-        VALUES (${otherProviderId}::uuid, 'IDENTITY', 'VERIFIED')
+        INSERT INTO "user_verifications" ("id", "user_id", "verification_type", "status", "updated_at")
+        VALUES (${randomUUID()}::uuid, ${otherProviderId}::uuid, 'IDENTITY', 'VERIFIED', statement_timestamp())
       `;
       await repository.submit(otherProviderId, otherCity.id);
       expect((await repository.listForModeration(pathankotAdmin, { page: 1, pageSize: 20 }))

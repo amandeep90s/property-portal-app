@@ -21,21 +21,24 @@ test("auth API uses shared contracts, JSON requests, and cookie credentials", as
         ? session
         : { message: "Accepted" };
       return new Response(
-        JSON.stringify({ data, meta: { requestId: "request-1" } }),
+        JSON.stringify({
+          data,
+          meta: { requestId: "00000000-0000-4000-8000-000000000001" },
+        }),
         { status: 200 },
       );
     },
   });
   const auth = createAuthApi(client);
 
-  await auth.register({ email: "person@example.com", password: "p".repeat(12) });
+  await auth.register({ email: "person@example.com", password: "Strong-password-1!" });
   await auth.verifyEmail({ token: "t".repeat(32) });
   await auth.resendVerificationEmail({ email: "person@example.com" });
   await auth.login({ email: "person@example.com", password: "password" });
   await auth.requestPasswordReset({ email: "person@example.com" });
   await auth.resetPassword({
     token: "t".repeat(32),
-    password: "n".repeat(12),
+    password: "Another-password-2!",
   });
 
   assert.deepEqual(
@@ -51,7 +54,7 @@ test("auth API uses shared contracts, JSON requests, and cookie credentials", as
   );
   assert.deepEqual(JSON.parse(requests[0].init.body), {
     email: "person@example.com",
-    password: "p".repeat(12),
+    password: "Strong-password-1!",
   });
   assert.equal(requests[3].init.credentials, "include");
 });
@@ -68,7 +71,7 @@ test("auth API rejects invalid inputs before sending a request", async () => {
     }),
   );
 
-  await assert.rejects(
+  assert.throws(() =>
     auth.register({ email: "not-an-email", password: "short" }),
   );
   assert.equal(requestCount, 0);

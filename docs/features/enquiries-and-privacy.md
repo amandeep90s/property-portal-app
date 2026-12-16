@@ -45,17 +45,19 @@ Current API implementation and known gaps are in the
 Public listing details provide a duplicate-report form for visitors and signed-in
 users, with an optional description and guidance not to include personal
 information. Reports enter the existing moderation queue; submission does not
-automatically alter the listing. Runtime and browser validation remain outstanding.
+automatically alter the listing. Local PostgreSQL/API integration validation
+passed on 2026-12-16; browser validation remains outstanding.
 
 The admin `/admin/moderation` workspace lists authorized reports with status
 filters and supports reason-required resolution or dismissal. Resolving a report
 does not modify its target. The API enforces the moderator's listing scope and
-requires a global grant for non-listing targets. PostgreSQL/API, authenticated
+requires a global grant for non-listing targets. Local PostgreSQL/API
+integration validation for reports and review moderation passed on 2026-12-16.
 Read-only browser validation on 2026-12-14 loaded the Open reports queue and the
 customer reviews queue; both showed empty states. Responsive overflow checks
 passed on both routes at 320, 390, 768, 1024 and 1440 px. No resolution, dismissal
-or review decision was submitted. Non-empty queue action, PostgreSQL/API and
-full keyboard validation remain outstanding.
+or review decision was submitted. Non-empty queue action and full keyboard
+validation remain outstanding.
 
 The API now supports authenticated privacy-request submission and personal
 request tracking, plus an admin-session and `USER_SUPPORT`-protected queue. It

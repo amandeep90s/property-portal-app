@@ -240,8 +240,9 @@ The worker requires `DATABASE_URL`, polls pending outbox rows and dispatches
 events to pg-boss. It also scans published and paused property and goods
 listings for expired lifetimes and records each expiry with an audit event.
 Goods use a 90-day lifetime and public reads reject expired goods independently
-of the worker. The goods expiry migration and integration validation are
-required before deployment. Add a handler in
+of the worker. All four checked-in migrations applied cleanly and the goods/API
+integration suites passed locally on a fresh disposable database on 2026-12-16;
+target deployment and configured-worker validation remain required. Add a handler in
 `apps/worker/src/handlers.ts` before producing a new event type. A missing
 handler is treated as a failed event and is retried; it is not silently
 discarded.
@@ -286,17 +287,18 @@ authenticated owner/dealer draft endpoints. Drafts use a separate
 and sale/rental offers are validated on both writes and reads. Seller submission
 requires a verified phone and moves a complete draft to `PENDING_REVIEW`; the
 transition is audited. Category administration and photos remain pending.
-Consented phone reveal is present in source but needs validation and privacy
-approval. Apply the app schema and goods expiry migrations
-and regenerate the Prisma client before deploying. Database/API validation is
-outstanding.
+Consented phone reveal is present in source and passed local PostgreSQL/API
+integration validation on 2026-12-16, but still needs browser validation and
+privacy approval. Apply the checked-in migrations and regenerate the Prisma
+client before deploying; target-environment validation remains outstanding.
 Goods publication has scoped admin queue/decision APIs and isolated public
 search/detail APIs. Publication rechecks the seller's active account, profile,
 verified email and phone, and owner/dealer capability. Public reads exclude
 listings whose seller no longer meets those requirements. Public responses contain category details, the sale/rental
 offer, coarse location and a public seller summary; private phone, document and
-photo data are not exposed. Moderation and public discovery still require
-PostgreSQL/API and browser validation.
+photo data are not exposed. Moderation and public discovery passed local
+PostgreSQL/API integration validation on 2026-12-16; authenticated browser
+validation remains outstanding.
 Goods discovery validates price and vehicle-year ranges and supports
 case-insensitive exact make/brand matching. The API also supports an inclusive
 maximum vehicle mileage, excluding listings without mileage. Year and mileage
@@ -317,7 +319,8 @@ pending, published and paused goods in the same city, category and offer type
 using normalized exact or similar titles. Grant-scoped moderators record an audited
 assessment against both listing revisions and timestamps. The queue is
 advisory: it does not change statuses, block publication or detect all
-duplicates. Photo-based matching and PostgreSQL validation remain pending.
+duplicates. Local PostgreSQL/API validation of the advisory queue passed on
+2026-12-16; photo-based matching and browser validation remain pending.
 The dedicated `/admin/goods` web queue uses feature-owned server actions and
 the shared API contracts for grant-scoped review and reasoned rejection.
 The protected web `/seller/goods` workspace uses feature-owned server actions
@@ -517,8 +520,8 @@ reported target. Listing and service detail pages support review submission
 and public review reads; profile pages show approved reviews across contexts
 and provide `USER`-context review submission by username. The API enforces a
 matching property or consented service enquiry, prevents self-review, and keeps
-new reviews pending moderation.
-PostgreSQL/API, authenticated browser and responsive validation of the
+new reviews pending moderation. Local PostgreSQL/API integration validation
+passed on 2026-12-16; authenticated browser and responsive validation of the
 moderation workspace remain outstanding.
 
 ## Duplicate review and appeals
@@ -547,15 +550,17 @@ their pair; a previously rejected duplicate returns to moderation when its
 new review starts, and superseded decisions cannot receive new appeals. The
 generation and revision migrations and a regenerated Prisma client are
 required; existing drafts with reviewed pairs receive a conservative revision
-bump. PostgreSQL/API validation and threshold calibration against reviewed
-local inventory remain outstanding. Customer duplicate reporting is
+bump. Local PostgreSQL/API validation passed on 2026-12-16; threshold
+calibration against reviewed local inventory remains outstanding. Customer
+duplicate reporting is
 implemented separately.
 The web `/admin/duplicates/candidates` and `/admin/duplicates/appeals` routes
 provide separate paginated tables, pair-scoped comparisons with signed photos,
 and moderator decisions through server actions using shared contracts. Both
 comparison endpoints independently enforce scope for both listings and audit
 reads, including for soft-deleted listings. The API enforces decision
-eligibility. PostgreSQL/API and browser validation remain outstanding.
+eligibility. Local PostgreSQL/API validation passed on 2026-12-16; browser
+validation remains outstanding.
 
 The admin `/admin/services` workspace provides a paginated service queue table
 and a detail dialog with scoped provider, category, price, description and

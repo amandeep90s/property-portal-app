@@ -54,7 +54,10 @@ databaseTest("limits user management and permanently invalidates prior sessions"
         { sub: userId, tokenUse: "access", sessionId: userTokenId, sessionVersion: 0 },
         { secret, expiresIn: 900 },
       );
-      await expect(auth.verifyAccessToken(oldToken)).resolves.toEqual({ userId });
+      await expect(auth.verifyAccessToken(oldToken)).resolves.toEqual({
+        userId,
+        sessionId: userTokenId,
+      });
       expect(await repository.list(principal, { page: 1, pageSize: 50 })).toEqual([]);
       await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
         .rejects.toMatchObject({ code: "NOT_FOUND" });
@@ -77,7 +80,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       await repository.changeStatus(principal, userId, { status: "ACTIVE", reason: "resolved" });
       expect((await tx.user.findUniqueOrThrow({ where: { id: userId } })).sessionVersion).toBe(2);
       await expect(auth.verifyAccessToken(oldToken)).rejects.toBeInstanceOf(UnauthorizedException);
-      const expiry = new Date(Date.now() + 60_000);
+      const expiry = new Date(Date.now() + 24 * 60 * 60_000);
       await expect(authRepository.createRefreshToken(userId, randomUUID(), randomUUID(), expiry, expiry, 0))
         .rejects.toMatchObject({ code: "SESSION_INVALID" });
       await expect(authRepository.rotateRefreshToken({
@@ -89,7 +92,7 @@ databaseTest("limits user management and permanently invalidates prior sessions"
       const newToken = await jwt.signAsync(
         { sub: userId, tokenUse: "access", sessionId: newSessionId, sessionVersion: 2 }, { secret, expiresIn: 900 },
       );
-      await expect(auth.verifyAccessToken(newToken)).resolves.toEqual({ userId });
+      await expect(auth.verifyAccessToken(newToken)).resolves.toEqual({ userId, sessionId: newSessionId });
       await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "id" = ${grantId}::uuid

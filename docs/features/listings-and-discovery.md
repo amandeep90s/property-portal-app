@@ -75,9 +75,9 @@ reviewed again, its rejected listing returns to moderation, not publication.
 Superseded decisions cannot receive new appeals. Deploy the duplicate-generation and matching-revision
 migrations and regenerate the Prisma client. Existing drafts with reviewed
 pairs receive a conservative revision bump because older edit history cannot
-reliably establish whether they changed. PostgreSQL/API and browser
-validation remain outstanding. Threshold calibration against reviewed local
-inventory remains outstanding.
+reliably establish whether they changed. Local PostgreSQL/API validation
+passed on 2026-12-16; browser validation remains outstanding. Threshold
+calibration against reviewed local inventory remains outstanding.
 
 Visitors and signed-in users can report a possible duplicate from the public
 listing detail page. The optional description may include a link to the other
@@ -106,9 +106,9 @@ not-duplicate or authorized-co-listing decision. Pending appeals can be upheld
 or overturned with a replacement decision; an overturn returns the listing to
 moderation, not publication. Each action requires a reason. The API remains
 authoritative for scope, eligibility and concurrent changes.
-The developer reported that migrations are applied on their machine;
-PostgreSQL/API, authenticated browser and responsive validation of the
-comparison and decision workflows remain outstanding.
+Local PostgreSQL/API integration validation passed on 2026-12-16;
+authenticated browser and responsive validation of the comparison and decision
+workflows remain outstanding.
 
 ## Discovery
 
@@ -257,8 +257,8 @@ are refreshed every 40 seconds while the page is active and on window focus, and
 from the React Query cache when unused. The gallery requires the existing
 listing-image storage configuration. The detail page also provides the
 consented enquiry flow described in [Enquiries and privacy](./enquiries-and-privacy.md).
-Full type/build, API test and browser verification remain outstanding in the
-dependency-free local checkout.
+Workspace type-check/build and the API test suites passed on 2026-12-16;
+configured listing-image storage and browser verification remain outstanding.
 
 Public search and gallery requests call listing-owned Next.js server actions.
 Listing detail, seller profile and metadata use server-only listing methods.

@@ -32,9 +32,13 @@ test("admin auth API requests email codes, logs in, and accesses grants", async 
         : String(url).endsWith("/admin/access/me")
           ? access
           : { message: "Signed out." };
-      return new Response(JSON.stringify({ data, meta: { requestId: "request-1" } }), {
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify({
+          data,
+          meta: { requestId: "00000000-0000-4000-8000-000000000001" },
+        }),
+        { status: 200 },
+      );
     },
   });
   const adminAuth = createAdminAuthApi(client);
@@ -87,7 +91,7 @@ test("admin auth API rejects malformed email codes before sending a request", as
     }),
   );
 
-  await assert.rejects(
+  assert.throws(() =>
     adminAuth.login({
       email: "admin@example.com",
       password: "admin-password",

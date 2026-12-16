@@ -61,15 +61,17 @@ test("queues one transactional email outbox event for a due search with public m
   assert.equal(queries.length, 2);
   assert.match(queries[1].sql, /listing\."status" = 'PUBLISHED'/);
   assert.match(queries[1].sql, /listing\."expires_at" > \?/);
-  assert.match(queries[1].sql, /"minPrice"/);
+  assert.match(queries[1].sql, /->>'minPrice' IS NULL/);
   assert.equal(cursorUpdates.length, 1);
   assert.equal(notifications.length, 1);
   assert.equal(notifications[0].data.channel, "EMAIL");
   assert.equal(notifications[0].data.type, "SAVED_SEARCH_ALERT");
   assert.deepEqual(notifications[0].data.payload.listingIds, [listingId]);
   assert.equal(outboxEvents.length, 1);
-  assert.equal(outboxEvents[0].eventType, SAVED_SEARCH_ALERT_REQUESTED_EVENT);
-  assert.deepEqual(outboxEvents[0].payload, { notificationId: notifications[0].data.id });
+  assert.equal(outboxEvents[0].data.eventType, SAVED_SEARCH_ALERT_REQUESTED_EVENT);
+  assert.deepEqual(outboxEvents[0].data.payload, {
+    notificationId: notifications[0].data.id,
+  });
 });
 
 test("advances the digest window without emitting an empty email", async () => {

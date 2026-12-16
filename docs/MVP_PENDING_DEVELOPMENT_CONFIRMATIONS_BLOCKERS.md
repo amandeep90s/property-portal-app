@@ -1,6 +1,6 @@
 # MVP Pending Development, Confirmations and Blockers
 
-**Review date:** 2026-12-15
+**Review date:** 2026-12-16
 **Scope reviewed:** Remaining MVP work reconciled with the PRD, Web UI plan,
 API/database status and recorded validation.
 **MVP scope:** Pathankot property pilot, goods marketplace, local services,
@@ -9,18 +9,21 @@ Punjab-wide location coverage remains future expansion.
 
 ## Executive status
 
-The MVP is in progress and is not ready for public launch.
+The MVP is in progress and is not ready for public launch. Local disposable
+database, automated test, lint, type-check and production-build validation
+passed on 2026-12-16; configured-environment, provider, browser acceptance,
+legal/privacy and operational gates remain open.
 
-| Area                             | Status      | Summary                                                                                   |
-| -------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
-| Web application MVP              | Partial     | Core routes exist, but mutations and acceptance validation are incomplete.                |
-| API MVP                          | In progress | Core endpoints exist; providers, integration tests and deployed validation remain.        |
-| Identity and seller verification | Blocked     | Real evidence processing is gated by legal/privacy approval.                              |
-| Property moderation              | Partial     | Source exists and local migrations are applied; browser validation remains.               |
-| Goods marketplace                | Partial     | Core source exists and local migrations are applied; photos, validation and gates remain. |
-| Pathankot discovery              | Partial     | Public and admin catalog behavior must be reconciled.                                     |
-| Operational launch               | Blocked     | SLI/alert, backup/restore, recovery and incident evidence are missing.                    |
-| Public personal-data launch      | Blocked     | Approved policy, consent, retention, deletion and grievance evidence is not recorded.     |
+| Area                             | Status  | Summary                                                                                                                                           |
+| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web application MVP              | Partial | Core routes exist; lint, type-check, build and unit tests pass, but mutations and browser acceptance validation are incomplete.                   |
+| API MVP                          | Partial | Core endpoints exist; all 57 API suites pass locally including 23 opt-in PostgreSQL integration suites; providers and deployed validation remain. |
+| Identity and seller verification | Blocked | Real evidence processing is gated by legal/privacy approval.                                                                                      |
+| Property moderation              | Partial | Source exists, local migrations apply cleanly and API integration tests pass; browser validation remains.                                         |
+| Goods marketplace                | Partial | Core source, migrations and local API integration tests pass; photos, browser acceptance and configured-environment gates remain.                 |
+| Pathankot discovery              | Partial | Public and admin catalog behavior must be reconciled.                                                                                             |
+| Operational launch               | Blocked | SLI/alert, backup/restore, recovery and incident evidence are missing.                                                                            |
+| Public personal-data launch      | Blocked | Approved policy, consent, retention, deletion and grievance evidence is not recorded.                                                             |
 
 ## In progress
 
@@ -47,40 +50,74 @@ The MVP is in progress and is not ready for public launch.
 
 1. Deploy the consolidated checked-in migrations (`20261214132207_app_schema`,
    `20261214132208_admin_sessions`, `20261214132209_verification_location_snapshot`,
-   `20261214132211_admin_email_otp`) to target/production environments and
-   ensure the Prisma client is regenerated (already applied locally without
-   errors).
-2. Complete PostgreSQL and API integration validation for goods, services,
-   saved searches/alerts, viewing requests, reviews, duplicate candidates and
-   appeals.
-3. Configure and validate listing-image S3 storage, upload, cover selection,
+   `20261214132211_admin_email_otp`) to target/production environments, ensure
+   the Prisma client is regenerated, and run the integration suite or smoke
+   validation against the configured environment (all four migrations and the
+   full API suite passed on a fresh disposable local database on 2026-12-16).
+2. Configure and validate listing-image S3 storage, upload, cover selection,
    public gallery and signed-URL recovery.
-4. Configure Meta WhatsApp and test OTP request, resend, expiry and delivery
+3. Configure Meta WhatsApp and test OTP request, resend, expiry and delivery
    failures.
-5. Configure Resend or an approved email provider and validate registration,
+4. Configure Resend or an approved email provider and validate registration,
    password, enquiry and worker notification delivery.
-6. Configure shared Redis rate-limit storage and production ingress/trusted
+5. Configure shared Redis rate-limit storage and production ingress/trusted
    proxy behavior.
-7. Configure and test private verification-document storage.
-8. Complete privacy-safe logging, secret handling and authorization/migration
+6. Configure and test private verification-document storage.
+7. Complete privacy-safe logging, secret handling and authorization/migration
    deployment checks.
-9. Document a measured pilot availability, latency, capacity and recovery
+8. Document a measured pilot availability, latency, capacity and recovery
    profile.
 
 ### Goods marketplace
 
-1. Complete PostgreSQL/API integration validation for the consolidated goods
-   schema and generated Prisma client (migrations are already applied locally).
-2. Complete authenticated API, browser, responsive and accessibility validation
+1. Complete authenticated API/browser, responsive and accessibility validation
    for seller, customer and moderator journeys.
-3. Configure listing photos and validate public display, upload and moderation.
-4. Validate advisory similar-title duplicate detection and implement the
-   duplicate-review publication gate.
-5. Validate goods listing expiry and renewal against the applied schema.
-6. Complete further category-specific filters where required by the first
-   release without expanding beyond the approved catalog.
-7. Complete goods enquiry notification delivery and privacy/retention
+2. Configure listing photos and validate public display, upload and moderation.
+3. Keep the advisory similar-title duplicate detection and publication gate
+   under review; the local PostgreSQL/API integration pass covers advisory
+   matching and non-blocking assessments, but duplicate detection remains
+   heuristic and not exhaustive.
+4. Complete category-specific filters where required by the first release
+   without expanding beyond the approved catalog.
+5. Complete goods enquiry notification delivery and privacy/retention
    validation before real-data use.
+
+## Completed validation (2026-12-16)
+
+- A freshly created disposable local PostgreSQL database accepted all four
+  checked-in migrations with no errors.
+- `pnpm --filter api test` passed **57 suites, 234 tests, 0 skipped** against a
+  freshly created disposable PostgreSQL database with all four migrations. The
+  new API test runner now provisions, migrates and drops that loopback database
+  automatically and injects all ten integration URLs; previously the 23
+  integration suites skipped unless those variables were exported manually.
+  Partial explicit integration configuration is rejected, non-loopback/
+  production auto-provisioning is refused, and `pnpm --filter api test:unit`
+  remains available for unit/HTTP-only runs (34 suites, 205 tests; 23 skipped).
+- `pnpm --filter web` node tests passed **52/52**; `pnpm --filter worker test`
+  passed **19/19**; `packages/db` and `packages/api-client` tests passed
+  **20/20**.
+- `pnpm lint`, `pnpm check-types` and `pnpm build` passed across the workspace;
+  the Next.js production build completed and generated its 61 static pages
+  (resolving the earlier font-network build failure).
+- Fixed a product defect found by integration tests: raw listing SQL used the
+  PostgreSQL reserved keyword `authorization` as an alias in listing publication
+  and listing-authorization repositories. The alias was renamed to
+  `listing_authorization`; listing lifecycle, publication and duplicate suites
+  pass.
+- Updated stale test fixtures/expectations without weakening assertions:
+  phone OTP target-phone cooldown expectation (`RATE_LIMITED`), admin session
+  token/session expectations, dashboard counts after isolating the immutable
+  verification-location snapshot, missing raw-insert IDs and pagination in
+  services fixtures, worker saved-search SQL/outbox field assertions, and
+  API-client envelope/password/validation fixtures.
+- Coverage caveat: PostgreSQL-backed suites cover admin/auth, dashboard/users,
+  catalog, verification/documents, listing drafts/lifecycle/images/duplicates/
+  moderation/reports, goods drafts/enquiries/moderation/lifecycle/expiry and
+  duplicate queue, services/service enquiries, reviews, privacy requests and
+  demo seed. Saved-search alerts, viewing-request flow and other mocked-Prisma
+  suites passed as unit/contract tests. No live Meta WhatsApp, Resend, S3,
+  Redis, configured deployment or authenticated browser flow was exercised.
 
 ## Partial in progress
 
@@ -104,6 +141,9 @@ but remain outside their documented acceptance completion:
 
 ### Validation remaining for partial work
 
+- Automated local validation on 2026-12-16 is recorded under
+  [Completed validation](#completed-validation-2026-12-16). It does not replace
+  configured deployment, provider, storage or browser acceptance validation.
 - The 2026-12-14 read-only pass confirmed responsive layouts for several public
   and dealer screens at 320, 390, 768, 1024 and 1440 px.
 - The pass confirmed public property search, URL filters and localized field
@@ -117,8 +157,9 @@ but remain outside their documented acceptance completion:
 - The goods public detail and enquiry source exist; successful reveal,
   accessible dialog behavior, notification delivery and authenticated/API
   browser validation remain outstanding.
-- `pnpm --filter web lint` and `pnpm --filter web check-types` passed. A
-  production build could not complete in the font-network environment.
+- `pnpm --filter web lint` and `pnpm --filter web check-types` passed. The
+  production build now also passes in the validated workspace and generated 61
+  static pages; earlier failures were traced to font-network unavailability.
 
 ## Confirmations required
 
@@ -165,18 +206,18 @@ but remain outside their documented acceptance completion:
 
 ## Active blockers
 
-| Priority | Blocker                                                         | Impact                                                                                                                                                                                         | Required resolution                                                                                                        |
-| -------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| P0       | Legal/privacy approval not recorded                             | Real personal data, verification evidence and public contact handling remain prohibited.                                                                                                       | Obtain and record written approval covering consent, retention, deletion, grievance and policies.                          |
-| P0       | Verification evidence processing disabled                       | Seller identity, dealer-business and listing-authority approval cannot complete.                                                                                                               | Complete legal/privacy controls and evidence storage before enabling evidence workflows.                                   |
-| P0       | Meta WhatsApp delivery not confirmed                            | Live phone OTP verification is unavailable.                                                                                                                                                    | Configure Meta and test request, resend, expiry and failures.                                                              |
-| P0       | Listing-image storage not confirmed                             | Production gallery and goods photos cannot be validated.                                                                                                                                       | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                                         |
-| P0       | Target-environment migration deployment & DB validation pending | Local migrations (`20261214132207_app_schema`–`20261214132211_admin_email_otp`) are applied without errors, but target/production deployment and PostgreSQL/API integration validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation. |
-| P0       | Pathankot locality data not reconciled                          | Public discovery and admin catalog behavior are inconsistent.                                                                                                                                  | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.                                     |
-| P0       | Operational deployment profile missing                          | Public launch lacks availability, backup/restore and incident evidence.                                                                                                                        | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.                            |
-| MVP      | Redis and trusted-ingress configuration missing                 | Shared and production rate limits are not release-ready.                                                                                                                                       | Configure Redis and ingress/proxy allowlisting.                                                                            |
-| MVP      | Email notification delivery not validated                       | Enquiries, viewing requests, alerts and account workflows are not release-validated.                                                                                                           | Configure provider and validate delivery, retry, failure and privacy-safe content.                                         |
-| MVP      | Browser and authenticated acceptance validation incomplete      | Role workflows are not acceptance-verified.                                                                                                                                                    | Complete mutation, responsive, keyboard and accessibility validation.                                                      |
+| Priority | Blocker                                                    | Impact                                                                                                                                                                                                                                 | Required resolution                                                                                                                                           |
+| -------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Legal/privacy approval not recorded                        | Real personal data, verification evidence and public contact handling remain prohibited.                                                                                                                                               | Obtain and record written approval covering consent, retention, deletion, grievance and policies.                                                             |
+| P0       | Verification evidence processing disabled                  | Seller identity, dealer-business and listing-authority approval cannot complete.                                                                                                                                                       | Complete legal/privacy controls and evidence storage before enabling evidence workflows.                                                                      |
+| P0       | Meta WhatsApp delivery not confirmed                       | Live phone OTP verification is unavailable.                                                                                                                                                                                            | Configure Meta and test request, resend, expiry and failures.                                                                                                 |
+| P0       | Listing-image storage not confirmed                        | Production gallery and goods photos cannot be validated.                                                                                                                                                                               | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                                                                            |
+| P0       | Target-environment migration deployment pending            | All four checked-in migrations and all 57 API suites (234 tests) passed on a fresh disposable local database on 2026-12-16, but target/production deployment, Prisma client regeneration and configured-environment validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation against the configured environment. |
+| P0       | Pathankot locality data not reconciled                     | Public discovery and admin catalog behavior are inconsistent.                                                                                                                                                                          | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.                                                                        |
+| P0       | Operational deployment profile missing                     | Public launch lacks availability, backup/restore and incident evidence.                                                                                                                                                                | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.                                                               |
+| MVP      | Redis and trusted-ingress configuration missing            | Shared and production rate limits are not release-ready.                                                                                                                                                                               | Configure Redis and ingress/proxy allowlisting.                                                                                                               |
+| MVP      | Email notification delivery not validated                  | Enquiries, viewing requests, alerts and account workflows are not release-validated.                                                                                                                                                   | Configure provider and validate delivery, retry, failure and privacy-safe content.                                                                            |
+| MVP      | Browser and authenticated acceptance validation incomplete | Role workflows are not acceptance-verified.                                                                                                                                                                                            | Complete mutation, responsive, keyboard and accessibility validation.                                                                                         |
 
 ## Deferred or excluded
 
@@ -194,10 +235,11 @@ but remain outside their documented acceptance completion:
 
 ### Phase 1: Integration and validation
 
-1. Deploy the consolidated migrations to target environments and verify Prisma
-   clients.
+1. Deploy the consolidated migrations to target environments, verify Prisma
+   clients and validate against configured services.
 2. Configure database, Redis, storage and approved email/WhatsApp providers.
-3. Complete PostgreSQL/API integration tests.
+3. Rerun PostgreSQL/API integration tests in the configured target/staging
+   environment (local disposable-database validation passed on 2026-12-16).
 4. Complete property, goods, service-provider, saved-feature, viewing-request
    and review browser journeys.
 5. Complete responsive, keyboard and localization validation.

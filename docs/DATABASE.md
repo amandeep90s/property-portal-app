@@ -57,8 +57,9 @@ not conflated with permission to advertise a particular property.
 `GoodsListing` supports private drafts, moderated publication, and 90-day
 listing expiry (included in `20261214132207_app_schema`). The API
 validates versioned category details and offers, and records mutations in the
-audit log. Deletion is soft. Database/API integration validation remains
-outstanding.
+audit log. Deletion is soft. The consolidated migration and the goods
+PostgreSQL/API integration suites passed locally on a fresh disposable database
+on 2026-12-16; configured-environment and browser validation remain.
 
 Provider services reference their provider account and service category.
 Their service-area locality UUIDs are stored in the `service_area` JSONB value
@@ -103,8 +104,9 @@ the database stores document metadata and references, not the file content.
 
 ## Migrations and local database commands
 
-Current checked-in migrations in `packages/db/prisma/migrations/` (verified
-applied locally without errors):
+Current checked-in migrations in `packages/db/prisma/migrations/` (all four
+verified applying cleanly to local databases, including a fresh disposable
+database on 2026-12-16):
 
 - `20261214132207_app_schema` — consolidated application schema (accounts,
   verification, property/goods/service models, enquiries, saved searches/alerts,
@@ -213,11 +215,23 @@ available when explicitly configured; production admin access uses the
 trusted-operator bootstrap described in the
 [API documentation](./API.md#admin-authentication-and-permissions).
 
-For integration validation, apply the migrations to a **disposable** loopback
-database, build the workspace, set `DEMO_SEED_INTEGRATION_DATABASE_URL` to that
-database, and run `pnpm --filter api test -- demo-seed.integration.test.mjs`.
-The test seeds and modifies that database, signs in with each scenario, and
-checks password rotation, session invalidation and a reduced listing count.
+For integration validation, build the workspace and run
+`pnpm --filter api test`. The API test runner automatically creates, migrates
+and later drops a disposable loopback database derived from `DATABASE_URL`
+(for example `property_portal_api_test`), or uses all ten explicitly configured
+integration URLs. See the
+[API testing notes](./API.md#testing-and-release-notes) for the
+variable list and safeguards. The `demo-seed.integration.test.mjs` suite seeds
+and modifies that disposable database, signs in with each scenario, and checks
+password rotation, session invalidation and a reduced listing count.
+
+On 2026-12-16 a freshly created disposable database
+(`property_portal_mvp_validation`) accepted all four migrations, and the full
+API run passed **57 suites / 234 tests**, including all 23 integration suites
+with 0 skipped. Without the integration URLs the
+run passes 34 unit/HTTP suites (205 tests) and skips 23 suites. This local
+validation does not replace running migrations and verification against the
+target/staging environment.
 
 Before deploying an application release that changes the schema, apply the
 corresponding migration and regenerate/build the Prisma client as required by

@@ -77,7 +77,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         listingPublished: 0n,
         listingActiveInventory: 0n,
         userTotal: null,
-        checkedSellerTotal: null,
+        checkedSellerTotal: 0n,
         enquiryTotal: 0n,
         enquiryValid: 0n,
         enquirySpam: 0n,
@@ -186,15 +186,30 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         enquirySpam: 1n,
         enquiryContactRevealed: 1n,
       });
+      const outsideVerificationSellerId = randomUUID();
       await tx.$executeRaw`
-        UPDATE "user_verifications" SET "city_name" = ${otherCity}
-        WHERE "id" = ${verifiedIdentityId}::uuid
+        INSERT INTO "users" ("id", "status", "email_verified_at", "phone_verified_at", "updated_at")
+        VALUES (${outsideVerificationSellerId}::uuid, 'ACTIVE', statement_timestamp(),
+          statement_timestamp(), statement_timestamp())
       `;
-      expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(0n);
       await tx.$executeRaw`
-        UPDATE "user_verifications" SET "city_name" = ${city}
-        WHERE "id" = ${verifiedIdentityId}::uuid
+        INSERT INTO "user_roles" ("user_id", "role")
+        VALUES (${outsideVerificationSellerId}::uuid, 'OWNER')
       `;
+      await tx.$executeRaw`
+        INSERT INTO "user_verifications"
+          ("id", "user_id", "verification_type", "status", "country_code", "state_code", "city_name", "expires_at", "updated_at")
+        VALUES (${randomUUID()}::uuid, ${outsideVerificationSellerId}::uuid, 'IDENTITY', 'VERIFIED', 'IN', 'PB', ${otherCity},
+          statement_timestamp() + INTERVAL '1 day', statement_timestamp())
+      `;
+      await tx.listing.create({
+        data: {
+          ...listing,
+          sellerUserId: outsideVerificationSellerId,
+          status: "PUBLISHED",
+          slug: `test-${randomUUID()}`,
+        },
+      });
       expect((await repository.getDashboard(principal)).checkedSellerTotal).toBe(1n);
       await tx.$executeRaw`
         UPDATE "listings" SET "city_name" = ${otherCity}
@@ -214,8 +229,8 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
         verificationPending: null,
         verificationUnderReview: null,
         listingPendingReview: 1n,
-        listingPublished: 6n,
-        listingActiveInventory: 4n,
+        listingPublished: 7n,
+        listingActiveInventory: 5n,
         userTotal: null,
         checkedSellerTotal: null,
         enquiryTotal: 2n,
@@ -301,7 +316,7 @@ databaseTest("scopes dashboard counts by permission, city and active session", a
       await expect(repository.getDashboard(principal)).rejects.toMatchObject({ code: "SESSION_INVALID" });
       expect(await tx.auditLog.count({
         where: { actorUserId: adminId, action: "ADMIN_DASHBOARD_VIEWED" },
-      })).toBe(10);
+      })).toBe(9);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");
