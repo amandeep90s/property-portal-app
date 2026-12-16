@@ -300,13 +300,15 @@ photo data are not exposed. Moderation and public discovery passed local
 PostgreSQL/API integration validation on 2026-12-16; authenticated browser
 validation remains outstanding.
 Goods discovery validates price and vehicle-year ranges and supports
-case-insensitive exact make/brand matching. The API also supports an inclusive
-maximum vehicle mileage, excluding listings without mileage. Year and mileage
-filtering are limited to vehicle categories; listed rental rates are not
-normalized by period. Web filters and pagination are reflected in the public
-URL. State and city filters use searchable `country-state-city` comboboxes and
-default to Punjab and Pathankot, with all-state and all-city options; the
-web also exposes the maximum mileage filter.
+case-insensitive exact make/brand, condition, vehicle-model and power-type
+matching, plus rental-period filtering. The API also supports an inclusive
+maximum vehicle mileage, excluding listings without mileage. Vehicle filters
+are limited to vehicle categories, and rental period cannot be combined with
+sale offers. Listed rental rates are not normalized by period. Web filters and
+pagination are reflected in the public URL. State and city filters use
+searchable `country-state-city` comboboxes and default to Punjab and Pathankot,
+with all-state and all-city options; the web also exposes the
+category-specific filters.
 Public goods details render only the category-specific fields supplied by the
 validated contract, and distinguish asking prices, rental rates and optional
 rental deposits. Search cards also show the supplied condition and

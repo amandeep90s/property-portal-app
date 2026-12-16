@@ -206,17 +206,23 @@ const goodsPagination = {
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 };
 
+const goodsVehicleCategories = ["CARS", "MOTORCYCLES_SCOOTERS", "TRACTORS"] as const;
+
 export const goodsPublicListQuerySchema = z
   .strictObject({
     ...goodsPagination,
     q: shortText.optional(),
     category: goodsCategorySchema.optional(),
     offerType: z.enum(["SALE", "RENT"]).optional(),
+    rentalPeriod: z.enum(["DAY", "WEEK", "MONTH"]).optional(),
+    condition: shortText.optional(),
     stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),
     cityName: z.string().trim().min(1).max(120).optional(),
     minPriceInr: wholeInrSchema.optional(),
     maxPriceInr: wholeInrSchema.optional(),
     makeOrBrand: shortText.optional(),
+    model: shortText.optional(),
+    powerType: shortText.optional(),
     minYear: z.coerce.number().int().min(1886).max(9999).optional(),
     maxYear: z.coerce.number().int().min(1886).max(9999).optional(),
     maxMileageKm: z
@@ -251,16 +257,25 @@ export const goodsPublicListQuerySchema = z
       });
     }
     if (
-      (query.minYear !== undefined ||
+      (query.model !== undefined ||
+        query.powerType !== undefined ||
+        query.minYear !== undefined ||
         query.maxYear !== undefined ||
         query.maxMileageKm !== undefined) &&
       query.category !== undefined &&
-      !["CARS", "MOTORCYCLES_SCOOTERS", "TRACTORS"].includes(query.category)
+      !goodsVehicleCategories.some((category) => category === query.category)
     ) {
       context.addIssue({
         code: "custom",
         path: ["category"],
-        message: "Year and mileage filters apply only to vehicles",
+        message: "Vehicle filters apply only to vehicle categories",
+      });
+    }
+    if (query.rentalPeriod !== undefined && query.offerType === "SALE") {
+      context.addIssue({
+        code: "custom",
+        path: ["rentalPeriod"],
+        message: "Rental period applies only to rental offers",
       });
     }
   });

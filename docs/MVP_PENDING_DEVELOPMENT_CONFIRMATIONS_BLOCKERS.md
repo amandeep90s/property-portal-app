@@ -77,8 +77,10 @@ legal/privacy and operational gates remain open.
    under review; the local PostgreSQL/API integration pass covers advisory
    matching and non-blocking assessments, but duplicate detection remains
    heuristic and not exhaustive.
-4. Complete category-specific filters where required by the first release
-   without expanding beyond the approved catalog.
+4. Validate category-specific goods filters in browser/responsive flows;
+   the approved catalog's exact condition, rental period and vehicle
+   model/power type filters are implemented in source with local contract and
+   PostgreSQL/API integration coverage, without expanding the catalog.
 5. Complete goods enquiry notification delivery and privacy/retention
    validation before real-data use.
 

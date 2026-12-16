@@ -20,11 +20,15 @@ const parsers = {
   q: parseAsString.withDefault(""),
   category: parseAsString.withDefault(""),
   offerType: parseAsString.withDefault(""),
+  rentalPeriod: parseAsString.withDefault(""),
+  condition: parseAsString.withDefault(""),
   stateCode: parseAsString,
   cityName: parseAsString,
   minPriceInr: parseAsString.withDefault(""),
   maxPriceInr: parseAsString.withDefault(""),
   makeOrBrand: parseAsString.withDefault(""),
+  model: parseAsString.withDefault(""),
+  powerType: parseAsString.withDefault(""),
   minYear: parseAsString.withDefault(""),
   maxYear: parseAsString.withDefault(""),
   maxMileageKm: parseAsString.withDefault(""),
@@ -32,6 +36,7 @@ const parsers = {
   page: parseAsString,
 };
 const clearedFilters: GoodsSearchValues = { ...defaultGoodsSearchValues, stateCode: "", cityName: "" };
+const rentalPeriods = ["DAY", "WEEK", "MONTH"] as const;
 
 export function GoodsSearchFilters() {
   const [pending, startTransition] = useTransition();
@@ -87,7 +92,10 @@ function GoodsSearchForm({
   }> = [
     { name: "minPriceInr", label: t("minPrice"), maxLength: 19, inputMode: "numeric" },
     { name: "maxPriceInr", label: t("maxPrice"), maxLength: 19, inputMode: "numeric" },
+    { name: "condition", label: t("condition"), maxLength: 120 },
     { name: "makeOrBrand", label: t("makeOrBrand"), maxLength: 120 },
+    { name: "model", label: t("model"), maxLength: 120 },
+    { name: "powerType", label: t("powerType"), maxLength: 120 },
     { name: "minYear", label: t("minYear"), maxLength: 4, inputMode: "numeric" },
     { name: "maxYear", label: t("maxYear"), maxLength: 4, inputMode: "numeric" },
     { name: "maxMileageKm", label: t("maxMileageKm"), inputMode: "numeric" },
@@ -100,7 +108,15 @@ function GoodsSearchForm({
       form.setError("root", { message: t("invalidFilters") });
       return;
     }
-    const applied = { ...next, q: next.q.trim(), cityName: next.cityName.trim(), makeOrBrand: next.makeOrBrand.trim() };
+    const applied = {
+      ...next,
+      q: next.q.trim(),
+      cityName: next.cityName.trim(),
+      condition: next.condition.trim(),
+      makeOrBrand: next.makeOrBrand.trim(),
+      model: next.model.trim(),
+      powerType: next.powerType.trim(),
+    };
     form.reset(applied);
     onApply(applied);
   }
@@ -146,6 +162,18 @@ function GoodsSearchForm({
           { value: "", label: t("allOffers") },
           { value: "SALE", label: t("forSale") },
           { value: "RENT", label: t("forRent") },
+        ]}
+      />
+      <FormCombobox
+        control={form.control}
+        name="rentalPeriod"
+        label={t("rentalPeriod")}
+        placeholder={t("allPeriods")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending}
+        options={[
+          { value: "", label: t("allPeriods") },
+          ...rentalPeriods.map((value) => ({ value, label: t(`periods.${value}`) })),
         ]}
       />
       <FormCombobox

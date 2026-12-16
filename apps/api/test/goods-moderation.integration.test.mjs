@@ -225,11 +225,13 @@ databaseTest("filters eligible public goods by keyword, price, make or brand, an
       };
       const car = await tx.goodsListing.create({ data: {
         ...base, title: "Compact car 50%_off\\stock",
-        categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018, mileageKm: 12000 } },
+        categoryDetails: { category: "CARS", schemaVersion: 1, attributes: {
+          make: "Example", model: "Hatch", powerType: "Petrol", year: 2018, mileageKm: 12000,
+        } },
         offer: { type: "SALE", askingPriceInr: "1000" },
       } });
       const tools = await tx.goodsListing.create({ data: {
-        ...base, description: "Portable drill and tool set for synthetic testing.",
+        ...base, description: "Portable drill and tool set for synthetic testing.", condition: "New",
         categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: { brand: "Example" } },
         offer: { type: "RENT", priceInr: "100", period: "DAY" },
       } });
@@ -256,6 +258,13 @@ databaseTest("filters eligible public goods by keyword, price, make or brand, an
       expect(await ids({ minPriceInr: "100", maxPriceInr: "100" })).toEqual([tools.id]);
       expect(await ids({ offerType: "SALE", minPriceInr: "1000", maxPriceInr: "1000" })).toEqual([car.id]);
       expect(await ids({ makeOrBrand: "exam" })).toEqual([]);
+      expect(await ids({ condition: "used" })).toEqual([car.id]);
+      expect(await ids({ condition: "NEW" })).toEqual([tools.id]);
+      expect(await ids({ model: "hatch" })).toEqual([car.id]);
+      expect(await ids({ model: "hat" })).toEqual([]);
+      expect(await ids({ powerType: "PETROL" })).toEqual([car.id]);
+      expect(await ids({ rentalPeriod: "DAY" })).toEqual([tools.id]);
+      expect(await ids({ rentalPeriod: "WEEK" })).toEqual([]);
       const zeroMileage = await tx.goodsListing.create({ data: {
         ...base, categoryDetails: { category: "TRACTORS", schemaVersion: 1, attributes: { mileageKm: 0 } },
         offer: { type: "SALE", askingPriceInr: "1000" },

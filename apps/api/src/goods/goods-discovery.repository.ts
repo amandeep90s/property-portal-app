@@ -107,6 +107,12 @@ export class GoodsDiscoveryRepository {
       ? Prisma.sql`AND listing."category_details"->>'category' = ${query.category}`
       : Prisma.empty;
     const offerFilter = query.offerType ? Prisma.sql`AND listing."offer"->>'type' = ${query.offerType}` : Prisma.empty;
+    const rentalPeriodFilter = query.rentalPeriod
+      ? Prisma.sql`AND listing."offer"->>'type' = 'RENT' AND listing."offer"->>'period' = ${query.rentalPeriod}`
+      : Prisma.empty;
+    const conditionFilter = query.condition
+      ? Prisma.sql`AND LOWER(listing."condition") = LOWER(${query.condition})`
+      : Prisma.empty;
     const stateFilter = query.stateCode ? Prisma.sql`AND listing."state_code" = ${query.stateCode}` : Prisma.empty;
     const cityFilter = query.cityName ? Prisma.sql`AND listing."city_name" = ${query.cityName}` : Prisma.empty;
     const minFilter = query.minPriceInr
@@ -127,6 +133,14 @@ export class GoodsDiscoveryRepository {
             THEN listing."category_details"->'attributes'->>'make'
             ELSE listing."category_details"->'attributes'->>'brand' END
         ) = LOWER(${query.makeOrBrand})`
+      : Prisma.empty;
+    const modelFilter = query.model
+      ? Prisma.sql`AND listing."category_details"->>'category' IN ('CARS', 'MOTORCYCLES_SCOOTERS', 'TRACTORS')
+          AND LOWER(listing."category_details"->'attributes'->>'model') = LOWER(${query.model})`
+      : Prisma.empty;
+    const powerTypeFilter = query.powerType
+      ? Prisma.sql`AND listing."category_details"->>'category' IN ('CARS', 'MOTORCYCLES_SCOOTERS', 'TRACTORS')
+          AND LOWER(listing."category_details"->'attributes'->>'powerType') = LOWER(${query.powerType})`
       : Prisma.empty;
     const vehicleYear = Prisma.sql`CASE
       WHEN listing."category_details"->>'category' IN ('CARS', 'MOTORCYCLES_SCOOTERS', 'TRACTORS')
@@ -161,8 +175,10 @@ export class GoodsDiscoveryRepository {
           AND listing."deleted_at" IS NULL
           AND listing."expires_at" > statement_timestamp()
           AND ${eligibleGoodsSeller}
-          ${keywordFilter} ${categoryFilter} ${offerFilter} ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
-          ${makeOrBrandFilter} ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
+          ${keywordFilter} ${categoryFilter} ${offerFilter} ${rentalPeriodFilter} ${conditionFilter}
+          ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
+          ${makeOrBrandFilter} ${modelFilter} ${powerTypeFilter}
+          ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
         ORDER BY ${order}, listing."id" DESC
         LIMIT ${query.pageSize + 1} OFFSET ${(query.page - 1) * query.pageSize}
       `,

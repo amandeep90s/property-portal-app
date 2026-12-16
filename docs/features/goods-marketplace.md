@@ -182,14 +182,19 @@ remain gates before processing real data or launching the vertical.
    deployment; local PostgreSQL/API integration validation of goods expiry,
    lifecycle and moderation passed on 2026-12-16. Browser validation remains
    outstanding.
-   Public search supports optional `q`, category, offer type, state code, city, inclusive
-   whole-INR price bounds, exact case-insensitive vehicle make or goods brand,
-   and inclusive vehicle year bounds. Year filters apply to vehicle categories
+   Public search supports optional `q`, category, offer type, rental period,
+   condition, state code, city, inclusive whole-INR price bounds, exact
+   case-insensitive vehicle make or goods brand, vehicle model, fuel/power
+   type, inclusive vehicle year bounds and maximum vehicle mileage. Vehicle
+   filters (model, power type, year and mileage) apply to vehicle categories
    only; when no category is selected they match vehicles across categories.
-   Prices are compared as listed, without normalizing rental periods.
+   Rental period applies only to rental offers and cannot be combined with sale
+   offers. Condition matches all categories. Prices are compared as listed,
+   without normalizing rental periods.
    The API also accepts a maximum vehicle mileage in kilometres; it excludes
    vehicles without mileage and does not apply to non-vehicle categories.
-   The web search exposes this filter.
+   The web search exposes all of these filters. Text filters are trimmed,
+   non-empty exact matches of up to 120 characters, compared case-insensitively.
    The keyword field is trimmed and limited to 120 characters. It matches one
    literal case-insensitive substring in either title or description, combined
    with all other filters and public-eligibility rules. Percent, underscore
@@ -261,9 +266,12 @@ The public goods search exposes these filters and sorting in shareable URLs;
 pagination retains them. State and city use searchable `country-state-city`
 comboboxes, defaulting to Punjab and Pathankot; users can choose all states and
 all cities. Invalid filter combinations show an error instead of silently
-broadening results. Category-specific discovery includes make/brand, vehicle
-year and maximum vehicle mileage in kilometres. The mileage filter also
-excludes listings without a stated mileage.
+broadening results. While the model, power type, year and mileage filters
+apply only to vehicles, the search also exposes exact, case-insensitive
+condition and make/brand filters, plus rental period for rental offers.
+Mileage filtering excludes listings without a stated mileage, and
+category-specific attribute filters exclude listings that do not supply the
+matched attribute.
 Visitors can reach goods discovery from the shared site header's desktop and
 mobile/account navigation and from the shared footer.
 Search cards show the supplied condition and category-specific attributes,

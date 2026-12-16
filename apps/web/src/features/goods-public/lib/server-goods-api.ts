@@ -21,11 +21,15 @@ export async function listPublicGoods(input: unknown) {
   if (query.q) search.set("q", query.q);
   if (query.category) search.set("category", query.category);
   if (query.offerType) search.set("offerType", query.offerType);
+  if (query.rentalPeriod) search.set("rentalPeriod", query.rentalPeriod);
+  if (query.condition) search.set("condition", query.condition);
   if (query.stateCode) search.set("stateCode", query.stateCode);
   if (query.cityName) search.set("cityName", query.cityName);
   if (query.minPriceInr) search.set("minPriceInr", query.minPriceInr);
   if (query.maxPriceInr) search.set("maxPriceInr", query.maxPriceInr);
   if (query.makeOrBrand) search.set("makeOrBrand", query.makeOrBrand);
+  if (query.model) search.set("model", query.model);
+  if (query.powerType) search.set("powerType", query.powerType);
   if (query.minYear !== undefined) search.set("minYear", String(query.minYear));
   if (query.maxYear !== undefined) search.set("maxYear", String(query.maxYear));
   if (query.maxMileageKm !== undefined) search.set("maxMileageKm", String(query.maxMileageKm));
