@@ -112,6 +112,17 @@ comparison and decision workflows remain outstanding.
 
 ## Discovery
 
+Homepage, property results and saved properties share the image-led
+`ListingCard`: a 16:11 preview, purpose/type, title/location, compact
+specifications and a bottom-aligned price with price basis. Result pages use
+one/two/three/four columns at the default/`md`/`lg`/`xl` breakpoints, with
+matching image-shaped skeletons. Saved properties use up to three columns
+inside the protected workspace. Save/View/Remove controls stay outside the
+main card link, avoiding nested interactive elements; heading levels remain
+appropriate to each page. Photo eligibility, localized labels, URL filters
+and loading/error/empty states are unchanged. Rendered responsive and keyboard
+validation of this presentation change remains pending.
+
 MVP property search covers purpose, type, city/locality, price, area and relevant
 property-specific fields; sorting includes newest and price order. Price sorts
 keep listings without an asking price after listings with a numeric price.

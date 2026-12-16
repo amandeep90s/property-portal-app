@@ -44,6 +44,30 @@ browser is not access control.
 
 ## Feature status
 
+Property card follow-up: the homepage, `/listings` results and saved
+properties now reuse the homepage's image-led `ListingCard` presentation.
+Public results use one/two/three/four columns at default/`md`/`lg`/`xl`, with
+matching loading skeletons; saved properties use up to three columns.
+Save/View/Remove controls remain independent of the main detail link.
+Image eligibility, filter state and result feedback are preserved.
+Rendered, responsive and keyboard validation remain outstanding; WEB-02,
+WEB-03 and WEB-05 retain their existing status.
+
+Marketplace search follow-up: goods and service filters now use shared
+React Hook Form controls and nuqs draft/apply state with push history,
+non-shallow server navigation, pending controls and page reset on Apply/Clear.
+Goods add only the approved title/description keyword field (`q`, maximum
+120 characters), forwarded and validated through the shared contract/API.
+Goods location defaults, explicit unrestricted locations and invalid numeric
+inputs remain distinct. The development seed now supplies 24 services and
+30 goods across all goods categories and rental periods; goods seller edits
+and enquiry state survive reseeding. Dependency-free adapter/location tests
+pass. Dependency-backed contracts, database execution, rendered controls,
+back/forward/reload, responsive and accessibility checks remain outstanding;
+the affected service/goods discovery work remains **In progress**.
+No npm/pnpm commands, dependency installation or database seed execution were
+performed for this follow-up.
+
 Admin sign-in now replaces the email/password fields with the OTP input only
 after a successful code request and resets their form values. Resend remains
 available; changing credentials returns to empty email/password inputs.

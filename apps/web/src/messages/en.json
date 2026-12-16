@@ -196,6 +196,9 @@
     "empty": "You have no goods enquiries yet."
   },
   "GoodsPublic": {
+    "keyword": "Keyword",
+    "keywordPlaceholder": "For example, compact car or table",
+    "keywordHelp": "Search titles and descriptions, up to 120 characters.",
     "title": "Goods marketplace",
     "browse": "Browse goods",
     "description": "Browse published vehicles and household goods for sale or rent.",
@@ -411,6 +414,7 @@
     }
   },
   "Services": {
+    "invalidFilters": "Choose a valid service category and locality.",
     "title": "Find a service",
     "description": "Browse available services from providers.",
     "browse": "Browse services",

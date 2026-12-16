@@ -68,7 +68,7 @@ Their JSON-LD structured data uses only public listing/profile contract fields
 and never embeds exact addresses or signed gallery URLs.
 The public image gallery uses React Query to refresh its 60-second signed URLs
 while mounted, without persistent caching or image-optimizer caching.
-Interactive public search and authentication requests call feature-owned
+Client-driven property search and authentication requests call feature-owned
 server actions, which invoke the same server-only API client. `API_BASE_URL` is
 configured only in the web server environment and identifies the API origin;
 the integration appends `/api/v1`. Browser session refresh, login and logout
@@ -89,6 +89,12 @@ active Pathankot localities; this does not imply complete Punjab-wide locality
 coverage or verified inventory across the state. Locality coverage for other
 cities is a future expansion rather than a Pathankot launch gate, and
 district-level browsing is outside the approved scope.
+Goods and service search forms use React Hook Form with shared controls and
+nuqs URL state. Apply/Clear push history entries, reset pagination and use
+non-shallow navigation to refresh server-rendered results; back/forward restore
+the applied form values. Goods preserve explicit empty locations separately
+from the Pathankot launch defaults. Optional goods `q` searches title or
+description by a bounded, case-insensitive literal substring in the API.
 The public root is a localized editorial landing page owned by
 `features/public-information`; the full property discovery screen lives at
 `/listings`. The home search passes purpose, property type and locality with

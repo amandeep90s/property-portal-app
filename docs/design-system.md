@@ -113,9 +113,13 @@ surface follows the active theme.
 - Search results use a compact card hierarchy that prioritizes asking price,
   locality and contract-provided specifications. Keep secondary actions below
   the primary information and preserve the same card in saved-list views.
-- Public goods and service result grids use one column by default, two at
+- Public property, goods and service result grids use one column by default, two at
   `md`, three at `lg` and four at `xl`. Allow category and offer labels to wrap
   within narrower cards; preserve real-data states, filters and pagination.
+- Homepage, search and saved-property cards reuse `ListingCard` with a 16:11
+  preview, compact icon specifications and a bottom-aligned price/basis.
+  Keep optional Save/View/Remove controls outside its main link and retain
+  contextual heading levels. Saved-property grids use up to three columns.
 - Property detail galleries prefer eligible photos returned by the public
   gallery API. Detail galleries show the placeholder for a successful empty
   gallery or a failed individual image; keep the no-photo or failure message visible.

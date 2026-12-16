@@ -1,115 +1,118 @@
 "use client";
 
-import Link from "next/link";
-import { useId, useState } from "react";
+import { serviceListQuerySchema } from "@repo/contracts";
 import { useTranslations } from "next-intl";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-import { Label } from "@/components/ui/label";
+import { parseAsString, useQueryStates } from "nuqs";
+import { useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { FormCombobox } from "@/components/form/form-combobox";
+import { Button } from "@/components/ui/button";
 
-type FilterOption = {
-  value: string;
-  label: string;
+type Filters = { categoryId: string; localityId: string };
+type Catalogs = {
+  categories: Array<{ id: string; name: string }>;
+  localities: Array<{ id: string; name: string }>;
 };
 
-function FilterCombobox({
-  label,
-  name,
-  options,
-  value,
-  emptyMessage,
-  onValueChange,
-}: {
-  label: string;
-  name: "categoryId" | "localityId";
-  options: FilterOption[];
-  value: string;
-  emptyMessage: string;
-  onValueChange: (value: string) => void;
-}) {
-  const id = useId();
+const parsers = {
+  categoryId: parseAsString.withDefault(""),
+  localityId: parseAsString.withDefault(""),
+  page: parseAsString,
+};
+const clearedFilters: Filters = { categoryId: "", localityId: "" };
+
+export function ServiceListFilters(catalogs: Catalogs) {
+  const [pending, startTransition] = useTransition();
+  const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
+  const values = { categoryId: query.categoryId, localityId: query.localityId };
 
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <input type="hidden" name={name} value={value} disabled={!value} />
-      <Combobox<FilterOption>
-        items={options}
-        value={options.find((option) => option.value === value) ?? null}
-        onValueChange={(option) => onValueChange(option?.value ?? "")}
-        itemToStringLabel={(option) => option.label}
-        isItemEqualToValue={(left, right) => left.value === right.value}
-      >
-        <ComboboxInput id={id} className="w-full" />
-        <ComboboxContent>
-          <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
-          <ComboboxList>
-            {(option: FilterOption) => (
-              <ComboboxItem key={option.value} value={option}>
-                {option.label}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    </div>
+    <ServiceFilterForm
+      key={JSON.stringify(query)}
+      {...catalogs}
+      values={values}
+      pending={pending}
+      onApply={(next) => void setQuery({ ...next, page: null })}
+      onClear={() => void setQuery({ ...clearedFilters, page: null })}
+    />
   );
 }
 
-export function ServiceListFilters({
-  categoryId,
-  localityId,
+function ServiceFilterForm({
+  values,
   categories,
   localities,
-}: {
-  categoryId?: string;
-  localityId?: string;
-  categories: Array<{ id: string; name: string }>;
-  localities: Array<{ id: string; name: string }>;
+  pending,
+  onApply,
+  onClear,
+}: Catalogs & {
+  values: Filters;
+  pending: boolean;
+  onApply: (values: Filters) => void;
+  onClear: () => void;
 }) {
   const t = useTranslations("Services");
-  const [selectedCategoryId, setSelectedCategoryId] = useState(categoryId ?? "");
-  const [selectedLocalityId, setSelectedLocalityId] = useState(localityId ?? "");
-  const categoryOptions = [
-    { value: "", label: t("allCategories") },
-    ...categories.map((category) => ({ value: category.id, label: category.name })),
-  ];
-  const localityOptions = [
-    { value: "", label: t("allLocalities") },
-    ...localities.map((locality) => ({ value: locality.id, label: locality.name })),
-  ];
+  const form = useForm<Filters>({ defaultValues: values });
+
+  function submit(next: Filters) {
+    if (pending) return;
+    form.clearErrors();
+    if (!serviceListQuerySchema.safeParse(next).success) {
+      form.setError("root", { message: t("invalidFilters") });
+      return;
+    }
+    onApply(next);
+  }
 
   return (
-    <form method="get" className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto]">
-      <FilterCombobox
-        label={t("categoryFilter")}
+    <form
+      onSubmit={form.handleSubmit(submit)}
+      aria-busy={pending}
+      className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto]"
+    >
+      <FormCombobox
+        control={form.control}
         name="categoryId"
-        options={categoryOptions}
-        value={selectedCategoryId}
+        label={t("categoryFilter")}
+        placeholder={t("allCategories")}
         emptyMessage={t("noFilterOptions")}
-        onValueChange={setSelectedCategoryId}
+        readOnly={pending}
+        options={[
+          { value: "", label: t("allCategories") },
+          ...categories.map((category) => ({ value: category.id, label: category.name })),
+        ]}
       />
-      <FilterCombobox
-        label={t("localityFilter")}
+      <FormCombobox
+        control={form.control}
         name="localityId"
-        options={localityOptions}
-        value={selectedLocalityId}
+        label={t("localityFilter")}
+        placeholder={t("allLocalities")}
         emptyMessage={t("noFilterOptions")}
-        onValueChange={setSelectedLocalityId}
+        readOnly={pending}
+        options={[
+          { value: "", label: t("allLocalities") },
+          ...localities.map((locality) => ({ value: locality.id, label: locality.name })),
+        ]}
       />
+      {form.formState.errors.root && (
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
+          {form.formState.errors.root.message}
+        </p>
+      )}
       <div className="flex flex-wrap items-end gap-2">
-        <Link href="/services" className={buttonVariants({ variant: "outline" })}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={() => {
+            form.reset(clearedFilters);
+            onClear();
+          }}
+        >
           {t("clearFilters")}
-        </Link>
-        <Button type="submit" className="self-end">
-          {t("applyFilters")}
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? t("loading") : t("applyFilters")}
         </Button>
       </div>
     </form>

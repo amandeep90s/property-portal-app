@@ -97,6 +97,12 @@ export class GoodsDiscoveryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async listPublic(query: GoodsPublicListQuery) {
+    const keywordFilter = query.q
+      ? Prisma.sql`AND (
+          strpos(lower(listing."title"), lower(${query.q})) > 0
+          OR strpos(lower(listing."description"), lower(${query.q})) > 0
+        )`
+      : Prisma.empty;
     const categoryFilter = query.category
       ? Prisma.sql`AND listing."category_details"->>'category' = ${query.category}`
       : Prisma.empty;
@@ -155,7 +161,7 @@ export class GoodsDiscoveryRepository {
           AND listing."deleted_at" IS NULL
           AND listing."expires_at" > statement_timestamp()
           AND ${eligibleGoodsSeller}
-          ${categoryFilter} ${offerFilter} ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
+          ${keywordFilter} ${categoryFilter} ${offerFilter} ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
           ${makeOrBrandFilter} ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
         ORDER BY ${order}, listing."id" DESC
         LIMIT ${query.pageSize + 1} OFFSET ${(query.page - 1) * query.pageSize}

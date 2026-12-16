@@ -404,7 +404,55 @@ INSERT INTO seed_demo_services (
      'FIXED', 1499),
     ('ac000000-0000-4000-8000-000000000008', 'carpenter', 'indira-colony',
      'Furniture repair and carpentry', 'Demo furniture repair, door adjustment and custom fitting service.',
-     'STARTING_AT', 599);
+     'STARTING_AT', 599),
+    ('ac000000-0000-4000-8000-000000000009', 'architect', 'model-town',
+     'Demo home planning consultation', 'Synthetic architectural layout consultation for local development testing.',
+     'QUOTE', NULL),
+    ('ac000000-0000-4000-8000-000000000010', 'interior-designer', 'dalhousie-road',
+     'Demo room design consultation', 'Synthetic room layout, furniture placement and colour planning service.',
+     'STARTING_AT', 1500),
+    ('ac000000-0000-4000-8000-000000000011', 'mason', 'dhangu-road',
+     'Demo masonry repairs', 'Synthetic brickwork and small wall repair service for development testing.',
+     'DAILY', 900),
+    ('ac000000-0000-4000-8000-000000000012', 'construction-contractor', 'jalandhar-bypass',
+     'Demo renovation coordination', 'Synthetic construction planning and renovation coordination service.',
+     'QUOTE', NULL),
+    ('ac000000-0000-4000-8000-000000000013', 'flooring-tiling', 'gandhi-chowk',
+     'Demo floor and tile fitting', 'Synthetic tile replacement and floor fitting service for development testing.',
+     'STARTING_AT', 2500),
+    ('ac000000-0000-4000-8000-000000000014', 'solar-installation-repair', 'jammu-road',
+     'Demo solar panel maintenance', 'Synthetic solar panel inspection, cleaning and maintenance service.',
+     'STARTING_AT', 3500),
+    ('ac000000-0000-4000-8000-000000000015', 'waterproofing', 'saili-road',
+     'Demo terrace waterproofing', 'Synthetic terrace leak inspection and waterproofing service.',
+     'FIXED', 4500),
+    ('ac000000-0000-4000-8000-000000000016', 'appliance-installation-repair', 'indira-colony',
+     'Demo washing machine repair', 'Synthetic household appliance inspection, installation and repair service.',
+     'STARTING_AT', 450),
+    ('ac000000-0000-4000-8000-000000000017', 'cctv-installation-repair', 'model-town',
+     'Demo camera installation', 'Synthetic home camera installation and wiring setup service.',
+     'FIXED', 2499),
+    ('ac000000-0000-4000-8000-000000000018', 'bathroom-renovation', 'dalhousie-road',
+     'Demo bathroom renovation', 'Synthetic bathroom layout, fixture replacement and renovation consultation.',
+     'QUOTE', NULL),
+    ('ac000000-0000-4000-8000-000000000019', 'kitchen-renovation', 'dhangu-road',
+     'Demo kitchen renovation', 'Synthetic kitchen storage planning and cabinet replacement consultation.',
+     'QUOTE', NULL),
+    ('ac000000-0000-4000-8000-000000000020', 'borewell-water-pump', 'jalandhar-bypass',
+     'Demo water pump maintenance', 'Synthetic household water pump inspection and maintenance service.',
+     'STARTING_AT', 799),
+    ('ac000000-0000-4000-8000-000000000021', 'gardening-landscaping', 'gandhi-chowk',
+     'Demo garden maintenance', 'Synthetic garden pruning, planting and routine maintenance service.',
+     'HOURLY', 350),
+    ('ac000000-0000-4000-8000-000000000022', 'inverter-ups', 'jammu-road',
+     'Demo inverter inspection', 'Synthetic home inverter and backup-power inspection service.',
+     'STARTING_AT', 399),
+    ('ac000000-0000-4000-8000-000000000023', 'locksmith', 'saili-road',
+     'Demo door lock fitting', 'Synthetic door lock replacement and fitting service for development testing.',
+     'STARTING_AT', 299),
+    ('ac000000-0000-4000-8000-000000000024', 'property-surveyor', 'indira-colony',
+     'Demo property measurement', 'Synthetic property measurement consultation; not a legal survey or certification.',
+     'FIXED', 1999);
 
 INSERT INTO services (
     id, provider_user_id, category_id, title, description,
@@ -483,6 +531,72 @@ INSERT INTO goods_listings (
      'Used', '{"category":"TOOLS","schemaVersion":1,"attributes":{"workingCondition":"Working"}}'::jsonb,
      '{"type":"RENT","priceInr":"500","period":"DAY","depositInr":"1000"}'::jsonb,
      'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED', CURRENT_TIMESTAMP + INTERVAL '90 days', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE TEMP TABLE seed_additional_goods ON COMMIT DROP AS
+WITH templates (category_index, item_name, category, attributes, sale_price, rental_price) AS (
+    VALUES
+        (1, 'compact car', 'CARS',
+         '{"make":"Demo Motors","model":"City","powerType":"Petrol"}'::jsonb, 275000, 1800),
+        (2, 'city scooter', 'MOTORCYCLES_SCOOTERS',
+         '{"make":"Demo Mobility","model":"Urban","powerType":"Electric"}'::jsonb, 45000, 350),
+        (3, 'farm tractor', 'TRACTORS',
+         '{"make":"Demo Agri","model":"Field","powerType":"Diesel"}'::jsonb, 450000, 2500),
+        (4, 'study desk', 'FURNITURE',
+         '{"brand":"Demo Home","dimensions":"120 x 60 x 75 cm"}'::jsonb, 3500, 150),
+        (5, 'washing machine', 'APPLIANCES',
+         '{"brand":"Demo Appliances","workingCondition":"Working - synthetic example"}'::jsonb, 10000, 300),
+        (6, 'portable projector', 'ELECTRONICS',
+         '{"brand":"Demo Electronics","workingCondition":"Working - synthetic example"}'::jsonb, 12000, 500),
+        (7, 'drill kit', 'TOOLS',
+         '{"brand":"Demo Tools","workingCondition":"Working - synthetic example"}'::jsonb, 2500, 200)
+)
+SELECT
+    ('ae000000-0000-4000-8000-' || lpad((100 + (category_index - 1) * 4 + variant)::text, 12, '0'))::uuid AS id,
+    CASE WHEN variant % 2 = 1
+        THEN 'aa000000-0000-4000-8000-000000000001'::uuid
+        ELSE 'aa000000-0000-4000-8000-000000000002'::uuid END AS seller_user_id,
+    format('Demo %s %s', item_name, variant) AS title,
+    format('Synthetic %s for local search and detail-page testing. Not real inventory.', item_name) AS description,
+    CASE WHEN variant % 2 = 1 THEN 'Used - demo item' ELSE 'Like new - demo item' END AS condition,
+    jsonb_build_object(
+        'category', category,
+        'schemaVersion', 1,
+        'attributes', attributes || CASE WHEN category IN ('CARS', 'MOTORCYCLES_SCOOTERS', 'TRACTORS')
+            THEN jsonb_build_object('year', 2018 + variant, 'mileageKm', (variant - 1) * 12000)
+            ELSE '{}'::jsonb END
+    ) AS category_details,
+    CASE WHEN variant <= 2
+        THEN jsonb_build_object('type', 'SALE', 'askingPriceInr', (sale_price + (variant - 1) * 500)::text)
+        ELSE jsonb_build_object(
+            'type', 'RENT',
+            'priceInr', (rental_price * CASE (category_index + variant) % 3 WHEN 0 THEN 1 WHEN 1 THEN 5 ELSE 15 END)::text,
+            'period', CASE (category_index + variant) % 3 WHEN 0 THEN 'DAY' WHEN 1 THEN 'WEEK' ELSE 'MONTH' END,
+            'depositInr', (rental_price * 2)::text
+        ) END AS offer
+FROM templates
+CROSS JOIN generate_series(1, 4) AS variants(variant);
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM goods_listings AS existing
+        JOIN seed_additional_goods AS seeded ON seeded.id = existing.id
+        WHERE existing.seller_user_id <> seeded.seller_user_id
+    ) THEN
+        RAISE EXCEPTION 'Additional demo goods identifiers conflict with existing data; resolve the conflict before seeding';
+    END IF;
+END $$;
+
+INSERT INTO goods_listings (
+    id, seller_user_id, title, description, condition, category_details, offer,
+    country_code, country_name, state_code, state_name, city_name, status, expires_at, created_at, updated_at
+)
+SELECT
+    id, seller_user_id, title, description, condition, category_details, offer,
+    'IN', 'India', 'PB', 'Punjab', 'Pathankot', 'PUBLISHED',
+    CURRENT_TIMESTAMP + INTERVAL '90 days', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM seed_additional_goods
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO goods_enquiries (

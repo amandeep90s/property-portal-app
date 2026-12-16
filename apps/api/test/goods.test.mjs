@@ -83,6 +83,11 @@ test("distinguishes sale asking prices from rental rates and optional deposits",
 });
 
 test("validates public goods discovery filters", () => {
+  expect(goodsPublicListQuerySchema.parse({ q: "  compact car  " }).q).toBe("compact car");
+  expect(goodsPublicListQuerySchema.safeParse({ q: "x".repeat(120) }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ q: "x".repeat(121) }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ q: " " }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ q: ["car", "tools"] }).success).toBe(false);
   expect(goodsPublicListQuerySchema.safeParse({
     category: "CARS",
     offerType: "SALE",

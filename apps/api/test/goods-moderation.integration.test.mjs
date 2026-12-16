@@ -199,7 +199,7 @@ databaseTest("reviews scoped goods duplicate suggestions without changing listin
   }
 }, 40_000);
 
-databaseTest("filters eligible public goods by price, make or brand, and vehicle year", async () => {
+databaseTest("filters eligible public goods by keyword, price, make or brand, and vehicle year", async () => {
   const client = createPrismaClient(databaseUrl);
   const sellerId = randomUUID();
   const city = `test-${randomUUID()}`;
@@ -224,15 +224,17 @@ databaseTest("filters eligible public goods by price, make or brand, and vehicle
         expiresAt: new Date(Date.now() + 86400000),
       };
       const car = await tx.goodsListing.create({ data: {
-        ...base, categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018, mileageKm: 12000 } },
+        ...base, title: "Compact car 50%_off\\stock",
+        categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018, mileageKm: 12000 } },
         offer: { type: "SALE", askingPriceInr: "1000" },
       } });
       const tools = await tx.goodsListing.create({ data: {
-        ...base, categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: { brand: "Example" } },
+        ...base, description: "Portable drill and tool set for synthetic testing.",
+        categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: { brand: "Example" } },
         offer: { type: "RENT", priceInr: "100", period: "DAY" },
       } });
       await tx.goodsListing.create({ data: {
-        ...base, status: "PAUSED",
+        ...base, status: "PAUSED", title: "Compact car 50%_off\\stock",
         categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { make: "Example", year: 2018 } },
         offer: { type: "SALE", askingPriceInr: "1000" },
       } });
@@ -240,6 +242,13 @@ databaseTest("filters eligible public goods by price, make or brand, and vehicle
       const ids = async (filters) => (await repository.listPublic({
         page: 1, pageSize: 20, cityName: city, sort: "NEWEST", ...filters,
       })).items.map((item) => item.id);
+      expect(await ids({ q: "COMPACT CAR" })).toEqual([car.id]);
+      expect(await ids({ q: "PORTABLE DRILL" })).toEqual([tools.id]);
+      for (const q of ["%", "_", "\\", "50%_off\\stock"]) {
+        expect(await ids({ q })).toEqual([car.id]);
+      }
+      expect(await ids({ q: "compact", offerType: "RENT" })).toEqual([]);
+      expect(await ids({ q: "compact", category: "TOOLS" })).toEqual([]);
       expect(await ids({ makeOrBrand: "example" })).toEqual(expect.arrayContaining([car.id, tools.id]));
       expect(await ids({ makeOrBrand: "example" })).toHaveLength(2);
       expect(await ids({ minYear: 2018, maxYear: 2018 })).toEqual([car.id]);

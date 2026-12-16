@@ -85,6 +85,11 @@ does not imply ownership or condition checks; item details and prices remain
 API-backed. Public goods photo delivery remains separate work.
 The public goods result grid uses one/two/three/four columns at the default,
 `md`, `lg` and `xl` breakpoints respectively, with wrapping labels.
+Search uses shared React Hook Form controls and nuqs-backed draft/apply URL
+state. Apply and Clear reset the page and push non-shallow navigation so server
+results refresh and history restores the applied values. Clear means all
+locations; missing location parameters retain the Pathankot default, while a
+state-only URL searches all cities in that state.
 
 Implement this as a feature-oriented module in the existing application, not
 as an extension of the property `Listing` domain and not as a new microservice
@@ -172,7 +177,7 @@ remain gates before processing real data or launching the vertical.
    editing and resubmission; renewal does not publish it. Existing active
    goods receive a fresh 90-day lifetime when the expiry migration runs.
    Migration, generated-client, database and browser validation remain pending.
-   Public search supports category, offer type, state code, city, inclusive
+   Public search supports optional `q`, category, offer type, state code, city, inclusive
    whole-INR price bounds, exact case-insensitive vehicle make or goods brand,
    and inclusive vehicle year bounds. Year filters apply to vehicle categories
    only; when no category is selected they match vehicles across categories.
@@ -180,6 +185,14 @@ remain gates before processing real data or launching the vertical.
    The API also accepts a maximum vehicle mileage in kilometres; it excludes
    vehicles without mileage and does not apply to non-vehicle categories.
    The web search exposes this filter.
+   The keyword field is trimmed and limited to 120 characters. It matches one
+   literal case-insensitive substring in either title or description, combined
+   with all other filters and public-eligibility rules. Percent, underscore
+   and backslash are ordinary characters, not wildcards. The adapter forwards
+   `q` and pagination preserves it. No schema migration is required.
+   Focused source/adapter tests cover URL location semantics and forwarding;
+   real contract, database, nuqs history and rendered UX validation remain
+   pending on a dependency-equipped testing machine.
    A separate, grant-scoped duplicate queue suggests pairs with matching
    case-insensitive, whitespace-normalized exact titles or similar titles,
    category, offer type and city. Similar titles need at least two shared

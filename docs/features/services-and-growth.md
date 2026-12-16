@@ -35,7 +35,7 @@ construction, repairs, installations and household services for the provider
 form and public filters. Re-running it restores the seeded names and active
 status while preserving category IDs and unrelated categories.
 It also creates verified and unverified demo service-provider accounts and
-published synthetic services for the verified provider, so public discovery
+24 published synthetic services for the verified provider, so public discovery
 can be tested locally without creating production-like marketplace data.
 The web implementation now also adds `/provider/services` for authenticated
 provider-owned service drafts, submission and archiving, and `/admin/services`
@@ -64,6 +64,11 @@ detail pages with consented enquiries and approved reviews, provider-owned
 service draft management at `/provider/services` with a paginated table,
 large create/edit dialogs, a service details dialog and archive confirmation,
 and a protected `/provider/service-enquiries` inbox.
+Public filters now use shared React Hook Form comboboxes and nuqs draft/apply
+state. Apply and Clear push URL history, reset the page and refresh server
+results with non-shallow navigation. Back/forward restore applied selections;
+controls show a pending state during server navigation. Runtime history,
+responsive and keyboard validation of this migration remain outstanding.
 Closing a service form clears its previous errors and locality search; reopening
 it initializes the form for the selected service or a new draft.
 Service enquiry dialogs reset on close and remain open while submitting.

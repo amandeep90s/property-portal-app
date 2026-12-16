@@ -1,85 +1,70 @@
 "use client";
 
-import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { goodsCategorySchema, goodsPublicListQuerySchema } from "@repo/contracts";
 import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
-import { goodsCategorySchema } from "@repo/contracts";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { parseAsString, useQueryStates } from "nuqs";
+import { useMemo, useTransition } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { FormCombobox } from "@/components/form/form-combobox";
+import { FormInput } from "@/components/form/form-input";
+import { Button } from "@/components/ui/button";
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { DEFAULT_GOODS_CITY_NAME, DEFAULT_GOODS_STATE_CODE } from "./lib/goods-search-locations";
+  defaultGoodsSearchValues,
+  goodsSearchInput,
+  goodsSearchValues,
+  type GoodsSearchValues,
+} from "./lib/goods-search";
 
-type Option = { value: string; label: string };
-type Filters = Record<string, string | undefined>;
+const parsers = {
+  q: parseAsString.withDefault(""),
+  category: parseAsString.withDefault(""),
+  offerType: parseAsString.withDefault(""),
+  stateCode: parseAsString,
+  cityName: parseAsString,
+  minPriceInr: parseAsString.withDefault(""),
+  maxPriceInr: parseAsString.withDefault(""),
+  makeOrBrand: parseAsString.withDefault(""),
+  minYear: parseAsString.withDefault(""),
+  maxYear: parseAsString.withDefault(""),
+  maxMileageKm: parseAsString.withDefault(""),
+  sort: parseAsString.withDefault("NEWEST"),
+  page: parseAsString,
+};
+const clearedFilters: GoodsSearchValues = { ...defaultGoodsSearchValues, stateCode: "", cityName: "" };
 
-function Choice({
-  label,
-  name,
-  options,
-  initial,
-  value: controlledValue,
-  onValueChange,
-  includeEmpty = false,
-  disabled = false,
-}: {
-  label: string;
-  name: string;
-  options: Option[];
-  initial?: string;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  includeEmpty?: boolean;
-  disabled?: boolean;
-}) {
-  const id = useId();
-  const [localValue, setLocalValue] = useState(initial ?? "");
-  const value = controlledValue ?? localValue;
-  const empty = useTranslations("Combobox");
+export function GoodsSearchFilters() {
+  const [pending, startTransition] = useTransition();
+  const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
+  const values = goodsSearchValues(query);
+
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <input type="hidden" name={name} value={value} disabled={!includeEmpty && !value} />
-      <Combobox<Option>
-        items={options}
-        value={options.find((option) => option.value === value) ?? null}
-        onValueChange={(option) => {
-          const nextValue = option?.value ?? "";
-          if (onValueChange) onValueChange(nextValue);
-          else setLocalValue(nextValue);
-        }}
-        itemToStringLabel={(option) => option.label}
-        isItemEqualToValue={(left, right) => left.value === right.value}
-        disabled={disabled}
-      >
-        <ComboboxInput id={id} className="w-full" disabled={disabled} />
-        <ComboboxContent>
-          <ComboboxEmpty>{empty("noOptions")}</ComboboxEmpty>
-          <ComboboxList>
-            {(option: Option) => (
-              <ComboboxItem key={option.value} value={option}>
-                {option.label}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    </div>
+    <GoodsSearchForm
+      key={JSON.stringify(query)}
+      values={values}
+      pending={pending}
+      onApply={(next) => void setQuery({ ...next, page: null })}
+      onClear={() => void setQuery({ ...clearedFilters, page: null })}
+    />
   );
 }
 
-export function GoodsSearchFilters({ filters }: { filters: Filters }) {
+function GoodsSearchForm({
+  values,
+  pending,
+  onApply,
+  onClear,
+}: {
+  values: GoodsSearchValues;
+  pending: boolean;
+  onApply: (values: GoodsSearchValues) => void;
+  onClear: () => void;
+}) {
   const t = useTranslations("GoodsPublic");
-  const [stateCode, setStateCode] = useState(filters.stateCode ?? DEFAULT_GOODS_STATE_CODE);
-  const [cityName, setCityName] = useState(filters.cityName ?? DEFAULT_GOODS_CITY_NAME);
+  const optionsT = useTranslations("Combobox");
+  const form = useForm<GoodsSearchValues>({ defaultValues: values });
+  const stateCode = useWatch({ control: form.control, name: "stateCode" });
+  const cityName = useWatch({ control: form.control, name: "cityName" });
   const states = useMemo(() => State.getStatesOfCountry("IN"), []);
   const cities = useMemo(() => City.getCitiesOfState("IN", stateCode), [stateCode]);
   const stateOptions = useMemo(() => {
@@ -89,79 +74,109 @@ export function GoodsSearchFilters({ filters }: { filters: Filters }) {
       : options;
   }, [stateCode, states]);
   const cityOptions = useMemo(() => {
-    const options = [...new Set(cities.map((city) => city.name))].map((city) => ({
-      value: city,
-      label: city,
-    }));
+    const options = [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city }));
     return cityName && !options.some((option) => option.value === cityName)
       ? [{ value: cityName, label: cityName }, ...options]
       : options;
   }, [cities, cityName]);
-  const fields = [
-    { name: "minPriceInr", label: t("minPrice"), maxLength: 19, inputMode: "numeric" as const },
-    { name: "maxPriceInr", label: t("maxPrice"), maxLength: 19, inputMode: "numeric" as const },
+  const fields: Array<{
+    name: keyof GoodsSearchValues;
+    label: string;
+    maxLength?: number;
+    inputMode?: "numeric";
+  }> = [
+    { name: "minPriceInr", label: t("minPrice"), maxLength: 19, inputMode: "numeric" },
+    { name: "maxPriceInr", label: t("maxPrice"), maxLength: 19, inputMode: "numeric" },
     { name: "makeOrBrand", label: t("makeOrBrand"), maxLength: 120 },
-    { name: "minYear", label: t("minYear"), maxLength: 4, inputMode: "numeric" as const },
-    { name: "maxYear", label: t("maxYear"), maxLength: 4, inputMode: "numeric" as const },
-    { name: "maxMileageKm", label: t("maxMileageKm"), maxLength: undefined, inputMode: "numeric" as const },
+    { name: "minYear", label: t("minYear"), maxLength: 4, inputMode: "numeric" },
+    { name: "maxYear", label: t("maxYear"), maxLength: 4, inputMode: "numeric" },
+    { name: "maxMileageKm", label: t("maxMileageKm"), inputMode: "numeric" },
   ];
+
+  function submit(next: GoodsSearchValues) {
+    if (pending) return;
+    form.clearErrors();
+    if (!goodsPublicListQuerySchema.safeParse(goodsSearchInput(next)).success) {
+      form.setError("root", { message: t("invalidFilters") });
+      return;
+    }
+    const applied = { ...next, q: next.q.trim(), cityName: next.cityName.trim(), makeOrBrand: next.makeOrBrand.trim() };
+    form.reset(applied);
+    onApply(applied);
+  }
+
   return (
-    <form method="get" className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Choice
-        label={t("category")}
+    <form
+      noValidate
+      onSubmit={form.handleSubmit(submit)}
+      aria-busy={pending}
+      className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      <div className="sm:col-span-2 lg:col-span-4">
+        <FormInput
+          control={form.control}
+          name="q"
+          label={t("keyword")}
+          placeholder={t("keywordPlaceholder")}
+          description={t("keywordHelp")}
+          maxLength={120}
+          readOnly={pending}
+        />
+      </div>
+      <FormCombobox
+        control={form.control}
         name="category"
-        initial={filters.category}
+        label={t("category")}
+        placeholder={t("allCategories")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending}
         options={[
           { value: "", label: t("allCategories") },
           ...goodsCategorySchema.options.map((value) => ({ value, label: t(`categories.${value}`) })),
         ]}
       />
-      <Choice
-        label={t("offerType")}
+      <FormCombobox
+        control={form.control}
         name="offerType"
-        initial={filters.offerType}
+        label={t("offerType")}
+        placeholder={t("allOffers")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending}
         options={[
           { value: "", label: t("allOffers") },
           { value: "SALE", label: t("forSale") },
           { value: "RENT", label: t("forRent") },
         ]}
       />
-      <Choice
-        label={t("stateCode")}
+      <FormCombobox
+        control={form.control}
         name="stateCode"
-        value={stateCode}
-        onValueChange={(value) => {
-          setStateCode(value);
-          setCityName("");
-        }}
-        includeEmpty
+        label={t("stateCode")}
+        placeholder={t("allStates")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending}
+        onValueChange={() => form.setValue("cityName", "")}
         options={[{ value: "", label: t("allStates") }, ...stateOptions]}
       />
-      <Choice
-        label={t("city")}
+      <FormCombobox
+        control={form.control}
         name="cityName"
-        value={cityName}
-        onValueChange={setCityName}
-        includeEmpty
-        disabled={!stateCode}
+        label={t("city")}
+        placeholder={t("allCities")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending || !stateCode}
         options={[{ value: "", label: t("allCities") }, ...cityOptions]}
       />
       {fields.map((field) => (
-        <div key={field.name} className="grid gap-2">
-          <Label htmlFor={`goods-${field.name}`}>{field.label}</Label>
-          <Input
-            id={`goods-${field.name}`}
-            name={field.name}
-            defaultValue={filters[field.name] ?? ""}
-            maxLength={field.maxLength}
-            inputMode={field.inputMode}
-          />
-        </div>
+        <FormInput key={field.name} control={form.control} {...field} readOnly={pending} />
       ))}
-      <Choice
-        label={t("sort")}
+      <FormCombobox
+        control={form.control}
         name="sort"
-        initial={filters.sort ?? "NEWEST"}
+        label={t("sort")}
+        placeholder={t("newest")}
+        emptyMessage={optionsT("noOptions")}
+        readOnly={pending}
         options={[
           { value: "NEWEST", label: t("newest") },
           { value: "PRICE_ASC", label: t("priceAscending") },
@@ -169,11 +184,26 @@ export function GoodsSearchFilters({ filters }: { filters: Filters }) {
         ]}
       />
       <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-4">{t("filterHelp")}</p>
+      {form.formState.errors.root && (
+        <p role="alert" className="text-sm text-destructive sm:col-span-2 lg:col-span-4">
+          {form.formState.errors.root.message}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-        <Link href="/goods?stateCode=&cityName=" className={buttonVariants({ variant: "outline" })}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={() => {
+            form.reset(clearedFilters);
+            onClear();
+          }}
+        >
           {t("clear")}
-        </Link>
-        <Button type="submit">{t("apply")}</Button>
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? t("loading") : t("apply")}
+        </Button>
       </div>
     </form>
   );

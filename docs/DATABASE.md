@@ -190,10 +190,20 @@ still point at a shared or forwarded database; verify the target first.
 
 These are synthetic checks, not real approvals. The verified accounts use
 fictional US 555 numbers for local testing, not deliverable contacts; never
-call or message them. The demo owner and dealer each have one published
-synthetic goods listing and one synthetic goods enquiry for inbox testing.
-Those fixtures do not enqueue emails, and reseeding preserves their status and
-other changes. The public demo property listing sellers remain separate, cannot
+call or message them. The verified provider receives 24 synthetic published
+services across seeded categories/localities and all supported price types.
+The demo owner and dealer share 30 initially published synthetic goods:
+the original two plus four variants in each of the seven goods categories.
+Vehicle years/mileage, brands, asking prices and daily/weekly/monthly rental
+rates vary to exercise filters, four-column grids and pagination. All are in
+Pathankot and use illustrative artwork, not real item photographs.
+The original two synthetic goods enquiries remain for inbox testing.
+Goods/enquiries do not enqueue emails and use stable reserved identifiers;
+reseeding preserves seller edits, lifecycle/expiry and enquiry state rather
+than republishing or renewing them. Conflicting goods ownership stops the seed.
+Services retain their existing reserved-row upsert behavior. These inventory
+counts are independent of `DEMO_LISTING_COUNT`, which controls properties only.
+The public demo property listing sellers remain separate, cannot
 sign in and have no verified phones, so contact reveal for those property
 listings remains unavailable. Identity or dealer
 business verification does not grant listing authority: new listings still

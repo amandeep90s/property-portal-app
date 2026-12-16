@@ -35,12 +35,7 @@ export async function ServiceListPage({
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </header>
-      <ServiceListFilters
-        categoryId={categoryId}
-        localityId={localityId}
-        categories={categories}
-        localities={localities}
-      />
+      <ServiceListFilters categories={categories} localities={localities} />
       {results.items.length === 0 ? (
         <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (

@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  legacyListingSearchHref,
-  listingSearchHref,
-} from "../src/features/listings/lib/listing-search-url.ts";
+import { legacyListingSearchHref, listingSearchHref } from "../src/features/listings/lib/listing-search-url.ts";
 import {
   matchesLocality,
   savedSearchHref,
@@ -131,9 +128,15 @@ test("home search links seed the listing screen with all selected filters", () =
     localityId: "locality-id",
     sort: "newest",
   });
-  const allLocations = new URL(listingSearchHref({
-    ...filters, stateCode: "", cityName: "", minPrice: "0",
-  }), "https://example.test");
+  const allLocations = new URL(
+    listingSearchHref({
+      ...filters,
+      stateCode: "",
+      cityName: "",
+      minPrice: "0",
+    }),
+    "https://example.test",
+  );
   assert.equal(allLocations.searchParams.get("stateCode"), "");
   assert.equal(allLocations.searchParams.get("cityName"), "");
   assert.equal(allLocations.searchParams.get("minPrice"), "0");
@@ -141,8 +144,13 @@ test("home search links seed the listing screen with all selected filters", () =
 
 test("old root search URLs retain explicit empty locations, Unicode and numeric validation inputs", () => {
   const href = legacyListingSearchHref({
-    stateCode: "", cityName: "", purpose: "SALE", minPrice: "invalid",
-    maxPrice: "0", localityId: "ਢਾਂਗੂ ਰੋਡ", tracking: "discard",
+    stateCode: "",
+    cityName: "",
+    purpose: "SALE",
+    minPrice: "invalid",
+    maxPrice: "0",
+    localityId: "ਢਾਂਗੂ ਰੋਡ",
+    tracking: "discard",
   });
   const url = new URL(href, "https://example.test");
   assert.equal(url.pathname, "/listings");
