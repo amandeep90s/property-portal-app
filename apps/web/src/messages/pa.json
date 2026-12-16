@@ -73,9 +73,9 @@
   "PublicNavigation": {
     "label": "ਮੁੱਖ ਨੇਵੀਗੇਸ਼ਨ",
     "home": "ਮੁੱਖ ਪੰਨਾ",
-    "properties": "ਜਾਇਦਾਦਾਂ",
-    "goods": "ਸਮਾਨ",
-    "services": "ਸੇਵਾਵਾਂ"
+    "properties": "ਜਾਇਦਾਦਾਂ ਵੇਖੋ",
+    "goods": "ਸਮਾਨ ਵੇਖੋ",
+    "services": "ਸੇਵਾਵਾਂ ਵੇਖੋ"
   },
   "MarketplaceImages": {
     "label": "ਕੇਵਲ ਚਿੱਤਰਣ",
@@ -183,7 +183,10 @@
     "reasonRequired": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ ਦਰਜ ਕਰੋ।",
     "publish": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
     "reject": "ਰੱਦ ਕਰੋ",
-    "statuses": { "PENDING_REVIEW": "ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ", "UNDER_REVIEW": "ਸਮੀਖਿਆ ਅਧੀਨ" }
+    "statuses": {
+      "PENDING_REVIEW": "ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ",
+      "UNDER_REVIEW": "ਸਮੀਖਿਆ ਅਧੀਨ"
+    }
   },
   "GoodsEnquiry": {
     "title": "ਇਸ ਸਾਮਾਨ ਬਾਰੇ ਪੁੱਛਗਿੱਛ",
@@ -248,7 +251,11 @@
     "contactPending": "ਸਹਿਮਤੀ ਵਾਲਾ ਸੰਪਰਕ ਫ਼ਲੋ ਚਾਲੂ ਹੋਣ ਤੱਕ ਸਿੱਧਾ ਸੰਪਰਕ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
     "owner": "ਮਾਲਕ",
     "dealer": "ਡੀਲਰ",
-    "periods": { "DAY": "ਦਿਨ", "WEEK": "ਹਫ਼ਤਾ", "MONTH": "ਮਹੀਨਾ" },
+    "periods": {
+      "DAY": "ਦਿਨ",
+      "WEEK": "ਹਫ਼ਤਾ",
+      "MONTH": "ਮਹੀਨਾ"
+    },
     "categories": {
       "CARS": "ਕਾਰਾਂ",
       "MOTORCYCLES_SCOOTERS": "ਮੋਟਰਸਾਈਕਲ ਅਤੇ ਸਕੂਟਰ",
@@ -580,7 +587,11 @@
     "pageEmpty": "ਇਸ ਪੰਨੇ 'ਤੇ ਕੋਈ ਸੇਵਾ ਨਹੀਂ ਹੈ। ਪਿਛਲੇ ਪੰਨੇ 'ਤੇ ਜਾਓ।",
     "loadFailed": "ਸੇਵਾ ਨਿਯੰਤਰਣ ਕਤਾਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
     "retry": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
-    "statuses": { "PENDING_REVIEW": "ਸਮੀਖਿਆ ਬਾਕੀ", "PUBLISHED": "ਪ੍ਰਕਾਸ਼ਿਤ", "REJECTED": "ਰੱਦ" },
+    "statuses": {
+      "PENDING_REVIEW": "ਸਮੀਖਿਆ ਬਾਕੀ",
+      "PUBLISHED": "ਪ੍ਰਕਾਸ਼ਿਤ",
+      "REJECTED": "ਰੱਦ"
+    },
     "rejectReason": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ",
     "publish": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
     "reject": "ਰੱਦ ਕਰੋ",
@@ -1514,7 +1525,12 @@
       "REJECTED": "ਨਾਮਨਜ਼ੂਰ",
       "HIDDEN": "ਲੁਕਾਈ ਹੋਈ"
     },
-    "targets": { "USER": "ਵਰਤੋਂਕਾਰ", "LISTING": "ਲਿਸਟਿੰਗ", "REVIEW": "ਸਮੀਖਿਆ", "SERVICE": "ਸੇਵਾ" },
+    "targets": {
+      "USER": "ਵਰਤੋਂਕਾਰ",
+      "LISTING": "ਲਿਸਟਿੰਗ",
+      "REVIEW": "ਸਮੀਖਿਆ",
+      "SERVICE": "ਸੇਵਾ"
+    },
     "reasons": {
       "SPAM": "ਸਪੈਮ",
       "SCAM": "ਧੋਖਾਧੜੀ",
