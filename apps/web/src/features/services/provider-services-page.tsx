@@ -6,9 +6,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { ProviderServiceResponse } from "@repo/contracts";
-import { BriefcaseBusiness, Plus } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getLocalities } from "@/features/listings/lib/listing-api";
 import { serviceApi } from "./lib/service-api";
 import { ProviderServiceArchiveDialog, ProviderServiceViewDialog } from "./components/provider-service-dialogs";
@@ -65,23 +66,17 @@ export function ProviderServicesPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <header className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-muted/30 p-5 sm:flex-row sm:items-end sm:p-7">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+    <main className="flex w-full min-w-0 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <WorkspacePageHeader
+        title={t("providerServicesTitle")}
+        description={t("providerServicesDescription")}
+        eyebrow={
+          <>
             <BriefcaseBusiness className="size-4 text-primary" aria-hidden="true" />
-            <span>{t("providerTools")}</span>
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("providerServicesTitle")}</h1>
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("providerServicesDescription")}</p>
-          </div>
-        </div>
-        <Button type="button" className="w-fit shrink-0" onClick={openCreateDialog}>
-          <Plus aria-hidden="true" />
-          {t("createProviderService")}
-        </Button>
-      </header>
+            {t("providerTools")}
+          </>
+        }
+      />
 
       {unauthorized ? (
         <section className="max-w-xl space-y-3" role="alert">

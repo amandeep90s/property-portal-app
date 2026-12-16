@@ -51,7 +51,14 @@ Authenticated customers can submit service enquiries after consenting to share
 their profile name when available and verified contact details with the
 provider. Providers can read their own consented leads, and a minimal email
 notification is delivered through the outbox worker. Customer-facing service
-photos remain deferred. The web app now has a paginated, read-only public service list at `/services`
+photos remain deferred. At the owner's request, public service search cards,
+detail pages and homepage cards use a shared, locally authored workbench SVG
+placeholder with a visible localized illustration caption and accessible
+description. The current public contracts contain no service photo URLs;
+the artwork does not depict a real provider or completed project.
+Public service results use one column by default, two at `md`, three at `lg`
+and four at `xl`, with category labels wrapping inside each card.
+The web app now has a paginated, read-only public service list at `/services`
 with URL-backed category/locality filters and a clear-filters action, UUID
 detail pages with consented enquiries and approved reviews, provider-owned
 service draft management at `/provider/services` with a paginated table,

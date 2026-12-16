@@ -45,6 +45,7 @@ export function SessionControls() {
   const homeT = useTranslations("Home");
   const goodsT = useTranslations("GoodsPublic");
   const servicesT = useTranslations("Services");
+  const navigationT = useTranslations("PublicNavigation");
   const portalTarget = useSyncExternalStore(
     subscribeToPortalTarget,
     getPortalTargetSnapshot,
@@ -52,8 +53,9 @@ export function SessionControls() {
   );
   const router = useRouter();
   const pathname = usePathname();
-  const browseActive = isPublicNavigationActive(pathname, "/");
-  const browseCurrent = pathname === "/" ? "page" : browseActive ? "location" : undefined;
+  const homeActive = isPublicNavigationActive(pathname, "/");
+  const browseActive = isPublicNavigationActive(pathname, "/listings");
+  const browseCurrent = pathname === "/listings" ? "page" : browseActive ? "location" : undefined;
   const goodsActive = isPublicNavigationActive(pathname, "/goods");
   const goodsCurrent = pathname === "/goods" ? "page" : goodsActive ? "location" : undefined;
   const servicesActive = isPublicNavigationActive(pathname, "/services");
@@ -107,8 +109,15 @@ export function SessionControls() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              className={cn("lg:hidden", homeActive && "bg-accent text-accent-foreground")}
+              render={<Link href="/" aria-current={homeActive ? "page" : undefined} />}
+            >
+              <House aria-hidden="true" />
+              {navigationT("home")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
               className={cn("lg:hidden", browseActive && "bg-accent text-accent-foreground")}
-              render={<Link href="/" aria-current={browseCurrent} />}
+              render={<Link href="/listings" aria-current={browseCurrent} />}
             >
               <House aria-hidden="true" />
               {homeT("browse")}
@@ -191,8 +200,15 @@ export function SessionControls() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuItem
+              className={homeActive ? "bg-accent text-accent-foreground underline" : ""}
+              render={<Link href="/" aria-current={homeActive ? "page" : undefined} />}
+            >
+              <House aria-hidden="true" />
+              {navigationT("home")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
               className={browseActive ? "bg-accent text-accent-foreground underline" : ""}
-              render={<Link href="/" aria-current={browseCurrent} />}
+              render={<Link href="/listings" aria-current={browseCurrent} />}
             >
               <House aria-hidden="true" />
               {homeT("browse")}

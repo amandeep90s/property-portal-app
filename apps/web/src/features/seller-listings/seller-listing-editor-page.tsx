@@ -1,11 +1,13 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -100,29 +102,20 @@ export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
 
   return (
     <EditorFrame>
-      <header className="space-y-3 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {draftId ? t("editTitle") : t("createTitle")}
-        </h1>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("editorDescription")}</p>
-      </header>
+      <WorkspacePageHeader
+        title={draftId ? t("editTitle") : t("createTitle")}
+        description={t("editorDescription")}
+        eyebrow={t("eyebrow")}
+      />
       <SellerListingForm draft={draftId ? (draftQuery.data ?? null) : null} />
     </EditorFrame>
   );
 }
 
 function EditorFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("SellerListings");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/seller/listings/drafts" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToDrafts")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

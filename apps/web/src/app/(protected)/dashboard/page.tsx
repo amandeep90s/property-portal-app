@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -79,11 +80,7 @@ export default function DashboardPage() {
 
   return (
     <main className="flex w-full flex-1 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <section aria-label={t("sectionsLabel")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {destinations.map(({ href, key, icon: Icon }) => (
           <Link

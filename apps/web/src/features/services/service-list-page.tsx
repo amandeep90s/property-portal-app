@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,11 +44,14 @@ export async function ServiceListPage({
       {results.items.length === 0 ? (
         <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {results.items.map((service) => (
-            <Card key={service.id} className="rounded-xl shadow-none">
+            <Card key={service.id} className="gap-0 rounded-xl py-0 shadow-none">
+              <MarketplacePlaceholderImage kind="service" className="aspect-[16/9]" />
               <CardContent className="space-y-3 p-5">
-                <Badge variant="outline">{service.category.name}</Badge>
+                <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
+                  {service.category.name}
+                </Badge>
                 <h2 className="text-lg font-semibold wrap-anywhere">
                   <Link className="underline-offset-4 hover:underline" href={`/services/${service.id}`}>
                     {service.title}

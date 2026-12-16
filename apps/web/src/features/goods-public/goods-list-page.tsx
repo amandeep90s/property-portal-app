@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { goodsPublicListQuerySchema } from "@repo/contracts";
+import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -78,13 +79,18 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
         (results.items.length === 0 ? (
           <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.items.map((item) => (
-              <Card key={item.id} className="rounded-xl shadow-none">
+              <Card key={item.id} className="gap-0 rounded-xl py-0 shadow-none">
+                <MarketplacePlaceholderImage kind="goods" className="aspect-[16/9]" />
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline">{t(`categories.${item.categoryDetails.category}`)}</Badge>
-                    <Badge variant="secondary">{t(item.offer.type === "SALE" ? "forSale" : "forRent")}</Badge>
+                    <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
+                      {t(`categories.${item.categoryDetails.category}`)}
+                    </Badge>
+                    <Badge variant="secondary" className="h-auto max-w-full whitespace-normal wrap-anywhere">
+                      {t(item.offer.type === "SALE" ? "forSale" : "forRent")}
+                    </Badge>
                   </div>
                   <h2 className="text-lg font-semibold wrap-anywhere">
                     <Link className="underline-offset-4 hover:underline" href={`/goods/${item.id}`}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,15 +15,15 @@ export function AdminProfilePage() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-7">
-      <header className="space-y-2 border-b border-border pb-6">
-        <p className="text-sm font-medium text-muted-foreground">{adminT("workspace")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{adminT("profileTitle")}</h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{adminT("profileDescription")}</p>
-      </header>
+      <WorkspacePageHeader
+        title={adminT("profileTitle")}
+        description={adminT("profileDescription")}
+        eyebrow={adminT("workspace")}
+      />
       {profileQuery.isPending ? (
         <div role="status" aria-label={t("loading")} className="space-y-4">
           <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-72 w-full max-w-3xl rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
         </div>
       ) : profileQuery.isError ? (
         <Alert variant="destructive">
@@ -34,7 +35,7 @@ export function AdminProfilePage() {
           </AlertDescription>
         </Alert>
       ) : (
-        <div className="w-full max-w-3xl">
+        <div className="w-full min-w-0">
           <ProfileEditor profile={profileQuery.data} />
         </div>
       )}

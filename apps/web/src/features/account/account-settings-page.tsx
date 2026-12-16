@@ -6,6 +6,7 @@ import { ApiClientError } from "@repo/api-client";
 import { ArrowUpRight, CircleUserRound, Languages, LockKeyhole, ShieldCheck, TriangleAlert } from "lucide-react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,11 +65,7 @@ export function AccountSettingsPage() {
 
   return (
     <main className="flex w-full flex-1 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <header className="space-y-2 border-b border-border pb-6">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h2>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>

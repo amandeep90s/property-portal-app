@@ -34,7 +34,6 @@ interface ListingsPageContentProps {
 
 function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentProps) {
   const t = useTranslations("Listings");
-  const servicesT = useTranslations("Services");
   const parsedQuery = useMemo(
     () => publicListingQuerySchema.safeParse(toListingQueryInput(urlFilters, 1)),
     [urlFilters],

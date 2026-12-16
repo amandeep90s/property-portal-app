@@ -1,10 +1,12 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import type { ViewingRequestStatusInput } from "@repo/contracts";
-import { ArrowLeft, CalendarClock, TriangleAlert } from "lucide-react";
+import { CalendarClock, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -98,16 +100,7 @@ export function SellerViewingRequestsPage() {
 
   return (
     <SellerViewingRequestsFrame>
-      <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("sellerTitle")}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("sellerDescription")}</p>
-        </div>
-        <Link href="/seller/enquiries" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("sellerEnquiries")}
-        </Link>
-      </header>
+      <WorkspacePageHeader title={t("sellerTitle")} description={t("sellerDescription")} eyebrow={t("eyebrow")} />
 
       {requestsQuery.isPending && <LoadingState label={t("loading")} />}
       {requestsQuery.isError && (
@@ -195,16 +188,9 @@ export function SellerViewingRequestsPage() {
 }
 
 function SellerViewingRequestsFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("ViewingRequests");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/seller/listings" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToSellerWorkspace")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import { privacyRequestCreateSchema, privacyRequestTypeSchema, type PrivacyRequestCreate } from "@repo/contracts";
-import { ArrowLeft, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -104,11 +106,7 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
 
   return (
     <PageFrame>
-      <header className="space-y-3 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
 
       {sessionExpired ? (
         <Alert variant="destructive" role="alert">
@@ -236,16 +234,9 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
 }
 
 function PageFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("PrivacyRequests");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/account" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToAccount")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

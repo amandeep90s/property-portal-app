@@ -89,6 +89,14 @@ export function ProviderServicesTable({
         </div>
       )}
       {items.length > 0 && (
+        <div className="flex justify-end">
+          <Button type="button" onClick={onCreate} className="h-auto min-h-10 whitespace-normal">
+            <Plus aria-hidden="true" />
+            {t("createProviderService")}
+          </Button>
+        </div>
+      )}
+      {items.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-border">
           <Table aria-label={t("providerYourServices")}>
             <TableHeader>

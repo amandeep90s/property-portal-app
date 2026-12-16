@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -73,16 +75,7 @@ export function SavedListingsPage() {
 
   return (
     <SavedListingsFrame>
-      <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-        </div>
-        <Link href="/" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("browseLink")}
-        </Link>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
 
       {listingsQuery.isPending && <LoadingState label={t("loading")} />}
       {listingsQuery.isError && (

@@ -1,12 +1,14 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerEnquiryStatusInput } from "@repo/contracts";
-import { ArrowLeft, Inbox, TriangleAlert } from "lucide-react";
+import { Inbox, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -104,16 +106,7 @@ export function SellerEnquiriesPage() {
 
   return (
     <SellerEnquiriesFrame>
-      <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-        </div>
-        <Link href="/seller/viewing-requests" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("viewingRequests")}
-        </Link>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
 
       {enquiriesQuery.isPending && <LoadingState label={t("loading")} />}
       {enquiriesQuery.isError && (
@@ -245,16 +238,9 @@ export function SellerEnquiriesPage() {
 }
 
 function SellerEnquiriesFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("SellerEnquiries");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/seller/listings" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToSellerWorkspace")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

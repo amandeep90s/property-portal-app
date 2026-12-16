@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -121,19 +123,11 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
 
   return (
     <SellerListingsFrame>
-      <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t(`pages.${group}.title`)}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t(`pages.${group}.description`)}</p>
-        </div>
-        {group === "DRAFTS" && (
-          <Link href="/seller/listings/new" className={buttonVariants({ size: "lg", className: "w-fit" })}>
-            <Plus aria-hidden="true" />
-            {t("createDraft")}
-          </Link>
-        )}
-      </header>
+      <WorkspacePageHeader
+        title={t(`pages.${group}.title`)}
+        description={t(`pages.${group}.description`)}
+        eyebrow={t("eyebrow")}
+      />
 
       {group === "DRAFTS" && (
         <Alert>
@@ -163,6 +157,17 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
       )}
       {listings.length > 0 && (
         <div className="grid gap-3">
+          {group === "DRAFTS" && (
+            <div className="flex justify-end">
+              <Link
+                href="/seller/listings/new"
+                className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
+              >
+                <Plus aria-hidden="true" />
+                {t("createDraft")}
+              </Link>
+            </div>
+          )}
           {listings.map((listing) => {
             const isWorking =
               (lifecycleMutation.isPending && lifecycleMutation.variables?.id === listing.id) ||

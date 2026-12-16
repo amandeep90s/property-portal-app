@@ -138,7 +138,7 @@ export function GoodsDraftForm({
   return (
     <Card className="border-border shadow-none">
       <CardHeader className="border-b border-border">
-        <h1 className="text-lg font-semibold">{t(draft ? "edit" : "create")}</h1>
+        <h2 className="text-lg font-semibold">{t(draft ? "edit" : "create")}</h2>
         <CardDescription>{t("formDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="p-5 sm:p-6">

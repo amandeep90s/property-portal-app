@@ -36,7 +36,7 @@ export function PublicPageError({ reset }: { reset: () => void }) {
         >
           {t("retry")}
         </Button>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
           {t("browse")}
         </Link>
       </div>

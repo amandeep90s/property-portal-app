@@ -132,7 +132,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
     <PublicPageLayout>
       <PublicStructuredData data={structuredData} />
       <header className="space-y-5 border-b border-border pb-8">
-        <Link href="/" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
+        <Link href="/listings" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />
           {t("browse")}
         </Link>

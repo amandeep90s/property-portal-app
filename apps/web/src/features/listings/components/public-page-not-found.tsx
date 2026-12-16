@@ -16,7 +16,7 @@ export function PublicPageNotFound() {
           <EmptyDescription>{t("notFoundDescription")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <Link href="/" className={buttonVariants({ variant: "outline", className: "mx-auto w-fit" })}>
+      <Link href="/listings" className={buttonVariants({ variant: "outline", className: "mx-auto w-fit" })}>
         {t("browse")}
       </Link>
     </PublicPageLayout>

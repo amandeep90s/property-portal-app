@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
@@ -65,16 +67,7 @@ export function MyViewingRequestsPage() {
 
   return (
     <ViewingRequestsFrame>
-      <header className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("myTitle")}</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("myDescription")}</p>
-        </div>
-        <Link href="/" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("browseListings")}
-        </Link>
-      </header>
+      <WorkspacePageHeader title={t("myTitle")} description={t("myDescription")} eyebrow={t("eyebrow")} />
 
       {requestsQuery.isPending && <ViewingRequestsLoading label={t("loading")} />}
       {requestsQuery.isError && (
@@ -88,7 +81,7 @@ export function MyViewingRequestsPage() {
             </EmptyMedia>
             <EmptyDescription>{t("myEmpty")}</EmptyDescription>
           </EmptyHeader>
-          <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
             {t("browseListings")}
           </Link>
         </Empty>

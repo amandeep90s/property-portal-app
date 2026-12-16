@@ -101,7 +101,7 @@ retry. Browser and accessibility validation of these confirmations is pending.
 | WEB-27 | Visitor, customer, owner/dealer                         | Shared site footer and public legal placeholder pages                                 | P0         | In progress | Public and protected layouts render a localized footer with marketplace, Privacy Policy and Terms and Conditions links. Policy routes are clearly marked placeholders; approved content and legal/privacy review remain release gates. Responsive/browser validation remains outstanding.                                                                                                                                                                                                                                                                                                                                                                           |
 | WEB-28 | Customer, owner/dealer                                  | Sidebar user menu and account settings                                                | P0         | In progress | The sidebar footer links to account, settings, protected password change and sign out. Settings expose language, theme, profile and privacy controls. Password changes require the current password and revoke other sessions. The demo dealer's menu and password-requirements disclosure passed keyboard open, navigation and close checks; responsive review of the password page and password-change operation remain outstanding. |
 | WEB-29 | Visitor, customer, owner/seller                         | Separate goods marketplace for vehicles and household items                           | MVP        | In progress | Requirement: [Goods marketplace](./features/goods-marketplace.md). Seller draft, review and `/seller/goods/listings` availability routes, public search/detail, consented phone reveal, separate `/seller/goods-enquiries` inbox, `/admin/goods` moderation and a separate advisory `/admin/goods-duplicates` queue are implemented in source. Public discovery is linked from the desktop header, responsive visitor/account menus and shared footer. Duplicate suggestions include exact and similar titles and do not block publication or change status; database validation remains pending. Search cards show condition, supplied category attributes and price labels; public details also show optional rental deposits. Public pages include loading, retry and unavailable-item states. Search uses searchable `country-state-city` state/city comboboxes defaulted to Punjab and Pathankot, with URL-based location, price, make/brand, vehicle-year and maximum mileage filters; further category-specific filters remain pending. Rejected items can return to draft; sellers can pause/resume, report sold/rented and return expired goods to draft for resubmission. Publication sets a 90-day lifetime; goods expiry migration, generated client and worker deployment are required. Moderator decisions and resume recheck seller eligibility; photos are deferred until storage credentials are available. API integration, notification, browser, accessibility and responsive validation remain outstanding; release also depends on privacy and operational gates. |
-| WEB-30 | Visitor                                                 | Public FAQ, contact form and team overview                                             | P1         | In progress | FAQ answers reflect current product behavior. The localized contact form sends to a configured admin inbox via the rate-limited API; delivery remains disabled until configured and the privacy/legal gate is approved. The team overview shows labeled examples pending confirmed member details. API, live email, responsive and browser validation remain outstanding. |
+| WEB-30 | Visitor                                                 | Public about, FAQ, contact form and team overview                                      | P1         | In progress | About uses labeled draft vision/company copy; team profiles are labeled examples. The redesigned contact page retains the validated API delivery flow and adds availability rechecking. The home extension is tracked with WEB-02 below. Contact delivery remains disabled until configured and the privacy/legal gate is approved. Typecheck/build, API, live email, responsive and browser validation of these changes remain outstanding. |
 
 Status audit (2026-12-11): WEB-01 and WEB-24 retain their previously recorded
 acceptance status. WEB-25 has reopened for the new visual-system direction;
@@ -241,9 +241,77 @@ Rendered, keyboard and responsive validation of the redesign is outstanding.
 
 ### Follow-on public information pages
 
-WEB-30 covers the public FAQ, contact form and team overview. Enable contact
-delivery only after privacy/legal approval and server-side inbox setup; add
-team profiles only after confirmed details are supplied.
+WEB-02 and WEB-30 now include a dedicated `/` landing page and the existing
+full search screen at `/listings`. The compact home search passes purpose,
+type and locality with Pathankot defaults to the full search URL. Legacy
+root filter URLs redirect without dropping explicit empty locations or
+invalid numeric values. Property navigation and discovery return links use
+`/listings`; the brand link remains the home route.
+
+The redesigned home page uses a split architectural hero, integrated compact
+search and three marketplace-entry links. Separate image-led property/goods
+carousels and icon-led service cards use public inventory, followed by how it
+works, seller/contact calls to action and clearly labeled fictional
+testimonials requested for design review. Featured selections are not paid
+placements or endorsements; no inventory or authentic-looking photos are
+fabricated. At the owner's request, local SVG house and goods placeholders
+carry visible localized illustration captions and accessible descriptions.
+They remain visible in the hero without API data; failed requests still show
+recoverable errors, never dummy offers. Property cards retain price basis,
+and goods cards distinguish asking prices from rental rates and periods.
+The follow-up extends labeled placeholders to property, service and goods
+search/detail pages and service homepage cards. Public summary contracts have
+no photo URLs; property cards load eligible cover-first gallery previews only
+near the viewport, sharing the detail gallery's query cache and eligibility
+refresh policy. Real photos take precedence over artwork. Detail galleries
+use placeholders and explicit notices for empty galleries or failed images.
+API loading/errors remain distinct; offscreen preview queries are paused.
+`/about` adds draft company vision, mission and approach; `/team` retains
+three labeled fictional profiles with a more explicit page-level notice.
+`/contact` adds support and safety guidance around the existing validated,
+rate-limited delivery integration. A 503 prevents editing and resubmission;
+availability can be checked again without clearing recoverable values.
+All new copy and carousel controls are localized in Punjabi, English and Hindi.
+
+Enable contact delivery only after privacy/legal approval and server-side
+inbox setup; replace illustrative company, team and testimonial content with
+approved details before presenting it as factual. Source implementation is
+ready for testing, not accepted as complete: dependencies are absent on the
+implementation machine, so no npm/pnpm commands, install, typecheck, lint,
+build or rendered browser validation were run. On the testing machine verify
+search handoff/back/reload and legacy links; independent inventory
+loading/empty/error/retry states; keyboard/touch carousel controls and reduced
+motion; light/dark themes and all three locales at 320, 390, 768, 1024 and
+1440 px; and contact validation, value retention, duplicate-submit prevention,
+unavailable/recheck, rate limits and provider acceptance/live inbox delivery.
+
+Dependency-free validation on 2026-12-16: all nine targeted discovery-search
+and public-navigation Node tests passed, including home filter handoff and
+legacy URL preservation. Translation JSON parses and new/updated namespace
+keys match across English, Hindi and Punjabi. Git whitespace checks passed.
+Editor diagnostics reported no errors in the new/updated public-page files;
+this is not a substitute for dependency-backed typechecking or a build.
+
+Follow-up source checks cover the new photo-selection behavior, gallery API
+adapter, public goods request, service pagination and existing home search
+handoff/navigation. The homepage goods regression was traced to an invalid
+lowercase sort; its dedicated typed action now relies on the goods contract's
+`NEWEST` default. Targeted goods tests verify the actual action's outgoing
+location/sort and that API failures are not disguised as empty inventory.
+Translation JSON/key parity, source syntax/local-import checks and Git
+whitespace checks pass. Editor diagnostics report no errors in the changed
+image and marketplace components. The available global TypeScript parser is
+5.9, not the project's compiler; these are source checks, not a typecheck,
+build or rendered acceptance. Runtime testing remains outstanding.
+
+Public header/navigation and grid follow-up: desktop page links now sit in
+the center track of a balanced three-column header, with Home added to desktop
+navigation and both mobile session-menu variants. Public goods and services
+use one/two/three/four result columns at default/`md`/`lg`/`xl`; category/offer
+labels wrap inside the narrower cards. Filters, pagination and session
+behavior are unchanged. Verify centered alignment and collision-free translated
+controls at 1024, 1280 and 1440 px, plus mobile menus and active Home state.
+Rendered, keyboard and dependency-backed validation remain outstanding.
 
 ### Phase 4 — Post-pilot commercial workflows
 
@@ -252,6 +320,31 @@ support ownership and launch controls are approved in
 [payments and subscriptions](./features/payments-and-subscriptions.md).
 
 ## Acceptance checklist for every feature
+
+Protected header/layout consistency update (2026-12-16): account, seller,
+provider and administrator shells now compose the same sticky
+`WorkspaceHeader`; their feature pages use `WorkspacePageHeader` for one
+consistent page-title scale, sentence-case eyebrows, dividers and non-interactive
+metadata. Heading links/buttons and redundant back/browse rows are removed.
+Create actions remain available in list/table content and empty states.
+Admin candidates/appeals, reports/reviews and catalog sections now live
+directly in the grant-aware sidebar rather than top-of-content navigation
+strips, preserving access to every destination.
+The goods editor now has a proper page introduction rather than
+relying on a form-card heading. Workspace labels are not duplicate `h1`s.
+Main shell boundaries use the available width with shrink-safe sizing;
+admin profile and shared password panels no longer have main-content width
+caps. Dialog bounds, authorization, session renewal and feature mutation
+behavior remain unchanged. No npm/pnpm commands or dependency installations
+were run. Build/typecheck and visual/keyboard review at 320, 390, 768, 1024
+and 1440 px, expanded/collapsed sidebars, both themes and all three locales
+remain pending; earlier protected-shell acceptance does not validate this update.
+Dependency-free source verification covered all 46 protected route entries:
+43 resolve to the shared page header and three are redirect-only routes.
+Both workspace shells use the shared top bar, profile/password width-cap
+checks passed, and editor diagnostics reported no errors in the changed
+protected UI files. These checks do not establish rendered layout or runtime
+behavior without the missing dependencies.
 
 - Use the shared neutral and forest-green palette, Geist Sans / Geist Mono typography,
   semantic light/dark tokens, and installed shadcn/ui `base-nova`/Base UI

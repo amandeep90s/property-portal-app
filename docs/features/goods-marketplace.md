@@ -77,6 +77,15 @@ that a sale or rental was completed.
 
 ## Architecture direction
 
+The current public goods contracts contain no photo URLs. At the owner's
+request, goods search cards, detail pages and homepage cards use a shared
+local SVG placeholder with a visible localized illustration caption and
+accessible description. This is not a photo of the advertised item and
+does not imply ownership or condition checks; item details and prices remain
+API-backed. Public goods photo delivery remains separate work.
+The public goods result grid uses one/two/three/four columns at the default,
+`md`, `lg` and `xl` breakpoints respectively, with wrapping labels.
+
 Implement this as a feature-oriented module in the existing application, not
 as an extension of the property `Listing` domain and not as a new microservice
 by default. Give goods its own persistence model, API routes and contracts,
