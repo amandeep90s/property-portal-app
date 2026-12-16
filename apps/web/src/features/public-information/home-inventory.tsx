@@ -149,7 +149,7 @@ export function HomeInventory() {
                 >
                   <Card className="h-full border border-border py-0 shadow-none">
                     <MarketplacePlaceholderImage kind="service" className="aspect-[16/11]" />
-                    <CardContent className="flex h-full flex-col items-start gap-5 p-6">
+                    <CardContent className="flex flex-col items-start gap-5 p-6">
                       <div className="flex w-full items-start justify-between gap-3">
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                           <Wrench className="size-6" aria-hidden="true" />
@@ -169,23 +169,26 @@ export function HomeInventory() {
                       <p className="text-sm text-muted-foreground wrap-anywhere">
                         {service.provider.businessName || service.provider.fullName} · {service.provider.cityName}
                       </p>
-                      <p className="mt-auto w-full border-t border-border pt-5 text-base font-semibold">
-                        {service.startingPrice === null
-                          ? servicesT("priceOnRequest")
-                          : servicesT(`priceTypes.${service.priceType}`, {
+
+                      <div className="mt-auto flex w-full items-center justify-between border-t border-border pt-5">
+                        <p className="text-base font-semibold">
+                          {service.startingPrice === null
+                            ? servicesT("priceOnRequest")
+                            : servicesT(`priceTypes.${service.priceType}`, {
                               amount: formatInrAmount(String(service.startingPrice), locale),
                             })}
-                      </p>
-                      <Link
-                        href={`/services/${service.id}`}
-                        className={buttonVariants({
-                          variant: "link",
-                          className: "h-auto whitespace-normal p-0 text-left",
-                        })}
-                      >
-                        {t("serviceAction")}
-                        <ArrowUpRight aria-hidden="true" />
-                      </Link>
+                        </p>
+                        <Link
+                          href={`/services/${service.id}`}
+                          className={buttonVariants({
+                            variant: "link",
+                            className: "h-auto whitespace-normal p-0 text-left",
+                          })}
+                        >
+                          {t("serviceAction")}
+                          <ArrowUpRight aria-hidden="true" />
+                        </Link>
+                      </div>
                     </CardContent>
                   </Card>
                 </CarouselItem>

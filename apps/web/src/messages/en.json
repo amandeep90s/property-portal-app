@@ -73,9 +73,9 @@
   "PublicNavigation": {
     "label": "Primary navigation",
     "home": "Home",
-    "properties": "Properties",
-    "goods": "Goods",
-    "services": "Services"
+    "properties": "Browse Properties",
+    "goods": "Browse Goods",
+    "services": "Browse Services"
   },
   "MarketplaceImages": {
     "label": "Illustration only",
@@ -183,7 +183,10 @@
     "reasonRequired": "Enter a reason for rejection.",
     "publish": "Publish",
     "reject": "Reject",
-    "statuses": { "PENDING_REVIEW": "Pending review", "UNDER_REVIEW": "Under review" }
+    "statuses": {
+      "PENDING_REVIEW": "Pending review",
+      "UNDER_REVIEW": "Under review"
+    }
   },
   "GoodsEnquiry": {
     "title": "Enquire about this item",
@@ -248,7 +251,11 @@
     "contactPending": "Direct contact is not available until the consented contact flow is enabled.",
     "owner": "Owner",
     "dealer": "Dealer",
-    "periods": { "DAY": "day", "WEEK": "week", "MONTH": "month" },
+    "periods": {
+      "DAY": "day",
+      "WEEK": "week",
+      "MONTH": "month"
+    },
     "categories": {
       "CARS": "Cars",
       "MOTORCYCLES_SCOOTERS": "Motorcycles and scooters",
@@ -1518,7 +1525,12 @@
       "REJECTED": "Rejected",
       "HIDDEN": "Hidden"
     },
-    "targets": { "USER": "User", "LISTING": "Listing", "REVIEW": "Review", "SERVICE": "Service" },
+    "targets": {
+      "USER": "User",
+      "LISTING": "Listing",
+      "REVIEW": "Review",
+      "SERVICE": "Service"
+    },
     "reasons": {
       "SPAM": "Spam",
       "SCAM": "Scam",

@@ -73,9 +73,9 @@
   "PublicNavigation": {
     "label": "मुख्य नेविगेशन",
     "home": "होम",
-    "properties": "प्रॉपर्टी",
-    "goods": "सामान",
-    "services": "सेवाएँ"
+    "properties": "प्रॉपर्टी देखें",
+    "goods": "सामान देखें",
+    "services": "सेवाएँ देखें"
   },
   "MarketplaceImages": {
     "label": "केवल चित्रण",
@@ -183,7 +183,10 @@
     "reasonRequired": "अस्वीकार करने का कारण दर्ज करें।",
     "publish": "प्रकाशित करें",
     "reject": "अस्वीकार करें",
-    "statuses": { "PENDING_REVIEW": "समीक्षा लंबित", "UNDER_REVIEW": "समीक्षा जारी" }
+    "statuses": {
+      "PENDING_REVIEW": "समीक्षा लंबित",
+      "UNDER_REVIEW": "समीक्षा जारी"
+    }
   },
   "GoodsEnquiry": {
     "title": "इस सामान के बारे में पूछताछ",
@@ -248,7 +251,11 @@
     "contactPending": "सहमति वाला संपर्क फ़्लो सक्षम होने तक प्रत्यक्ष संपर्क उपलब्ध नहीं है।",
     "owner": "मालिक",
     "dealer": "डीलर",
-    "periods": { "DAY": "दिन", "WEEK": "सप्ताह", "MONTH": "महीना" },
+    "periods": {
+      "DAY": "दिन",
+      "WEEK": "सप्ताह",
+      "MONTH": "महीना"
+    },
     "categories": {
       "CARS": "कारें",
       "MOTORCYCLES_SCOOTERS": "मोटरसाइकिल और स्कूटर",
@@ -580,7 +587,11 @@
     "pageEmpty": "इस पृष्ठ पर कोई सेवा नहीं है। पिछले पृष्ठ पर जाएँ।",
     "loadFailed": "सेवा समीक्षा कतार लोड नहीं हो सकी।",
     "retry": "फिर प्रयास करें",
-    "statuses": { "PENDING_REVIEW": "समीक्षा बाकी", "PUBLISHED": "प्रकाशित", "REJECTED": "अस्वीकृत" },
+    "statuses": {
+      "PENDING_REVIEW": "समीक्षा बाकी",
+      "PUBLISHED": "प्रकाशित",
+      "REJECTED": "अस्वीकृत"
+    },
     "rejectReason": "अस्वीकृति का कारण",
     "publish": "प्रकाशित करें",
     "reject": "अस्वीकार करें",
@@ -1514,7 +1525,12 @@
       "REJECTED": "अस्वीकृत",
       "HIDDEN": "छिपी हुई"
     },
-    "targets": { "USER": "उपयोगकर्ता", "LISTING": "लिस्टिंग", "REVIEW": "समीक्षा", "SERVICE": "सेवा" },
+    "targets": {
+      "USER": "उपयोगकर्ता",
+      "LISTING": "लिस्टिंग",
+      "REVIEW": "समीक्षा",
+      "SERVICE": "सेवा"
+    },
     "reasons": {
       "SPAM": "स्पैम",
       "SCAM": "धोखाधड़ी",
