@@ -118,4 +118,42 @@ test("validates public goods discovery filters", () => {
   expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: null }).success).toBe(false);
   expect(goodsPublicListQuerySchema.safeParse({ maxMileageKm: true }).success).toBe(false);
   expect(goodsPublicListQuerySchema.safeParse({ category: "TOOLS", maxMileageKm: "10" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.parse({
+    condition: "  Used  ",
+    model: "  Hatchback ",
+    powerType: " Petrol ",
+  })).toMatchObject({
+    condition: "Used",
+    model: "Hatchback",
+    powerType: "Petrol",
+  });
+  for (const field of ["condition", "model", "powerType"]) {
+    expect(goodsPublicListQuerySchema.safeParse({ [field]: " " }).success).toBe(false);
+    expect(goodsPublicListQuerySchema.safeParse({ [field]: "x".repeat(121) }).success).toBe(false);
+  }
+  expect(goodsPublicListQuerySchema.safeParse({
+    category: "CARS",
+    condition: "Used",
+    model: "Hatchback",
+    powerType: "Petrol",
+    minYear: "2020",
+    maxMileageKm: "1000",
+  }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({
+    category: "MOTORCYCLES_SCOOTERS",
+    powerType: "Petrol",
+  }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({
+    category: "TRACTORS",
+    model: "Compact",
+  }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ category: "TOOLS", model: "Cordless" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ category: "FURNITURE", powerType: "Electric" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ dimensions: "100 x 50 cm" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ workingCondition: "Working" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.parse({ rentalPeriod: "DAY" }).rentalPeriod).toBe("DAY");
+  expect(goodsPublicListQuerySchema.safeParse({ offerType: "RENT", rentalPeriod: "WEEK" }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ rentalPeriod: "MONTH" }).success).toBe(true);
+  expect(goodsPublicListQuerySchema.safeParse({ offerType: "SALE", rentalPeriod: "DAY" }).success).toBe(false);
+  expect(goodsPublicListQuerySchema.safeParse({ rentalPeriod: "YEAR" }).success).toBe(false);
 });

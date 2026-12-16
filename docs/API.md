@@ -65,13 +65,19 @@ retried by the application; timeout outcomes can be uncertain.
   are audited. Apply the checked-in migrations and regenerate Prisma before
   deployment; local PostgreSQL/API integration validation passed on 2026-12-16,
   while browser and configured-environment validation remain outstanding.
-  Public search accepts `q`, `category`, `offerType`, `stateCode`, `cityName`,
-  inclusive `minPriceInr`/`maxPriceInr`, `makeOrBrand`, inclusive
-  `minYear`/`maxYear`, inclusive `maxMileageKm`, and `sort`. Make/brand is an exact,
-  case-insensitive match. Year and mileage bounds apply only to vehicles; a non-vehicle
-  category with either bound is invalid. Mileage is a non-negative safe integer;
-  vehicles without mileage are excluded when filtering. Price bounds compare the listed sale
-  amount or rental rate without normalizing rental periods.
+  Public search accepts `q`, `category`, `offerType`, `rentalPeriod`,
+  `condition`, `stateCode`, `cityName`, inclusive `minPriceInr`/`maxPriceInr`,
+  `makeOrBrand`, `model`, `powerType`, inclusive `minYear`/`maxYear`, inclusive
+  `maxMileageKm` and `sort`. Text filters are trimmed, non-empty exact matches
+  of up to 120 characters, compared case-insensitively. `makeOrBrand` matches
+  vehicle make or goods brand; `condition` applies to all categories. Vehicle
+  filters (`model`, `powerType`, year and mileage) apply only to vehicle
+  categories; a non-vehicle category with any vehicle filter is invalid.
+  Mileage is a non-negative safe integer; vehicles or listings without the
+  matched attribute are excluded when filtering. `rentalPeriod`
+  (`DAY`/`WEEK`/`MONTH`) applies only to rental offers and is invalid with
+  `offerType=SALE`. Price bounds compare the listed sale amount or rental rate
+  without normalizing rental periods.
   Optional `q` is a trimmed, non-empty string of at most 120 characters,
   matched as one case-insensitive literal substring in title OR description.
   `%`, `_` and backslash have no wildcard meaning. Keyword matching combines
