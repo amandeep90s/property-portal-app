@@ -1,13 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { PublicListingSummary } from "@repo/contracts";
-import { MapPin } from "lucide-react";
+import { ArrowUpRight, Bath, BedDouble, MapPin, Ruler } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { formatListingPrice } from "../lib/format-price";
+import { ListingPreviewImage } from "./listing-preview-image";
 
 export function ListingCard({
   listing,
@@ -15,62 +16,75 @@ export function ListingCard({
   headingLevel,
 }: {
   listing: PublicListingSummary;
-  actions: ReactNode;
+  actions?: ReactNode;
   headingLevel: "h2" | "h3";
 }) {
   const t = useTranslations("Listings");
   const locale = useLocale();
   const Heading = headingLevel;
+  const titleId = useId();
 
   return (
-    <Card className="group gap-0 rounded-xl border-border/70 bg-card py-0 shadow-sm shadow-foreground/[0.025] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md hover:shadow-foreground/[0.04]">
-      <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
-        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-stretch sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-3.5">
+    <Card className="h-full gap-0 border border-border py-0 shadow-none transition-colors hover:border-primary/40">
+      <Link
+        href={`/listings/${encodeURIComponent(listing.slug)}`}
+        className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        aria-labelledby={titleId}
+      >
+        <ListingPreviewImage slug={listing.slug} title={listing.title} className="aspect-[16/11]" />
+        <div className="flex flex-1 flex-col gap-4 p-5">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="rounded-md px-2.5">
-                {t(`purposes.${listing.purpose}`)}
-              </Badge>
-              <span className="text-sm font-medium text-muted-foreground">{listing.propertyType}</span>
+              <Badge className="h-auto whitespace-normal py-1">{t(`purposes.${listing.purpose}`)}</Badge>
+              <p className="text-xs font-medium text-muted-foreground">{listing.propertyType}</p>
             </div>
-            <Heading className="max-w-3xl text-lg leading-snug font-semibold tracking-tight sm:text-xl">
-              <Link
-                href={`/listings/${encodeURIComponent(listing.slug)}`}
-                className="rounded-sm decoration-primary/50 underline-offset-4 group-hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              >
-                {listing.title}
-              </Link>
+            <Heading
+              id={titleId}
+              className="text-xl leading-7 font-semibold tracking-tight wrap-anywhere group-hover:text-primary"
+            >
+              {listing.title}
             </Heading>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MapPin className="size-4 shrink-0 text-primary/80" aria-hidden="true" />
-              <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
+            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span className="wrap-anywhere">{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-4 sm:min-w-52 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-            <p className="text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">
-              {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
-            </p>
-            <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground sm:justify-end">
-              {listing.areaValue && listing.areaUnit && (
-                <Badge variant="outline" className="bg-background/70">
-                  {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
-                </Badge>
-              )}
-              {listing.bedrooms !== null && (
-                <Badge variant="outline" className="bg-background/70">
-                  {t("bedrooms", { count: listing.bedrooms })}
-                </Badge>
-              )}
-              {listing.bathrooms !== null && (
-                <Badge variant="outline" className="bg-background/70">
-                  {t("bathrooms", { count: listing.bathrooms })}
-                </Badge>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            {listing.bedrooms !== null && (
+              <span className="inline-flex items-center gap-1.5">
+                <BedDouble className="size-4" aria-hidden="true" />
+                {t("bedrooms", { count: listing.bedrooms })}
+              </span>
+            )}
+            {listing.bathrooms !== null && (
+              <span className="inline-flex items-center gap-1.5">
+                <Bath className="size-4" aria-hidden="true" />
+                {t("bathrooms", { count: listing.bathrooms })}
+              </span>
+            )}
+            {listing.areaValue !== null && listing.areaUnit && (
+              <span className="inline-flex items-center gap-1.5">
+                <Ruler className="size-4" aria-hidden="true" />
+                {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
+              </span>
+            )}
+          </div>
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xl font-semibold tracking-tight tabular-nums wrap-anywhere">
+                {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
+              </p>
+              {listing.price !== null && (
+                <p className="text-xs text-muted-foreground">{t(`priceTypes.${listing.priceType}`)}</p>
               )}
             </div>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-primary">
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-t border-border/80 pt-3 sm:justify-end">{actions}</div>
-      </CardContent>
+      </Link>
+      {actions && <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-4">{actions}</div>}
     </Card>
   );
 }

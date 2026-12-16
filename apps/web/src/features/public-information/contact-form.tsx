@@ -5,7 +5,8 @@ import { contactMessageSchema, type ContactMessage } from "@repo/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
 import { FormTextarea } from "@/components/form/form-textarea";
@@ -18,6 +19,8 @@ import { sendContactMessageAction } from "./contact-actions";
 
 export function ContactForm({ available }: { available: boolean }) {
   const t = useTranslations("Contact");
+  const router = useRouter();
+  const [isRefreshing, startRefresh] = useTransition();
   const form = useForm<ContactMessage>({ defaultValues: { name: "", email: "", message: "" } });
   const { clearErrors, subscribe } = form;
   useEffect(() => {
@@ -32,9 +35,11 @@ export function ContactForm({ available }: { available: boolean }) {
     mutationFn: async (input: ContactMessage) => unwrapApiAction(await sendContactMessageAction(input)),
     onSuccess: () => form.reset(),
   });
+  const serviceUnavailable = !available || (mutation.error instanceof ApiClientError && mutation.error.status === 503);
+  const fieldsDisabled = serviceUnavailable || mutation.isPending || isRefreshing;
 
   function submit(values: ContactMessage) {
-    if (!available || mutation.isPending) return;
+    if (fieldsDisabled) return;
     mutation.reset();
     form.clearErrors();
     const result = contactMessageSchema.safeParse(values);
@@ -81,6 +86,19 @@ export function ContactForm({ available }: { available: boolean }) {
           <AlertDescription>{t("unavailable")}</AlertDescription>
         </Alert>
       )}
+      {serviceUnavailable && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isRefreshing}
+          onClick={() => {
+            mutation.reset();
+            startRefresh(() => router.refresh());
+          }}
+        >
+          {isRefreshing ? t("checkingAvailability") : t("retryAvailability")}
+        </Button>
+      )}
       {mutation.isError && (
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />
@@ -98,7 +116,7 @@ export function ContactForm({ available }: { available: boolean }) {
           required
           autoComplete="name"
           maxLength={160}
-          disabled={!available || mutation.isPending}
+          readOnly={fieldsDisabled}
         />
         <FormInput
           control={form.control}
@@ -109,7 +127,7 @@ export function ContactForm({ available }: { available: boolean }) {
           type="email"
           autoComplete="email"
           maxLength={320}
-          disabled={!available || mutation.isPending}
+          readOnly={fieldsDisabled}
         />
         <FormTextarea
           control={form.control}
@@ -119,10 +137,10 @@ export function ContactForm({ available }: { available: boolean }) {
           required
           rows={6}
           maxLength={4000}
-          disabled={!available || mutation.isPending}
+          readOnly={fieldsDisabled}
         />
       </FieldGroup>
-      <Button type="submit" disabled={!available || mutation.isPending}>
+      <Button type="submit" disabled={fieldsDisabled}>
         {mutation.isPending ? t("sending") : t("submit")}
       </Button>
     </form>

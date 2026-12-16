@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsEnquiryStatusInput } from "@repo/contracts";
@@ -54,10 +56,7 @@ export function SellerGoodsEnquiriesPage() {
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
       <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <header className="space-y-3 border-b border-border pb-7">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{pageT("inboxTitle")}</h1>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{pageT("inboxDescription")}</p>
-        </header>
+        <WorkspacePageHeader title={pageT("inboxTitle")} description={pageT("inboxDescription")} />
         {(session.isPending || (userId && profile.isPending)) && (
           <div role="status" aria-label={t("loading")}>
             <Skeleton className="h-32 w-full" />

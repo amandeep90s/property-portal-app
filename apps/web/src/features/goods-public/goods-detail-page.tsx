@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, MapPin } from "lucide-react";
+import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -82,6 +83,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
         </aside>
 
         <div className="min-w-0 space-y-8 lg:order-1">
+          <MarketplacePlaceholderImage kind="goods" className="aspect-[16/10] rounded-xl border border-border" />
           <section aria-labelledby="goods-details-title" className="space-y-5">
             <h2 id="goods-details-title" className="text-xl font-semibold tracking-tight">
               {t("details")}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { legacyListingSearchHref, listingSearchHref } from "../src/features/listings/lib/listing-search-url.ts";
 import {
   matchesLocality,
   savedSearchHref,
@@ -101,4 +102,70 @@ test("locality search matches the displayed name and catalog aliases", () => {
   assert.equal(matchesLocality(locality, "Café"), true);
   assert.equal(matchesLocality(locality, "unrelated"), false);
   assert.equal(matchesLocality({ label: "Any locality" }, "any"), true);
+});
+
+test("home search links seed the listing screen with all selected filters", () => {
+  const filters = {
+    purpose: "RENT",
+    propertyTypeId: "property-type-id",
+    stateCode: "PB",
+    cityName: "Pathankot",
+    localityId: "locality-id",
+    minPrice: "",
+    maxPrice: "",
+    minAreaSqm: "",
+    maxAreaSqm: "",
+    bedrooms: "",
+    sort: "newest",
+  };
+  const url = new URL(listingSearchHref(filters), "https://example.test");
+  assert.equal(url.pathname, "/listings");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    purpose: "RENT",
+    propertyTypeId: "property-type-id",
+    stateCode: "PB",
+    cityName: "Pathankot",
+    localityId: "locality-id",
+    sort: "newest",
+  });
+  const allLocations = new URL(
+    listingSearchHref({
+      ...filters,
+      stateCode: "",
+      cityName: "",
+      minPrice: "0",
+    }),
+    "https://example.test",
+  );
+  assert.equal(allLocations.searchParams.get("stateCode"), "");
+  assert.equal(allLocations.searchParams.get("cityName"), "");
+  assert.equal(allLocations.searchParams.get("minPrice"), "0");
+});
+
+test("old root search URLs retain explicit empty locations, Unicode and numeric validation inputs", () => {
+  const href = legacyListingSearchHref({
+    stateCode: "",
+    cityName: "",
+    purpose: "SALE",
+    minPrice: "invalid",
+    maxPrice: "0",
+    localityId: "ਢਾਂਗੂ ਰੋਡ",
+    tracking: "discard",
+  });
+  const url = new URL(href, "https://example.test");
+  assert.equal(url.pathname, "/listings");
+  assert.equal(url.searchParams.get("stateCode"), "");
+  assert.equal(url.searchParams.get("cityName"), "");
+  assert.equal(url.searchParams.get("minPrice"), "invalid");
+  assert.equal(url.searchParams.get("maxPrice"), "0");
+  assert.equal(url.searchParams.get("localityId"), "ਢਾਂਗੂ ਰੋਡ");
+  assert.equal(url.searchParams.has("tracking"), false);
+  const repeated = new URL(legacyListingSearchHref({ purpose: ["RENT", "SALE"] }), "https://example.test");
+  assert.deepEqual(repeated.searchParams.getAll("purpose"), ["RENT", "SALE"]);
+});
+
+test("the homepage stays a landing page without recognized search criteria", () => {
+  assert.equal(legacyListingSearchHref({}), null);
+  assert.equal(legacyListingSearchHref({ campaign: "launch" }), null);
+  assert.equal(legacyListingSearchHref({ purpose: undefined }), null);
 });

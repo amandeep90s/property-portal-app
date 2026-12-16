@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import type { AdminAccessResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,15 +35,11 @@ export async function AdminSupportPage({ section = "users" }: { section?: "users
 
   return (
     <section className="flex w-full flex-1 flex-col gap-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {section === "users" ? t("usersTitle") : t("privacyRequestsTitle")}
-        </h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-          {section === "users" ? t("usersDescription") : t("privacyRequestsDescription")}
-        </p>
-      </header>
+      <WorkspacePageHeader
+        title={section === "users" ? t("usersTitle") : t("privacyRequestsTitle")}
+        description={section === "users" ? t("usersDescription") : t("privacyRequestsDescription")}
+        eyebrow={t("eyebrow")}
+      />
       {section === "privacy" && (
         <Alert>
           <AlertDescription>{t("privacyHandlingNotice")}</AlertDescription>

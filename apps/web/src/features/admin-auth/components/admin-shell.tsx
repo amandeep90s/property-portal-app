@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { AdminUserMenu } from "@/features/admin-auth/components/admin-user-menu";
 import {
   Sidebar,
@@ -34,7 +35,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
@@ -43,6 +43,9 @@ type AdminGrant = AdminAccessResponse["grants"][number];
 
 export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]; children: ReactNode }>) {
   const t = useTranslations("AdminAuth");
+  const duplicatesT = useTranslations("AdminDuplicates");
+  const moderationT = useTranslations("AdminModeration");
+  const configurationT = useTranslations("AdminConfiguration");
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -51,6 +54,9 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const canAccessSupport = grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
   const canModerateListings = grants.some((grant) => grant.permission === "LISTING_MODERATION");
   const canConfigureCatalog = grants.some((grant) => grant.permission === "CONFIGURATION");
+  const canManageGlobalCatalog = grants.some(
+    (grant) => grant.permission === "CONFIGURATION" && grant.scopeType === "GLOBAL",
+  );
   const logoutMutation = useMutation({
     mutationFn: adminAuthApi.logout,
     onSuccess: async () => {
@@ -186,11 +192,20 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/duplicates")}
-                    render={<Link href="/admin/duplicates" />}
+                    isActive={pathname.startsWith("/admin/duplicates/candidates")}
+                    render={<Link href="/admin/duplicates/candidates" />}
                   >
                     <CopyCheckIcon aria-hidden="true" />
-                    <span>{t("duplicateReview")}</span>
+                    <span>{duplicatesT("candidatesTitle")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/duplicates/appeals")}
+                    render={<Link href="/admin/duplicates/appeals" />}
+                  >
+                    <CopyCheckIcon aria-hidden="true" />
+                    <span>{duplicatesT("appealsTitle")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -202,11 +217,20 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/moderation")}
-                    render={<Link href="/admin/moderation" />}
+                    isActive={pathname.startsWith("/admin/moderation/reports")}
+                    render={<Link href="/admin/moderation/reports" />}
                   >
                     <FlagIcon aria-hidden="true" />
-                    <span>{t("contentModeration")}</span>
+                    <span>{moderationT("reportsTitle")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/moderation/reviews")}
+                    render={<Link href="/admin/moderation/reviews" />}
+                  >
+                    <ClipboardCheckIcon aria-hidden="true" />
+                    <span>{moderationT("reviewsTitle")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -257,15 +281,37 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
             <SidebarGroup>
               <SidebarGroupLabel>{t("configurationGroup")}</SidebarGroupLabel>
               <SidebarMenu>
+                {canManageGlobalCatalog && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith("/admin/configuration/property-types")}
+                      render={<Link href="/admin/configuration/property-types" />}
+                    >
+                      <Settings2Icon aria-hidden="true" />
+                      <span>{configurationT("propertyTypesTitle")}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/configuration")}
-                    render={<Link href="/admin/configuration" />}
+                    isActive={pathname.startsWith("/admin/configuration/localities")}
+                    render={<Link href="/admin/configuration/localities" />}
                   >
                     <Settings2Icon aria-hidden="true" />
-                    <span>{t("configuration")}</span>
+                    <span>{configurationT("localitiesTitle")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                {canManageGlobalCatalog && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith("/admin/configuration/service-categories")}
+                      render={<Link href="/admin/configuration/service-categories" />}
+                    >
+                      <WrenchIcon aria-hidden="true" />
+                      <span>{configurationT("serviceCategoriesTitle")}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
               </SidebarMenu>
             </SidebarGroup>
           )}
@@ -303,14 +349,12 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex min-h-dvh min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
-          <SidebarTrigger className="-ml-1" />
-          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">{t("workspace")}</h1>
+        <WorkspaceHeader title={t("workspace")}>
           <LanguageSwitcher />
           <ThemeToggle />
           <AdminUserMenu user={user} signingOut={logoutMutation.isPending} onSignOut={() => logoutMutation.mutate()} />
-        </header>
-        <main className="flex flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
+        </WorkspaceHeader>
+        <main className="flex w-full min-w-0 flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           {(logoutMutation.isError || sessionError) && (
             <Alert variant="destructive" className="mb-6">
               <AlertDescription>

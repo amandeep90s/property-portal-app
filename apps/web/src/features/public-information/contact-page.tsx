@@ -1,5 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { contactStatusSchema } from "@repo/contracts";
+import { MessageSquare, Shield } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { apiClient } from "@/lib/server-api-client";
 import { ContactForm } from "./contact-form";
@@ -16,14 +20,38 @@ export async function ContactPage() {
 
   return (
     <PublicPageLayout>
-      <header className="w-full space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="text-base leading-7 text-muted-foreground">{t("description")}</p>
+      <header className="space-y-4 border-b border-border pb-8">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+        <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
       </header>
 
-      <section className="w-full space-y-5">
-        <ContactForm available={available} />
-      </section>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-12">
+        <aside className="space-y-8">
+          <section className="space-y-3">
+            <MessageSquare className="size-6 text-primary" aria-hidden="true" />
+            <h2 className="text-xl font-semibold">{t("helpTitle")}</h2>
+            <p className="text-sm leading-7 text-muted-foreground">{t("helpDescription")}</p>
+            <Link href="/faq" className={buttonVariants({ variant: "outline" })}>
+              {t("faqLink")}
+            </Link>
+          </section>
+          <section className="space-y-3 border-t border-border pt-7">
+            <Shield className="size-6 text-primary" aria-hidden="true" />
+            <h2 className="text-xl font-semibold">{t("safeTitle")}</h2>
+            <p className="text-sm leading-7 text-muted-foreground">{t("safeDescription")}</p>
+          </section>
+        </aside>
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle>
+              <h2>{t("formTitle")}</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ContactForm available={available} />
+          </CardContent>
+        </Card>
+      </div>
     </PublicPageLayout>
   );
 }

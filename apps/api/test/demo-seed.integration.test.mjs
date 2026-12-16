@@ -41,6 +41,8 @@ databaseTest(
     );
     const randomSecret = randomBytes(32).toString("base64url");
     const customCategorySlug = `custom-${randomUUID()}`;
+    const editedGoodsId = "ae000000-0000-4000-8000-000000000101";
+    let originalGoodsTitle;
 
     try {
       seed(password, 24);
@@ -55,6 +57,31 @@ databaseTest(
       const dealerEnquiryId = "af000000-0000-4000-8000-000000000002";
       expect((await goods.getPublic(ownerGoodsId)).offer.type).toBe("SALE");
       expect((await goods.getPublic(dealerGoodsId)).offer.type).toBe("RENT");
+      const demoGoodsWhere = { sellerUserId: { in: [ownerId, dealerId] } };
+      expect(await client.goodsListing.count({ where: demoGoodsWhere })).toBe(30);
+      const seededGoods = await client.goodsListing.findMany({ where: demoGoodsWhere });
+      const compareAsc = (a, b) => a.localeCompare(b);
+      expect([...new Set(seededGoods.map((item) => item.categoryDetails.category))].sort(compareAsc)).toEqual([
+        "APPLIANCES", "CARS", "ELECTRONICS", "FURNITURE", "MOTORCYCLES_SCOOTERS", "TOOLS", "TRACTORS",
+      ]);
+      expect([...new Set(seededGoods.filter((item) => item.offer.type === "RENT")
+        .map((item) => item.offer.period))].sort(compareAsc)).toEqual(["DAY", "MONTH", "WEEK"]);
+      const search = await goods.listPublic({ page: 1, pageSize: 20, sort: "NEWEST", q: "DEMO COMPACT CAR" });
+      expect(search.items).toHaveLength(4);
+      expect(search.hasMore).toBe(false);
+      const firstGoodsPage = await goods.listPublic({
+        page: 1, pageSize: 20, sort: "NEWEST", q: "local search and detail-page testing",
+      });
+      const secondGoodsPage = await goods.listPublic({
+        page: 2, pageSize: 20, sort: "NEWEST", q: "local search and detail-page testing",
+      });
+      expect(firstGoodsPage.items).toHaveLength(20);
+      expect(firstGoodsPage.hasMore).toBe(true);
+      expect(secondGoodsPage.items).toHaveLength(8);
+      expect(secondGoodsPage.hasMore).toBe(false);
+      expect(new Set([...firstGoodsPage.items, ...secondGoodsPage.items].map((item) => item.id)).size).toBe(28);
+      originalGoodsTitle = seededGoods.find((item) => item.id === editedGoodsId).title;
+      await client.goodsListing.update({ where: { id: editedGoodsId }, data: { title: "Seller-edited demo car" } });
       const ownerLeads = (await goodsEnquiries.listForSeller(ownerId, { page: 1, pageSize: 20 })).items;
       const dealerLeads = (await goodsEnquiries.listForSeller(dealerId, { page: 1, pageSize: 20 })).items;
       expect(ownerLeads.map((item) => item.id)).toContain(ownerEnquiryId);
@@ -109,7 +136,7 @@ databaseTest(
             deletedAt: null,
           },
         }),
-      ).toBe(8);
+      ).toBe(24);
       let ownerSession;
       for (const [email, roles, verificationTypes, phoneVerified] of accounts) {
         const session = await auth.login(email, password);
@@ -130,6 +157,9 @@ databaseTest(
       await expect(auth.login("demo-owner@example.test", nextPassword)).rejects.toThrow();
 
       seed(nextPassword, 1);
+      expect(await client.goodsListing.count({ where: demoGoodsWhere })).toBe(30);
+      expect((await client.goodsListing.findUniqueOrThrow({ where: { id: editedGoodsId } })).title)
+        .toBe("Seller-edited demo car");
       expect((await client.goodsEnquiry.findUniqueOrThrow({ where: { id: ownerEnquiryId } })).sellerResponseStatus)
         .toBe("CONTACTED");
       expect(await client.goodsEnquiry.count({ where: { id: { in: [ownerEnquiryId, dealerEnquiryId] } } })).toBe(2);
@@ -154,7 +184,7 @@ databaseTest(
             deletedAt: null,
           },
         }),
-      ).toBe(8);
+      ).toBe(24);
       expect(
         await client.userRole.count({
           where: { user: { email: "demo-seller-008@example.test" }, role: "DEALER" },
@@ -162,6 +192,12 @@ databaseTest(
       ).toBe(1);
     } finally {
       try {
+        if (originalGoodsTitle) {
+          await client.goodsListing.update({
+            where: { id: editedGoodsId },
+            data: { title: originalGoodsTitle },
+          });
+        }
         await client.serviceCategory.deleteMany({ where: { slug: customCategorySlug } });
       } finally {
         await client.$disconnect();

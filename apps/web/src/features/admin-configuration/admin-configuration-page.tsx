@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import type { AdminAccessResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,11 +25,7 @@ export async function AdminConfigurationPage({ section }: { section: AdminConfig
 
   return (
     <section className="flex w-full flex-1 flex-col gap-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       {!hasConfigurationGrant(access.grants) ? (
         <Card className="max-w-2xl shadow-none" role="alert">
           <CardHeader>

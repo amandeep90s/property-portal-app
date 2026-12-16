@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ApiClientError } from "@repo/api-client";
 import { serviceIdSchema } from "@repo/contracts";
+import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatInrAmount } from "@/lib/format-inr";
@@ -41,6 +42,10 @@ export async function ServiceDetailPage({ id }: { id: string }) {
         </p>
         <ServiceEnquiryDialog serviceId={service.id} />
       </header>
+      <MarketplacePlaceholderImage
+        kind="service"
+        className="aspect-[16/10] w-full max-w-3xl rounded-xl border border-border"
+      />
       <section className="max-w-3xl space-y-3">
         <h2 className="text-lg font-semibold">{t("about")}</h2>
         <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{service.description}</p>

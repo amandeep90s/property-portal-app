@@ -112,6 +112,17 @@ comparison and decision workflows remain outstanding.
 
 ## Discovery
 
+Homepage, property results and saved properties share the image-led
+`ListingCard`: a 16:11 preview, purpose/type, title/location, compact
+specifications and a bottom-aligned price with price basis. Result pages use
+one/two/three/four columns at the default/`md`/`lg`/`xl` breakpoints, with
+matching image-shaped skeletons. Saved properties use up to three columns
+inside the protected workspace. Save/View/Remove controls stay outside the
+main card link, avoiding nested interactive elements; heading levels remain
+appropriate to each page. Photo eligibility, localized labels, URL filters
+and loading/error/empty states are unchanged. Rendered responsive and keyboard
+validation of this presentation change remains pending.
+
 MVP property search covers purpose, type, city/locality, price, area and relevant
 property-specific fields; sorting includes newest and price order. Price sorts
 keep listings without an asking price after listings with a numeric price.
@@ -135,9 +146,17 @@ currently public matching listings. Alert delivery requires the saved-search
 migration and worker email configuration. The initial public discovery web
 implementation includes normalized area-range, search and sorting filters in
 the URL, public listing results with loading, empty and error states, and
-property-type/locality options from the API catalog. Results use text-first
-rows because the public summary does not include photos; the UI does not
-substitute fabricated imagery.
+property-type/locality options from the API catalog. Public summaries do not
+include photo URLs. Search, saved-listing and homepage cards load gallery
+previews only while near the viewport, reusing the detail gallery's query cache,
+server action, eligibility refresh policy and cover-first ordering. Eligible
+photos take precedence; records without photos show explicitly labeled local
+property illustrations alongside their real details, as requested by the
+owner. Detail galleries still show eligible API photos when supplied;
+successful empty galleries and failed individual images show the same labeled
+placeholder with a no-photo/failure notice. API errors remain explicit rather
+than being presented as empty galleries. Offscreen previews pause fetching;
+photo load failures can recover on the next eligibility refresh.
 
 WEB-05 now includes authenticated saved-listing and saved-search screens. Public
 search results expose a save action below the price and property features;

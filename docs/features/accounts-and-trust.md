@@ -170,6 +170,22 @@ Keyboard access to the password-requirements disclosure is verified.
 Responsive review and a password-change submission remain outstanding.
 Account, seller and administrator page shells use full workspace width with
 responsive gutters; public pages retain their existing constrained width.
+Protected top bars share `WorkspaceHeader` and feature introductions share
+`WorkspacePageHeader`, including dashboards, saved activity, seller/provider
+tools and administrator queues. The shared title style uses one page `h1`,
+sentence-case optional eyebrows, a divider and non-interactive metadata. The
+top-bar workspace label is not another heading. Admin profile and account/admin
+password panels fill their available content width, while descriptions and
+dialogs retain readable bounds. Heading-adjacent links/buttons and redundant
+back/browse rows are removed; essential create controls remain in content
+toolbars and empty states. Administrator duplicate candidates/appeals,
+reports/reviews and individual catalogs are directly reachable from the
+grant-aware sidebar instead of duplicate navigation strips. Property types
+and service categories remain restricted to global configuration grants;
+locality navigation remains available to scoped configuration grants.
+Session/grant checks and mutation behavior are unchanged.
+Dependency-backed build, rendered responsive and keyboard validation
+of this consistency update remain outstanding on the testing machine.
 Administrator header and sidebar-footer avatar menus use identity returned
 by administrator session renewal and both offer sign-out. The admin header
 also reuses the shared theme toggle and Punjabi, English and Hindi switcher.

@@ -14,7 +14,7 @@ generous spacing, clear information hierarchy, restrained surfaces and useful
 actions. It should not resemble a generic SaaS dashboard. The visual language
 is a warm ivory canvas, forest-green actions, charcoal text and quiet
 green-gray surfaces. Do not add unsupported product sections, fake activity,
-fabricated property imagery or trust claims.
+imagery presented as authentic when it is not, or unsupported trust claims.
 
 ## Color tokens and themes
 
@@ -66,6 +66,21 @@ surface follows the active theme.
 
 - Design mobile-first. Public pages use a `container` reading canvas; account,
   seller and admin workspaces use the available width with consistent gutters.
+- All protected areas share `WorkspaceHeader` for the sticky sidebar-toggle,
+  workspace label and role-specific controls. Use the same border, surface,
+  minimum height and `px-4 sm:px-6 lg:px-8` gutters; keep authentication and
+  grant-aware actions in their existing role-owned components.
+- Use `WorkspacePageHeader` for protected page introductions: one `h1`, optional
+  sentence-case eyebrow and description, a bottom divider, and optional
+  non-interactive metadata. Do not put links or buttons beside page headings
+  or add redundant browse/back rows above them. Place essential create/edit
+  actions in their content panels or list/table toolbars; use the sidebar for
+  workspace navigation. The top bar's workspace label is not a second page heading.
+- Protected main content fills the width remaining beside the sidebar, with
+  `w-full min-w-0` at shell boundaries and no public `container` or page-level
+  maximum width. Profile and password panels also fill their content canvas.
+  Keep readable line lengths for descriptions and bounded dialogs/error cards;
+  tables should scroll within their own surfaces, not widen the page.
 - Use the 0.25rem spacing scale. Let page titles and primary actions breathe;
   group related fields with smaller regular gaps.
 - Shared component radius is 0.75rem. Prefer compact radii for dense controls
@@ -76,6 +91,10 @@ surface follows the active theme.
   do not use them to imply listing inventory, property photography or metrics.
 - Keep persistent navigation compact. Let translated labels wrap on small
   screens without overlap or horizontal scrolling.
+- The public header uses equal-width outer desktop grid tracks around its
+  centered Home/Properties/Goods/Services navigation. Keep the brand on the
+  left and theme/language/session controls on the right. Below `lg`, preserve
+  the compact menus, including Home for visitors and signed-in users.
 
 ## Marketplace patterns
 
@@ -83,13 +102,31 @@ surface follows the active theme.
   and specifications supplied by the API.
 - A missing asking price is “Price on request”, never zero. Show only optional
   fields that have values.
-- Public result contracts currently contain no listing photos. Keep results
-  text-first; never substitute stock, generated or fabricated imagery.
+- Public property summaries and public goods/service responses currently
+  contain no photo URLs. Property cards obtain eligible cover-first previews
+  from the existing public gallery API only while near the viewport, sharing
+  its cache and eligibility refresh policy. At the owner's request, cards and
+  detail pages without photos use the shared `MarketplacePlaceholderImage` with local SVG
+  artwork, semantic theme tokens, a visible localized illustration caption and
+  accessible description. The homepage uses the same property/goods/service
+  artwork. These are placeholders, not substitute photography or fake offers.
 - Search results use a compact card hierarchy that prioritizes asking price,
   locality and contract-provided specifications. Keep secondary actions below
   the primary information and preserve the same card in saved-list views.
-- Detail galleries use only eligible photos returned by the public gallery
-  API, with consistent cropping and accessible controls.
+- Public property, goods and service result grids use one column by default, two at
+  `md`, three at `lg` and four at `xl`. Allow category and offer labels to wrap
+  within narrower cards; preserve real-data states, filters and pagination.
+- Homepage, search and saved-property cards reuse `ListingCard` with a 16:11
+  preview, compact icon specifications and a bottom-aligned price/basis.
+  Keep optional Save/View/Remove controls outside its main link and retain
+  contextual heading levels. Saved-property grids use up to three columns.
+- Property detail galleries prefer eligible photos returned by the public
+  gallery API. Detail galleries show the placeholder for a successful empty
+  gallery or a failed individual image; keep the no-photo or failure message visible.
+  Search previews also show labeled artwork while loading and on API errors,
+  with distinct accessible loading/error feedback instead of claiming no photos.
+  Loading and API failures retain their distinct states and retry controls.
+  Never replace supplied, successfully loaded eligible photos with artwork.
 - Keep public location data coarse. Never show private addresses, coordinates,
   verification evidence or seller contact details before the documented
   consented enquiry flow succeeds.

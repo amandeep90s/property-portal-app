@@ -2,8 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { PublicNavigation } from "@/components/layout/public-navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -12,6 +11,7 @@ import { SessionControls } from "@/features/auth/components/session-controls";
 const routeTitles = [
   ["/dashboard", "dashboard"],
   ["/account/privacy-requests", "privacyRequests"],
+  ["/account/settings", "settings"],
   ["/account", "account"],
   ["/saved-listings", "savedListings"],
   ["/saved-searches", "savedSearches"],
@@ -24,6 +24,7 @@ const routeTitles = [
   ["/seller/goods/reviews", "sellerGoodsReviews"],
   ["/seller/goods/listings", "sellerGoodsListings"],
   ["/seller/goods", "sellerGoods"],
+  ["/seller/goods-enquiries", "sellerGoodsEnquiries"],
   ["/seller/enquiries", "sellerEnquiries"],
   ["/seller/viewing-requests", "sellerViewingRequests"],
 ] as const;
@@ -32,6 +33,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const t = useTranslations("ProtectedNav");
   const servicesT = useTranslations("Services");
+  const providerT = useTranslations("ProviderOnboarding");
+  const passwordT = useTranslations("ChangePassword");
   const isListingEditor =
     pathname === "/seller/listings/new" ||
     (/^\/seller\/listings\/[^/]+$/.test(pathname) &&
@@ -42,24 +45,23 @@ export function SiteHeader() {
     : routeTitles.find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1];
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="flex min-w-0 flex-1 items-center gap-2 px-3 sm:px-4">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mx-1" />
-        <h1 className="truncate text-sm font-semibold sm:text-base">
-          {pathname.startsWith("/provider/service-enquiries")
-            ? servicesT("inboxTitle")
-            : pathname.startsWith("/provider/services")
-              ? servicesT("providerServicesTitle")
-              : t(titleKey ?? "dashboard")}
-        </h1>
-      </div>
-      <div className="flex shrink-0 items-center gap-1 px-3 sm:gap-2 sm:px-4">
-        <PublicNavigation />
-        <LanguageSwitcher />
-        <ThemeToggle />
-        <SessionControls />
-      </div>
-    </header>
+    <WorkspaceHeader
+      title={
+        pathname === "/account/change-password"
+          ? passwordT("title")
+          : pathname.startsWith("/provider/onboarding")
+            ? providerT("title")
+            : pathname.startsWith("/provider/service-enquiries")
+              ? servicesT("inboxTitle")
+              : pathname.startsWith("/provider/services")
+                ? servicesT("providerServicesTitle")
+                : t(titleKey ?? "dashboard")
+      }
+    >
+      <PublicNavigation />
+      <LanguageSwitcher />
+      <ThemeToggle />
+      <SessionControls />
+    </WorkspaceHeader>
   );
 }

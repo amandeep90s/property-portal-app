@@ -1,4 +1,112 @@
 {
+  "PublicPages": {
+    "eyebrow": "PunjabAcres · Starting in Pathankot",
+    "heroTitle": "Find your place.",
+    "heroHighlight": "Make it your own.",
+    "heroDescription": "A new home, something for your space, or a helping hand. Explore properties, goods and services, starting in Pathankot.",
+    "heroProperties": "Explore properties",
+    "heroGoods": "Explore goods",
+    "heroVisualDescription": "Local beginnings. New possibilities.",
+    "exploreTitle": "Three ways to start your next chapter",
+    "exploreProperties": "Find a place to live, work or grow.",
+    "exploreGoods": "Explore items for sale or rent.",
+    "exploreServices": "Find help for your next project.",
+    "propertyEyebrow": "A place for what comes next",
+    "goodsEyebrow": "Beyond the front door",
+    "serviceEyebrow": "A helping hand",
+    "featuredGoods": "Goods worth exploring",
+    "goodsDescription": "The newest public goods offers in Pathankot, with asking prices or rental rates supplied by sellers. Not paid placements or endorsements.",
+    "serviceAction": "Explore service",
+    "imageryNotice": "Images labeled “Illustration only” are placeholders, not actual property or item photos.",
+    "aboutLink": "Get to know PunjabAcres",
+    "searchTitle": "What are you looking for?",
+    "location": "Pathankot, Punjab",
+    "searchHelp": "Start with a few essentials. Add budget, area and more location filters on the results page.",
+    "searchAction": "Find properties",
+    "featuredListings": "Featured properties",
+    "listingsDescription": "A selection of the newest public listings in Pathankot. These are not paid placements or endorsements.",
+    "featuredServices": "Featured services",
+    "servicesDescription": "Explore a selection from the current public service directory. Availability and service areas vary; these are not paid placements or endorsements.",
+    "howTitle": "From searching to a conversation.",
+    "howDescription": "Three simple steps to explore your options, with you in control of the next move.",
+    "step": "Step {number, number}",
+    "steps": {
+      "discover": {
+        "title": "Discover your options",
+        "description": "Choose a purpose, property type and locality. Refine by budget and other details on the search page."
+      },
+      "compare": {
+        "title": "Look a little closer",
+        "description": "Read the supplied details and asking price. A listing is a starting point, not a guarantee of suitability or availability."
+      },
+      "connect": {
+        "title": "Connect when you are ready",
+        "description": "Use the enquiry flow and review the consent notice before sharing your details. Agree any visit or next steps directly."
+      }
+    },
+    "sampleLabel": "Illustrative sample",
+    "testimonialsTitle": "Room for your stories.",
+    "testimonialsNotice": "The examples below demonstrate the testimonial layout only. They are fictional, not customer feedback or evidence of results.",
+    "testimonials": {
+      "first": {
+        "quote": "“My ideal search starts with a neighbourhood and enough detail to decide what to explore next.”",
+        "name": "Sample voice · Property seeker"
+      },
+      "second": {
+        "quote": "“I would want to compare the asking price and property details before starting a conversation.”",
+        "name": "Sample voice · Home seeker"
+      },
+      "third": {
+        "quote": "“For a home project, I would begin by exploring local services and asking about their service areas.”",
+        "name": "Sample voice · Service customer"
+      }
+    },
+    "ctaTitle": "Have a property to share?",
+    "ctaDescription": "Explore seller onboarding and the requirements for creating a listing. Have a question about the platform? Get in touch.",
+    "ctaAction": "Explore selling",
+    "contactLink": "Contact us",
+    "carousel": "carousel",
+    "slide": "slide",
+    "previous": "Previous slide",
+    "next": "Next slide"
+  },
+  "PublicNavigation": {
+    "label": "Primary navigation",
+    "home": "Home",
+    "properties": "Properties",
+    "goods": "Goods",
+    "services": "Services"
+  },
+  "MarketplaceImages": {
+    "label": "Illustration only",
+    "propertyArtwork": "Placeholder illustration of a home, not a photograph of the advertised property.",
+    "goodsArtwork": "Placeholder illustration of household objects, not a photograph of the advertised item.",
+    "serviceArtwork": "Placeholder illustration of a workbench and tools, not a photograph of the advertised service."
+  },
+  "About": {
+    "title": "Local beginnings. A wider vision.",
+    "description": "A simpler starting point for finding property and services in Punjab.",
+    "sampleLabel": "Draft company content",
+    "sampleNotice": "This is illustrative company copy for design review, not a confirmed company history or statement of achievements. Final details need owner approval.",
+    "storyTitle": "About PunjabAcres",
+    "storyFirst": "Our draft vision is to bring property discovery and local services into one considered experience, starting with Pathankot.",
+    "storySecond": "We want the experience to focus on useful information and clear next steps, while helping people make their own decisions about a property or provider.",
+    "vision": {
+      "title": "Our vision",
+      "description": "Make local discovery more approachable across Punjab, one supported community at a time."
+    },
+    "mission": {
+      "title": "Our mission",
+      "description": "Help people explore relevant details, compare options and start purposeful conversations."
+    },
+    "approach": {
+      "title": "Our approach",
+      "description": "Design for clarity, consent and local context. Keep checks specific and never substitute a badge for personal due diligence."
+    },
+    "nextTitle": "Let’s keep the conversation local.",
+    "teamLink": "Meet the example team",
+    "contactLink": "Talk to us"
+  },
   "Notifications": {
     "success": "Action completed successfully.",
     "close": "Close notification"
@@ -88,6 +196,9 @@
     "empty": "You have no goods enquiries yet."
   },
   "GoodsPublic": {
+    "keyword": "Keyword",
+    "keywordPlaceholder": "For example, compact car or table",
+    "keywordHelp": "Search titles and descriptions, up to 120 characters.",
     "title": "Goods marketplace",
     "browse": "Browse goods",
     "description": "Browse published vehicles and household goods for sale or rent.",
@@ -303,6 +414,7 @@
     }
   },
   "Services": {
+    "invalidFilters": "Choose a valid service category and locality.",
     "title": "Find a service",
     "description": "Browse available services from providers.",
     "browse": "Browse services",
@@ -2107,6 +2219,13 @@
     "title": "Contact us",
     "description": "Use the form below to get in touch with the PunjabAcres team.",
     "formTitle": "Contact form",
+    "helpTitle": "A good place to start",
+    "helpDescription": "Ask about the platform, report a technical issue or share a suggestion. Our FAQ explains search, enquiries and account workflows.",
+    "faqLink": "Explore common questions",
+    "safeTitle": "Keep your message safe",
+    "safeDescription": "Do not send passwords, payment information, identity documents or private property addresses. For a specific property or service, use its enquiry flow.",
+    "retryAvailability": "Check availability again",
+    "checkingAvailability": "Checking availability...",
     "name": "Your name",
     "email": "Email address",
     "message": "How can we help?",
@@ -2130,6 +2249,10 @@
   "Team": {
     "title": "Our team",
     "description": "Meet the people behind PunjabAcres.",
+    "sampleLabel": "Example profiles",
+    "sampleNotice": "These three profiles are fictional layout examples, not actual team members. Names, roles and biographies will be replaced with approved details.",
+    "contactTitle": "Have a question for the team?",
+    "contactLink": "Get in touch",
     "members": {
       "first": {
         "name": "Example member 1",
@@ -2152,6 +2275,7 @@
     "label": "Footer",
     "copyright": "© {year} PunjabAcres",
     "browse": "Browse properties",
+    "about": "About us",
     "faq": "FAQ",
     "contact": "Contact us",
     "team": "Our team",

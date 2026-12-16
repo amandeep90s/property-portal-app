@@ -1,47 +1,17 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, ImageOff, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
-import type { ListingImageListResponse } from "@repo/contracts";
+import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, useCarousel } from "@/components/ui/carousel";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPublicListingImages } from "../lib/listing-api";
-
-type GalleryImage = ListingImageListResponse["items"][number];
-
-function ListingPhoto({ image, alt, first }: { image: GalleryImage; alt: string; first: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const t = useTranslations("ListingDetail");
-
-  return (
-    <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg bg-muted">
-      {failed ? (
-        <p role="status" className="px-4 text-center text-sm text-muted-foreground">
-          {t("photoFailed")}
-        </p>
-      ) : (
-        <Image
-          src={image.url}
-          alt={alt}
-          fill
-          unoptimized
-          loading={first ? "eager" : "lazy"}
-          referrerPolicy="no-referrer"
-          className="object-contain"
-          onError={() => setFailed(true)}
-        />
-      )}
-    </div>
-  );
-}
+import { orderedListingImages, useListingImages } from "../lib/use-listing-images";
+import { ListingPhoto } from "./listing-photo";
 
 function GalleryNavigation({ title, count }: { title: string; count: number }) {
   const { api, scrollPrev, scrollNext, canScrollPrev, canScrollNext } = useCarousel();
@@ -92,18 +62,8 @@ function GalleryNavigation({ title, count }: { title: string; count: number }) {
 
 export function ListingGallery({ slug, title }: { slug: string; title: string }) {
   const t = useTranslations("ListingDetail");
-  const gallery = useQuery({
-    queryKey: ["public-listing-images", slug],
-    queryFn: () => getPublicListingImages(slug),
-    staleTime: 0,
-    gcTime: 0,
-    refetchInterval: 40_000,
-    refetchOnWindowFocus: "always",
-    retry: false,
-  });
-  const images = [...(gallery.data?.items ?? [])].sort(
-    (left, right) => Number(right.isCover) - Number(left.isCover) || left.sortOrder - right.sortOrder,
-  );
+  const gallery = useListingImages(slug);
+  const images = orderedListingImages(gallery.data?.items ?? []);
 
   return (
     <Card>
@@ -138,14 +98,10 @@ export function ListingGallery({ slug, title }: { slug: string; title: string })
             </AlertDescription>
           </Alert>
         ) : images.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <ImageOff aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyDescription>{t("noPhotos")}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <div className="space-y-3">
+            <MarketplacePlaceholderImage kind="property" className="aspect-4/3 rounded-lg" />
+            <p className="text-sm text-muted-foreground">{t("noPhotos")}</p>
+          </div>
         ) : (
           <Carousel aria-label={t("photos")} aria-roledescription={t("galleryRole")} tabIndex={0}>
             <CarouselContent>
@@ -158,6 +114,7 @@ export function ListingGallery({ slug, title }: { slug: string; title: string })
                       image={image}
                       alt={label}
                       first={index === 0}
+                      className="aspect-4/3 rounded-lg"
                     />
                   </CarouselItem>
                 );

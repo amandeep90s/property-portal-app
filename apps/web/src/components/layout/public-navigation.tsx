@@ -8,17 +8,16 @@ import { isPublicNavigationActive } from "./public-navigation-active";
 
 export function PublicNavigation() {
   const pathname = usePathname();
-  const homeT = useTranslations("Home");
-  const goodsT = useTranslations("GoodsPublic");
-  const servicesT = useTranslations("Services");
+  const t = useTranslations("PublicNavigation");
   const links = [
-    { href: "/", label: homeT("browse") },
-    { href: "/goods", label: goodsT("browse") },
-    { href: "/services", label: servicesT("browse") },
+    { href: "/", label: t("home") },
+    { href: "/listings", label: t("properties") },
+    { href: "/goods", label: t("goods") },
+    { href: "/services", label: t("services") },
   ] as const;
 
   return (
-    <nav aria-label={homeT("browse")} className="hidden lg:block">
+    <nav aria-label={t("label")} className="hidden items-center justify-center gap-1 lg:flex">
       {links.map(({ href, label }) => {
         const active = isPublicNavigationActive(pathname, href);
         return (
@@ -27,7 +26,7 @@ export function PublicNavigation() {
             href={href}
             aria-current={active ? (pathname === href ? "page" : "location") : undefined}
             className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:px-3",
               active ? "bg-accent text-primary" : "text-muted-foreground",
             )}
           >

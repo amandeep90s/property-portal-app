@@ -1,5 +1,13 @@
-import { ListingsPage } from "@/features/listings/listings-page";
+import { redirect } from "next/navigation";
+import { legacyListingSearchHref } from "@/features/listings/lib/listing-search-url";
+import { HomePage } from "@/features/public-information/home-page";
 
-export default function Home() {
-  return <ListingsPage />;
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const legacyHref = legacyListingSearchHref(await searchParams);
+  if (legacyHref) redirect(legacyHref);
+  return <HomePage />;
 }

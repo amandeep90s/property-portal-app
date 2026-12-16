@@ -1,6 +1,7 @@
 import { adminListingIdSchema, type AdminAccessResponse } from "@repo/contracts";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
@@ -58,10 +59,7 @@ export async function AdminListingsPage() {
 
   return (
     <section className="flex w-full flex-1 flex-col gap-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("queueTitle")}</h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("queueDescription")}</p>
+      <WorkspacePageHeader title={t("queueTitle")} description={t("queueDescription")} eyebrow={t("eyebrow")}>
         <ul className="flex flex-wrap gap-2 pt-1" aria-label={t("scopeLabel")}>
           {scopes.map((scope) => (
             <li key={scope} className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
@@ -69,7 +67,7 @@ export async function AdminListingsPage() {
             </li>
           ))}
         </ul>
-      </header>
+      </WorkspacePageHeader>
       <AdminListingsWorkspace />
     </section>
   );
@@ -92,8 +90,7 @@ export async function AdminListingReviewPage({ id }: { id: string }) {
 
   return (
     <section className="flex w-full flex-1 flex-col gap-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
+      <WorkspacePageHeader title={t("eyebrow")}>
         <ul className="flex flex-wrap gap-2" aria-label={t("scopeLabel")}>
           {scopes.map((scope) => (
             <li key={scope} className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
@@ -101,7 +98,7 @@ export async function AdminListingReviewPage({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-      </header>
+      </WorkspacePageHeader>
       <AdminListingReview id={parsedId.data.id} />
     </section>
   );

@@ -18,6 +18,7 @@ export async function listPublicGoods(input: unknown) {
     pageSize: String(query.pageSize),
     sort: query.sort,
   });
+  if (query.q) search.set("q", query.q);
   if (query.category) search.set("category", query.category);
   if (query.offerType) search.set("offerType", query.offerType);
   if (query.stateCode) search.set("stateCode", query.stateCode);

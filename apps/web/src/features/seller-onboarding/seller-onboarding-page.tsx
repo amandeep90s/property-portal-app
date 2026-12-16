@@ -1,10 +1,12 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, CircleUserRound, TriangleAlert } from "lucide-react";
+import { CircleUserRound, TriangleAlert } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -98,14 +100,7 @@ export function SellerOnboardingPage() {
 
   return (
     <SellerOnboardingFrame>
-      <header className="space-y-3 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-        <Link href="/seller/listings/drafts" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("manageListings")}
-        </Link>
-      </header>
+      <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
         <PhoneVerification />
         {verificationQuery.isPending ? (
@@ -143,16 +138,9 @@ function RequestError({ onRetry, message }: { onRetry: () => void; message: stri
 }
 
 function SellerOnboardingFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("SellerOnboarding");
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/account" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToAccount")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

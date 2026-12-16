@@ -80,7 +80,7 @@ implementation and release gates remain outstanding.
 
 ### P1 — Follow-on outside the current MVP
 
-Customer safety/content reports and public FAQ/contact/team pages remain
+Customer safety/content reports and public about/FAQ/contact/team pages remain
 follow-on scope. Details are in
 [Enquiries and privacy](./features/enquiries-and-privacy.md),
 [Public information pages](./features/public-information-pages.md) and the

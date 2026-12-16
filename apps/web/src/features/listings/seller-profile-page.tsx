@@ -43,7 +43,7 @@ export async function SellerProfilePage({ username }: { username: string }) {
   return (
     <PublicPageLayout>
       <PublicStructuredData data={structuredData} />
-      <Link href="/" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
+      <Link href="/listings" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
         <ArrowLeft aria-hidden="true" />
         {listingT("browse")}
       </Link>

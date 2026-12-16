@@ -1,5 +1,8 @@
 import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
@@ -10,9 +13,11 @@ export async function TeamPage() {
 
   return (
     <PublicPageLayout>
-      <header className="max-w-3xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="text-base leading-7 text-muted-foreground">{t("description")}</p>
+      <header className="space-y-4 border-b border-border pb-8">
+        <Badge variant="outline">{t("sampleLabel")}</Badge>
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+        <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("sampleNotice")}</p>
       </header>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,6 +43,12 @@ export async function TeamPage() {
           </li>
         ))}
       </ul>
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-xl bg-secondary p-6 sm:p-8">
+        <h2 className="text-xl font-semibold">{t("contactTitle")}</h2>
+        <Link href="/contact" className={buttonVariants()}>
+          {t("contactLink")}
+        </Link>
+      </section>
     </PublicPageLayout>
   );
 }

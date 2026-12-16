@@ -209,6 +209,7 @@ const goodsPagination = {
 export const goodsPublicListQuerySchema = z
   .strictObject({
     ...goodsPagination,
+    q: shortText.optional(),
     category: goodsCategorySchema.optional(),
     offerType: z.enum(["SALE", "RENT"]).optional(),
     stateCode: z.string().trim().min(1).max(12).toUpperCase().optional(),

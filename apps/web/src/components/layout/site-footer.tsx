@@ -18,7 +18,7 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
         <p className="text-muted-foreground">{t("copyright", { year })}</p>
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2">
           <Link
-            href="/"
+            href="/listings"
             className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             {t("browse")}
@@ -28,6 +28,12 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
             className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             {goodsT("browse")}
+          </Link>
+          <Link
+            href="/about"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {t("about")}
           </Link>
           <Link
             href="/faq"

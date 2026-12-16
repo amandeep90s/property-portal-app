@@ -19,7 +19,7 @@ export default function ProtectedLayout({ children }: Readonly<{ children: React
       <SidebarInset className="flex min-h-dvh min-w-0 flex-col">
         <SiteHeader />
         <ProtectedSessionGuard>
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div className="flex w-full min-w-0 flex-1 flex-col">{children}</div>
         </ProtectedSessionGuard>
         <SiteFooter fullWidth />
       </SidebarInset>

@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,10 +32,7 @@ export function ProviderEnquiriesPage() {
     forbidden || unauthorized || signedOut ? [] : (enquiries.data?.pages.flatMap((page) => page.items) ?? []);
   return (
     <main className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <header className="space-y-3 border-b border-border pb-7">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("inboxTitle")}</h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("inboxDescription")}</p>
-      </header>
+      <WorkspacePageHeader title={t("inboxTitle")} description={t("inboxDescription")} />
       {(session.isPending || (session.data && enquiries.isPending)) && <p role="status">{t("loading")}</p>}
       {(signedOut || unauthorized) && (
         <Link href="/login" className={buttonVariants({ className: "w-fit" })}>

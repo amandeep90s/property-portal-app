@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import { changePasswordSchema } from "@repo/contracts";
 import { FormPasswordInput } from "@/components/form/form-password-input";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
@@ -88,11 +89,8 @@ export function ChangePasswordPage({
 
   return (
     <PageContainer className={pageClassName}>
-      <header className="space-y-2 border-b border-border pb-6">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-      </header>
-      <Card className="w-full max-w-xl">
+      <WorkspacePageHeader title={t("title")} description={t("description")} />
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>{t("title")}</CardTitle>
           <CardDescription>{t("sessionNotice")}</CardDescription>

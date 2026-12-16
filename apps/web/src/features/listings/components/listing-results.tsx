@@ -69,10 +69,11 @@ export function ListingResults({
       )}
 
       {isLoading && (
-        <div className="grid gap-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 6 }, (_, index) => (
-            <Card key={index} className="rounded-lg border-border/80 shadow-none">
-              <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <Card key={index} className="gap-0 rounded-xl py-0 shadow-none">
+              <Skeleton className="aspect-[16/11] w-full rounded-none" />
+              <CardContent className="flex flex-col gap-5 p-5">
                 <div className="flex-1 space-y-3">
                   <Skeleton className="h-4 w-1/3" />
                   <Skeleton className="h-6 w-2/3" />
@@ -111,7 +112,7 @@ export function ListingResults({
       )}
 
       {items.length > 0 && (
-        <div className="grid gap-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((listing) => (
             <ListingCard
               key={listing.id}

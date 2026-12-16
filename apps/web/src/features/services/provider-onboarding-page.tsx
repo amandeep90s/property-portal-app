@@ -1,9 +1,11 @@
 "use client";
 
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import { ApiClientError } from "@repo/api-client";
 import type { VerificationListResponse } from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, BriefcaseBusiness, TriangleAlert } from "lucide-react";
+import { AlertCircle, BriefcaseBusiness, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -118,17 +120,16 @@ export function ProviderOnboardingPage() {
 
   return (
     <ProviderOnboardingFrame>
-      <header className="space-y-3 border-b border-border pb-7">
-        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-        <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          <BriefcaseBusiness className="size-7 text-primary" aria-hidden="true" />
-          {t("title")}
-        </h1>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
-        <Link href="/provider/services" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
-          {t("manageServices")}
-        </Link>
-      </header>
+      <WorkspacePageHeader
+        title={t("title")}
+        description={t("description")}
+        eyebrow={
+          <>
+            <BriefcaseBusiness className="size-4 text-primary" aria-hidden="true" />
+            {t("eyebrow")}
+          </>
+        }
+      />
 
       {verificationQuery.isPending ? (
         <div role="status" aria-label={t("loading")} className="space-y-4">
@@ -220,17 +221,9 @@ function StateCard({ title, description, action }: { title: string; description:
 }
 
 function ProviderOnboardingFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations("ProviderOnboarding");
-
   return (
     <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <Link href="/dashboard" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-          <ArrowLeft aria-hidden="true" />
-          {t("backToDashboard")}
-        </Link>
-        {children}
-      </div>
+      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </main>
   );
 }

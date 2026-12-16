@@ -2,6 +2,7 @@ import { ApiClientError } from "@repo/api-client";
 import type { AdminDashboardResponse } from "@repo/contracts";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,11 +70,7 @@ export async function AdminDashboardPage() {
 
   return (
     <section className="flex w-full flex-1 flex-col gap-6">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">{t("eyebrow")}</p>
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("dashboardTitle")}</h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("dashboardDescription")}</p>
-      </header>
+      <WorkspacePageHeader title={t("dashboardTitle")} description={t("dashboardDescription")} eyebrow={t("eyebrow")} />
 
       {loadFailed ? (
         <Alert variant="destructive" role="alert">

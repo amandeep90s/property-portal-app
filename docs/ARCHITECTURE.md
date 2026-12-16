@@ -68,7 +68,7 @@ Their JSON-LD structured data uses only public listing/profile contract fields
 and never embeds exact addresses or signed gallery URLs.
 The public image gallery uses React Query to refresh its 60-second signed URLs
 while mounted, without persistent caching or image-optimizer caching.
-Interactive public search and authentication requests call feature-owned
+Client-driven property search and authentication requests call feature-owned
 server actions, which invoke the same server-only API client. `API_BASE_URL` is
 configured only in the web server environment and identifies the API origin;
 the integration appends `/api/v1`. Browser session refresh, login and logout
@@ -89,6 +89,37 @@ active Pathankot localities; this does not imply complete Punjab-wide locality
 coverage or verified inventory across the state. Locality coverage for other
 cities is a future expansion rather than a Pathankot launch gate, and
 district-level browsing is outside the approved scope.
+Goods and service search forms use React Hook Form with shared controls and
+nuqs URL state. Apply/Clear push history entries, reset pagination and use
+non-shallow navigation to refresh server-rendered results; back/forward restore
+the applied form values. Goods preserve explicit empty locations separately
+from the Pathankot launch defaults. Optional goods `q` searches title or
+description by a bounded, case-insensitive literal substring in the API.
+The public root is a localized editorial landing page owned by
+`features/public-information`; the full property discovery screen lives at
+`/listings`. The home search passes purpose, property type and locality with
+the Pathankot defaults in the URL. Legacy root URLs containing discovery
+criteria redirect to `/listings` without normalizing away validation inputs
+or explicit empty locations. Home carousels read current public inventory
+through feature-owned server actions, with independent loading, empty and
+retry states for properties, goods and services. The goods carousel reuses
+the server-only public goods API through a typed action envelope; goods never
+enter property-search results. Featured does not mean sponsored or endorsed.
+Shared local SVG placeholders are visibly labeled as illustrations, not actual
+property/item/service photos, and use the semantic theme tokens. Homepage,
+search cards and detail pages reuse `components/marketplace/placeholder-image`.
+The current property summaries and public goods/service contracts carry no
+photo URLs. Property cards request gallery previews only near the viewport,
+sharing the detail gallery's cache, server action, refresh policy and
+cover-first ordering. Eligible photos take precedence over artwork. Detail
+galleries use artwork for successful empty results or failed individual images,
+with explicit no-photo/failure messages and the existing API-error/retry behavior.
+Previews preserve loading/error feedback and pause fetching when offscreen.
+The `/about` page uses labeled draft company content; `/team` and homepage
+testimonials use conspicuously labeled examples pending approved real content.
+The shared public header centers Home/Properties/Goods/Services in a balanced
+desktop grid, with brand and session controls in equal-width outer tracks.
+Mobile visitor/account menus include Home alongside the discovery links.
 Shared primitives and React Hook Form controls remain under
 `apps/web/src/components`; domain-specific composition stays under
 `apps/web/src/features`, with thin route entrypoints under `apps/web/src/app`.
@@ -111,7 +142,13 @@ marketplace and authentication routes remain under `(site)`. Login returns to
 displaying sample marketplace metrics or records. Route UI remains a
 convenience; the API continues to enforce session and capability permissions.
 Protected account, seller and admin pages use the full available workspace
-width rather than the public `container` constraint. Next.js Proxy checks for
+width rather than the public `container` constraint. Both protected shells
+compose the same `WorkspaceHeader`, retaining their own session and role
+controls. Feature introductions use `WorkspacePageHeader` for consistent
+typography, dividers and responsive action placement. The workspace label is
+plain text and the feature header owns the page `h1`. Admin profile and shared
+password forms no longer cap the main panel width; descriptions, dialogs and
+recoverable state cards may retain readable maximum widths. Next.js Proxy checks for
 access or refresh cookie presence on protected routes and redirects signed-out
 visitors to `/login` or `/admin/login`; it excludes public and sign-in pages.
 This is an optimistic route gate, not session validation or authorization.
