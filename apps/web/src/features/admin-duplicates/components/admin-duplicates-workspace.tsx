@@ -86,7 +86,7 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <ComboboxInput id="admin-candidate-status-filter" className="w-full sm:w-56" />
+            <ComboboxInput id="admin-candidate-status-filter" className="w-full sm:w-56" showClear />
             <ComboboxContent>
               <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
               <ComboboxList>
@@ -279,7 +279,7 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <ComboboxInput id="admin-appeal-status-filter" className="w-full sm:w-56" />
+            <ComboboxInput id="admin-appeal-status-filter" className="w-full sm:w-56" showClear />
             <ComboboxContent>
               <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
               <ComboboxList>

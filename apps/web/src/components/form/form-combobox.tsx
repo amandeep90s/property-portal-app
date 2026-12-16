@@ -52,6 +52,7 @@ export function FormCombobox<T extends FieldValues, N extends FieldPathByValue<T
             aria-invalid={fieldState.invalid}
             aria-required={ariaRequired}
             aria-describedby={describedBy}
+            showClear
           />
           <ComboboxContent>
             <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>

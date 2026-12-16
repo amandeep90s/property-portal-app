@@ -96,9 +96,9 @@ legal/privacy and operational gates remain open.
   Partial explicit integration configuration is rejected, non-loopback/
   production auto-provisioning is refused, and `pnpm --filter api test:unit`
   remains available for unit/HTTP-only runs (34 suites, 205 tests; 23 skipped).
-- `pnpm --filter web` node tests passed **52/52**; `pnpm --filter worker test`
-  passed **19/19**; `packages/db` and `packages/api-client` tests passed
-  **20/20**.
+- `pnpm --filter worker test` passed **19/19**; `packages/db` (12/12) and
+  `packages/api-client` (8/8) tests passed **20/20**. The web test files were
+  removed in commit `7aa8aaf`; the current checkout has no web test suite.
 - `pnpm lint`, `pnpm check-types` and `pnpm build` passed across the workspace;
   the Next.js production build completed and generated its 61 static pages
   (resolving the earlier font-network build failure).
@@ -120,6 +120,21 @@ legal/privacy and operational gates remain open.
   demo seed. Saved-search alerts, viewing-request flow and other mocked-Prisma
   suites passed as unit/contract tests. No live Meta WhatsApp, Resend, S3,
   Redis, configured deployment or authenticated browser flow was exercised.
+
+### Local revalidation (2026-12-16)
+
+- Re-ran `pnpm lint`, `pnpm check-types`, a forced production build, the full
+  API suite, and the worker, database and API-client suites on the checked-in
+  workspace. All passed: lint and type-check clean; 61 static pages generated;
+  API 57 suites/234 tests with all four migrations on a fresh disposable
+  database; worker 19/19; database 12/12 and API-client 8/8.
+- Browser smoke checks on the running development server loaded `/`,
+  `/listings`, `/goods`, `/about`, a representative property detail page and a
+  goods detail page without console errors. These checks do not replace full
+  authenticated, responsive, keyboard or assistive-technology acceptance.
+- Only locally reproducible validation is marked complete here. External
+  provider, deployment, legal/privacy and browser acceptance gates remain open;
+  no feature status is promoted by this revalidation.
 
 ## Partial in progress
 

@@ -133,14 +133,18 @@ its earlier Darkmatter review no longer validates the current design. No other
 feature was promoted: remaining rows record outstanding authenticated/runtime
 or integration validation, incomplete acceptance outcomes, or explicit release
 gates. Current web lint and type checks pass. On 2026-12-16 the workspace
-production build completed (61 static pages) and web node tests passed 52/52;
-the earlier build failure was caused by font-network unavailability.
+production build completed (61 static pages); the earlier build failure was
+caused by font-network unavailability. The former web node tests were removed
+in commit `7aa8aaf` and are not available in the current checkout.
 
 Workspace validation (2026-12-16): dependency-backed `pnpm lint`,
-`pnpm check-types`, `pnpm build` and web node tests (52/52) passed. The API
-suite also passed 57/57 suites (234 tests) with all 23 PostgreSQL integration
-suites enabled against a fresh disposable migrated database, and database/
-API-client (20) plus worker (19) tests passed. This closes the earlier
+`pnpm check-types` and `pnpm build` passed. The API suite also passed 57/57
+suites (234 tests) with all 23 PostgreSQL integration suites enabled against a
+fresh disposable migrated database, and database/API-client (20) plus worker
+(19) tests passed. Revalidation reproduced these results, including a forced
+production build, and added clean browser smoke loads of public discovery and
+detail pages. The web test files were removed in commit `7aa8aaf`, so no web
+test suite exists in the current checkout. This closes the earlier
 dependency-free type/build caveat only; authenticated browser acceptance,
 configured provider/storage/Redis flows and legal/privacy gates remain
 outstanding. See
