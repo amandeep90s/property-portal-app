@@ -121,7 +121,7 @@ function StatusFilter({
         itemToStringLabel={(option) => option.label}
         isItemEqualToValue={(left, right) => left.value === right.value}
       >
-        <ComboboxInput id="admin-listing-status-filter" className="w-full sm:w-52" />
+        <ComboboxInput id="admin-listing-status-filter" className="w-full sm:w-52" showClear />
         <ComboboxContent>
           <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
           <ComboboxList>
@@ -144,14 +144,14 @@ function ListingQueueRow({ item }: { item: QueueItem }) {
   return (
     <TableRow>
       <TableCell className="max-w-72 whitespace-normal">
-        <p className="break-words font-medium">{item.title}</p>
+        <p className="wrap-break-word font-medium">{item.title}</p>
         <p className="mt-1 break-all text-xs text-muted-foreground">{item.id}</p>
       </TableCell>
       <TableCell className="whitespace-normal">
         <p>{item.propertyType}</p>
         <p className="text-sm text-muted-foreground">{t(`purposes.${item.purpose}`)}</p>
       </TableCell>
-      <TableCell className="max-w-64 whitespace-normal break-words">
+      <TableCell className="max-w-64 whitespace-normal wrap-break-word">
         {[item.locality, item.cityName, item.stateCode, item.countryCode].filter(Boolean).join(", ")}
       </TableCell>
       <TableCell className="whitespace-normal">

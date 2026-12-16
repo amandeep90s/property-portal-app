@@ -334,7 +334,7 @@ function PrivacyRequestsPanel({
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <ComboboxInput id="admin-privacy-status-filter" className="w-full sm:w-48" />
+            <ComboboxInput id="admin-privacy-status-filter" className="w-full sm:w-48" showClear />
             <ComboboxContent>
               <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
               <ComboboxList>

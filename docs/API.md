@@ -1260,11 +1260,13 @@ accepted all four migrations (`prisma migrate deploy`), and with all ten
 integration variables set to that database the full API run passed **57 suites
 and 234 tests** (including all 23 opt-in integration suites, 0 skipped). Without
 the integration variables, 34 unit/HTTP suites (205 tests) pass and 23 integration
-suites are skipped. Workspace `pnpm lint`, `pnpm check-types` and `pnpm build`
-also passed; web tests passed 52/52, worker tests 19/19, and `packages/db` plus
-`packages/api-client` tests 20/20. These local runs mock or omit live Meta
-WhatsApp, Resend, S3 and Redis services and do not replace configured-environment
-or browser acceptance validation.
+suites are skipped. Revalidation also passed workspace `pnpm lint`,
+`pnpm check-types` and a forced production build; worker tests passed 19/19,
+and `packages/db` plus `packages/api-client` tests passed 20/20. The current
+checkout has no web test suite; the former web tests were removed in commit
+`7aa8aaf`. These local runs mock or omit live Meta WhatsApp, Resend, S3 and
+Redis services and do not replace configured-environment or browser acceptance
+validation.
 
 Before any real-data release, complete legal/privacy review, consent and
 retention policies, consent withdrawal, draft cancellation/deletion,

@@ -68,7 +68,7 @@ function FilterCombobox({
         filter={filter}
         disabled={disabled}
       >
-        <ComboboxInput id={id} aria-describedby={descriptionId} className="w-full" disabled={disabled} />
+        <ComboboxInput id={id} aria-describedby={descriptionId} className="w-full" disabled={disabled} showClear />
         <ComboboxContent>
           <ComboboxEmpty>{t("noFilterOptions")}</ComboboxEmpty>
           <ComboboxList>

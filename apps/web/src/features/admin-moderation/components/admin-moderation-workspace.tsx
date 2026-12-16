@@ -83,7 +83,7 @@ function ReportsQueue() {
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <ComboboxInput id="admin-reports-status-filter" className="w-full sm:w-56" />
+            <ComboboxInput id="admin-reports-status-filter" className="w-full sm:w-56" showClear />
             <ComboboxContent>
               <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
               <ComboboxList>
@@ -140,7 +140,7 @@ function ReportsQueue() {
                       </TableCell>
                       <TableCell className="max-w-48 whitespace-normal">{t(`reasons.${report.reason}`)}</TableCell>
                       <TableCell className="max-w-72 whitespace-normal">
-                        <p className="break-words">{report.description || "—"}</p>
+                        <p className="wrap-break-word">{report.description || "—"}</p>
                         {report.reporterUserId && (
                           <p className="mt-1 break-all text-xs text-muted-foreground">
                             {t("reporterId")}: {report.reporterUserId}
@@ -219,7 +219,7 @@ function ReviewsQueue() {
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
-            <ComboboxInput id="admin-reviews-status-filter" className="w-full sm:w-56" />
+            <ComboboxInput id="admin-reviews-status-filter" className="w-full sm:w-56" showClear />
             <ComboboxContent>
               <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
               <ComboboxList>
@@ -280,7 +280,7 @@ function ReviewsQueue() {
                       </TableCell>
                       <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
                       <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
-                      <TableCell className="max-w-80 whitespace-normal break-words">{review.review || "—"}</TableCell>
+                      <TableCell className="max-w-80 whitespace-normal wrap-break-word">{review.review || "—"}</TableCell>
                       <TableCell>
                         <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
                       </TableCell>
