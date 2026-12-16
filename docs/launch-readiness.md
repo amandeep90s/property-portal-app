@@ -71,3 +71,14 @@ For the selected pilot profile, document actual topology, SLI/alert thresholds,
 incident owner, backup/restore result, rollback path and known limitations.
 Validate privacy-safe logs, secret handling, authorization boundaries,
 dependency/container scans and migration compatibility before release.
+
+## Validation evidence
+
+Local validation on 2026-12-16 passed workspace lint, type-check and production
+build, plus 57 API suites (234 tests, including 23 PostgreSQL integration
+suites on a fresh disposable migrated database), 52 web tests, 19 worker tests
+and 20 database/API-client tests. These results validate the checked-in source
+and migrations locally only. They do not close configured-provider,
+object-storage, Redis/ingress, target-environment deployment, authenticated
+browser acceptance, legal/privacy or operational release gates recorded in
+[MVP pending work](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md).

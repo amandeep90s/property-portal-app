@@ -104,8 +104,8 @@ Broader provider workflows remain outstanding.
 The admin `/admin/moderation` workspace lists authorized reviews and supports
 reason-required approval, rejection and hiding according to API transitions.
 The API enforces city or global moderation scope and audits queue reads and
-decisions. PostgreSQL/API, authenticated browser and responsive validation
-remain outstanding.
+decisions. Local PostgreSQL/API integration validation passed on 2026-12-16;
+authenticated browser and responsive validation remain outstanding.
 
 The listing detail web page lets signed-in customers submit a 1–5 rating and
 optional written review for the listing. Service detail pages provide the same

@@ -340,11 +340,11 @@ export class PrismaListingPublicationRepository {
               AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
           ) AS "identityVerified",
           EXISTS (
-            SELECT 1 FROM "listing_authorizations" AS authorization
-            WHERE authorization."listing_id" = ${id}::uuid
-              AND authorization."submitter_user_id" = ${userId}::uuid
-              AND authorization."status" = 'APPROVED'
-              AND (authorization."expires_at" IS NULL OR authorization."expires_at" > statement_timestamp())
+            SELECT 1 FROM "listing_authorizations" AS listing_authorization
+            WHERE listing_authorization."listing_id" = ${id}::uuid
+              AND listing_authorization."submitter_user_id" = ${userId}::uuid
+              AND listing_authorization."status" = 'APPROVED'
+              AND (listing_authorization."expires_at" IS NULL OR listing_authorization."expires_at" > statement_timestamp())
           ) AS "authorizationApproved",
           EXISTS (
             SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = ${id}::uuid
@@ -609,10 +609,10 @@ export class PrismaListingPublicationRepository {
               AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
           ) AS "identityVerified",
           (
-            SELECT authorization."status"::text
-            FROM "listing_authorizations" AS authorization
-            WHERE authorization."listing_id" = listing."id"
-            ORDER BY authorization."created_at" DESC LIMIT 1
+            SELECT listing_authorization."status"::text
+            FROM "listing_authorizations" AS listing_authorization
+            WHERE listing_authorization."listing_id" = listing."id"
+            ORDER BY listing_authorization."created_at" DESC LIMIT 1
           ) AS "authorityStatus",
           submission."created_at" AS "submittedAt"
         FROM "listings" AS listing
@@ -704,9 +704,9 @@ export class PrismaListingPublicationRepository {
               AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
           )
           AND EXISTS (
-            SELECT 1 FROM "listing_authorizations" AS authorization
-            WHERE authorization."listing_id" = listing."id" AND authorization."status" = 'APPROVED'
-              AND (authorization."expires_at" IS NULL OR authorization."expires_at" > statement_timestamp())
+            SELECT 1 FROM "listing_authorizations" AS listing_authorization
+            WHERE listing_authorization."listing_id" = listing."id" AND listing_authorization."status" = 'APPROVED'
+              AND (listing_authorization."expires_at" IS NULL OR listing_authorization."expires_at" > statement_timestamp())
           )
           AND EXISTS (SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = listing."id")
           AND NOT EXISTS (

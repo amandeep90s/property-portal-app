@@ -157,8 +157,10 @@ remain gates before processing real data or launching the vertical.
    create, list, read, update and soft-delete APIs. Stored category attributes
    and offers are validated on writes and reads; mutations are audited.
    Apply the app schema migration and regenerate the Prisma client before
-   deploying. Database/API validation remains outstanding. An administrable
-   category catalog and photos are pending. Submission transitions a draft to
+   deploying. PostgreSQL/API integration validation passed locally on a fresh
+   disposable database on 2026-12-16; configured-environment and browser
+   validation remain outstanding. An administrable category catalog and photos
+   are pending. Submission transitions a draft to
    `PENDING_REVIEW` only for an owner/dealer with a verified phone and a
    description of at least 20 characters.
 3. **Started:** scoped human moderation and isolated public search/detail
@@ -176,7 +178,10 @@ remain gates before processing real data or launching the vertical.
    before the worker runs. An owner can return an expired item to draft for
    editing and resubmission; renewal does not publish it. Existing active
    goods receive a fresh 90-day lifetime when the expiry migration runs.
-   Migration, generated-client, database and browser validation remain pending.
+   Target environments still need the migration, generated client and worker
+   deployment; local PostgreSQL/API integration validation of goods expiry,
+   lifecycle and moderation passed on 2026-12-16. Browser validation remains
+   outstanding.
    Public search supports optional `q`, category, offer type, state code, city, inclusive
    whole-INR price bounds, exact case-insensitive vehicle make or goods brand,
    and inclusive vehicle year bounds. Year filters apply to vehicle categories
@@ -201,13 +206,15 @@ remain gates before processing real data or launching the vertical.
    items. Moderators can record a reasoned same-item/different-items
    assessment; this does not change listing status or block publication.
    Reviews are tied to both listing versions and are audited. This exact-title
-   heuristic is advisory, not exhaustive and does not use photos. Its
-   PostgreSQL and browser validation and an enforced duplicate-review gate
-   remain pending.
+   heuristic is advisory, not exhaustive and does not use photos. Its local
+   PostgreSQL/API integration validation passed on 2026-12-16; browser
+   validation and an enforced duplicate-review gate remain pending.
 4. **Started:** guest and signed-in goods enquiries, consented phone reveal,
    shared phone-rate limits, seller-scoped lead reads and status updates, and
-   an email outbox handler are implemented in source. Validate the API and web
-   journeys and integrate privacy and retention policy before real-data release.
+   an email outbox handler are implemented in source. Local PostgreSQL/API
+   integration validation passed on 2026-12-16. Validate the API and web
+   journeys in configured/browser environments and integrate privacy and
+   retention policy before real-data release.
 
 ### Goods contact decisions
 

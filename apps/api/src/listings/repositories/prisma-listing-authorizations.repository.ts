@@ -224,17 +224,17 @@ export class PrismaListingAuthorizationsRepository {
         SELECT document."id", document."document_type" AS "documentType",
           document."mime_type" AS "mimeType", document."file_size" AS "fileSize",
           document."uploaded_at" AS "uploadedAt"
-        FROM "listing_authorizations" AS authorization
-        JOIN "listings" AS listing ON listing."id" = authorization."listing_id"
+        FROM "listing_authorizations" AS listing_authorization
+        JOIN "listings" AS listing ON listing."id" = listing_authorization."listing_id"
         LEFT JOIN "verification_documents" AS document
-          ON document."listing_authorization_id" = authorization."id"
+          ON document."listing_authorization_id" = listing_authorization."id"
           AND document."superseded_at" IS NULL
           AND document."document_type" IN (
             'PROPERTY_TAX_RECORD', 'UTILITY_BILL', 'SALE_DEED_EXCERPT',
             'ALLOTMENT_LETTER', 'OWNER_AUTHORIZATION'
           )
-        WHERE authorization."id" = ${authorizationId}::uuid
-          AND authorization."status" IN ('PENDING', 'UNDER_REVIEW')
+        WHERE listing_authorization."id" = ${authorizationId}::uuid
+          AND listing_authorization."status" IN ('PENDING', 'UNDER_REVIEW')
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
             countryCode: Prisma.sql`listing."country_code"`,
             stateCode: Prisma.sql`listing."state_code"`,
@@ -281,23 +281,23 @@ export class PrismaListingAuthorizationsRepository {
   ): Promise<AdminListingAuthorityQueueRow[]> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<AdminListingAuthorityQueueRow[]>(Prisma.sql`
-        SELECT authorization."id", listing."id" AS "listingId", listing."slug" AS "listingSlug",
-          listing."title" AS "listingTitle", authorization."authority_type" AS "authorityType",
-          authorization."status", listing."country_code" AS "countryCode",
+        SELECT listing_authorization."id", listing."id" AS "listingId", listing."slug" AS "listingSlug",
+          listing."title" AS "listingTitle", listing_authorization."authority_type" AS "authorityType",
+          listing_authorization."status", listing."country_code" AS "countryCode",
           listing."state_code" AS "stateCode", listing."city_name" AS "cityName",
-          authorization."created_at" AS "submittedAt"
-        FROM "listing_authorizations" AS authorization
-        JOIN "listings" AS listing ON listing."id" = authorization."listing_id"
+          listing_authorization."created_at" AS "submittedAt"
+        FROM "listing_authorizations" AS listing_authorization
+        JOIN "listings" AS listing ON listing."id" = listing_authorization."listing_id"
         WHERE listing."deleted_at" IS NULL
-          AND authorization."status" IN ('PENDING', 'UNDER_REVIEW')
+          AND listing_authorization."status" IN ('PENDING', 'UNDER_REVIEW')
           AND (${status ?? null}::listing_authorization_status IS NULL
-            OR authorization."status" = ${status ?? null}::listing_authorization_status)
+            OR listing_authorization."status" = ${status ?? null}::listing_authorization_status)
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
             countryCode: Prisma.sql`listing."country_code"`,
             stateCode: Prisma.sql`listing."state_code"`,
             cityName: Prisma.sql`listing."city_name"`,
           })}
-        ORDER BY authorization."created_at" ASC, authorization."id" ASC
+        ORDER BY listing_authorization."created_at" ASC, listing_authorization."id" ASC
         LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
       `);
       await transaction.auditLog.create({
@@ -323,19 +323,19 @@ export class PrismaListingAuthorizationsRepository {
   ): Promise<ListingAuthorityDecisionRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ListingAuthorityDecisionRow[]>(Prisma.sql`
-        UPDATE "listing_authorizations" AS authorization
+        UPDATE "listing_authorizations" AS listing_authorization
         SET "status" = 'UNDER_REVIEW', "updated_at" = statement_timestamp()
-        WHERE authorization."id" = ${id}::uuid AND authorization."status" = 'PENDING'
+        WHERE listing_authorization."id" = ${id}::uuid AND listing_authorization."status" = 'PENDING'
           AND EXISTS (
             SELECT 1 FROM "listings" AS listing
-            WHERE listing."id" = authorization."listing_id" AND listing."deleted_at" IS NULL
+            WHERE listing."id" = listing_authorization."listing_id" AND listing."deleted_at" IS NULL
               AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
                 countryCode: Prisma.sql`listing."country_code"`,
                 stateCode: Prisma.sql`listing."state_code"`,
                 cityName: Prisma.sql`listing."city_name"`,
               })}
           )
-        RETURNING authorization."id", authorization."status", authorization."updated_at" AS "reviewedAt"
+        RETURNING listing_authorization."id", listing_authorization."status", listing_authorization."updated_at" AS "reviewedAt"
       `);
       const row = rows[0];
       if (!row) {
@@ -360,13 +360,13 @@ export class PrismaListingAuthorizationsRepository {
   ): Promise<ListingAuthorityDecisionRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ListingAuthorityDecisionRow[]>(Prisma.sql`
-        UPDATE "listing_authorizations" AS authorization
+        UPDATE "listing_authorizations" AS listing_authorization
         SET "status" = 'APPROVED', "reviewed_by" = ${principal.userId}::uuid,
           "reviewed_at" = statement_timestamp(), "updated_at" = statement_timestamp()
-        WHERE authorization."id" = ${id}::uuid AND authorization."status" = 'UNDER_REVIEW'
+        WHERE listing_authorization."id" = ${id}::uuid AND listing_authorization."status" = 'UNDER_REVIEW'
           AND EXISTS (
             SELECT 1 FROM "listings" AS listing
-            WHERE listing."id" = authorization."listing_id" AND listing."deleted_at" IS NULL
+            WHERE listing."id" = listing_authorization."listing_id" AND listing."deleted_at" IS NULL
               AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
                 countryCode: Prisma.sql`listing."country_code"`,
                 stateCode: Prisma.sql`listing."state_code"`,
@@ -375,17 +375,17 @@ export class PrismaListingAuthorizationsRepository {
           )
           AND EXISTS (
             SELECT 1 FROM "verification_documents" AS document
-            WHERE document."listing_authorization_id" = authorization."id"
+            WHERE document."listing_authorization_id" = listing_authorization."id"
               AND document."superseded_at" IS NULL
               AND (
-                (authorization."authority_type" = 'OWNER' AND document."document_type" IN (
+                (listing_authorization."authority_type" = 'OWNER' AND document."document_type" IN (
                   'PROPERTY_TAX_RECORD', 'UTILITY_BILL', 'SALE_DEED_EXCERPT', 'ALLOTMENT_LETTER'
                 ))
-                OR (authorization."authority_type" IN ('AUTHORIZED_REPRESENTATIVE', 'AUTHORIZED_DEALER')
+                OR (listing_authorization."authority_type" IN ('AUTHORIZED_REPRESENTATIVE', 'AUTHORIZED_DEALER')
                   AND document."document_type" = 'OWNER_AUTHORIZATION')
               )
           )
-        RETURNING authorization."id", authorization."status", authorization."reviewed_at" AS "reviewedAt"
+        RETURNING listing_authorization."id", listing_authorization."status", listing_authorization."reviewed_at" AS "reviewedAt"
       `);
       const row = rows[0];
       if (!row) {
@@ -410,17 +410,17 @@ export class PrismaListingAuthorizationsRepository {
   ): Promise<{ storageKey: string; fileSize: bigint }> {
     const rows = await this.prisma.client.$queryRaw<{ storageKey: string; fileSize: bigint }[]>(Prisma.sql`
       SELECT document."storage_key" AS "storageKey", document."file_size" AS "fileSize"
-      FROM "listing_authorizations" AS authorization
-      JOIN "listings" AS listing ON listing."id" = authorization."listing_id"
+      FROM "listing_authorizations" AS listing_authorization
+      JOIN "listings" AS listing ON listing."id" = listing_authorization."listing_id"
       JOIN "verification_documents" AS document
-        ON document."listing_authorization_id" = authorization."id"
+        ON document."listing_authorization_id" = listing_authorization."id"
         AND document."superseded_at" IS NULL
-      WHERE authorization."id" = ${id}::uuid AND authorization."status" = 'UNDER_REVIEW'
+      WHERE listing_authorization."id" = ${id}::uuid AND listing_authorization."status" = 'UNDER_REVIEW'
         AND (
-          (authorization."authority_type" = 'OWNER' AND document."document_type" IN (
+          (listing_authorization."authority_type" = 'OWNER' AND document."document_type" IN (
             'PROPERTY_TAX_RECORD', 'UTILITY_BILL', 'SALE_DEED_EXCERPT', 'ALLOTMENT_LETTER'
           ))
-          OR (authorization."authority_type" IN ('AUTHORIZED_REPRESENTATIVE', 'AUTHORIZED_DEALER')
+          OR (listing_authorization."authority_type" IN ('AUTHORIZED_REPRESENTATIVE', 'AUTHORIZED_DEALER')
             AND document."document_type" = 'OWNER_AUTHORIZATION')
         )
         AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
@@ -443,21 +443,21 @@ export class PrismaListingAuthorizationsRepository {
   ): Promise<ListingAuthorityDecisionRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ListingAuthorityDecisionRow[]>(Prisma.sql`
-        UPDATE "listing_authorizations" AS authorization
+        UPDATE "listing_authorizations" AS listing_authorization
         SET "status" = 'REJECTED', "reviewed_by" = ${principal.userId}::uuid,
           "reviewed_at" = statement_timestamp(), "rejection_reason" = ${reason},
           "updated_at" = statement_timestamp()
-        WHERE authorization."id" = ${id}::uuid AND authorization."status" = 'UNDER_REVIEW'
+        WHERE listing_authorization."id" = ${id}::uuid AND listing_authorization."status" = 'UNDER_REVIEW'
           AND EXISTS (
             SELECT 1 FROM "listings" AS listing
-            WHERE listing."id" = authorization."listing_id" AND listing."deleted_at" IS NULL
+            WHERE listing."id" = listing_authorization."listing_id" AND listing."deleted_at" IS NULL
               AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
                 countryCode: Prisma.sql`listing."country_code"`,
                 stateCode: Prisma.sql`listing."state_code"`,
                 cityName: Prisma.sql`listing."city_name"`,
               })}
           )
-        RETURNING authorization."id", authorization."status", authorization."reviewed_at" AS "reviewedAt"
+        RETURNING listing_authorization."id", listing_authorization."status", listing_authorization."reviewed_at" AS "reviewedAt"
       `);
       const row = rows[0];
       if (!row) {
@@ -493,16 +493,16 @@ export class PrismaListingAuthorizationsRepository {
       const rows = await transaction.$queryRaw<{ storageKey: string }[]>(Prisma.sql`
         SELECT document."storage_key" AS "storageKey"
         FROM "verification_documents" AS document
-        JOIN "listing_authorizations" AS authorization
-          ON authorization."id" = document."listing_authorization_id"
-        JOIN "listings" AS listing ON listing."id" = authorization."listing_id"
-        WHERE authorization."id" = ${authorizationId}::uuid
+        JOIN "listing_authorizations" AS listing_authorization
+          ON listing_authorization."id" = document."listing_authorization_id"
+        JOIN "listings" AS listing ON listing."id" = listing_authorization."listing_id"
+        WHERE listing_authorization."id" = ${authorizationId}::uuid
           AND document."id" = ${documentId}::uuid AND document."superseded_at" IS NULL
           AND document."document_type" IN (
             'PROPERTY_TAX_RECORD', 'UTILITY_BILL', 'SALE_DEED_EXCERPT',
             'ALLOTMENT_LETTER', 'OWNER_AUTHORIZATION'
           )
-          AND authorization."status" IN ('PENDING', 'UNDER_REVIEW')
+          AND listing_authorization."status" IN ('PENDING', 'UNDER_REVIEW')
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", {
             countryCode: Prisma.sql`listing."country_code"`,
             stateCode: Prisma.sql`listing."state_code"`,

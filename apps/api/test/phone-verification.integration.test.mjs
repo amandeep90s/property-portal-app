@@ -42,7 +42,7 @@ databaseTest(
           expect(stored.whatsappOptInVersion).toBe("whatsapp-phone-verification-v1");
           await expect(
             repository.createRequest(secondUser, randomUUID(), phone, "111111", key),
-          ).rejects.toMatchObject({ code: "CONFLICT" });
+          ).rejects.toMatchObject({ code: "RATE_LIMITED" });
           await expect(
             repository.verifyRequest(secondUser, firstRequest, "123456", key),
           ).resolves.toBe("invalid");

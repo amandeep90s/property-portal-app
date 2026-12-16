@@ -175,8 +175,8 @@ export function HomeInventory() {
                           {service.startingPrice === null
                             ? servicesT("priceOnRequest")
                             : servicesT(`priceTypes.${service.priceType}`, {
-                              amount: formatInrAmount(String(service.startingPrice), locale),
-                            })}
+                                amount: formatInrAmount(String(service.startingPrice), locale),
+                              })}
                         </p>
                         <Link
                           href={`/services/${service.id}`}
