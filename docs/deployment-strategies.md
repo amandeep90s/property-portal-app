@@ -15,7 +15,7 @@ The application is a pnpm/Turborepo modular monolith with three runtime processe
   - **PostgreSQL + PostGIS** (`DATABASE_URL`) with checked-in Prisma migrations in [`packages/db/prisma/migrations/`](../packages/db/prisma/migrations/)
   - **Redis** (`REDIS_URL`) for shared production rate limiting
   - **Private S3-compatible object storage** (`LISTING_IMAGES_BUCKET`, `VERIFICATION_DOCUMENTS_BUCKET`)
-  - **External providers:** Meta WhatsApp (OTP), Resend (email), and future eKYC provider(s)
+  - **External providers:** Resend (email) and future eKYC/phone-OTP provider(s) (manual phone verification is used for MVP)
 
 See [Architecture](./ARCHITECTURE.md) and [Launch readiness](./launch-readiness.md) for current boundaries, non-functional targets, and release gates.
 
@@ -95,7 +95,7 @@ The codebase already includes `UserVerification`, `VerificationDocument`, `Listi
 
 1. **Phase 1 — Pathankot Pilot (Strategy A, minimal sizing):**
    - Single-AZ Amazon RDS PostgreSQL + PostGIS, small ElastiCache Redis, 1 small ECS Fargate task each for `apps/web`, `apps/api`, and `apps/worker`, and private Amazon S3 for `LISTING_IMAGES_BUCKET`.
-   - Deploy checked-in Prisma migrations (`packages/db/prisma/migrations/`) and validate PostgreSQL/API integration, Meta WhatsApp OTP, Resend email, and S3 image signed URLs.
+   - Deploy checked-in Prisma migrations (`packages/db/prisma/migrations/`) and validate PostgreSQL/API integration, manual phone-verification/admin review flow, Resend email, and S3 image signed URLs.
 2. **Phase 2 — Real Personal Data & eKYC Enablement:**
    - Record legal/privacy approval (consent, retention, deletion, grievance).
    - Enable Multi-AZ RDS + automated backups with a tested restore exercise (RPO ≤ 15m, RTO ≤ 4h).

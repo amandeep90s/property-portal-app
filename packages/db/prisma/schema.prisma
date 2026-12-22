@@ -471,33 +471,6 @@ enum RefundStatus {
   @@map("refund_status")
 }
 
-enum OtpPurpose {
-  PHONE_VERIFICATION
-  LOGIN
-  OTHER
-
-  @@map("otp_purpose")
-}
-
-enum OtpProvider {
-  SMS
-  VOICE
-  WHATSAPP
-  OTHER
-
-  @@map("otp_provider")
-}
-
-enum OtpStatus {
-  PENDING
-  VERIFIED
-  EXPIRED
-  FAILED
-  LOCKED
-
-  @@map("otp_status")
-}
-
 enum AuthTokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
@@ -591,7 +564,6 @@ model User {
   subscriptions                  Subscription[]
   promotions                     Promotion[]
   payments                       Payment[]
-  otpRequests                    OtpRequest[]
   refreshTokens                  RefreshToken[]
   authTokens                     AuthToken[]
   adminLoginCode                 AdminLoginCode?
@@ -1491,29 +1463,6 @@ model Refund {
   @@unique([paymentId, providerRefundId])
   @@index([status, createdAt])
   @@map("refunds")
-}
-
-model OtpRequest {
-  id                   String      @id @default(uuid(7)) @db.Uuid
-  userId               String?     @map("user_id") @db.Uuid
-  phone                String      @db.VarChar(32)
-  purpose              OtpPurpose
-  provider             OtpProvider
-  status               OtpStatus   @default(PENDING)
-  codeHash             String?     @map("code_hash") @db.VarChar(255)
-  expiresAt            DateTime    @map("expires_at") @db.Timestamptz(6)
-  attemptCount         Int         @default(0) @map("attempt_count")
-  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  verifiedAt           DateTime?   @map("verified_at") @db.Timestamptz(6)
-  whatsappOptInAt      DateTime?   @map("whatsapp_opt_in_at") @db.Timestamptz(6)
-  whatsappOptInVersion String?     @map("whatsapp_opt_in_version") @db.VarChar(80)
-
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([phone, purpose, createdAt])
-  @@index([userId, purpose, status])
-  @@index([status, expiresAt])
-  @@map("otp_requests")
 }
 
 model RefreshToken {

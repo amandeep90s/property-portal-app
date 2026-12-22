@@ -12,9 +12,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PhoneVerificationCard } from "@/features/account/components/phone-verification-card";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { PhoneVerification } from "./components/phone-verification";
 import { VerificationStatuses } from "./components/verification-statuses";
 import { sellerOnboardingApi } from "./lib/seller-onboarding-api";
 
@@ -102,7 +102,7 @@ export function SellerOnboardingPage() {
     <SellerOnboardingFrame>
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
-        <PhoneVerification />
+        <PhoneVerificationCard />
         {verificationQuery.isPending ? (
           <div role="status" aria-label={t("loading")} className="space-y-4">
             <Skeleton className="h-10 w-2/3" />

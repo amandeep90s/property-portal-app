@@ -26,8 +26,9 @@ The schema groups records around these areas:
   listings/searches, viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
   audit logs, outbox events and idempotency keys.
-- **Authentication support:** phone OTP requests, admin email-code challenges,
-  refresh tokens, admin login limits and authentication tokens.
+- **Authentication support:** admin email-code challenges, refresh tokens,
+  admin login limits and authentication tokens. Manual phone verification
+  requests are tracked separately in `PhoneVerificationRequest`.
 - **Commercial models:** plans, subscriptions, promotions, payments and
   refunds are represented in the schema; their presence does not mean the
   corresponding customer-facing workflows are implemented.
@@ -161,7 +162,7 @@ non-loopback database URLs. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared
 or production environments.
 
-#`PhoneVerificationRequest` (`phone_verification_requests`, included in
+`PhoneVerificationRequest` (`phone_verification_requests`, included in
 `20261214132207_app_schema`) tracks admin-assisted manual phone
 verification submissions and immutable decision history (`PENDING`, `VERIFIED`,
 `REJECTED`, `CANCELLED`) with `PhoneVerificationProvider` (`MANUAL`, `FIREBASE`,

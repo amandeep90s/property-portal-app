@@ -28,7 +28,7 @@ which was updated on 2026-12-08:
 | Topic              | Decision                                                                                                                                                                                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language scope     | The initial MVP pilot supports Punjabi, English and Hindi. Core journeys must be available in all three languages.                                                                                                                                            |
-| Phone verification | Meta WhatsApp is the only OTP delivery channel; there is no SMS fallback. Users unable to receive WhatsApp codes cannot complete phone verification. Live delivery requires Meta configuration and testing.                                                   |
+| Phone verification | MVP uses admin-assisted manual phone verification (no Firebase/WhatsApp OTP). Users submit an Indian mobile number; a global USER_SUPPORT admin verifies by phone/WhatsApp outside the platform and approves/rejects. Automated OTP is deferred.              |
 | Pilot data         | The pilot may process real personal data. This does not replace the legal/privacy release gate: required consent, retention, deletion and grievance evidence must be reviewed and recorded before real-data processing or public launch.                      |
 | Readiness profile  | The pilot will not publish a public availability or performance SLA. Operators must measure and document actual availability, latency and recovery behavior during the small pilot. Enterprise targets remain the future profile once evidence supports them. |
 
@@ -77,10 +77,13 @@ dependency/container scans and migration compatibility before release.
 Local validation on 2026-12-16 passed workspace lint, type-check and production
 build, plus 57 API suites (234 tests, including 23 PostgreSQL integration
 suites on a fresh disposable migrated database), 19 worker tests and 20
-database/API-client tests. The current checkout has no web test suite; the
-former web tests were removed in commit `7aa8aaf`. These results validate the
-checked-in source and migrations locally only. They do not close
-configured-provider, object-storage, Redis/ingress, target-environment
-deployment, authenticated browser acceptance, legal/privacy or operational
-release gates recorded in
+database/API-client tests. On 2026-12-22, finalizing manual phone verification
+reset and applied all four migrations from scratch on the local development
+database, passed 57 API suites (240 tests), workspace lint, type-check and
+production build, 19 worker tests and 20 database/API-client tests. The current
+checkout has no web test suite; the former web tests were removed in commit
+`7aa8aaf`. These results validate the checked-in source and migrations locally
+only. They do not close configured-provider, object-storage, Redis/ingress,
+target-environment deployment, authenticated browser acceptance, legal/privacy
+or operational release gates recorded in
 [MVP pending work](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md).

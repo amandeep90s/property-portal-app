@@ -140,15 +140,6 @@ CREATE TYPE "promotion_status" AS ENUM ('PENDING', 'SCHEDULED', 'ACTIVE', 'COMPL
 CREATE TYPE "refund_status" AS ENUM ('PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED');
 
 -- CreateEnum
-CREATE TYPE "otp_purpose" AS ENUM ('PHONE_VERIFICATION', 'LOGIN', 'OTHER');
-
--- CreateEnum
-CREATE TYPE "otp_provider" AS ENUM ('SMS', 'VOICE', 'WHATSAPP', 'OTHER');
-
--- CreateEnum
-CREATE TYPE "otp_status" AS ENUM ('PENDING', 'VERIFIED', 'EXPIRED', 'FAILED', 'LOCKED');
-
--- CreateEnum
 CREATE TYPE "auth_token_purpose" AS ENUM ('EMAIL_VERIFICATION', 'PASSWORD_RESET');
 
 -- CreateEnum
@@ -898,25 +889,6 @@ CREATE TABLE "refunds" (
 );
 
 -- CreateTable
-CREATE TABLE "otp_requests" (
-    "id" UUID NOT NULL,
-    "user_id" UUID,
-    "phone" VARCHAR(32) NOT NULL,
-    "purpose" "otp_purpose" NOT NULL,
-    "provider" "otp_provider" NOT NULL,
-    "status" "otp_status" NOT NULL DEFAULT 'PENDING',
-    "code_hash" VARCHAR(255),
-    "expires_at" TIMESTAMPTZ(6) NOT NULL,
-    "attempt_count" INTEGER NOT NULL DEFAULT 0,
-    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "verified_at" TIMESTAMPTZ(6),
-    "whatsapp_opt_in_at" TIMESTAMPTZ(6),
-    "whatsapp_opt_in_version" VARCHAR(80),
-
-    CONSTRAINT "otp_requests_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "refresh_tokens" (
     "id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
@@ -1005,6 +977,9 @@ CREATE INDEX "phone_verification_requests_reviewed_by_id_idx" ON "phone_verifica
 
 -- CreateIndex
 CREATE UNIQUE INDEX "phone_verification_requests_one_pending_per_user_idx" ON "phone_verification_requests"("user_id") WHERE "status" = 'PENDING';
+
+-- CreateIndex
+CREATE UNIQUE INDEX "phone_verification_requests_one_pending_per_phone_idx" ON "phone_verification_requests"("phone_number_normalized") WHERE "status" = 'PENDING';
 
 -- CreateIndex
 CREATE INDEX "user_roles_role_idx" ON "user_roles"("role");
@@ -1301,15 +1276,6 @@ CREATE INDEX "refunds_status_created_at_idx" ON "refunds"("status", "created_at"
 CREATE UNIQUE INDEX "refunds_payment_id_provider_refund_id_key" ON "refunds"("payment_id", "provider_refund_id");
 
 -- CreateIndex
-CREATE INDEX "otp_requests_phone_purpose_created_at_idx" ON "otp_requests"("phone", "purpose", "created_at");
-
--- CreateIndex
-CREATE INDEX "otp_requests_user_id_purpose_status_idx" ON "otp_requests"("user_id", "purpose", "status");
-
--- CreateIndex
-CREATE INDEX "otp_requests_status_expires_at_idx" ON "otp_requests"("status", "expires_at");
-
--- CreateIndex
 CREATE UNIQUE INDEX "refresh_tokens_token_hash_key" ON "refresh_tokens"("token_hash");
 
 -- CreateIndex
@@ -1532,9 +1498,6 @@ ALTER TABLE "payments" ADD CONSTRAINT "payments_subscription_id_fkey" FOREIGN KE
 
 -- AddForeignKey
 ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "payments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "otp_requests" ADD CONSTRAINT "otp_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -8,24 +8,11 @@ import { AuthController } from "@/auth/auth.controller.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
-import { PrismaPhoneVerificationRepository } from "@/auth/repositories/prisma-phone-verification.repository.js";
-import { PhoneVerificationController } from "@/auth/phone-verification.controller.js";
-import { PhoneVerificationService } from "@/auth/phone-verification.service.js";
-import { WhatsappCloudService } from "@/auth/whatsapp-cloud.service.js";
 
 @Module({
   imports: [DatabaseModule, JwtModule.register({}), RateLimitModule],
-  controllers: [AuthController, PhoneVerificationController],
-  providers: [
-    AccessTokenGuard,
-    OptionalAccessTokenGuard,
-    AuthService,
-    EmailService,
-    PrismaAuthRepository,
-    PrismaPhoneVerificationRepository,
-    PhoneVerificationService,
-    WhatsappCloudService,
-  ],
+  controllers: [AuthController],
+  providers: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService, EmailService, PrismaAuthRepository],
   exports: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService, EmailService],
 })
 export class AuthModule {}
