@@ -61,9 +61,7 @@ export const profileResponseSchema = z.object({
 });
 
 export const capabilitiesResponseSchema = z.object({
-  capabilities: z.array(
-    z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER", "ADMIN"]),
-  ),
+  capabilities: z.array(z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER", "ADMIN"])),
 });
 
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;

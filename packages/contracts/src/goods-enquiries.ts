@@ -40,15 +40,7 @@ export const sellerGoodsEnquiryStatusResponseSchema = z.strictObject({
 });
 
 export type GoodsEnquiryCreateInput = z.infer<typeof goodsEnquiryCreateSchema>;
-export type GoodsEnquiryCreateResponse = z.infer<
-  typeof goodsEnquiryCreateResponseSchema
->;
-export type SellerGoodsEnquiryQuery = z.infer<
-  typeof sellerGoodsEnquiryQuerySchema
->;
-export type SellerGoodsEnquiryListResponse = z.infer<
-  typeof sellerGoodsEnquiryListResponseSchema
->;
-export type SellerGoodsEnquiryStatusInput = z.infer<
-  typeof sellerGoodsEnquiryStatusInputSchema
->;
+export type GoodsEnquiryCreateResponse = z.infer<typeof goodsEnquiryCreateResponseSchema>;
+export type SellerGoodsEnquiryQuery = z.infer<typeof sellerGoodsEnquiryQuerySchema>;
+export type SellerGoodsEnquiryListResponse = z.infer<typeof sellerGoodsEnquiryListResponseSchema>;
+export type SellerGoodsEnquiryStatusInput = z.infer<typeof sellerGoodsEnquiryStatusInputSchema>;

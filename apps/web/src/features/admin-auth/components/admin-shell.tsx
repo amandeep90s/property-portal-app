@@ -14,6 +14,7 @@ import {
   LayoutDashboardIcon,
   LockKeyholeIcon,
   PackageIcon,
+  PhoneIcon,
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
@@ -172,6 +173,15 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <LockKeyholeIcon aria-hidden="true" />
                     <span>{t("privacyRequests")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/phone-verifications")}
+                    render={<Link href="/admin/phone-verifications" />}
+                  >
+                    <PhoneIcon aria-hidden="true" />
+                    <span>{t("phoneVerifications")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

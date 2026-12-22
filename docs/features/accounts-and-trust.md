@@ -25,9 +25,14 @@ verification. Current implementation status is in the [API documentation](../API
   after 30 days of inactivity. Both have a 30-day absolute maximum. Revocation
   invalidates access credentials as well as refresh credentials.
 - **ACC-07 — Mobile verification:** Sellers must verify a phone before
-  publishing. Meta WhatsApp is the only delivery channel; there is no SMS
-  fallback. Sellers who cannot receive WhatsApp codes cannot complete phone
-  verification.
+  publishing. For the initial MVP, mobile verification is admin-assisted manual
+  verification (`MANUAL` provider): users submit their Indian mobile number,
+  support administrators verify reachability via phone call or WhatsApp outside
+  the platform, and then approve or reject (with a mandatory reason). The
+  `PhoneVerificationProvider` enum (`MANUAL`, `FIREBASE`, `WHATSAPP`) keeps the
+  schema extensible for future automated OTP providers without enabling third-party
+  OTP integrations in the MVP. Contact verification does not certify identity,
+  business ownership, or property ownership.
 
 ## Web authentication
 

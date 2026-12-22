@@ -2,46 +2,17 @@ import { z } from "zod";
 import { isWholeInrAmount } from "./whole-inr.js";
 
 const purposeSchema = z.enum(["SALE", "RENT", "LEASE", "PG"]);
-const areaUnitSchema = z.enum([
-  "SQFT",
-  "SQYD",
-  "SQM",
-  "MARLA",
-  "KANAL",
-  "ACRE",
-]);
-const areaBasisSchema = z.enum([
-  "CARPET",
-  "BUILT_UP",
-  "SUPER_BUILT_UP",
-  "PLOT",
-  "UNSPECIFIED",
-]);
-const priceTypeSchema = z.enum([
-  "TOTAL",
-  "MONTHLY",
-  "YEARLY",
-  "PER_UNIT",
-  "PER_BED_MONTH",
-  "PER_ROOM_MONTH",
-]);
-const furnishingSchema = z.enum([
-  "UNFURNISHED",
-  "SEMI_FURNISHED",
-  "FURNISHED",
-  "NOT_APPLICABLE",
-]);
+const areaUnitSchema = z.enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"]);
+const areaBasisSchema = z.enum(["CARPET", "BUILT_UP", "SUPER_BUILT_UP", "PLOT", "UNSPECIFIED"]);
+const priceTypeSchema = z.enum(["TOTAL", "MONTHLY", "YEARLY", "PER_UNIT", "PER_BED_MONTH", "PER_ROOM_MONTH"]);
+const furnishingSchema = z.enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"]);
 const priceSchema = z
   .string()
-  .refine(
-    isWholeInrAmount,
-    "Price must be a non-negative whole-INR amount within the database range",
-  );
+  .refine(isWholeInrAmount, "Price must be a non-negative whole-INR amount within the database range");
 const areaSchema = z
   .string()
   .refine(
-    (value) =>
-      /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
+    (value) => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
     "Area must be a positive decimal with at most two fractional digits",
   );
 const locationFields = {
@@ -77,10 +48,7 @@ export const listingDraftInputSchema = draftFields.refine(
 );
 export const listingDraftPatchSchema = draftFields
   .partial()
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one draft field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one draft field is required");
 export const listingDraftIdSchema = z.strictObject({ id: z.uuid() });
 const pagination = {
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -156,10 +124,6 @@ export type ListingDraftListQuery = z.infer<typeof listingDraftListQuerySchema>;
 export type PropertyTypeQuery = z.infer<typeof propertyTypeQuerySchema>;
 export type LocalityQuery = z.infer<typeof localityQuerySchema>;
 export type ListingDraftResponse = z.infer<typeof listingDraftResponseSchema>;
-export type ListingDraftListResponse = z.infer<
-  typeof listingDraftListResponseSchema
->;
-export type PropertyTypeListResponse = z.infer<
-  typeof propertyTypeListResponseSchema
->;
+export type ListingDraftListResponse = z.infer<typeof listingDraftListResponseSchema>;
+export type PropertyTypeListResponse = z.infer<typeof propertyTypeListResponseSchema>;
 export type LocalityListResponse = z.infer<typeof localityListResponseSchema>;

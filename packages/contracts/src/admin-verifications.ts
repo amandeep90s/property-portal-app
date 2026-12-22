@@ -18,11 +18,7 @@ export const adminVerificationQueueResponseSchema = z.object({
     z.object({
       id: z.uuid(),
       userId: z.uuid(),
-      verificationType: z.enum([
-        "IDENTITY",
-        "DEALER_BUSINESS",
-        "RERA_AGENT_REGISTRATION",
-      ]),
+      verificationType: z.enum(["IDENTITY", "DEALER_BUSINESS", "RERA_AGENT_REGISTRATION"]),
       status: z.enum(["PENDING", "UNDER_REVIEW"]),
       location: locationSchema.nullable(),
       submittedAt: z.iso.datetime().nullable(),
@@ -40,16 +36,8 @@ export const adminVerificationDecisionResponseSchema = z.object({
   reviewedAt: z.iso.datetime().nullable(),
 });
 
-export type AdminVerificationQueueQuery = z.infer<
-  typeof adminVerificationQueueQuerySchema
->;
+export type AdminVerificationQueueQuery = z.infer<typeof adminVerificationQueueQuerySchema>;
 export type AdminVerificationId = z.infer<typeof adminVerificationIdSchema>;
-export type AdminVerificationReject = z.infer<
-  typeof adminVerificationRejectSchema
->;
-export type AdminVerificationQueueResponse = z.infer<
-  typeof adminVerificationQueueResponseSchema
->;
-export type AdminVerificationDecisionResponse = z.infer<
-  typeof adminVerificationDecisionResponseSchema
->;
+export type AdminVerificationReject = z.infer<typeof adminVerificationRejectSchema>;
+export type AdminVerificationQueueResponse = z.infer<typeof adminVerificationQueueResponseSchema>;
+export type AdminVerificationDecisionResponse = z.infer<typeof adminVerificationDecisionResponseSchema>;

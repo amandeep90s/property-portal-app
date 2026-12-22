@@ -505,18 +505,54 @@ enum AuthTokenPurpose {
   @@map("auth_token_purpose")
 }
 
+enum PhoneVerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  VERIFIED
+  REJECTED
+
+  @@map("phone_verification_status")
+}
+
+enum PhoneVerificationRequestStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  CANCELLED
+
+  @@map("phone_verification_request_status")
+}
+
+enum PhoneVerificationProvider {
+  MANUAL
+  FIREBASE
+  WHATSAPP
+
+  @@map("phone_verification_provider")
+}
+
 model User {
-  id              String     @id @default(uuid(7)) @db.Uuid
-  email           String?    @unique @db.VarChar(320)
-  phone           String?    @unique @db.VarChar(32)
-  passwordHash    String?    @map("password_hash") @db.VarChar(255)
-  status          UserStatus @default(PENDING)
-  sessionVersion  Int        @default(0) @map("session_version")
-  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
-  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(6)
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  id                         String                     @id @default(uuid(7)) @db.Uuid
+  email                      String?                    @unique @db.VarChar(320)
+  phone                      String?                    @unique @db.VarChar(32)
+  phoneNumberNormalized      String?                    @map("phone_number_normalized") @db.VarChar(32)
+  phoneVerificationStatus    PhoneVerificationStatus    @default(NOT_SUBMITTED) @map("phone_verification_status")
+  phoneVerificationProvider  PhoneVerificationProvider? @map("phone_verification_provider")
+  passwordHash               String?                    @map("password_hash") @db.VarChar(255)
+  status                     UserStatus                 @default(PENDING)
+  sessionVersion             Int                        @default(0) @map("session_version")
+  emailVerifiedAt            DateTime?                  @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt            DateTime?                  @map("phone_verified_at") @db.Timestamptz(6)
+  phoneVerifiedById          String?                    @map("phone_verified_by_id") @db.Uuid
+  phoneVerificationUpdatedAt DateTime?                  @map("phone_verification_updated_at") @db.Timestamptz(6)
+  createdAt                  DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                  DateTime?                  @map("deleted_at") @db.Timestamptz(6)
+
+  phoneVerifiedBy            User?                      @relation("PhoneVerificationUserReviewer", fields: [phoneVerifiedById], references: [id], onDelete: SetNull)
+  verifiedUserPhones         User[]                     @relation("PhoneVerificationUserReviewer")
+  phoneVerificationRequests  PhoneVerificationRequest[] @relation("PhoneVerificationSubject")
+  reviewedPhoneVerifications PhoneVerificationRequest[] @relation("PhoneVerificationRequestReviewer")
 
   roles                          UserRole[]
   profile                        UserProfile?
@@ -562,6 +598,8 @@ model User {
   adminInvitationsSent           AdminInvitation[]           @relation("AdminInvitationSender")
   adminInvitationsAccepted       AdminInvitation[]           @relation("AdminInvitationAcceptor")
 
+  @@index([phoneVerificationStatus])
+  @@index([phoneNumberNormalized])
   @@map("users")
 }
 
@@ -756,30 +794,30 @@ model Locality {
 }
 
 model GoodsListing {
-  id               String             @id @default(uuid(7)) @db.Uuid
-  sellerUserId     String             @map("seller_user_id") @db.Uuid
-  title            String             @db.VarChar(240)
-  description      String             @db.Text
-  condition        String             @db.VarChar(120)
-  categoryDetails  Json               @map("category_details") @db.JsonB
-  offer            Json               @db.JsonB
-  moderationReason String?            @map("moderation_reason") @db.Text
-  countryCode      String             @map("country_code") @db.Char(2)
-  countryName      String             @map("country_name") @db.VarChar(120)
-  stateCode        String             @map("state_code") @db.VarChar(12)
-  stateName        String             @map("state_name") @db.VarChar(120)
-  cityName         String             @map("city_name") @db.VarChar(120)
-  localityId       String?            @map("locality_id") @db.Uuid
-  availability     String?            @db.VarChar(500)
-  status           GoodsListingStatus @default(DRAFT)
-  expiresAt        DateTime?          @map("expires_at") @db.Timestamptz(6)
-  duplicateMatchRevision Int          @default(0) @map("duplicate_match_revision")
-  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt        DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  sellerUserId           String             @map("seller_user_id") @db.Uuid
+  title                  String             @db.VarChar(240)
+  description            String             @db.Text
+  condition              String             @db.VarChar(120)
+  categoryDetails        Json               @map("category_details") @db.JsonB
+  offer                  Json               @db.JsonB
+  moderationReason       String?            @map("moderation_reason") @db.Text
+  countryCode            String             @map("country_code") @db.Char(2)
+  countryName            String             @map("country_name") @db.VarChar(120)
+  stateCode              String             @map("state_code") @db.VarChar(12)
+  stateName              String             @map("state_name") @db.VarChar(120)
+  cityName               String             @map("city_name") @db.VarChar(120)
+  localityId             String?            @map("locality_id") @db.Uuid
+  availability           String?            @db.VarChar(500)
+  status                 GoodsListingStatus @default(DRAFT)
+  expiresAt              DateTime?          @map("expires_at") @db.Timestamptz(6)
+  duplicateMatchRevision Int                @default(0) @map("duplicate_match_revision")
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt              DateTime?          @map("deleted_at") @db.Timestamptz(6)
 
-  seller   User      @relation("GoodsListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
-  locality Locality? @relation(fields: [localityId], references: [id], onDelete: SetNull)
+  seller             User                     @relation("GoodsListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
+  locality           Locality?                @relation(fields: [localityId], references: [id], onDelete: SetNull)
   duplicateDecisions GoodsDuplicateDecision[] @relation("GoodsDuplicateSource")
   duplicateMatches   GoodsDuplicateDecision[] @relation("GoodsDuplicateCandidate")
   enquiries          GoodsEnquiry[]
@@ -1527,4 +1565,27 @@ model AuthToken {
 
   @@index([userId, purpose, expiresAt])
   @@map("auth_tokens")
+}
+
+model PhoneVerificationRequest {
+  id                    String                         @id @default(uuid(7)) @db.Uuid
+  userId                String                         @map("user_id") @db.Uuid
+  phoneNumber           String                         @map("phone_number") @db.VarChar(32)
+  phoneNumberNormalized String                         @map("phone_number_normalized") @db.VarChar(32)
+  provider              PhoneVerificationProvider      @default(MANUAL)
+  status                PhoneVerificationRequestStatus @default(PENDING)
+  rejectionReason       String?                        @map("rejection_reason") @db.Text
+  reviewedById          String?                        @map("reviewed_by_id") @db.Uuid
+  reviewedAt            DateTime?                      @map("reviewed_at") @db.Timestamptz(6)
+  createdAt             DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User  @relation("PhoneVerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("PhoneVerificationRequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([phoneNumberNormalized, createdAt])
+  @@index([reviewedById])
+  @@map("phone_verification_requests")
 }

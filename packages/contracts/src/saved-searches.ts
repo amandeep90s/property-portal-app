@@ -38,13 +38,9 @@ export const savedSearchUpdateSchema = z
     criteria: savedSearchCriteriaSchema.optional(),
     alertFrequency: alertFrequencySchema.optional(),
   })
-  .refine(
-    (input) =>
-      input.criteria !== undefined || input.alertFrequency !== undefined,
-    {
-      message: "At least one saved-search field must be updated",
-    },
-  );
+  .refine((input) => input.criteria !== undefined || input.alertFrequency !== undefined, {
+    message: "At least one saved-search field must be updated",
+  });
 
 export const savedSearchIdSchema = z.strictObject({
   id: z.uuid(),
@@ -71,6 +67,4 @@ export type SavedSearchCreateInput = z.infer<typeof savedSearchCreateSchema>;
 export type SavedSearchUpdateInput = z.infer<typeof savedSearchUpdateSchema>;
 export type SavedSearchListQuery = z.infer<typeof savedSearchListQuerySchema>;
 export type SavedSearchResponse = z.infer<typeof savedSearchResponseSchema>;
-export type SavedSearchListResponse = z.infer<
-  typeof savedSearchListResponseSchema
->;
+export type SavedSearchListResponse = z.infer<typeof savedSearchListResponseSchema>;

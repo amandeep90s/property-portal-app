@@ -3,9 +3,7 @@ import { z } from "zod";
 const count = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
 export const adminDashboardResponseSchema = z.strictObject({
-  verificationQueue: z
-    .strictObject({ pending: count, underReview: count })
-    .nullable(),
+  verificationQueue: z.strictObject({ pending: count, underReview: count }).nullable(),
   listings: z
     .strictObject({
       pendingReview: count,
@@ -25,6 +23,4 @@ export const adminDashboardResponseSchema = z.strictObject({
     .nullable(),
 });
 
-export type AdminDashboardResponse = z.infer<
-  typeof adminDashboardResponseSchema
->;
+export type AdminDashboardResponse = z.infer<typeof adminDashboardResponseSchema>;

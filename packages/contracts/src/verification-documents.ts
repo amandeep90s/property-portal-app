@@ -1,22 +1,11 @@
 import { z } from "zod";
 
 export const verificationDraftSchema = z.object({
-  verificationType: z.enum([
-    "IDENTITY",
-    "DEALER_BUSINESS",
-    "RERA_AGENT_REGISTRATION",
-  ]),
+  verificationType: z.enum(["IDENTITY", "DEALER_BUSINESS", "RERA_AGENT_REGISTRATION"]),
 });
 
 export const verificationDocumentUploadSchema = z.object({
-  documentType: z.enum([
-    "PAN",
-    "VOTER_ID",
-    "DRIVING_LICENCE",
-    "PASSPORT",
-    "BUSINESS_REGISTRATION",
-    "RERA_CERTIFICATE",
-  ]),
+  documentType: z.enum(["PAN", "VOTER_ID", "DRIVING_LICENCE", "PASSPORT", "BUSINESS_REGISTRATION", "RERA_CERTIFICATE"]),
 });
 
 export const verificationDocumentParamsSchema = z.object({
@@ -56,12 +45,6 @@ export const verificationDocumentAccessResponseSchema = z.object({
 });
 
 export type VerificationDraft = z.infer<typeof verificationDraftSchema>;
-export type VerificationDocumentUpload = z.infer<
-  typeof verificationDocumentUploadSchema
->;
-export type VerificationDocumentParams = z.infer<
-  typeof verificationDocumentParamsSchema
->;
-export type VerificationSubmissionResponse = z.infer<
-  typeof verificationSubmissionResponseSchema
->;
+export type VerificationDocumentUpload = z.infer<typeof verificationDocumentUploadSchema>;
+export type VerificationDocumentParams = z.infer<typeof verificationDocumentParamsSchema>;
+export type VerificationSubmissionResponse = z.infer<typeof verificationSubmissionResponseSchema>;

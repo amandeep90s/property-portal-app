@@ -15,10 +15,7 @@ export const viewingRequestTimeWindowSchema = z
     path: ["endAt"],
   });
 
-export const viewingRequestTimeWindowsSchema = z
-  .array(viewingRequestTimeWindowSchema)
-  .min(1)
-  .max(3);
+export const viewingRequestTimeWindowsSchema = z.array(viewingRequestTimeWindowSchema).min(1).max(3);
 
 export const viewingRequestCreateSchema = z.strictObject({
   requestedTimeWindows: viewingRequestTimeWindowsSchema,
@@ -28,13 +25,7 @@ export const viewingRequestIdSchema = z.strictObject({
   id: z.uuid(),
 });
 
-export const viewingRequestStatusSchema = z.enum([
-  "REQUESTED",
-  "CONFIRMED",
-  "DECLINED",
-  "CANCELLED",
-  "COMPLETED",
-]);
+export const viewingRequestStatusSchema = z.enum(["REQUESTED", "CONFIRMED", "DECLINED", "CANCELLED", "COMPLETED"]);
 
 export const viewingRequestListQuerySchema = z.strictObject({
   ...pagination,
@@ -83,27 +74,11 @@ export const viewingRequestCustomerStatusResponseSchema = z.strictObject({
   updatedAt: z.iso.datetime(),
 });
 
-export type ViewingRequestCreateInput = z.infer<
-  typeof viewingRequestCreateSchema
->;
-export type ViewingRequestListQuery = z.infer<
-  typeof viewingRequestListQuerySchema
->;
-export type ViewingRequestResponse = z.infer<
-  typeof viewingRequestResponseSchema
->;
-export type ViewingRequestListResponse = z.infer<
-  typeof viewingRequestListResponseSchema
->;
-export type ViewingRequestStatusInput = z.infer<
-  typeof viewingRequestStatusInputSchema
->;
-export type ViewingRequestStatusResponse = z.infer<
-  typeof viewingRequestStatusResponseSchema
->;
-export type ViewingRequestCustomerStatusInput = z.infer<
-  typeof viewingRequestCustomerStatusInputSchema
->;
-export type ViewingRequestCustomerStatusResponse = z.infer<
-  typeof viewingRequestCustomerStatusResponseSchema
->;
+export type ViewingRequestCreateInput = z.infer<typeof viewingRequestCreateSchema>;
+export type ViewingRequestListQuery = z.infer<typeof viewingRequestListQuerySchema>;
+export type ViewingRequestResponse = z.infer<typeof viewingRequestResponseSchema>;
+export type ViewingRequestListResponse = z.infer<typeof viewingRequestListResponseSchema>;
+export type ViewingRequestStatusInput = z.infer<typeof viewingRequestStatusInputSchema>;
+export type ViewingRequestStatusResponse = z.infer<typeof viewingRequestStatusResponseSchema>;
+export type ViewingRequestCustomerStatusInput = z.infer<typeof viewingRequestCustomerStatusInputSchema>;
+export type ViewingRequestCustomerStatusResponse = z.infer<typeof viewingRequestCustomerStatusResponseSchema>;

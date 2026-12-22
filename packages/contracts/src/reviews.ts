@@ -101,18 +101,11 @@ export const publicListingReviewListResponseSchema = z.strictObject({
   averageRating: z.number().min(1).max(5).nullable(),
 });
 
-export const publicServiceReviewListResponseSchema =
-  publicListingReviewListResponseSchema;
+export const publicServiceReviewListResponseSchema = publicListingReviewListResponseSchema;
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 export type PublicReviewQuery = z.infer<typeof publicReviewQuerySchema>;
 export type ReviewCreateResponse = z.infer<typeof reviewCreateResponseSchema>;
-export type PublicReviewListResponse = z.infer<
-  typeof publicReviewListResponseSchema
->;
-export type PublicListingReviewListResponse = z.infer<
-  typeof publicListingReviewListResponseSchema
->;
-export type PublicServiceReviewListResponse = z.infer<
-  typeof publicServiceReviewListResponseSchema
->;
+export type PublicReviewListResponse = z.infer<typeof publicReviewListResponseSchema>;
+export type PublicListingReviewListResponse = z.infer<typeof publicListingReviewListResponseSchema>;
+export type PublicServiceReviewListResponse = z.infer<typeof publicServiceReviewListResponseSchema>;

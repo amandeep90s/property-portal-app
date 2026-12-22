@@ -161,7 +161,19 @@ non-loopback database URLs. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared
 or production environments.
 
-### Local demo accounts
+#`PhoneVerificationRequest` (`phone_verification_requests`, included in
+`20261214132207_app_schema`) tracks admin-assisted manual phone
+verification submissions and immutable decision history (`PENDING`, `VERIFIED`,
+`REJECTED`, `CANCELLED`) with `PhoneVerificationProvider` (`MANUAL`, `FIREBASE`,
+`WHATSAPP`). A partial unique index (`phone_verification_requests_one_pending_per_user_idx`)
+enforces at most one active `PENDING` request per user. `User` stores
+`phone_number_normalized`, `phone_verification_status` (`NOT_SUBMITTED`,
+`PENDING`, `VERIFIED`, `REJECTED`), `phone_verification_provider`,
+`phone_verified_by_id`, and `phone_verification_updated_at`; changing a mobile
+number clears `phone`, `phone_verified_at`, and `phone_verified_by_id` in the
+same transaction.
+
+## Local demo accounts
 
 After a successful `pnpm db:setup` or `pnpm db:seed`, use the regular web
 sign-in page with one of these synthetic accounts:

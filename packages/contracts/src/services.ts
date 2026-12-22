@@ -5,23 +5,14 @@ const pagination = {
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 };
 
-const servicePriceTypeSchema = z.enum([
-  "FIXED",
-  "STARTING_AT",
-  "QUOTE",
-  "HOURLY",
-  "DAILY",
-]);
+const servicePriceTypeSchema = z.enum(["FIXED", "STARTING_AT", "QUOTE", "HOURLY", "DAILY"]);
 
 export const serviceAreaSchema = z.strictObject({
   localityIds: z
     .array(z.uuid())
     .min(1)
     .max(50)
-    .refine(
-      (ids) => new Set(ids).size === ids.length,
-      "Localities must be unique",
-    ),
+    .refine((ids) => new Set(ids).size === ids.length, "Localities must be unique"),
 });
 
 export const serviceIdSchema = z.strictObject({ id: z.uuid() });
@@ -41,8 +32,7 @@ export const serviceCreateSchema = z
     startingPrice: serviceFields.startingPrice.default(null),
   })
   .refine(
-    (service) =>
-      service.priceType !== "QUOTE" || service.startingPrice === null,
+    (service) => service.priceType !== "QUOTE" || service.startingPrice === null,
     "Quote-based services cannot specify a starting price",
   );
 
@@ -55,16 +45,10 @@ export const serviceUpdateSchema = z
     startingPrice: serviceFields.startingPrice.optional(),
     serviceArea: serviceAreaSchema.optional(),
   })
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 
 export const servicePageQuerySchema = z.strictObject(pagination);
-const optionalServiceFilterIdSchema = z.preprocess(
-  (value) => (value === "" ? undefined : value),
-  z.uuid().optional(),
-);
+const optionalServiceFilterIdSchema = z.preprocess((value) => (value === "" ? undefined : value), z.uuid().optional());
 
 export const serviceListQuerySchema = servicePageQuerySchema.extend({
   categoryId: optionalServiceFilterIdSchema,
@@ -107,13 +91,7 @@ export const publicServiceListResponseSchema = z.strictObject({
 });
 
 export const providerServiceResponseSchema = serviceFieldsResponse.extend({
-  status: z.enum([
-    "DRAFT",
-    "PENDING_REVIEW",
-    "PUBLISHED",
-    "REJECTED",
-    "ARCHIVED",
-  ]),
+  status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "ARCHIVED"]),
   moderationReason: z.string().nullable(),
 });
 export const providerServiceListResponseSchema = z.strictObject({
@@ -144,10 +122,7 @@ export const serviceCategoryAdminCreateSchema = z.strictObject({
 export const serviceCategoryAdminPatchSchema = serviceCategoryAdminCreateSchema
   .omit({ slug: true })
   .partial()
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 export const serviceCategoryAdminResponseSchema = serviceCategorySchema.extend({
   isActive: z.boolean(),
 });
@@ -186,27 +161,13 @@ export type ServiceUpdateInput = z.infer<typeof serviceUpdateSchema>;
 export type ServicePageQuery = z.infer<typeof servicePageQuerySchema>;
 export type ServiceListQuery = z.infer<typeof serviceListQuerySchema>;
 export type PublicServiceResponse = z.infer<typeof publicServiceResponseSchema>;
-export type PublicServiceListResponse = z.infer<
-  typeof publicServiceListResponseSchema
->;
-export type ProviderServiceResponse = z.infer<
-  typeof providerServiceResponseSchema
->;
-export type ProviderServiceListResponse = z.infer<
-  typeof providerServiceListResponseSchema
->;
-export type ServiceCategoryAdminCreate = z.infer<
-  typeof serviceCategoryAdminCreateSchema
->;
-export type ServiceCategoryAdminPatch = z.infer<
-  typeof serviceCategoryAdminPatchSchema
->;
-export type ServiceCategoryAdminResponse = z.infer<
-  typeof serviceCategoryAdminResponseSchema
->;
+export type PublicServiceListResponse = z.infer<typeof publicServiceListResponseSchema>;
+export type ProviderServiceResponse = z.infer<typeof providerServiceResponseSchema>;
+export type ProviderServiceListResponse = z.infer<typeof providerServiceListResponseSchema>;
+export type ServiceCategoryAdminCreate = z.infer<typeof serviceCategoryAdminCreateSchema>;
+export type ServiceCategoryAdminPatch = z.infer<typeof serviceCategoryAdminPatchSchema>;
+export type ServiceCategoryAdminResponse = z.infer<typeof serviceCategoryAdminResponseSchema>;
 export type AdminServicesQuery = z.infer<typeof adminServicesQuerySchema>;
 export type AdminServiceDecision = z.infer<typeof adminServiceDecisionSchema>;
 export type AdminServiceResponse = z.infer<typeof adminServiceResponseSchema>;
-export type AdminServiceDecisionResponse = z.infer<
-  typeof adminServiceDecisionResponseSchema
->;
+export type AdminServiceDecisionResponse = z.infer<typeof adminServiceDecisionResponseSchema>;

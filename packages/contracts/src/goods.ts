@@ -68,10 +68,7 @@ export const goodsCategoryDetailsSchema = z.discriminatedUnion("category", [
 
 const wholeInrSchema = z
   .string()
-  .refine(
-    isWholeInrAmount,
-    "Amount must be a non-negative whole-INR amount within the database range",
-  );
+  .refine(isWholeInrAmount, "Amount must be a non-negative whole-INR amount within the database range");
 
 export const goodsOfferSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("SALE"), askingPriceInr: wholeInrSchema }),
@@ -106,10 +103,7 @@ const goodsDraftFields = z.strictObject({
 export const goodsDraftInputSchema = goodsDraftFields;
 export const goodsDraftPatchSchema = goodsDraftFields
   .partial()
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 export const goodsDraftIdSchema = z.strictObject({ id: z.uuid() });
 export const goodsDraftListQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -147,12 +141,7 @@ export const sellerGoodsReviewListResponseSchema = z.strictObject({
       offer: goodsOfferSchema,
       cityName: z.string(),
       stateName: z.string(),
-      status: z.enum([
-        "PENDING_REVIEW",
-        "UNDER_REVIEW",
-        "PUBLISHED",
-        "REJECTED",
-      ]),
+      status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"]),
       moderationReason: z.string().nullable(),
       updatedAt: z.iso.datetime(),
     }),
@@ -169,13 +158,7 @@ export const sellerGoodsReturnToDraftResponseSchema = z.strictObject({
 
 export const sellerGoodsLifecycleQuerySchema = goodsDraftListQuerySchema;
 export const sellerGoodsLifecycleActionSchema = z.strictObject({
-  action: z.enum([
-    "PAUSE",
-    "CONFIRM_AVAILABLE",
-    "MARK_SOLD",
-    "MARK_RENTED",
-    "RENEW",
-  ]),
+  action: z.enum(["PAUSE", "CONFIRM_AVAILABLE", "MARK_SOLD", "MARK_RENTED", "RENEW"]),
 });
 export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
   items: z.array(
@@ -245,11 +228,7 @@ export const goodsPublicListQuerySchema = z
         message: "Maximum price must not be less than minimum price",
       });
     }
-    if (
-      query.minYear !== undefined &&
-      query.maxYear !== undefined &&
-      query.minYear > query.maxYear
-    ) {
+    if (query.minYear !== undefined && query.maxYear !== undefined && query.minYear > query.maxYear) {
       context.addIssue({
         code: "custom",
         path: ["maxYear"],
@@ -385,42 +364,22 @@ export const adminGoodsDuplicateDecisionResponseSchema = z.strictObject({
 export type GoodsCategory = z.infer<typeof goodsCategorySchema>;
 export type GoodsCategoryDetails = z.infer<typeof goodsCategoryDetailsSchema>;
 export type GoodsOffer = z.infer<typeof goodsOfferSchema>;
-export type GoodsCategoryListResponse = z.infer<
-  typeof goodsCategoryListResponseSchema
->;
+export type GoodsCategoryListResponse = z.infer<typeof goodsCategoryListResponseSchema>;
 export type GoodsDraftInput = z.infer<typeof goodsDraftInputSchema>;
 export type GoodsDraftPatch = z.infer<typeof goodsDraftPatchSchema>;
 export type GoodsDraftListQuery = z.infer<typeof goodsDraftListQuerySchema>;
 export type GoodsDraftResponse = z.infer<typeof goodsDraftResponseSchema>;
 export type GoodsSubmitResponse = z.infer<typeof goodsSubmitResponseSchema>;
-export type SellerGoodsReviewQuery = z.infer<
-  typeof sellerGoodsReviewQuerySchema
->;
-export type SellerGoodsReviewListResponse = z.infer<
-  typeof sellerGoodsReviewListResponseSchema
->;
-export type SellerGoodsLifecycleAction = z.infer<
-  typeof sellerGoodsLifecycleActionSchema
->;
-export type SellerGoodsLifecycleQuery = z.infer<
-  typeof sellerGoodsLifecycleQuerySchema
->;
+export type SellerGoodsReviewQuery = z.infer<typeof sellerGoodsReviewQuerySchema>;
+export type SellerGoodsReviewListResponse = z.infer<typeof sellerGoodsReviewListResponseSchema>;
+export type SellerGoodsLifecycleAction = z.infer<typeof sellerGoodsLifecycleActionSchema>;
+export type SellerGoodsLifecycleQuery = z.infer<typeof sellerGoodsLifecycleQuerySchema>;
 export type GoodsPublicListQuery = z.infer<typeof goodsPublicListQuerySchema>;
 export type GoodsPublicResponse = z.infer<typeof goodsPublicResponseSchema>;
-export type GoodsPublicListResponse = z.infer<
-  typeof goodsPublicListResponseSchema
->;
+export type GoodsPublicListResponse = z.infer<typeof goodsPublicListResponseSchema>;
 export type AdminGoodsQuery = z.infer<typeof adminGoodsQuerySchema>;
 export type AdminGoodsDecision = z.infer<typeof adminGoodsDecisionSchema>;
-export type AdminGoodsQueueResponse = z.infer<
-  typeof adminGoodsQueueResponseSchema
->;
-export type AdminGoodsDuplicateQuery = z.infer<
-  typeof adminGoodsDuplicateQuerySchema
->;
-export type AdminGoodsDuplicateDecision = z.infer<
-  typeof adminGoodsDuplicateDecisionSchema
->;
-export type AdminGoodsDuplicateListResponse = z.infer<
-  typeof adminGoodsDuplicateListResponseSchema
->;
+export type AdminGoodsQueueResponse = z.infer<typeof adminGoodsQueueResponseSchema>;
+export type AdminGoodsDuplicateQuery = z.infer<typeof adminGoodsDuplicateQuerySchema>;
+export type AdminGoodsDuplicateDecision = z.infer<typeof adminGoodsDuplicateDecisionSchema>;
+export type AdminGoodsDuplicateListResponse = z.infer<typeof adminGoodsDuplicateListResponseSchema>;

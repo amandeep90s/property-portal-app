@@ -280,7 +280,9 @@ function ReviewsQueue() {
                       </TableCell>
                       <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
                       <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
-                      <TableCell className="max-w-80 whitespace-normal wrap-break-word">{review.review || "—"}</TableCell>
+                      <TableCell className="max-w-80 whitespace-normal wrap-break-word">
+                        {review.review || "—"}
+                      </TableCell>
                       <TableCell>
                         <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
                       </TableCell>

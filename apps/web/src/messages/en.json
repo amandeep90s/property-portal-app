@@ -1651,7 +1651,8 @@
       "BILLING": "Billing",
       "CONFIGURATION": "Configuration",
       "AUDIT_READ": "Audit read access"
-    }
+    },
+    "phoneVerifications": "Phone verifications"
   },
   "AdminSupport": {
     "eyebrow": "Administrator workspace",
@@ -2364,5 +2365,120 @@
     "incorrectPassword": "Your current password is incorrect.",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "requestFailed": "Could not change your password. Please try again."
+  },
+  "AccountPhoneVerification": {
+    "title": "Mobile number verification",
+    "description": "Submit your Indian mobile number for manual verification by our support team.",
+    "manualNoticeTitle": "Manual verification",
+    "manualNoticeDescription": "Your mobile number will be manually verified by our support team. We may contact you by phone or WhatsApp.",
+    "currentNumberLabel": "Mobile number",
+    "submittedAtLabel": "Submitted on",
+    "updatedAtLabel": "Last updated",
+    "notProvided": "Not submitted",
+    "notAvailable": "—",
+    "status": {
+      "NOT_SUBMITTED": "Not submitted",
+      "PENDING": "Verification pending",
+      "VERIFIED": "Contact verified",
+      "REJECTED": "Verification rejected"
+    },
+    "requestStatus": {
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "rejectionReasonTitle": "Rejection reason",
+    "pendingHint": "Our support team will reach out to verify this number. You can cancel and submit a different number if needed.",
+    "cancelRequest": "Cancel request",
+    "cancelling": "Cancelling...",
+    "verifiedHint": "Your contact number is verified. Contact verification does not certify identity or property ownership.",
+    "changeNumber": "Change mobile number",
+    "reverificationWarning": "Changing your mobile number will reset your verified status until our support team verifies the new number.",
+    "phoneLabel": "Indian mobile number",
+    "phoneHelp": "Enter a 10-digit Indian mobile number (e.g. 9876543210 or +91 98765 43210).",
+    "invalidPhone": "Enter a valid 10-digit Indian mobile number.",
+    "submitButton": "Submit for verification",
+    "submitting": "Submitting...",
+    "cancelEdit": "Cancel",
+    "historyTitle": "Verification history",
+    "loadFailed": "Could not load phone verification status.",
+    "submitFailed": "Could not submit your mobile number.",
+    "rateLimited": "Too many verification attempts. Please wait a minute and try again.",
+    "retry": "Retry"
+  },
+  "AdminPhoneVerifications": {
+    "eyebrow": "User support",
+    "title": "Phone verifications",
+    "description": "Review submitted mobile numbers, contact users manually, and record approval or rejection decisions.",
+    "statusFilterLabel": "Filter by status",
+    "filters": {
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "ALL": "All"
+    },
+    "searchLabel": "Search requests",
+    "searchPlaceholder": "Search mobile, name, or email...",
+    "searchButton": "Search",
+    "clearSearch": "Clear",
+    "columns": {
+      "user": "User",
+      "mobile": "Mobile number",
+      "accountType": "Account type",
+      "previousStatus": "Previous status",
+      "status": "Status",
+      "submittedAt": "Submitted",
+      "actions": "Actions"
+    },
+    "unnamedUser": "Unnamed user",
+    "accountTypes": {
+      "CUSTOMER": "Customer",
+      "OWNER": "Owner",
+      "DEALER": "Dealer",
+      "SERVICE_PROVIDER": "Service provider"
+    },
+    "previousStatus": {
+      "NOT_SUBMITTED": "Not submitted",
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected"
+    },
+    "requestStatus": {
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "reviewButton": "Review",
+    "pageLabel": "Page {page}",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "emptyTitle": "No phone verification requests found",
+    "emptyDescription": "Try adjusting the status filter or search query.",
+    "loadFailed": "Could not load phone verification requests.",
+    "retry": "Retry",
+    "detailTitle": "Phone verification request",
+    "detailDescription": "Verify that the mobile number is reachable and belongs to this account before approving.",
+    "detailLoadFailed": "Could not load request details.",
+    "reviewedByLabel": "Reviewed by",
+    "rejectionReasonLabel": "Rejection reason",
+    "rejectionReasonPlaceholder": "Explain why this mobile number could not be verified...",
+    "rejectionReasonRequired": "Please provide a rejection reason (at least 3 characters).",
+    "historyTitle": "User verification history",
+    "approveButton": "Approve",
+    "rejectButton": "Reject",
+    "closeButton": "Close",
+    "approveConfirmTitle": "Approve mobile number?",
+    "approveConfirmDescription": "This marks the submitted mobile number as verified for the user account.",
+    "confirmApproveButton": "Confirm approval",
+    "approving": "Approving...",
+    "rejectConfirmTitle": "Reject mobile number?",
+    "rejectConfirmDescription": "Provide a clear reason. The user will see this reason and can submit a corrected number.",
+    "confirmRejectButton": "Confirm rejection",
+    "rejecting": "Rejecting...",
+    "cancelAction": "Cancel",
+    "actionFailed": "Could not update phone verification request."
   }
 }

@@ -24,6 +24,4 @@ export const listingImageUploadResponseSchema = z.strictObject({
 });
 
 export type ListingImageParams = z.infer<typeof listingImageParamsSchema>;
-export type ListingImageListResponse = z.infer<
-  typeof listingImageListResponseSchema
->;
+export type ListingImageListResponse = z.infer<typeof listingImageListResponseSchema>;

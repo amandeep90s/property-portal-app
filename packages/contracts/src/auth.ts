@@ -5,9 +5,7 @@ const passwordSchema = z
   .string()
   .min(8)
   .max(128)
-  .regex(
-    /^(?=[\s\S]*[a-z])(?=[\s\S]*[A-Z])(?=[\s\S]*[0-9])(?=[\s\S]*[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/,
-  );
+  .regex(/^(?=[\s\S]*[a-z])(?=[\s\S]*[A-Z])(?=[\s\S]*[0-9])(?=[\s\S]*[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/);
 const opaqueTokenSchema = z.string().min(32).max(128);
 
 export const registerSchema = z.object({

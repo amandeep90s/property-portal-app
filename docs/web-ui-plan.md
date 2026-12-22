@@ -573,6 +573,13 @@ follow-on), and WEB-17 remains **Blocked**. Authenticated
 mutations, non-empty queue details, photo access and session-renewal behavior
 still need validation.
 
+- **Manual phone verification (2026-12-22):** Added `PhoneVerificationCard` to
+  `/account` (submission, status badge, timestamps, rejection reason, cancel
+  pending request, and history) and `/admin/phone-verifications` (global
+  `USER_SUPPORT`-gated queue with status filters, search, pagination, detail
+  history dialog, approve confirmation, and reason-required rejection dialog),
+  localized in English, Hindi, and Punjabi.
+
 ## Source references
 
 - [Product requirements](./PRD.md) and [feature requirements](./features/)

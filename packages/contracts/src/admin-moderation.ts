@@ -85,15 +85,7 @@ export type AdminReviewQuery = z.infer<typeof adminReviewQuerySchema>;
 export type AdminReportQuery = z.infer<typeof adminReportQuerySchema>;
 export type AdminReviewStatus = z.infer<typeof adminReviewStatusSchema>;
 export type AdminReportResolution = z.infer<typeof adminReportResolutionSchema>;
-export type AdminReviewListResponse = z.infer<
-  typeof adminReviewListResponseSchema
->;
-export type AdminReportListResponse = z.infer<
-  typeof adminReportListResponseSchema
->;
-export type AdminReviewStatusResponse = z.infer<
-  typeof adminReviewStatusResponseSchema
->;
-export type AdminReportResolutionResponse = z.infer<
-  typeof adminReportResolutionResponseSchema
->;
+export type AdminReviewListResponse = z.infer<typeof adminReviewListResponseSchema>;
+export type AdminReportListResponse = z.infer<typeof adminReportListResponseSchema>;
+export type AdminReviewStatusResponse = z.infer<typeof adminReviewStatusResponseSchema>;
+export type AdminReportResolutionResponse = z.infer<typeof adminReportResolutionResponseSchema>;
