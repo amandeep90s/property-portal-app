@@ -12,13 +12,7 @@ import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository
 @Module({
   imports: [DatabaseModule, JwtModule.register({}), RateLimitModule],
   controllers: [AuthController],
-  providers: [
-    AccessTokenGuard,
-    OptionalAccessTokenGuard,
-    AuthService,
-    EmailService,
-    PrismaAuthRepository,
-  ],
+  providers: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService, EmailService, PrismaAuthRepository],
   exports: [AccessTokenGuard, OptionalAccessTokenGuard, AuthService, EmailService],
 })
 export class AuthModule {}
