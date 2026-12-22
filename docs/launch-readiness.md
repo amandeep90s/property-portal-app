@@ -79,7 +79,7 @@ build, plus 57 API suites (234 tests, including 23 PostgreSQL integration
 suites on a fresh disposable migrated database), 19 worker tests and 20
 database/API-client tests. On 2026-12-22, finalizing manual phone verification
 reset and applied all four migrations from scratch on the local development
-database, passed 57 API suites (239 tests), workspace lint, type-check and
+database, passed 57 API suites (240 tests), workspace lint, type-check and
 production build, 19 worker tests and 20 database/API-client tests. The current
 checkout has no web test suite; the former web tests were removed in commit
 `7aa8aaf`. These results validate the checked-in source and migrations locally

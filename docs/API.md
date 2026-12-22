@@ -1260,7 +1260,7 @@ validation.
 
 Manual phone-verification revalidation (2026-12-22): reset the local
 development database, applied all four migrations from scratch and reseeded the
-demo data; the full API suite passed **57 suites and 239 tests** with the
+demo data; the full API suite passed **57 suites and 240 tests** with the
 manual phone-verification integration suite enabled. Workspace lint,
 type-check and production build passed, with worker 19/19, database 12/12 and
 API-client 8/8 tests passing. No live provider, configured deployment or

@@ -152,7 +152,7 @@ outstanding. See
 
 Manual phone-verification revalidation (2026-12-22): reset the local database,
 applied all four migrations from scratch, and passed `pnpm lint`,
-`pnpm check-types`, `pnpm build`, the API suite (57 suites / 239 tests), worker
+`pnpm check-types`, `pnpm build`, the API suite (57 suites / 240 tests), worker
 (19/19), database (12/12) and API-client (8/8) tests. Authenticated browser
 acceptance and configured deployment validation remain outstanding.
 

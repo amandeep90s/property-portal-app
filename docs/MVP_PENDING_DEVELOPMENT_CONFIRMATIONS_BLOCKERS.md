@@ -143,7 +143,7 @@ legal/privacy and operational gates remain open.
 - Reset the local development PostgreSQL database and applied all four
   checked-in migrations from scratch, regenerated the Prisma client and
   reseeded the demo data.
-- The full API suite passed **57 suites and 239 tests**, including the manual
+- The full API suite passed **57 suites and 240 tests**, including the manual
   phone-verification integration suite; workspace `pnpm lint`, `pnpm check-types`
   and `pnpm build` passed. Worker tests passed 19/19, database tests 12/12 and
   API-client tests 8/8.
