@@ -161,7 +161,7 @@ non-loopback database URLs. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared
 or production environments.
 
-#`PhoneVerificationRequest` (`phone_verification_requests`, included in
+`PhoneVerificationRequest` (`phone_verification_requests`, included in
 `20261214132207_app_schema`) tracks admin-assisted manual phone
 verification submissions and immutable decision history (`PENDING`, `VERIFIED`,
 `REJECTED`, `CANCELLED`) with `PhoneVerificationProvider` (`MANUAL`, `FIREBASE`,

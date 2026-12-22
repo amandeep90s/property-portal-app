@@ -34,8 +34,16 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["get", "/api/v1/seller/goods-enquiries"],
       ["patch", "/api/v1/seller/goods-enquiries/{id}/status"],
       ...["register", "verify-email", "verify-email/resend", "login", "admin/login/code", "admin/login", "refresh",
-        "logout", "forgot-password", "reset-password", "otp/request", "otp/verify"]
+        "logout", "forgot-password", "reset-password"]
         .map((path) => ["post", `/api/v1/auth/${path}`]),
+      ["post", "/api/v1/phone-verification/submit"],
+      ["get", "/api/v1/phone-verification/status"],
+      ["get", "/api/v1/phone-verification/history"],
+      ["post", "/api/v1/phone-verification/cancel"],
+      ["get", "/api/v1/admin/phone-verifications"],
+      ["get", "/api/v1/admin/phone-verifications/{id}"],
+      ["post", "/api/v1/admin/phone-verifications/{id}/approve"],
+      ["post", "/api/v1/admin/phone-verifications/{id}/reject"],
       ["get", "/api/v1/profiles/me"],
       ["get", "/api/v1/profiles/{username}"],
       ["put", "/api/v1/profiles/me"],

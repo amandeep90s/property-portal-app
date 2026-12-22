@@ -56,8 +56,9 @@ legal/privacy and operational gates remain open.
    full API suite passed on a fresh disposable local database on 2026-12-16).
 2. Configure and validate listing-image S3 storage, upload, cover selection,
    public gallery and signed-URL recovery.
-3. Configure Meta WhatsApp and test OTP request, resend, expiry and delivery
-   failures.
+3. (Deferred) Automated phone OTP (WhatsApp/Firebase) is out of MVP scope.
+   Manual admin-assisted phone verification is implemented; configure
+   operational admin process for manual calls/WhatsApp checks.
 4. Configure Resend or an approved email provider and validate registration,
    password, enquiry and worker notification delivery.
 5. Configure shared Redis rate-limit storage and production ingress/trusted
@@ -118,7 +119,7 @@ legal/privacy and operational gates remain open.
   moderation/reports, goods drafts/enquiries/moderation/lifecycle/expiry and
   duplicate queue, services/service enquiries, reviews, privacy requests and
   demo seed. Saved-search alerts, viewing-request flow and other mocked-Prisma
-  suites passed as unit/contract tests. No live Meta WhatsApp, Resend, S3,
+  suites passed as unit/contract tests. No live Resend, S3,
   Redis, configured deployment or authenticated browser flow was exercised.
 
 ### Local revalidation (2026-12-16)
@@ -206,8 +207,8 @@ but remain outside their documented acceptance completion:
 
 ### External configuration confirmations
 
-- Meta WhatsApp account, sender number, template name/language and live OTP test
-  account.
+- (Deferred) WhatsApp/Firebase OTP credentials only if automated OTP is
+  approved post-MVP. Manual phone verification uses admin operations.
 - Resend account/domain and accepted production email behavior.
 - Private S3-compatible listing-image bucket and credentials.
 - Private verification-document bucket, if real evidence processing is enabled.
@@ -227,7 +228,7 @@ but remain outside their documented acceptance completion:
 | -------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P0       | Legal/privacy approval not recorded                        | Real personal data, verification evidence and public contact handling remain prohibited.                                                                                                                                               | Obtain and record written approval covering consent, retention, deletion, grievance and policies.                                                             |
 | P0       | Verification evidence processing disabled                  | Seller identity, dealer-business and listing-authority approval cannot complete.                                                                                                                                                       | Complete legal/privacy controls and evidence storage before enabling evidence workflows.                                                                      |
-| P0       | Meta WhatsApp delivery not confirmed                       | Live phone OTP verification is unavailable.                                                                                                                                                                                            | Configure Meta and test request, resend, expiry and failures.                                                                                                 |
+| Deferred | Automated WhatsApp/Firebase phone OTP                      | Manual admin-assisted phone verification is implemented for MVP. Automated OTP is deferred.                                                                                                                                            | No MVP action. Revisit post-MVP if automated OTP is required.                                                                                                 |
 | P0       | Listing-image storage not confirmed                        | Production gallery and goods photos cannot be validated.                                                                                                                                                                               | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                                                                            |
 | P0       | Target-environment migration deployment pending            | All four checked-in migrations and all 57 API suites (234 tests) passed on a fresh disposable local database on 2026-12-16, but target/production deployment, Prisma client regeneration and configured-environment validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation against the configured environment. |
 | P0       | Pathankot locality data not reconciled                     | Public discovery and admin catalog behavior are inconsistent.                                                                                                                                                                          | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.                                                                        |

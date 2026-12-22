@@ -1007,6 +1007,9 @@ CREATE INDEX "phone_verification_requests_reviewed_by_id_idx" ON "phone_verifica
 CREATE UNIQUE INDEX "phone_verification_requests_one_pending_per_user_idx" ON "phone_verification_requests"("user_id") WHERE "status" = 'PENDING';
 
 -- CreateIndex
+CREATE UNIQUE INDEX "phone_verification_requests_one_pending_per_phone_idx" ON "phone_verification_requests"("phone_number_normalized") WHERE "status" = 'PENDING';
+
+-- CreateIndex
 CREATE INDEX "user_roles_role_idx" ON "user_roles"("role");
 
 -- CreateIndex

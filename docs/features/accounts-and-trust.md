@@ -239,19 +239,19 @@ scenarios. Their credentials and verification limitations are documented in
 [Local demo accounts](../DATABASE.md#local-demo-accounts). These records do not
 represent real identity or business checks.
 
-The web app's `/seller/onboarding` route currently supports WhatsApp phone OTP
-and reads the signed-in seller's identity/business verification statuses from
-`GET /verifications/me`. Existing phone verification is recognized from the
-OTP request response because the API does not expose a phone-status read or
-return the verified number. The web flow does not collect or upload identity,
+The web app's `/seller/onboarding` route uses the shared manual phone
+verification workflow (the same components/APIs as `/account`). Users submit or
+update an Indian mobile number; status becomes PENDING until a global
+`USER_SUPPORT` administrator manually verifies reachability by phone/WhatsApp
+outside the platform and approves or rejects (with reason). Users can cancel a
+pending request and resubmit; changing a verified number invalidates the prior
+verification while preserving history. No WhatsApp/Firebase OTP is used. The
+route also reads identity/business verification statuses from
+`GET /verifications/me`. The web flow does not collect or upload identity,
 business or listing-authority evidence; real evidence processing remains gated.
 The synthetic-only API refuses concurrent drafts or reviews of the same
 verification type for one account; rejected requests can be retried with a
-new draft. Configured retry limits and real-data consent are not implemented.
-Sellers can request a replacement WhatsApp code for the same number; the API
-enforces the documented cooldown and request limits. Switching numbers clears
-the previous number and consent so the seller must explicitly opt in again.
-Validation errors clear when the corresponding phone or code field is edited.
+new draft.
 
 ## Verification policy
 

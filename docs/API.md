@@ -30,8 +30,10 @@ retried by the application; timeout outcomes can be uncertain.
   `/auth/verify-email/resend`, `/auth/login`, `/auth/admin/login/code`, `/auth/admin/login`,
   `/auth/refresh`, `/auth/admin/refresh`, `/auth/logout`, `/auth/forgot-password` and
   `/auth/reset-password` and `/auth/change-password`.
-- **Phone verification:** `POST /auth/otp/request`,
-  `/auth/otp/verify`.
+- **Phone verification (manual, MVP):** `POST /phone-verification/submit`,
+  `GET /phone-verification/status`, `GET /phone-verification/history`,
+  `POST /phone-verification/cancel`; admin review at
+  `GET/POST /admin/phone-verifications/...`
 - **Contact:** `GET /contact/status` reports availability; `POST /contact`
   validates a name, email and message and sends an email to the configured
   admin inbox, subject to the privacy/legal gate.
@@ -175,7 +177,7 @@ not implemented API contracts.
 | Customer / any account | Register, verify/resend email, login, refresh/logout, reset/forgot password and signed-in password change: `/auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/change-password` | Implemented                                                                                                                                              |
 | Customer / any account | Read/update own profile and manage seller/provider capabilities: `GET /profiles/me`, `PUT/PATCH /profiles/me`, `POST/DELETE /profiles/me/capabilities`                                                                                                                                                   | Implemented; removal is audited and blocked while it would strand active or in-review seller content                                                     |
 | Customer               | Submit a consented enquiry and reveal seller contact: `POST /listings/:slug/enquiries`                                                                                                                                                                                                                   | Implemented; per-IP and per-phone limits apply, and duplicate phone/listing enquiries are suppressed for 24 hours                                        |
-| Owner / dealer         | Verify phone by OTP: `POST /auth/otp/request`, `POST /auth/otp/verify`                                                                                                                                                                                                                                   | WhatsApp-only delivery is implemented; live delivery requires Meta configuration and testing                                                             |
+| Owner / dealer         | Submit phone for manual admin verification: `POST /phone-verification/submit`, `GET /phone-verification/status`, `GET /phone-verification/history`, `POST /phone-verification/cancel`                                                                                                                            | Implemented (manual `MANUAL` provider). Admin review requires global `USER_SUPPORT`. Automated WhatsApp/Firebase OTP is deferred.                                                          |
 | Owner / dealer         | Create/read/update/soft-delete listing drafts and manage property details: `/listings/drafts` and `/listings/drafts/:id` (including `/details`)                                                                                                                                                          | Implemented                                                                                                                                              |
 | Owner / dealer         | Upload, list, delete, choose cover, and view eligible listing images: `/listings/drafts/:id/images` and `/listings/:slug/images`                                                                                                                                                                         | Implemented; S3 configuration required                                                                                                                   |
 | Owner / dealer         | Submit verification drafts and documents, check status: `GET /verifications/me`, `POST /verifications/drafts`, `POST /verifications/:id/documents`, `POST /verifications/:id/submit`                                                                                                                     | Partially implemented; synthetic-data-only, disabled by default, and approval is gated                                                                   |
@@ -390,74 +392,46 @@ repeating a removal is idempotent. Authorization is enforced by each route.
 Authenticated responses containing private data use `Cache-Control: no-store`
 where applicable.
 
-### Phone verification
+### Phone verification (manual, MVP)
 
-Phone verification supports first-time verification through Meta's WhatsApp
-Cloud API; changing an already verified number is not supported. An OTP proves
-control of the receiving WhatsApp account, not legal identity or SIM ownership.
-WhatsApp is the only phone verification channel; there is no SMS fallback.
-Users who cannot receive a WhatsApp code cannot complete phone verification.
-Real-data processing remains subject to the PRD's legal, privacy and
-operational gates.
+For the initial MVP, phone verification is admin-assisted manual verification.
+Firebase Phone Authentication and WhatsApp Cloud API OTP are deferred (the
+`PhoneVerificationProvider` enum keeps `MANUAL`, `FIREBASE`, `WHATSAPP` for
+future extensibility, but no third-party OTP integration is active).
 
-Both routes require an authenticated session and return `Cache-Control:
-no-store`:
+Workflow:
 
-- `POST /auth/otp/request` accepts
-  `{ "phone": "+919876543210", "whatsappOptIn": true }`. Phone numbers must
-  use canonical E.164 format. Before the request, show the user the opt-in:
-  "I agree to receive a WhatsApp verification code at this number." The
-  response contains `requestId` and `expiresAt`, not the code. The consent
-  timestamp and notice version are recorded.
-- `POST /auth/otp/verify` accepts
-  `{ "requestId": "<uuid>", "code": "123456" }`. Verification atomically saves
-  the phone and verified timestamp, consumes the code and writes an audit
-  record. A phone already owned by another account cannot be used.
+1. An authenticated, active user submits an Indian mobile number via
+   `POST /phone-verification/submit` (`{ "phoneNumber": "9876543210" }`, also
+   accepts `+91`/spaced formats). The number is normalized to `+91XXXXXXXXXX`.
+2. Submission creates a `PENDING` `MANUAL` request and sets
+   `phoneVerificationStatus=PENDING`. Any previously verified number is
+   invalidated when a different number is submitted; previous request history
+   is preserved.
+3. A global `USER_SUPPORT` administrator reviews pending requests, contacts the
+   user by phone/WhatsApp outside the platform, then approves or rejects
+   (rejection requires a reason).
+4. The user sees status via `GET /phone-verification/status` and history via
+   `GET /phone-verification/history`; they may cancel a pending request via
+   `POST /phone-verification/cancel`.
 
-Codes contain six digits, expire after 10 minutes and allow five incorrect
-guesses. A new request invalidates earlier pending codes for the account.
-There is a 60-second cooldown for the account and target phone, a limit of five
-requests per account per hour and five per phone per 24 hours. Limits include
-failed deliveries and use PostgreSQL locks across API instances. Codes are
-HMACed with a separate key and cleared after use, lockout, expiry during
-verification or known delivery failure. Retain request records for at least 24
-hours to enforce phone limits; define a privacy-approved retention schedule.
-Per-IP throttles use shared Redis storage outside local development and tests;
-`REDIS_URL` is required there and the API verifies the Redis connection during
-startup. Local development without Redis uses process-local storage. Configure
-`TRUSTED_PROXIES` as a comma-separated list of proxy IP addresses or CIDRs;
-when unset, forwarded headers are not trusted. The web server signs its
-validated client IP and timestamp using `AUTH_PROXY_SECRET`; the API verifies
-the HMAC and a 30-second timestamp window before using that address for rate
-limits. Set the same independently generated value, at least 32 bytes, in
-the root `.env` (or `apps/web/.env.local`) and `apps/.env`. Requests without signed proxy headers
-continue to use the API connection address.
-In production, the ingress in front of Next.js must overwrite
-`X-Forwarded-For` with one validated client IP and remove client-supplied
-forwarding headers.
+Rules and safeguards:
 
-Configure these values in `apps/.env` or the API process environment:
-
-- `PHONE_OTP_HMAC_KEY`: random 32-byte key encoded as 64 hex characters; use
-  the same key on every API instance. Coordinated rotation invalidates pending
-  codes.
-- `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`.
-- `WHATSAPP_GRAPH_API_VERSION`.
-- `WHATSAPP_AUTH_TEMPLATE_NAME` and
-  `WHATSAPP_AUTH_TEMPLATE_LANGUAGE`: an approved authentication template with
-  one code body parameter and a copy-code button; its stated validity must
-  match the 10-minute API expiry.
-
-Keep tokens and keys in a secrets manager. The API does not create templates
-or handle delivery webhooks. Provider
-acceptance does not guarantee delivery; known provider failures are surfaced
-and invalidate the pending code. Automated tests mock Meta. Validate real
-delivery, template configuration and provider permissions from an authorized
-environment with a test recipient before deployment.
+- Authenticated session required; responses use `Cache-Control: no-store`.
+- Only the owner can submit/cancel/view their own status/history.
+- Only active admin sessions with a global `USER_SUPPORT` grant (and valid
+  grant scope) can list/approve/reject; admin routes audit reads and decisions.
+- Admins cannot review their own requests (and admin-target requests are excluded).
+- Duplicate active pending request for the same user is rejected (`409`).
+- A normalized number with an active pending request by another user is rejected (`409`).
+- Approval is transactional and fails (`409`) if the number is already verified
+  by another account; only one concurrent approval can win.
+- Statuses: user `NOT_SUBMITTED|PENDING|VERIFIED|REJECTED`; request
+  `PENDING|VERIFIED|REJECTED|CANCELLED`.
 
 #### Manual phone verification (MVP)
 
-In addition to the gated WhatsApp OTP endpoints above, the API provides admin-assisted manual phone verification for Indian mobile numbers:
+The API provides admin-assisted manual phone verification for Indian mobile numbers:
 
 | Method | Path                                            | Auth / Permission                             | Summary                                                                                                                                                                              |
 | ------ | ----------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -1279,7 +1253,7 @@ suites are skipped. Revalidation also passed workspace `pnpm lint`,
 `pnpm check-types` and a forced production build; worker tests passed 19/19,
 and `packages/db` plus `packages/api-client` tests passed 20/20. The current
 checkout has no web test suite; the former web tests were removed in commit
-`7aa8aaf`. These local runs mock or omit live Meta WhatsApp, Resend, S3 and
+`7aa8aaf`. These local runs mock or omit live Resend, S3 and
 Redis services and do not replace configured-environment or browser acceptance
 validation.
 

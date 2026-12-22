@@ -71,6 +71,14 @@ export class PrismaManualPhoneVerificationRepository {
           throw new ApplicationError("CONFLICT", "This mobile number is already verified by another account.");
         }
 
+        const pendingForPhone = await transaction.phoneVerificationRequest.findFirst({
+          where: { phoneNumberNormalized: normalized, status: "PENDING" },
+          select: { id: true },
+        });
+        if (pendingForPhone) {
+          throw new ApplicationError("CONFLICT", "This mobile number already has a pending verification request.");
+        }
+
         const clocks = await transaction.$queryRaw<{ now: Date }[]>`
           SELECT statement_timestamp() AS "now"
         `;
