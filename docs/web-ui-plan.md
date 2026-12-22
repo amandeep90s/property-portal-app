@@ -150,6 +150,12 @@ configured provider/storage/Redis flows and legal/privacy gates remain
 outstanding. See
 [MVP pending work](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md#completed-validation-2026-12-16).
 
+Manual phone-verification revalidation (2026-12-22): reset the local database,
+applied all four migrations from scratch, and passed `pnpm lint`,
+`pnpm check-types`, `pnpm build`, the API suite (57 suites / 239 tests), worker
+(19/19), database (12/12) and API-client (8/8) tests. Authenticated browser
+acceptance and configured deployment validation remain outstanding.
+
 Status update (2026-12-14): WEB-04 adds capability removal with API-side
 auditing and protection for active or in-review seller content. Authenticated
 profile and capability confirmation validation and responsive overflow checks

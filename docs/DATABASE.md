@@ -26,8 +26,9 @@ The schema groups records around these areas:
   listings/searches, viewing requests and reviews.
 - **Operations and compliance:** privacy requests, reports, notifications,
   audit logs, outbox events and idempotency keys.
-- **Authentication support:** phone OTP requests, admin email-code challenges,
-  refresh tokens, admin login limits and authentication tokens.
+- **Authentication support:** admin email-code challenges, refresh tokens,
+  admin login limits and authentication tokens. Manual phone verification
+  requests are tracked separately in `PhoneVerificationRequest`.
 - **Commercial models:** plans, subscriptions, promotions, payments and
   refunds are represented in the schema; their presence does not mean the
   corresponding customer-facing workflows are implemented.

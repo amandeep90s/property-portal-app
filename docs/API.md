@@ -1233,11 +1233,12 @@ The ten integration variables are `ADMIN_AUTH_INTEGRATION_DATABASE_URL`,
 `GOODS_DRAFT_INTEGRATION_DATABASE_URL`,
 `LISTING_DRAFT_INTEGRATION_DATABASE_URL`,
 `LISTING_LIFECYCLE_INTEGRATION_DATABASE_URL`,
-`PHONE_OTP_INTEGRATION_DATABASE_URL`, `REVIEWS_INTEGRATION_DATABASE_URL`,
+`PHONE_VERIFICATION_INTEGRATION_DATABASE_URL`,
+`REVIEWS_INTEGRATION_DATABASE_URL`,
 `SERVICE_ENQUIRIES_INTEGRATION_DATABASE_URL` and
 `SERVICES_INTEGRATION_DATABASE_URL`. Verification-document, admin scope and
 session tests share `ADMIN_AUTH_INTEGRATION_DATABASE_URL`; phone verification
-uses `PHONE_OTP_INTEGRATION_DATABASE_URL`; listing drafts use
+uses `PHONE_VERIFICATION_INTEGRATION_DATABASE_URL`; listing drafts use
 `LISTING_DRAFT_INTEGRATION_DATABASE_URL`; listing lifecycle uses
 `LISTING_LIFECYCLE_INTEGRATION_DATABASE_URL`; enquiry tests use
 `ENQUIRY_INTEGRATION_DATABASE_URL`. Database fixtures and transaction behavior
@@ -1256,6 +1257,14 @@ checkout has no web test suite; the former web tests were removed in commit
 `7aa8aaf`. These local runs mock or omit live Resend, S3 and
 Redis services and do not replace configured-environment or browser acceptance
 validation.
+
+Manual phone-verification revalidation (2026-12-22): reset the local
+development database, applied all four migrations from scratch and reseeded the
+demo data; the full API suite passed **57 suites and 239 tests** with the
+manual phone-verification integration suite enabled. Workspace lint,
+type-check and production build passed, with worker 19/19, database 12/12 and
+API-client 8/8 tests passing. No live provider, configured deployment or
+authenticated browser validation was performed.
 
 Before any real-data release, complete legal/privacy review, consent and
 retention policies, consent withdrawal, draft cancellation/deletion,

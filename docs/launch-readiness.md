@@ -77,10 +77,13 @@ dependency/container scans and migration compatibility before release.
 Local validation on 2026-12-16 passed workspace lint, type-check and production
 build, plus 57 API suites (234 tests, including 23 PostgreSQL integration
 suites on a fresh disposable migrated database), 19 worker tests and 20
-database/API-client tests. The current checkout has no web test suite; the
-former web tests were removed in commit `7aa8aaf`. These results validate the
-checked-in source and migrations locally only. They do not close
-configured-provider, object-storage, Redis/ingress, target-environment
-deployment, authenticated browser acceptance, legal/privacy or operational
-release gates recorded in
+database/API-client tests. On 2026-12-22, finalizing manual phone verification
+reset and applied all four migrations from scratch on the local development
+database, passed 57 API suites (239 tests), workspace lint, type-check and
+production build, 19 worker tests and 20 database/API-client tests. The current
+checkout has no web test suite; the former web tests were removed in commit
+`7aa8aaf`. These results validate the checked-in source and migrations locally
+only. They do not close configured-provider, object-storage, Redis/ingress,
+target-environment deployment, authenticated browser acceptance, legal/privacy
+or operational release gates recorded in
 [MVP pending work](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md).

@@ -120,11 +120,76 @@ databaseTest("manual phone verification enforces PostgreSQL constraints, history
       const history = await userRepo.getHistory(userId, 1, 10);
       expect(history.items.map((item) => item.status)).toEqual(["CANCELLED", "VERIFIED", "REJECTED"]);
 
+      const auditActions = (
+        await tx.auditLog.findMany({
+          where: { entityType: "PHONE_VERIFICATION_REQUEST" },
+          select: { action: true },
+        })
+      ).map((entry) => entry.action);
+      expect(auditActions).toEqual(
+        expect.arrayContaining([
+          "PHONE_VERIFICATION_SUBMITTED",
+          "ADMIN_PHONE_VERIFICATION_LIST_VIEWED",
+          "ADMIN_PHONE_VERIFICATION_REJECTED",
+          "ADMIN_PHONE_VERIFICATION_APPROVED",
+          "PHONE_VERIFICATION_CANCELLED",
+        ]),
+      );
+
       throw rollback;
     });
   } catch (error) {
     if (error !== rollback) throw error;
   } finally {
+    await client.$disconnect();
+  }
+});
+
+databaseTest("approval rejects a number already verified by another account", async () => {
+  const client = createPrismaClient(databaseUrl);
+  const adminId = randomUUID();
+  const adminSessionId = randomUUID();
+  const grantId = randomUUID();
+  const verifiedUserId = randomUUID();
+  const pendingUserId = randomUUID();
+  const requestId = randomUUID();
+  const principal = { userId: adminId, adminSessionId };
+  const sharedPhone = `+9198${randomUUID().replaceAll("-", "").slice(0, 8)}`;
+
+  try {
+    await client.$executeRaw`
+      INSERT INTO "users"
+        ("id", "email", "status", "email_verified_at", "updated_at", "phone", "phone_number_normalized", "phone_verification_status")
+      VALUES
+        (${adminId}::uuid, ${`admin-${adminId}@example.com`}, 'ACTIVE', statement_timestamp(), statement_timestamp(), NULL, NULL, 'NOT_SUBMITTED'),
+        (${verifiedUserId}::uuid, ${`verified-${verifiedUserId}@example.com`}, 'ACTIVE', statement_timestamp(), statement_timestamp(), ${sharedPhone}, ${sharedPhone}, 'VERIFIED'),
+        (${pendingUserId}::uuid, ${`pending-${pendingUserId}@example.com`}, 'ACTIVE', statement_timestamp(), statement_timestamp(), NULL, ${sharedPhone}, 'PENDING')
+    `;
+    await txInsertAdmin(client, adminId, adminSessionId, grantId);
+    await client.phoneVerificationRequest.create({
+      data: {
+        id: requestId,
+        userId: pendingUserId,
+        phoneNumber: sharedPhone,
+        phoneNumberNormalized: sharedPhone,
+        provider: "MANUAL",
+        status: "PENDING",
+      },
+    });
+
+    const adminRepo = new PrismaAdminPhoneVerificationsRepository({ client });
+    await expect(adminRepo.approve(principal, requestId)).rejects.toMatchObject({ code: "CONFLICT" });
+
+    const pendingRequest = await client.phoneVerificationRequest.findUniqueOrThrow({ where: { id: requestId } });
+    expect(pendingRequest.status).toBe("PENDING");
+    expect((await client.user.findUniqueOrThrow({ where: { id: pendingUserId } })).phone).toBeNull();
+    expect((await client.user.findUniqueOrThrow({ where: { id: verifiedUserId } })).phone).toBe(sharedPhone);
+  } finally {
+    await client.phoneVerificationRequest.deleteMany({ where: { userId: pendingUserId } });
+    await client.adminAccessScope.deleteMany({ where: { userId: adminId } });
+    await client.refreshToken.deleteMany({ where: { userId: adminId } });
+    await client.userRole.deleteMany({ where: { userId: adminId } });
+    await client.user.deleteMany({ where: { id: { in: [adminId, verifiedUserId, pendingUserId] } } });
     await client.$disconnect();
   }
 });

@@ -108,8 +108,9 @@ legal/privacy and operational gates remain open.
   and listing-authorization repositories. The alias was renamed to
   `listing_authorization`; listing lifecycle, publication and duplicate suites
   pass.
-- Updated stale test fixtures/expectations without weakening assertions:
-  phone OTP target-phone cooldown expectation (`RATE_LIMITED`), admin session
+- Updated stale test fixtures/expectations without weakening assertions and
+  added manual phone-verification integration coverage for pending-request
+  uniqueness, approval concurrency and number reuse, admin session
   token/session expectations, dashboard counts after isolating the immutable
   verification-location snapshot, missing raw-insert IDs and pagination in
   services fixtures, worker saved-search SQL/outbox field assertions, and
@@ -137,6 +138,18 @@ legal/privacy and operational gates remain open.
   provider, deployment, legal/privacy and browser acceptance gates remain open;
   no feature status is promoted by this revalidation.
 
+### Manual phone-verification revalidation (2026-12-22)
+
+- Reset the local development PostgreSQL database and applied all four
+  checked-in migrations from scratch, regenerated the Prisma client and
+  reseeded the demo data.
+- The full API suite passed **57 suites and 239 tests**, including the manual
+  phone-verification integration suite; workspace `pnpm lint`, `pnpm check-types`
+  and `pnpm build` passed. Worker tests passed 19/19, database tests 12/12 and
+  API-client tests 8/8.
+- These local checks do not replace configured deployment, provider or
+  authenticated browser acceptance validation.
+
 ## Partial in progress
 
 These areas have implemented source or have passed some read-only validation,
@@ -144,7 +157,8 @@ but remain outside their documented acceptance completion:
 
 - Account profile, capability activation/removal and settings.
 - Public property search and listing/seller detail foundations.
-- Listing enquiry, OTP onboarding and seller listing draft/lifecycle workflows.
+- Listing enquiry, manual phone-verification onboarding and seller listing
+  draft/lifecycle workflows.
 - Seller enquiry inbox and response status.
 - Saved listings/searches and alerts.
 - Viewing requests and customer reviews.
@@ -255,7 +269,8 @@ but remain outside their documented acceptance completion:
 
 1. Deploy the consolidated migrations to target environments, verify Prisma
    clients and validate against configured services.
-2. Configure database, Redis, storage and approved email/WhatsApp providers.
+2. Configure database, Redis, storage and approved email providers (manual
+   phone verification uses administrator contact outside the platform).
 3. Rerun PostgreSQL/API integration tests in the configured target/staging
    environment (local disposable-database validation passed on 2026-12-16).
 4. Complete property, goods, service-provider, saved-feature, viewing-request
