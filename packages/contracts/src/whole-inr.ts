@@ -1,5 +1,3 @@
 export function isWholeInrAmount(value: string): boolean {
-  return (
-    /^(0|[1-9]\d{0,18})$/.test(value) && BigInt(value) <= 9223372036854775807n
-  );
+  return /^(0|[1-9]\d{0,18})$/.test(value) && BigInt(value) <= 9223372036854775807n;
 }

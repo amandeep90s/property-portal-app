@@ -5,11 +5,7 @@ const pagination = {
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 };
 
-export const listingAuthorityTypeSchema = z.enum([
-  "OWNER",
-  "AUTHORIZED_REPRESENTATIVE",
-  "AUTHORIZED_DEALER",
-]);
+export const listingAuthorityTypeSchema = z.enum(["OWNER", "AUTHORIZED_REPRESENTATIVE", "AUTHORIZED_DEALER"]);
 export const listingAuthorityDocumentTypeSchema = z.enum([
   "PROPERTY_TAX_RECORD",
   "UTILITY_BILL",
@@ -26,14 +22,7 @@ export const listingAuthorizationResponseSchema = z.strictObject({
   id: z.uuid(),
   listingId: z.uuid(),
   authorityType: listingAuthorityTypeSchema,
-  status: z.enum([
-    "PENDING",
-    "UNDER_REVIEW",
-    "APPROVED",
-    "REJECTED",
-    "REVOKED",
-    "EXPIRED",
-  ]),
+  status: z.enum(["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "REVOKED", "EXPIRED"]),
   rejectionReason: z.string().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -93,39 +82,17 @@ export const listingAuthorizationDocumentAccessResponseSchema = z.strictObject({
 });
 
 export type ListingAuthorityType = z.infer<typeof listingAuthorityTypeSchema>;
-export type ListingAuthorityDocumentType = z.infer<
-  typeof listingAuthorityDocumentTypeSchema
->;
-export type CreateListingAuthorization = z.infer<
-  typeof createListingAuthorizationSchema
->;
-export type ListingAuthorizationId = z.infer<
-  typeof listingAuthorizationIdSchema
->;
-export type ListingAuthorizationResponse = z.infer<
-  typeof listingAuthorizationResponseSchema
->;
-export type ListingAuthorizationListResponse = z.infer<
-  typeof listingAuthorizationListResponseSchema
->;
-export type SellerListingAuthorizationsQuery = z.infer<
-  typeof sellerListingAuthorizationsQuerySchema
->;
-export type AdminListingAuthorizationQueueQuery = z.infer<
-  typeof adminListingAuthorizationQueueQuerySchema
->;
-export type AdminListingAuthorizationQueueResponse = z.infer<
-  typeof adminListingAuthorizationQueueResponseSchema
->;
-export type AdminListingAuthorizationReject = z.infer<
-  typeof adminListingAuthorizationRejectSchema
->;
-export type AdminListingAuthorizationDecisionResponse = z.infer<
-  typeof adminListingAuthorizationDecisionResponseSchema
->;
-export type ListingAuthorizationDocumentListResponse = z.infer<
-  typeof listingAuthorizationDocumentListResponseSchema
->;
+export type ListingAuthorityDocumentType = z.infer<typeof listingAuthorityDocumentTypeSchema>;
+export type CreateListingAuthorization = z.infer<typeof createListingAuthorizationSchema>;
+export type ListingAuthorizationId = z.infer<typeof listingAuthorizationIdSchema>;
+export type ListingAuthorizationResponse = z.infer<typeof listingAuthorizationResponseSchema>;
+export type ListingAuthorizationListResponse = z.infer<typeof listingAuthorizationListResponseSchema>;
+export type SellerListingAuthorizationsQuery = z.infer<typeof sellerListingAuthorizationsQuerySchema>;
+export type AdminListingAuthorizationQueueQuery = z.infer<typeof adminListingAuthorizationQueueQuerySchema>;
+export type AdminListingAuthorizationQueueResponse = z.infer<typeof adminListingAuthorizationQueueResponseSchema>;
+export type AdminListingAuthorizationReject = z.infer<typeof adminListingAuthorizationRejectSchema>;
+export type AdminListingAuthorizationDecisionResponse = z.infer<typeof adminListingAuthorizationDecisionResponseSchema>;
+export type ListingAuthorizationDocumentListResponse = z.infer<typeof listingAuthorizationDocumentListResponseSchema>;
 export type ListingAuthorizationDocumentAccessResponse = z.infer<
   typeof listingAuthorizationDocumentAccessResponseSchema
 >;

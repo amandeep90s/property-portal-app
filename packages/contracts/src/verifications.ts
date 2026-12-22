@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-export const verificationAccountTypeSchema = z.enum([
-  "OWNER",
-  "DEALER",
-  "BUILDER_DEVELOPER",
-  "SERVICE_PROVIDER",
-]);
+export const verificationAccountTypeSchema = z.enum(["OWNER", "DEALER", "BUILDER_DEVELOPER", "SERVICE_PROVIDER"]);
 
 export const verificationDimensionSchema = z.enum([
   "IDENTITY_VERIFICATION",
@@ -54,19 +49,8 @@ export const verificationListQuerySchema = z.object({
 
 export const verificationResponseSchema = z.object({
   id: z.string(),
-  verificationType: z.enum([
-    "IDENTITY",
-    "DEALER_BUSINESS",
-    "RERA_AGENT_REGISTRATION",
-  ]),
-  status: z.enum([
-    "NOT_SUBMITTED",
-    "PENDING",
-    "UNDER_REVIEW",
-    "VERIFIED",
-    "REJECTED",
-    "EXPIRED",
-  ]),
+  verificationType: z.enum(["IDENTITY", "DEALER_BUSINESS", "RERA_AGENT_REGISTRATION"]),
+  status: z.enum(["NOT_SUBMITTED", "PENDING", "UNDER_REVIEW", "VERIFIED", "REJECTED", "EXPIRED"]),
   submittedAt: z.iso.datetime().nullable(),
   reviewedAt: z.iso.datetime().nullable(),
   expiresAt: z.iso.datetime().nullable(),
@@ -86,16 +70,8 @@ export const verificationListResponseSchema = z.object({
 });
 
 export type VerificationListQuery = z.infer<typeof verificationListQuerySchema>;
-export type VerificationListResponse = z.infer<
-  typeof verificationListResponseSchema
->;
-export type VerificationAccountType = z.infer<
-  typeof verificationAccountTypeSchema
->;
+export type VerificationListResponse = z.infer<typeof verificationListResponseSchema>;
+export type VerificationAccountType = z.infer<typeof verificationAccountTypeSchema>;
 export type VerificationDimension = z.infer<typeof verificationDimensionSchema>;
-export type VerificationRequirementsQuery = z.infer<
-  typeof verificationRequirementsQuerySchema
->;
-export type VerificationRequirementsResponse = z.infer<
-  typeof verificationRequirementsResponseSchema
->;
+export type VerificationRequirementsQuery = z.infer<typeof verificationRequirementsQuerySchema>;
+export type VerificationRequirementsResponse = z.infer<typeof verificationRequirementsResponseSchema>;

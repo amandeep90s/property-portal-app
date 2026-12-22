@@ -5,13 +5,7 @@ const pagination = {
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 };
 
-const enquiryResponseStatusSchema = z.enum([
-  "NEW",
-  "CONTACTED",
-  "VIEWING_ARRANGED",
-  "CLOSED",
-  "SPAM",
-]);
+const enquiryResponseStatusSchema = z.enum(["NEW", "CONTACTED", "VIEWING_ARRANGED", "CLOSED", "SPAM"]);
 
 export const enquiryCreateSchema = z.strictObject({
   customerName: z.string().trim().min(1).max(160),
@@ -74,12 +68,6 @@ export const sellerEnquiryStatusResponseSchema = z.strictObject({
 export type EnquiryCreateInput = z.infer<typeof enquiryCreateSchema>;
 export type EnquiryCreateResponse = z.infer<typeof enquiryCreateResponseSchema>;
 export type SellerEnquiryQuery = z.infer<typeof sellerEnquiryQuerySchema>;
-export type SellerEnquiryListResponse = z.infer<
-  typeof sellerEnquiryListResponseSchema
->;
-export type SellerEnquiryStatusInput = z.infer<
-  typeof sellerEnquiryStatusInputSchema
->;
-export type SellerEnquiryStatusResponse = z.infer<
-  typeof sellerEnquiryStatusResponseSchema
->;
+export type SellerEnquiryListResponse = z.infer<typeof sellerEnquiryListResponseSchema>;
+export type SellerEnquiryStatusInput = z.infer<typeof sellerEnquiryStatusInputSchema>;
+export type SellerEnquiryStatusResponse = z.infer<typeof sellerEnquiryStatusResponseSchema>;

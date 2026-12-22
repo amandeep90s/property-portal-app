@@ -31,6 +31,4 @@ export type AdminUserId = z.infer<typeof adminUserIdSchema>;
 export type AdminUserQuery = z.infer<typeof adminUserQuerySchema>;
 export type AdminUserStatusPatch = z.infer<typeof adminUserStatusPatchSchema>;
 export type AdminUserListResponse = z.infer<typeof adminUserListResponseSchema>;
-export type AdminUserStatusResponse = z.infer<
-  typeof adminUserStatusResponseSchema
->;
+export type AdminUserStatusResponse = z.infer<typeof adminUserStatusResponseSchema>;

@@ -1,19 +1,8 @@
 import { z } from "zod";
 
-export const privacyRequestTypeSchema = z.enum([
-  "ACCESS",
-  "CORRECTION",
-  "DELETION",
-  "CONSENT_WITHDRAWAL",
-  "GRIEVANCE",
-]);
+export const privacyRequestTypeSchema = z.enum(["ACCESS", "CORRECTION", "DELETION", "CONSENT_WITHDRAWAL", "GRIEVANCE"]);
 
-export const privacyRequestStatusSchema = z.enum([
-  "OPEN",
-  "IN_REVIEW",
-  "COMPLETED",
-  "REJECTED",
-]);
+export const privacyRequestStatusSchema = z.enum(["OPEN", "IN_REVIEW", "COMPLETED", "REJECTED"]);
 
 export const privacyRequestIdSchema = z.strictObject({ id: z.uuid() });
 
@@ -47,10 +36,9 @@ export const adminPrivacyRequestQuerySchema = z.strictObject({
   status: privacyRequestStatusSchema.optional(),
 });
 
-export const adminPrivacyRequestResponseSchema =
-  privacyRequestResponseSchema.extend({
-    userId: z.uuid().nullable(),
-  });
+export const adminPrivacyRequestResponseSchema = privacyRequestResponseSchema.extend({
+  userId: z.uuid().nullable(),
+});
 
 export const adminPrivacyRequestListResponseSchema = z.strictObject({
   items: z.array(adminPrivacyRequestResponseSchema),
@@ -72,24 +60,10 @@ export const adminPrivacyRequestPatchResponseSchema = z.strictObject({
 
 export type PrivacyRequestCreate = z.infer<typeof privacyRequestCreateSchema>;
 export type PrivacyRequestId = z.infer<typeof privacyRequestIdSchema>;
-export type PrivacyRequestListQuery = z.infer<
-  typeof privacyRequestListQuerySchema
->;
-export type PrivacyRequestResponse = z.infer<
-  typeof privacyRequestResponseSchema
->;
-export type PrivacyRequestListResponse = z.infer<
-  typeof privacyRequestListResponseSchema
->;
-export type AdminPrivacyRequestQuery = z.infer<
-  typeof adminPrivacyRequestQuerySchema
->;
-export type AdminPrivacyRequestListResponse = z.infer<
-  typeof adminPrivacyRequestListResponseSchema
->;
-export type AdminPrivacyRequestPatch = z.infer<
-  typeof adminPrivacyRequestPatchSchema
->;
-export type AdminPrivacyRequestPatchResponse = z.infer<
-  typeof adminPrivacyRequestPatchResponseSchema
->;
+export type PrivacyRequestListQuery = z.infer<typeof privacyRequestListQuerySchema>;
+export type PrivacyRequestResponse = z.infer<typeof privacyRequestResponseSchema>;
+export type PrivacyRequestListResponse = z.infer<typeof privacyRequestListResponseSchema>;
+export type AdminPrivacyRequestQuery = z.infer<typeof adminPrivacyRequestQuerySchema>;
+export type AdminPrivacyRequestListResponse = z.infer<typeof adminPrivacyRequestListResponseSchema>;
+export type AdminPrivacyRequestPatch = z.infer<typeof adminPrivacyRequestPatchSchema>;
+export type AdminPrivacyRequestPatchResponse = z.infer<typeof adminPrivacyRequestPatchResponseSchema>;

@@ -10,10 +10,7 @@ const purposes = z
   .array(purpose)
   .min(1)
   .max(4)
-  .refine(
-    (values) => new Set(values).size === values.length,
-    "Purposes must be unique",
-  );
+  .refine((values) => new Set(values).size === values.length, "Purposes must be unique");
 const propertyTypeFields = z.strictObject({
   name: z.string().trim().min(1).max(120),
   sortOrder: z.number().int().min(0).max(2147483647),
@@ -25,10 +22,7 @@ export const adminPropertyTypeCreateSchema = propertyTypeFields.extend({
 });
 export const adminPropertyTypePatchSchema = propertyTypeFields
   .partial()
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 
 const localityFields = z.strictObject({
   name: z.string().trim().min(1).max(160),
@@ -44,10 +38,7 @@ export const adminLocalityCreateSchema = localityFields.extend({
 });
 export const adminLocalityPatchSchema = localityFields
   .partial()
-  .refine(
-    (value) => Object.keys(value).length > 0,
-    "At least one field is required",
-  );
+  .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 
 export const adminCatalogIdSchema = z.strictObject({ id: z.uuid() });
 export const adminCatalogQuerySchema = z.strictObject({
@@ -85,15 +76,9 @@ export const adminLocalityListResponseSchema = z.object({
   ...pageFields,
 });
 
-export type AdminPropertyTypeCreate = z.infer<
-  typeof adminPropertyTypeCreateSchema
->;
-export type AdminPropertyTypePatch = z.infer<
-  typeof adminPropertyTypePatchSchema
->;
-export type AdminPropertyTypeResponse = z.infer<
-  typeof adminPropertyTypeResponseSchema
->;
+export type AdminPropertyTypeCreate = z.infer<typeof adminPropertyTypeCreateSchema>;
+export type AdminPropertyTypePatch = z.infer<typeof adminPropertyTypePatchSchema>;
+export type AdminPropertyTypeResponse = z.infer<typeof adminPropertyTypeResponseSchema>;
 export type AdminLocalityCreate = z.infer<typeof adminLocalityCreateSchema>;
 export type AdminLocalityPatch = z.infer<typeof adminLocalityPatchSchema>;
 export type AdminLocalityResponse = z.infer<typeof adminLocalityResponseSchema>;

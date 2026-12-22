@@ -455,6 +455,21 @@ and invalidate the pending code. Automated tests mock Meta. Validate real
 delivery, template configuration and provider permissions from an authorized
 environment with a test recipient before deployment.
 
+#### Manual phone verification (MVP)
+
+In addition to the gated WhatsApp OTP endpoints above, the API provides admin-assisted manual phone verification for Indian mobile numbers:
+
+| Method | Path                                            | Auth / Permission                             | Summary                                                                                                                                                                              |
+| ------ | ----------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/api/v1/phone-verification/submit`             | Authenticated active user (throttled: 5/min)  | Normalizes Indian mobile number to `+91XXXXXXXXXX`, invalidates any prior verification, and creates a `PENDING` `MANUAL` request. Rejects duplicate active pending requests (`409`). |
+| `GET`  | `/api/v1/phone-verification/status`             | Authenticated user                            | Returns current phone verification status (`NOT_SUBMITTED`, `PENDING`, `VERIFIED`, `REJECTED`), normalized number, timestamps, and latest rejection reason.                          |
+| `GET`  | `/api/v1/phone-verification/history`            | Authenticated user                            | Returns paginated verification request history for the authenticated user (`page`, `pageSize`).                                                                                      |
+| `POST` | `/api/v1/phone-verification/cancel`             | Authenticated active user (throttled: 10/min) | Cancels the active `PENDING` request and resets `phoneVerificationStatus` to `NOT_SUBMITTED`.                                                                                        |
+| `GET`  | `/api/v1/admin/phone-verifications`             | Admin session + global `USER_SUPPORT`         | Lists requests with `status` filter, `q` search (mobile, name, email), account types, previous status, and pagination. Excludes the caller's own requests.                           |
+| `GET`  | `/api/v1/admin/phone-verifications/:id`         | Admin session + global `USER_SUPPORT`         | Returns request details and the user's verification history.                                                                                                                         |
+| `POST` | `/api/v1/admin/phone-verifications/:id/approve` | Admin session + global `USER_SUPPORT`         | Approves a `PENDING` request transactionally, sets `User.phone`, `phoneVerifiedAt`, `phoneVerifiedById`, and `phoneVerificationStatus = 'VERIFIED'`, and writes an audit log.        |
+| `POST` | `/api/v1/admin/phone-verifications/:id/reject`  | Admin session + global `USER_SUPPORT`         | Rejects a `PENDING` request with a mandatory `reason` (3–500 chars), clears verified phone fields, sets `phoneVerificationStatus = 'REJECTED'`, and writes an audit log.             |
+
 ### Admin authentication and permissions
 
 Admin login is separate from regular user login. `POST /auth/admin/login/code`

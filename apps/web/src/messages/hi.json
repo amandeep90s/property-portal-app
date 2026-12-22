@@ -1651,7 +1651,8 @@
       "BILLING": "बिलिंग",
       "CONFIGURATION": "कॉन्फ़िगरेशन",
       "AUDIT_READ": "ऑडिट पढ़ने की पहुँच"
-    }
+    },
+    "phoneVerifications": "फ़ोन सत्यापन"
   },
   "AdminSupport": {
     "eyebrow": "प्रशासक कार्यक्षेत्र",
@@ -2364,5 +2365,120 @@
     "incorrectPassword": "आपका मौजूदा पासवर्ड गलत है।",
     "sessionExpired": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
     "requestFailed": "पासवर्ड नहीं बदला जा सका। कृपया फिर से प्रयास करें।"
+  },
+  "AccountPhoneVerification": {
+    "title": "मोबाइल नंबर सत्यापन",
+    "description": "हमारी सहायता टीम द्वारा मैन्युअल सत्यापन के लिए अपना भारतीय मोबाइल नंबर सबमिट करें।",
+    "manualNoticeTitle": "मैन्युअल सत्यापन",
+    "manualNoticeDescription": "आपका मोबाइल नंबर हमारी सहायता टीम द्वारा मैन्युअल रूप से सत्यापित किया जाएगा। हम आपसे फ़ोन या व्हाट्सऐप के माध्यम से संपर्क कर सकते हैं।",
+    "currentNumberLabel": "मोबाइल नंबर",
+    "submittedAtLabel": "सबमिट किया गया",
+    "updatedAtLabel": "अंतिम अपडेट",
+    "notProvided": "सबमिट नहीं किया गया",
+    "notAvailable": "—",
+    "status": {
+      "NOT_SUBMITTED": "सबमिट नहीं किया गया",
+      "PENDING": "सत्यापन लंबित",
+      "VERIFIED": "संपर्क सत्यापित",
+      "REJECTED": "सत्यापन अस्वीकृत"
+    },
+    "requestStatus": {
+      "PENDING": "लंबित",
+      "VERIFIED": "सत्यापित",
+      "REJECTED": "अस्वीकृत",
+      "CANCELLED": "रद्द"
+    },
+    "rejectionReasonTitle": "अस्वीकृति का कारण",
+    "pendingHint": "हमारी सहायता टीम इस नंबर को सत्यापित करने के लिए संपर्क करेगी। आवश्यकता होने पर आप इसे रद्द कर नया नंबर सबमिट कर सकते हैं।",
+    "cancelRequest": "अनुरोध रद्द करें",
+    "cancelling": "रद्द किया जा रहा है...",
+    "verifiedHint": "आपका संपर्क नंबर सत्यापित है। संपर्क सत्यापन पहचान या संपत्ति के स्वामित्व को प्रमाणित नहीं करता है।",
+    "changeNumber": "मोबाइल नंबर बदलें",
+    "reverificationWarning": "मोबाइल नंबर बदलने पर नया नंबर सत्यापित होने तक आपकी सत्यापित स्थिति रीसेट हो जाएगी।",
+    "phoneLabel": "भारतीय मोबाइल नंबर",
+    "phoneHelp": "10 अंकों का भारतीय मोबाइल नंबर दर्ज करें (जैसे 9876543210 या +91 98765 43210)।",
+    "invalidPhone": "कृपया एक मान्य 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+    "submitButton": "सत्यापन के लिए सबमिट करें",
+    "submitting": "सबमिट हो रहा है...",
+    "cancelEdit": "रद्द करें",
+    "historyTitle": "सत्यापन इतिहास",
+    "loadFailed": "फ़ोन सत्यापन स्थिति लोड नहीं हो सकी।",
+    "submitFailed": "आपका मोबाइल नंबर सबमिट नहीं हो सका।",
+    "rateLimited": "बहुत अधिक प्रयास। कृपया एक मिनट प्रतीक्षा करें और पुनः प्रयास करें।",
+    "retry": "पुनः प्रयास करें"
+  },
+  "AdminPhoneVerifications": {
+    "eyebrow": "उपयोगकर्ता सहायता",
+    "title": "फ़ोन सत्यापन",
+    "description": "सबमिट किए गए मोबाइल नंबरों की समीक्षा करें, उपयोगकर्ताओं से मैन्युअल रूप से संपर्क करें और निर्णय दर्ज करें।",
+    "statusFilterLabel": "स्थिति के अनुसार फ़िल्टर करें",
+    "filters": {
+      "PENDING": "लंबित",
+      "VERIFIED": "सत्यापित",
+      "REJECTED": "अस्वीकृत",
+      "CANCELLED": "रद्द",
+      "ALL": "सभी"
+    },
+    "searchLabel": "अनुरोध खोजें",
+    "searchPlaceholder": "मोबाइल, नाम या ईमेल खोजें...",
+    "searchButton": "खोजें",
+    "clearSearch": "साफ़ करें",
+    "columns": {
+      "user": "उपयोगकर्ता",
+      "mobile": "मोबाइल नंबर",
+      "accountType": "खाता प्रकार",
+      "previousStatus": "पिछली स्थिति",
+      "status": "स्थिति",
+      "submittedAt": "सबमिट तिथि",
+      "actions": "कार्रवाई"
+    },
+    "unnamedUser": "अनाम उपयोगकर्ता",
+    "accountTypes": {
+      "CUSTOMER": "ग्राहक",
+      "OWNER": "मालिक",
+      "DEALER": "डीलर",
+      "SERVICE_PROVIDER": "सेवा प्रदाता"
+    },
+    "previousStatus": {
+      "NOT_SUBMITTED": "सबमिट नहीं",
+      "PENDING": "लंबित",
+      "VERIFIED": "सत्यापित",
+      "REJECTED": "अस्वीकृत"
+    },
+    "requestStatus": {
+      "PENDING": "लंबित",
+      "VERIFIED": "सत्यापित",
+      "REJECTED": "अस्वीकृत",
+      "CANCELLED": "रद्द"
+    },
+    "reviewButton": "समीक्षा करें",
+    "pageLabel": "पृष्ठ {page}",
+    "previousPage": "पिछला",
+    "nextPage": "अगला",
+    "emptyTitle": "कोई फ़ोन सत्यापन अनुरोध नहीं मिला",
+    "emptyDescription": "स्थिति फ़िल्टर या खोज बदलकर देखें।",
+    "loadFailed": "फ़ोन सत्यापन अनुरोध लोड नहीं हो सके।",
+    "retry": "पुनः प्रयास करें",
+    "detailTitle": "फ़ोन सत्यापन अनुरोध",
+    "detailDescription": "स्वीकृत करने से पहले सुनिश्चित करें कि मोबाइल नंबर सक्रिय है और इस खाते से जुड़ा है।",
+    "detailLoadFailed": "अनुरोध विवरण लोड नहीं हो सका।",
+    "reviewedByLabel": "समीक्षक",
+    "rejectionReasonLabel": "अस्वीकृति का कारण",
+    "rejectionReasonPlaceholder": "बताएं कि यह मोबाइल नंबर सत्यापित क्यों नहीं हो सका...",
+    "rejectionReasonRequired": "कृपया कम से कम 3 अक्षरों का कारण दर्ज करें।",
+    "historyTitle": "उपयोगकर्ता सत्यापन इतिहास",
+    "approveButton": "स्वीकृत करें",
+    "rejectButton": "अस्वीकार करें",
+    "closeButton": "बंद करें",
+    "approveConfirmTitle": "मोबाइल नंबर स्वीकृत करें?",
+    "approveConfirmDescription": "यह उपयोगकर्ता खाते के लिए सबमिट किए गए मोबाइल नंबर को सत्यापित चिह्नित करेगा।",
+    "confirmApproveButton": "स्वीकृति की पुष्टि करें",
+    "approving": "स्वीकृत हो रहा है...",
+    "rejectConfirmTitle": "मोबाइल नंबर अस्वीकार करें?",
+    "rejectConfirmDescription": "स्पष्ट कारण बताएं। उपयोगकर्ता यह कारण देख सकेगा और नया नंबर सबमिट कर सकेगा।",
+    "confirmRejectButton": "अस्वीकृति की पुष्टि करें",
+    "rejecting": "अस्वीकार हो रहा है...",
+    "cancelAction": "रद्द करें",
+    "actionFailed": "फ़ोन सत्यापन अनुरोध अपडेट नहीं हो सका।"
   }
 }

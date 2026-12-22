@@ -9,6 +9,9 @@ import { AdminModerationController } from "@/admin/admin-moderation.controller.j
 import { AdminModerationService } from "@/admin/admin-moderation.service.js";
 import { AdminUsersController } from "@/admin/admin-users.controller.js";
 import { AdminUsersService } from "@/admin/admin-users.service.js";
+import { AdminPhoneVerificationsController } from "@/admin/admin-phone-verifications.controller.js";
+import { AdminPhoneVerificationsService } from "@/admin/admin-phone-verifications.service.js";
+import { PrismaAdminPhoneVerificationsRepository } from "@/admin/repositories/prisma-admin-phone-verifications.repository.js";
 import { PrismaAdminCatalogRepository } from "@/admin/repositories/prisma-admin-catalog.repository.js";
 import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";
 import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";
@@ -34,6 +37,7 @@ import { ListingsModule } from "@/listings/listings.module.js";
     AdminDashboardController,
     AdminModerationController,
     AdminUsersController,
+    AdminPhoneVerificationsController,
     AdminVerificationsController,
     AdminVerificationDocumentsController,
     AdminListingsController,
@@ -46,6 +50,8 @@ import { ListingsModule } from "@/listings/listings.module.js";
     AdminDashboardService,
     AdminModerationService,
     AdminUsersService,
+    AdminPhoneVerificationsService,
+    PrismaAdminPhoneVerificationsRepository,
     PrismaAdminDashboardRepository,
     PrismaAdminModerationRepository,
     PrismaAdminUsersRepository,

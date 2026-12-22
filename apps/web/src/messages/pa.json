@@ -1651,7 +1651,8 @@
       "BILLING": "ਬਿਲਿੰਗ",
       "CONFIGURATION": "ਸੰਰਚਨਾ",
       "AUDIT_READ": "ਆਡਿਟ ਪੜ੍ਹਨ ਦੀ ਪਹੁੰਚ"
-    }
+    },
+    "phoneVerifications": "ਫ਼ੋਨ ਤਸਦੀਕ"
   },
   "AdminSupport": {
     "eyebrow": "ਪ੍ਰਸ਼ਾਸਕ ਕਾਰਜ-ਖੇਤਰ",
@@ -2364,5 +2365,120 @@
     "incorrectPassword": "ਤੁਹਾਡਾ ਮੌਜੂਦਾ ਪਾਸਵਰਡ ਗਲਤ ਹੈ।",
     "sessionExpired": "ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਸਾਈਨ ਇਨ ਕਰੋ।",
     "requestFailed": "ਪਾਸਵਰਡ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+  },
+  "AccountPhoneVerification": {
+    "title": "ਮੋਬਾਈਲ ਨੰਬਰ ਤਸਦੀਕ",
+    "description": "ਸਾਡੀ ਸਹਾਇਤਾ ਟੀਮ ਵੱਲੋਂ ਦਸਤੀ ਤਸਦੀਕ ਲਈ ਆਪਣਾ ਭਾਰਤੀ ਮੋਬਾਈਲ ਨੰਬਰ ਦਰਜ ਕਰੋ।",
+    "manualNoticeTitle": "ਦਸਤੀ ਤਸਦੀਕ",
+    "manualNoticeDescription": "ਤੁਹਾਡੇ ਮੋਬਾਈਲ ਨੰਬਰ ਦੀ ਤਸਦੀਕ ਸਾਡੀ ਸਹਾਇਤਾ ਟੀਮ ਵੱਲੋਂ ਦਸਤੀ ਕੀਤੀ ਜਾਵੇਗੀ। ਅਸੀਂ ਤੁਹਾਡੇ ਨਾਲ ਫ਼ੋਨ ਜਾਂ ਵਟਸਐਪ ਰਾਹੀਂ ਸੰਪਰਕ ਕਰ ਸਕਦੇ ਹਾਂ।",
+    "currentNumberLabel": "ਮੋਬਾਈਲ ਨੰਬਰ",
+    "submittedAtLabel": "ਦਰਜ ਮਿਤੀ",
+    "updatedAtLabel": "ਆਖ਼ਰੀ ਅੱਪਡੇਟ",
+    "notProvided": "ਦਰਜ ਨਹੀਂ",
+    "notAvailable": "—",
+    "status": {
+      "NOT_SUBMITTED": "ਦਰਜ ਨਹੀਂ",
+      "PENDING": "ਤਸਦੀਕ ਬਕਾਇਆ",
+      "VERIFIED": "ਸੰਪਰਕ ਤਸਦੀਕਸ਼ੁਦਾ",
+      "REJECTED": "ਤਸਦੀਕ ਰੱਦ"
+    },
+    "requestStatus": {
+      "PENDING": "ਬਕਾਇਆ",
+      "VERIFIED": "ਤਸਦੀਕਸ਼ੁਦਾ",
+      "REJECTED": "ਰੱਦ",
+      "CANCELLED": "ਰੱਦ ਕੀਤੀ"
+    },
+    "rejectionReasonTitle": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ",
+    "pendingHint": "ਸਾਡੀ ਸਹਾਇਤਾ ਟੀਮ ਇਸ ਨੰਬਰ ਦੀ ਤਸਦੀਕ ਲਈ ਸੰਪਰਕ ਕਰੇਗੀ। ਲੋੜ ਪੈਣ ਤੇ ਤੁਸੀਂ ਬੇਨਤੀ ਰੱਦ ਕਰਕੇ ਨਵਾਂ ਨੰਬਰ ਦਰਜ ਕਰ ਸਕਦੇ ਹੋ।",
+    "cancelRequest": "ਬੇਨਤੀ ਰੱਦ ਕਰੋ",
+    "cancelling": "ਰੱਦ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
+    "verifiedHint": "ਤੁਹਾਡਾ ਸੰਪਰਕ ਨੰਬਰ ਤਸਦੀਕਸ਼ੁਦਾ ਹੈ। ਸੰਪਰਕ ਤਸਦੀਕ ਪਛਾਣ ਜਾਂ ਜਾਇਦਾਦ ਦੀ ਮਾਲਕੀ ਦਾ ਸਬੂਤ ਨਹੀਂ ਹੈ।",
+    "changeNumber": "ਮੋਬਾਈਲ ਨੰਬਰ ਬਦਲੋ",
+    "reverificationWarning": "ਮੋਬਾਈਲ ਨੰਬਰ ਬਦਲਣ ਨਾਲ ਨਵਾਂ ਨੰਬਰ ਤਸਦੀਕ ਹੋਣ ਤੱਕ ਤੁਹਾਡੀ ਤਸਦੀਕਸ਼ੁਦਾ ਸਥਿਤੀ ਰੀਸੈੱਟ ਹੋ ਜਾਵੇਗੀ।",
+    "phoneLabel": "ਭਾਰਤੀ ਮੋਬਾਈਲ ਨੰਬਰ",
+    "phoneHelp": "10 ਅੰਕਾਂ ਦਾ ਭਾਰਤੀ ਮੋਬਾਈਲ ਨੰਬਰ ਦਰਜ ਕਰੋ (ਜਿਵੇਂ 9876543210 ਜਾਂ +91 98765 43210)।",
+    "invalidPhone": "ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ 10 ਅੰਕਾਂ ਦਾ ਭਾਰਤੀ ਮੋਬਾਈਲ ਨੰਬਰ ਦਰਜ ਕਰੋ।",
+    "submitButton": "ਤਸਦੀਕ ਲਈ ਭੇਜੋ",
+    "submitting": "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
+    "cancelEdit": "ਰੱਦ ਕਰੋ",
+    "historyTitle": "ਤਸਦੀਕ ਇਤਿਹਾਸ",
+    "loadFailed": "ਫ਼ੋਨ ਤਸਦੀਕ ਸਥਿਤੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
+    "submitFailed": "ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਨੰਬਰ ਦਰਜ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+    "rateLimited": "ਬਹੁਤ ਜ਼ਿਆਦਾ ਕੋਸ਼ਿਸ਼ਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਉਡੀਕ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "AdminPhoneVerifications": {
+    "eyebrow": "ਵਰਤੋਂਕਾਰ ਸਹਾਇਤਾ",
+    "title": "ਫ਼ੋਨ ਤਸਦੀਕ",
+    "description": "ਦਰਜ ਕੀਤੇ ਮੋਬਾਈਲ ਨੰਬਰਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ, ਵਰਤੋਂਕਾਰਾਂ ਨਾਲ ਦਸਤੀ ਸੰਪਰਕ ਕਰੋ ਅਤੇ ਫ਼ੈਸਲਾ ਦਰਜ ਕਰੋ।",
+    "statusFilterLabel": "ਸਥਿਤੀ ਅਨੁਸਾਰ ਫ਼ਿਲਟਰ ਕਰੋ",
+    "filters": {
+      "PENDING": "ਬਕਾਇਆ",
+      "VERIFIED": "ਤਸਦੀਕਸ਼ੁਦਾ",
+      "REJECTED": "ਰੱਦ",
+      "CANCELLED": "ਰੱਦ ਕੀਤੀ",
+      "ALL": "ਸਾਰੇ"
+    },
+    "searchLabel": "ਬੇਨਤੀਆਂ ਖੋਜੋ",
+    "searchPlaceholder": "ਮੋਬਾਈਲ, ਨਾਮ ਜਾਂ ਈਮੇਲ ਖੋਜੋ...",
+    "searchButton": "ਖੋਜੋ",
+    "clearSearch": "ਸਾਫ਼ ਕਰੋ",
+    "columns": {
+      "user": "ਵਰਤੋਂਕਾਰ",
+      "mobile": "ਮੋਬਾਈਲ ਨੰਬਰ",
+      "accountType": "ਖਾਤਾ ਕਿਸਮ",
+      "previousStatus": "ਪਿਛਲੀ ਸਥਿਤੀ",
+      "status": "ਸਥਿਤੀ",
+      "submittedAt": "ਦਰਜ ਮਿਤੀ",
+      "actions": "ਕਾਰਵਾਈਆਂ"
+    },
+    "unnamedUser": "ਬੇਨਾਮ ਵਰਤੋਂਕਾਰ",
+    "accountTypes": {
+      "CUSTOMER": "ਗਾਹਕ",
+      "OWNER": "ਮਾਲਕ",
+      "DEALER": "ਡੀਲਰ",
+      "SERVICE_PROVIDER": "ਸੇਵਾ ਪ੍ਰਦਾਤਾ"
+    },
+    "previousStatus": {
+      "NOT_SUBMITTED": "ਦਰਜ ਨਹੀਂ",
+      "PENDING": "ਬਕਾਇਆ",
+      "VERIFIED": "ਤਸਦੀਕਸ਼ੁਦਾ",
+      "REJECTED": "ਰੱਦ"
+    },
+    "requestStatus": {
+      "PENDING": "ਬਕਾਇਆ",
+      "VERIFIED": "ਤਸਦੀਕਸ਼ੁਦਾ",
+      "REJECTED": "ਰੱਦ",
+      "CANCELLED": "ਰੱਦ ਕੀਤੀ"
+    },
+    "reviewButton": "ਸਮੀਖਿਆ ਕਰੋ",
+    "pageLabel": "ਪੰਨਾ {page}",
+    "previousPage": "ਪਿਛਲਾ",
+    "nextPage": "ਅਗਲਾ",
+    "emptyTitle": "ਕੋਈ ਫ਼ੋਨ ਤਸਦੀਕ ਬੇਨਤੀ ਨਹੀਂ ਮਿਲੀ",
+    "emptyDescription": "ਸਥਿਤੀ ਫ਼ਿਲਟਰ ਜਾਂ ਖੋਜ ਬਦਲ ਕੇ ਵੇਖੋ।",
+    "loadFailed": "ਫ਼ੋਨ ਤਸਦੀਕ ਬੇਨਤੀਆਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "detailTitle": "ਫ਼ੋਨ ਤਸਦੀਕ ਬੇਨਤੀ",
+    "detailDescription": "ਮਨਜ਼ੂਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਮੋਬਾਈਲ ਨੰਬਰ ਚਾਲੂ ਹੈ ਅਤੇ ਇਸ ਖਾਤੇ ਨਾਲ ਜੁੜਿਆ ਹੈ।",
+    "detailLoadFailed": "ਬੇਨਤੀ ਵੇਰਵੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।",
+    "reviewedByLabel": "ਸਮੀਖਿਅਕ",
+    "rejectionReasonLabel": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ",
+    "rejectionReasonPlaceholder": "ਦੱਸੋ ਕਿ ਇਹ ਮੋਬਾਈਲ ਨੰਬਰ ਤਸਦੀਕ ਕਿਉਂ ਨਹੀਂ ਹੋ ਸਕਿਆ...",
+    "rejectionReasonRequired": "ਕਿਰਪਾ ਕਰਕੇ ਘੱਟੋ-ਘੱਟ 3 ਅੱਖਰਾਂ ਦਾ ਕਾਰਨ ਦਰਜ ਕਰੋ।",
+    "historyTitle": "ਵਰਤੋਂਕਾਰ ਤਸਦੀਕ ਇਤਿਹਾਸ",
+    "approveButton": "ਮਨਜ਼ੂਰ ਕਰੋ",
+    "rejectButton": "ਰੱਦ ਕਰੋ",
+    "closeButton": "ਬੰਦ ਕਰੋ",
+    "approveConfirmTitle": "ਮੋਬਾਈਲ ਨੰਬਰ ਮਨਜ਼ੂਰ ਕਰੀਏ?",
+    "approveConfirmDescription": "ਇਹ ਵਰਤੋਂਕਾਰ ਖਾਤੇ ਲਈ ਦਰਜ ਕੀਤੇ ਮੋਬਾਈਲ ਨੰਬਰ ਨੂੰ ਤਸਦੀਕਸ਼ੁਦਾ ਵਜੋਂ ਦਰਜ ਕਰੇਗਾ।",
+    "confirmApproveButton": "ਮਨਜ਼ੂਰੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
+    "approving": "ਮਨਜ਼ੂਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
+    "rejectConfirmTitle": "ਮੋਬਾਈਲ ਨੰਬਰ ਰੱਦ ਕਰੀਏ?",
+    "rejectConfirmDescription": "ਸਪਸ਼ਟ ਕਾਰਨ ਦਿਓ। ਵਰਤੋਂਕਾਰ ਇਹ ਕਾਰਨ ਵੇਖ ਸਕੇਗਾ ਅਤੇ ਨਵਾਂ ਨੰਬਰ ਦਰਜ ਕਰ ਸਕੇਗਾ।",
+    "confirmRejectButton": "ਰੱਦ ਕਰਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
+    "rejecting": "ਰੱਦ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
+    "cancelAction": "ਰੱਦ ਕਰੋ",
+    "actionFailed": "ਫ਼ੋਨ ਤਸਦੀਕ ਬੇਨਤੀ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀ।"
   }
 }

@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  adminListingReviewResponseSchema,
-  sellerListingSummarySchema,
-} from "./listing-publication.js";
+import { adminListingReviewResponseSchema, sellerListingSummarySchema } from "./listing-publication.js";
 import { listingImageListResponseSchema } from "./listing-images.js";
 
 const reason = z.string().trim().min(1).max(500);
@@ -15,12 +12,7 @@ const page = {
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
 };
-const candidateStatus = z.enum([
-  "PENDING",
-  "DUPLICATE",
-  "NOT_DUPLICATE",
-  "AUTHORIZED_CO_LISTING",
-]);
+const candidateStatus = z.enum(["PENDING", "DUPLICATE", "NOT_DUPLICATE", "AUTHORIZED_CO_LISTING"]);
 const appealStatus = z.enum(["PENDING", "UPHELD", "OVERTURNED"]);
 
 export const duplicateIdSchema = z.strictObject({ id: z.uuid() });
@@ -119,9 +111,7 @@ export const duplicateAppealListResponseSchema = z.strictObject({
 });
 export const duplicateSellerAppealListResponseSchema = z.strictObject({
   ...page,
-  items: z.array(
-    appealItemSchema.omit({ reviewReason: true, reviewedById: true }),
-  ),
+  items: z.array(appealItemSchema.omit({ reviewReason: true, reviewedById: true })),
 });
 export const duplicateCandidateDecisionResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -140,42 +130,18 @@ export const duplicateAppealResponseSchema = z.strictObject({
 
 export type DuplicateId = z.infer<typeof duplicateIdSchema>;
 export type DuplicatePageQuery = z.infer<typeof duplicatePageQuerySchema>;
-export type DuplicateCandidateQuery = z.infer<
-  typeof duplicateCandidateQuerySchema
->;
+export type DuplicateCandidateQuery = z.infer<typeof duplicateCandidateQuerySchema>;
 export type DuplicateAppealQuery = z.infer<typeof duplicateAppealQuerySchema>;
 export type DuplicateStartReview = z.infer<typeof duplicateStartReviewSchema>;
-export type DuplicateCandidateDecision = z.infer<
-  typeof duplicateCandidateDecisionSchema
->;
+export type DuplicateCandidateDecision = z.infer<typeof duplicateCandidateDecisionSchema>;
 export type DuplicateAppealCreate = z.infer<typeof duplicateAppealCreateSchema>;
-export type DuplicateAppealDecision = z.infer<
-  typeof duplicateAppealDecisionSchema
->;
-export type DuplicateCandidateListResponse = z.infer<
-  typeof duplicateCandidateListResponseSchema
->;
-export type DuplicateComparisonListing = z.infer<
-  typeof duplicateComparisonListingSchema
->;
-export type DuplicateCandidateComparisonResponse = z.infer<
-  typeof duplicateCandidateComparisonResponseSchema
->;
-export type DuplicateSellerDecisionListResponse = z.infer<
-  typeof duplicateSellerDecisionListResponseSchema
->;
-export type DuplicateAppealListResponse = z.infer<
-  typeof duplicateAppealListResponseSchema
->;
-export type DuplicateSellerAppealListResponse = z.infer<
-  typeof duplicateSellerAppealListResponseSchema
->;
-export type DuplicateAppealResponse = z.infer<
-  typeof duplicateAppealResponseSchema
->;
-export type DuplicateCandidateDecisionResponse = z.infer<
-  typeof duplicateCandidateDecisionResponseSchema
->;
-export type DuplicateListingReviewResponse = z.infer<
-  typeof duplicateListingReviewResponseSchema
->;
+export type DuplicateAppealDecision = z.infer<typeof duplicateAppealDecisionSchema>;
+export type DuplicateCandidateListResponse = z.infer<typeof duplicateCandidateListResponseSchema>;
+export type DuplicateComparisonListing = z.infer<typeof duplicateComparisonListingSchema>;
+export type DuplicateCandidateComparisonResponse = z.infer<typeof duplicateCandidateComparisonResponseSchema>;
+export type DuplicateSellerDecisionListResponse = z.infer<typeof duplicateSellerDecisionListResponseSchema>;
+export type DuplicateAppealListResponse = z.infer<typeof duplicateAppealListResponseSchema>;
+export type DuplicateSellerAppealListResponse = z.infer<typeof duplicateSellerAppealListResponseSchema>;
+export type DuplicateAppealResponse = z.infer<typeof duplicateAppealResponseSchema>;
+export type DuplicateCandidateDecisionResponse = z.infer<typeof duplicateCandidateDecisionResponseSchema>;
+export type DuplicateListingReviewResponse = z.infer<typeof duplicateListingReviewResponseSchema>;

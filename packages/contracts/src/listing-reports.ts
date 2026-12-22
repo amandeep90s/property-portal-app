@@ -10,9 +10,5 @@ export const listingDuplicateReportResponseSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 
-export type ListingDuplicateReportCreate = z.infer<
-  typeof listingDuplicateReportCreateSchema
->;
-export type ListingDuplicateReportResponse = z.infer<
-  typeof listingDuplicateReportResponseSchema
->;
+export type ListingDuplicateReportCreate = z.infer<typeof listingDuplicateReportCreateSchema>;
+export type ListingDuplicateReportResponse = z.infer<typeof listingDuplicateReportResponseSchema>;

@@ -31,6 +31,4 @@ export const savedListingListResponseSchema = z.strictObject({
 export type SavedListingInput = z.infer<typeof savedListingInputSchema>;
 export type SavedListingListQuery = z.infer<typeof savedListingListQuerySchema>;
 export type SavedListingResponse = z.infer<typeof savedListingResponseSchema>;
-export type SavedListingListResponse = z.infer<
-  typeof savedListingListResponseSchema
->;
+export type SavedListingListResponse = z.infer<typeof savedListingListResponseSchema>;

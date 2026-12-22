@@ -14,6 +14,7 @@ import { ListingsModule } from "@/listings/listings.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ProfilesModule } from "@/profiles/profiles.module.js";
 import { VerificationsModule } from "@/verifications/verifications.module.js";
+import { PhoneVerificationModule } from "@/phone-verification/phone-verification.module.js";
 import { PrivacyModule } from "@/privacy/privacy.module.js";
 import { ServicesModule } from "@/services/services.module.js";
 import { ReviewsModule } from "@/reviews/reviews.module.js";
@@ -67,6 +68,7 @@ import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interce
     ContactModule,
     AdminModule,
     ProfilesModule,
+    PhoneVerificationModule,
     VerificationsModule,
     ListingsModule,
     GoodsModule,

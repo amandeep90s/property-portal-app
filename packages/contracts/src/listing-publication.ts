@@ -7,12 +7,7 @@ const pagination = {
 };
 
 const purposeSchema = z.enum(["SALE", "RENT", "LEASE", "PG"]);
-const listingStatusSchema = z.enum([
-  "PENDING_REVIEW",
-  "UNDER_REVIEW",
-  "PUBLISHED",
-  "REJECTED",
-]);
+const listingStatusSchema = z.enum(["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"]);
 const sellerListingStatusSchema = z.enum([
   "DRAFT",
   "PENDING_REVIEW",
@@ -35,26 +30,13 @@ export const submitListingResponseSchema = z.strictObject({
 
 export const listingLifecycleResponseSchema = z.strictObject({
   id: z.uuid(),
-  status: z.enum([
-    "DRAFT",
-    "PUBLISHED",
-    "PAUSED",
-    "SOLD",
-    "RENTED",
-    "LEASED",
-    "EXPIRED",
-  ]),
+  status: z.enum(["DRAFT", "PUBLISHED", "PAUSED", "SOLD", "RENTED", "LEASED", "EXPIRED"]),
   expiresAt: z.iso.datetime().nullable(),
   lastConfirmedAvailableAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime(),
 });
 
-export const sellerListingGroupSchema = z.enum([
-  "DRAFTS",
-  "IN_REVIEW",
-  "ACTIVE",
-  "APPEALS",
-]);
+export const sellerListingGroupSchema = z.enum(["DRAFTS", "IN_REVIEW", "ACTIVE", "APPEALS"]);
 export const sellerListingListQuerySchema = z.strictObject({
   ...pagination,
   group: sellerListingGroupSchema.optional(),
@@ -76,14 +58,7 @@ export const sellerListingSummarySchema = z.strictObject({
   cityName: z.string(),
   locality: z.string().nullable(),
   price: z.string().nullable(),
-  priceType: z.enum([
-    "TOTAL",
-    "MONTHLY",
-    "YEARLY",
-    "PER_UNIT",
-    "PER_BED_MONTH",
-    "PER_ROOM_MONTH",
-  ]),
+  priceType: z.enum(["TOTAL", "MONTHLY", "YEARLY", "PER_UNIT", "PER_BED_MONTH", "PER_ROOM_MONTH"]),
   publishedAt: z.iso.datetime().nullable(),
   expiresAt: z.iso.datetime().nullable(),
   lastConfirmedAvailableAt: z.iso.datetime().nullable(),
@@ -141,43 +116,17 @@ export const adminListingReviewResponseSchema = z.strictObject({
   locality: z.string().nullable(),
   address: z.string().nullable(),
   price: z.string().nullable(),
-  priceType: z.enum([
-    "TOTAL",
-    "MONTHLY",
-    "YEARLY",
-    "PER_UNIT",
-    "PER_BED_MONTH",
-    "PER_ROOM_MONTH",
-  ]),
+  priceType: z.enum(["TOTAL", "MONTHLY", "YEARLY", "PER_UNIT", "PER_BED_MONTH", "PER_ROOM_MONTH"]),
   negotiable: z.boolean(),
   areaValue: z.string().nullable(),
-  areaUnit: z
-    .enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"])
-    .nullable(),
-  areaBasis: z.enum([
-    "CARPET",
-    "BUILT_UP",
-    "SUPER_BUILT_UP",
-    "PLOT",
-    "UNSPECIFIED",
-  ]),
+  areaUnit: z.enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"]).nullable(),
+  areaBasis: z.enum(["CARPET", "BUILT_UP", "SUPER_BUILT_UP", "PLOT", "UNSPECIFIED"]),
   bedrooms: z.number().int().nullable(),
   bathrooms: z.number().int().nullable(),
-  furnishing: z
-    .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
-    .nullable(),
+  furnishing: z.enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"]).nullable(),
   photoCount: z.number().int().min(0),
   identityVerified: z.boolean(),
-  authorityStatus: z
-    .enum([
-      "PENDING",
-      "UNDER_REVIEW",
-      "APPROVED",
-      "REJECTED",
-      "REVOKED",
-      "EXPIRED",
-    ])
-    .nullable(),
+  authorityStatus: z.enum(["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "REVOKED", "EXPIRED"]).nullable(),
   submittedAt: z.iso.datetime(),
 });
 export const adminListingDecisionResponseSchema = z.strictObject({
@@ -197,26 +146,17 @@ const publicListingCriteriaFields = {
   maxPrice: z.string().refine(isWholeInrAmount).optional(),
   minAreaSqm: z
     .string()
-    .refine(
-      (value) =>
-        /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
-    )
+    .refine((value) => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0)
     .optional(),
   maxAreaSqm: z
     .string()
-    .refine(
-      (value) =>
-        /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0,
-    )
+    .refine((value) => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(value) && Number(value) > 0)
     .optional(),
   bedrooms: z.coerce.number().int().min(0).max(50).optional(),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
 };
 
-function isValidPublicListingPriceRange(query: {
-  minPrice?: string;
-  maxPrice?: string;
-}): boolean {
+function isValidPublicListingPriceRange(query: { minPrice?: string; maxPrice?: string }): boolean {
   return (
     query.minPrice === undefined ||
     query.maxPrice === undefined ||
@@ -278,26 +218,11 @@ export const publicListingSummarySchema = z.strictObject({
   cityName: z.string(),
   locality: z.string().nullable(),
   price: z.string().nullable(),
-  priceType: z.enum([
-    "TOTAL",
-    "MONTHLY",
-    "YEARLY",
-    "PER_UNIT",
-    "PER_BED_MONTH",
-    "PER_ROOM_MONTH",
-  ]),
+  priceType: z.enum(["TOTAL", "MONTHLY", "YEARLY", "PER_UNIT", "PER_BED_MONTH", "PER_ROOM_MONTH"]),
   negotiable: z.boolean(),
   areaValue: z.string().nullable(),
-  areaUnit: z
-    .enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"])
-    .nullable(),
-  areaBasis: z.enum([
-    "CARPET",
-    "BUILT_UP",
-    "SUPER_BUILT_UP",
-    "PLOT",
-    "UNSPECIFIED",
-  ]),
+  areaUnit: z.enum(["SQFT", "SQYD", "SQM", "MARLA", "KANAL", "ACRE"]).nullable(),
+  areaBasis: z.enum(["CARPET", "BUILT_UP", "SUPER_BUILT_UP", "PLOT", "UNSPECIFIED"]),
   bedrooms: z.number().int().nullable(),
   bathrooms: z.number().int().nullable(),
   publishedAt: z.iso.datetime(),
@@ -325,54 +250,30 @@ export const publicListingResponseSchema = publicListingSummarySchema.extend({
       maintenanceIncluded: z.boolean().nullable(),
       brokerageAmountInr: z.string().refine(isWholeInrAmount).nullable(),
       brokerageDisclosure: z.enum(["NONE", "AMOUNT", "NEGOTIABLE", "UNKNOWN"]),
-      pgPriceBasis: z
-        .enum(["PER_BED", "PER_ROOM", "WHOLE_PROPERTY"])
-        .nullable(),
+      pgPriceBasis: z.enum(["PER_BED", "PER_ROOM", "WHOLE_PROPERTY"]).nullable(),
       pgSharingCapacity: z.number().int().min(1).nullable(),
-      pgMeals: z
-        .enum(["INCLUDED", "OPTIONAL", "NOT_PROVIDED", "UNKNOWN"])
-        .nullable(),
+      pgMeals: z.enum(["INCLUDED", "OPTIONAL", "NOT_PROVIDED", "UNKNOWN"]).nullable(),
     })
     .nullable(),
-  furnishing: z
-    .enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"])
-    .nullable(),
+  furnishing: z.enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"]).nullable(),
 });
 
 export type SubmitListingResponse = z.infer<typeof submitListingResponseSchema>;
-export type ListingLifecycleResponse = z.infer<
-  typeof listingLifecycleResponseSchema
->;
-export type SellerListingListQuery = z.infer<
-  typeof sellerListingListQuerySchema
->;
+export type ListingLifecycleResponse = z.infer<typeof listingLifecycleResponseSchema>;
+export type SellerListingListQuery = z.infer<typeof sellerListingListQuerySchema>;
 export type SellerListingGroup = z.infer<typeof sellerListingGroupSchema>;
-export type SellerListingLifecycleAction = z.infer<
-  typeof sellerListingLifecycleActionSchema
->;
+export type SellerListingLifecycleAction = z.infer<typeof sellerListingLifecycleActionSchema>;
 export type SellerListingSummary = z.infer<typeof sellerListingSummarySchema>;
-export type SellerListingListResponse = z.infer<
-  typeof sellerListingListResponseSchema
->;
+export type SellerListingListResponse = z.infer<typeof sellerListingListResponseSchema>;
 export type AdminListingId = z.infer<typeof adminListingIdSchema>;
-export type AdminListingQueueQuery = z.infer<
-  typeof adminListingQueueQuerySchema
->;
+export type AdminListingQueueQuery = z.infer<typeof adminListingQueueQuerySchema>;
 export type AdminListingReject = z.infer<typeof adminListingRejectSchema>;
-export type AdminListingQueueResponse = z.infer<
-  typeof adminListingQueueResponseSchema
->;
-export type AdminListingReviewResponse = z.infer<
-  typeof adminListingReviewResponseSchema
->;
-export type AdminListingDecisionResponse = z.infer<
-  typeof adminListingDecisionResponseSchema
->;
+export type AdminListingQueueResponse = z.infer<typeof adminListingQueueResponseSchema>;
+export type AdminListingReviewResponse = z.infer<typeof adminListingReviewResponseSchema>;
+export type AdminListingDecisionResponse = z.infer<typeof adminListingDecisionResponseSchema>;
 export type PublicListingQuery = z.infer<typeof publicListingQuerySchema>;
 export type PublicListingCriteria = z.infer<typeof publicListingCriteriaSchema>;
 export type PublicListingSlug = z.infer<typeof publicListingSlugSchema>;
 export type PublicListingSummary = z.infer<typeof publicListingSummarySchema>;
-export type PublicListingListResponse = z.infer<
-  typeof publicListingListResponseSchema
->;
+export type PublicListingListResponse = z.infer<typeof publicListingListResponseSchema>;
 export type PublicListingResponse = z.infer<typeof publicListingResponseSchema>;

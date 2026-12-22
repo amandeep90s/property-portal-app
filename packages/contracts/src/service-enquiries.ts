@@ -44,15 +44,7 @@ export const providerServiceEnquiryListResponseSchema = z.strictObject({
   hasMore: z.boolean(),
 });
 
-export type ServiceEnquiryCreateInput = z.infer<
-  typeof serviceEnquiryCreateSchema
->;
-export type ServiceEnquiryResponse = z.infer<
-  typeof serviceEnquiryResponseSchema
->;
-export type ProviderServiceEnquiryQuery = z.infer<
-  typeof providerServiceEnquiryQuerySchema
->;
-export type ProviderServiceEnquiryListResponse = z.infer<
-  typeof providerServiceEnquiryListResponseSchema
->;
+export type ServiceEnquiryCreateInput = z.infer<typeof serviceEnquiryCreateSchema>;
+export type ServiceEnquiryResponse = z.infer<typeof serviceEnquiryResponseSchema>;
+export type ProviderServiceEnquiryQuery = z.infer<typeof providerServiceEnquiryQuerySchema>;
+export type ProviderServiceEnquiryListResponse = z.infer<typeof providerServiceEnquiryListResponseSchema>;

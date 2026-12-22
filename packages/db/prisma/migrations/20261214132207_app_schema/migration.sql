@@ -151,16 +151,30 @@ CREATE TYPE "otp_status" AS ENUM ('PENDING', 'VERIFIED', 'EXPIRED', 'FAILED', 'L
 -- CreateEnum
 CREATE TYPE "auth_token_purpose" AS ENUM ('EMAIL_VERIFICATION', 'PASSWORD_RESET');
 
+-- CreateEnum
+CREATE TYPE "phone_verification_status" AS ENUM ('NOT_SUBMITTED', 'PENDING', 'VERIFIED', 'REJECTED');
+
+-- CreateEnum
+CREATE TYPE "phone_verification_request_status" AS ENUM ('PENDING', 'VERIFIED', 'REJECTED', 'CANCELLED');
+
+-- CreateEnum
+CREATE TYPE "phone_verification_provider" AS ENUM ('MANUAL', 'FIREBASE', 'WHATSAPP');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL,
     "email" VARCHAR(320),
     "phone" VARCHAR(32),
+    "phone_number_normalized" VARCHAR(32),
+    "phone_verification_status" "phone_verification_status" NOT NULL DEFAULT 'NOT_SUBMITTED',
+    "phone_verification_provider" "phone_verification_provider",
     "password_hash" VARCHAR(255),
     "status" "user_status" NOT NULL DEFAULT 'PENDING',
     "session_version" INTEGER NOT NULL DEFAULT 0,
     "email_verified_at" TIMESTAMPTZ(6),
     "phone_verified_at" TIMESTAMPTZ(6),
+    "phone_verified_by_id" UUID,
+    "phone_verification_updated_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
     "deleted_at" TIMESTAMPTZ(6),
@@ -948,11 +962,49 @@ CREATE TABLE "auth_tokens" (
     CONSTRAINT "auth_tokens_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "phone_verification_requests" (
+    "id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "phone_number" VARCHAR(32) NOT NULL,
+    "phone_number_normalized" VARCHAR(32) NOT NULL,
+    "provider" "phone_verification_provider" NOT NULL DEFAULT 'MANUAL',
+    "status" "phone_verification_request_status" NOT NULL DEFAULT 'PENDING',
+    "rejection_reason" TEXT,
+    "reviewed_by_id" UUID,
+    "reviewed_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "phone_verification_requests_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "users_phone_key" ON "users"("phone");
+
+-- CreateIndex
+CREATE INDEX "users_phone_verification_status_idx" ON "users"("phone_verification_status");
+
+-- CreateIndex
+CREATE INDEX "users_phone_number_normalized_idx" ON "users"("phone_number_normalized");
+
+-- CreateIndex
+CREATE INDEX "phone_verification_requests_user_id_created_at_idx" ON "phone_verification_requests"("user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "phone_verification_requests_status_created_at_idx" ON "phone_verification_requests"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "phone_verification_requests_phone_number_normalized_created_idx" ON "phone_verification_requests"("phone_number_normalized", "created_at");
+
+-- CreateIndex
+CREATE INDEX "phone_verification_requests_reviewed_by_id_idx" ON "phone_verification_requests"("reviewed_by_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "phone_verification_requests_one_pending_per_user_idx" ON "phone_verification_requests"("user_id") WHERE "status" = 'PENDING';
 
 -- CreateIndex
 CREATE INDEX "user_roles_role_idx" ON "user_roles"("role");
@@ -1492,3 +1544,12 @@ ALTER TABLE "admin_login_codes" ADD CONSTRAINT "admin_login_codes_user_id_fkey" 
 
 -- AddForeignKey
 ALTER TABLE "auth_tokens" ADD CONSTRAINT "auth_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "users" ADD CONSTRAINT "users_phone_verified_by_id_fkey" FOREIGN KEY ("phone_verified_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "phone_verification_requests" ADD CONSTRAINT "phone_verification_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "phone_verification_requests" ADD CONSTRAINT "phone_verification_requests_reviewed_by_id_fkey" FOREIGN KEY ("reviewed_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;

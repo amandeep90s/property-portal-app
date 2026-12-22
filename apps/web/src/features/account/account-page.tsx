@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "./lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { CapabilityOptions } from "./components/capability-options";
+import { PhoneVerificationCard } from "./components/phone-verification-card";
 import { ProfileEditor } from "./components/profile-editor";
 
 export function AccountPage() {
@@ -105,6 +106,7 @@ export function AccountPage() {
         <ProfileEditor key={profileQuery.data?.username ?? "new-profile"} profile={profileQuery.data} />
         <CapabilityOptions profile={profileQuery.data} />
       </div>
+      <PhoneVerificationCard />
     </AccountFrame>
   );
 }
