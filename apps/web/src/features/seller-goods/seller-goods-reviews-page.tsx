@@ -111,7 +111,7 @@ export function SellerGoodsReviewsPage() {
                       <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
                       <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
                     </div>
-                    <h2 className="break-words font-semibold">{item.title}</h2>
+                    <h2 className="wrap-break-word font-semibold">{item.title}</h2>
                     <p className="text-sm text-muted-foreground">
                       {item.cityName}, {item.stateName} ·{" "}
                       {formatInrAmount(
@@ -126,7 +126,7 @@ export function SellerGoodsReviewsPage() {
                       })}
                     </p>
                     {item.status === "REJECTED" && (
-                      <p className="whitespace-pre-wrap break-words text-sm">
+                      <p className="whitespace-pre-wrap wrap-break-word text-sm">
                         <span className="font-medium">{t("reason")}: </span>
                         {item.moderationReason ?? t("reasonUnavailable")}
                       </p>

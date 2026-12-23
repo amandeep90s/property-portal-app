@@ -85,7 +85,7 @@ export async function AdminDashboardPage() {
         <p className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground">{t("noMetrics")}</p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {metrics.map((metric) => (
               <Card key={metric.label} className="relative overflow-hidden border-border/80 bg-card shadow-none">
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-primary/60" />
