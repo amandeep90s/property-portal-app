@@ -2162,6 +2162,22 @@
     "title": "Welcome back",
     "description": "Manage your account and continue with your property activity.",
     "sectionsLabel": "Workspace destinations",
+    "sellerWorkspace": "Seller workspace",
+    "sellerWorkspaceDescription": "Pick up where you left off across listings and enquiries.",
+    "sellerSectionsLabel": "Seller tools",
+    "createListing": "Create listing",
+    "sellerLinks": {
+      "propertyListings": "Property listings",
+      "propertyEnquiries": "Property enquiries",
+      "viewingRequests": "Viewing requests",
+      "goodsListings": "Goods listings"
+    },
+    "sellerDescriptions": {
+      "propertyListings": "Create drafts, submit them for review and manage published listings.",
+      "propertyEnquiries": "Review customer enquiries and update your response status.",
+      "viewingRequests": "Respond to requests to view your properties.",
+      "goodsListings": "Create and manage your local goods listings."
+    },
     "checkingSignIn": "Checking sign-in",
     "signInTitle": "Sign in to open your workspace",
     "signInDescription": "Your workspace is available after you sign in.",

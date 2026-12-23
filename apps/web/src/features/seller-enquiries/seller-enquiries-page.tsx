@@ -1,6 +1,7 @@
 "use client";
 
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { WorkspacePage } from "@/components/layout/workspace-page";
 
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -238,11 +239,7 @@ export function SellerEnquiriesPage() {
 }
 
 function SellerEnquiriesFrame({ children }: { children: ReactNode }) {
-  return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
-    </main>
-  );
+  return <WorkspacePage>{children}</WorkspacePage>;
 }
 
 function AccessState({ title, description, action }: { title: string; description: string; action: ReactNode }) {

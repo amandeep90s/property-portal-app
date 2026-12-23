@@ -634,8 +634,8 @@ SELECT
     seeded.seller_user_id,
     jsonb_build_array(
         jsonb_build_object(
-            'start', to_char(CURRENT_TIMESTAMP + INTERVAL '2 days', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
-            'end', to_char(CURRENT_TIMESTAMP + INTERVAL '2 days 1 hour', 'YYYY-MM-DD"T"HH24:MI:SSOF')
+            'startAt', to_char(CURRENT_TIMESTAMP + INTERVAL '2 days', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+            'endAt', to_char(CURRENT_TIMESTAMP + INTERVAL '2 days 1 hour', 'YYYY-MM-DD"T"HH24:MI:SSOF')
         )
     ),
     CASE seeded.slug
@@ -646,7 +646,8 @@ SELECT
     CURRENT_TIMESTAMP
 FROM seed_demo_listings AS seeded
 WHERE seeded.slug IN ('demo-owner-published', 'demo-dealer-published')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET
+    requested_time_windows = EXCLUDED.requested_time_windows;
 
 CREATE TEMP TABLE seed_demo_services (
     id uuid PRIMARY KEY,

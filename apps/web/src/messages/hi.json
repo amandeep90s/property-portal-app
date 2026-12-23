@@ -2162,6 +2162,22 @@
     "title": "वापस स्वागत है",
     "description": "अपना खाता प्रबंधित करें और प्रॉपर्टी से जुड़ी गतिविधियाँ जारी रखें।",
     "sectionsLabel": "वर्कस्पेस के पेज",
+    "sellerWorkspace": "विक्रेता वर्कस्पेस",
+    "sellerWorkspaceDescription": "लिस्टिंग और पूछताछ का काम आगे बढ़ाएँ।",
+    "sellerSectionsLabel": "विक्रेता टूल",
+    "createListing": "लिस्टिंग बनाएँ",
+    "sellerLinks": {
+      "propertyListings": "प्रॉपर्टी लिस्टिंग",
+      "propertyEnquiries": "प्रॉपर्टी पूछताछ",
+      "viewingRequests": "देखने के अनुरोध",
+      "goodsListings": "सामान की लिस्टिंग"
+    },
+    "sellerDescriptions": {
+      "propertyListings": "ड्राफ़्ट बनाएँ, समीक्षा के लिए भेजें और प्रकाशित लिस्टिंग प्रबंधित करें।",
+      "propertyEnquiries": "ग्राहक पूछताछ देखें और जवाब की स्थिति अपडेट करें।",
+      "viewingRequests": "अपनी प्रॉपर्टी देखने के अनुरोधों का जवाब दें।",
+      "goodsListings": "स्थानीय सामान की लिस्टिंग बनाएँ और प्रबंधित करें।"
+    },
     "checkingSignIn": "साइन इन की जाँच हो रही है",
     "signInTitle": "वर्कस्पेस खोलने के लिए साइन इन करें",
     "signInDescription": "साइन इन करने के बाद आपका वर्कस्पेस उपलब्ध होगा।",

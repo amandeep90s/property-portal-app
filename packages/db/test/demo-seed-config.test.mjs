@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   parseDemoListingCount,
@@ -8,6 +10,23 @@ import {
 
 const hash = "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA";
 const template = "BEGIN;\n-- DEMO_LISTING_COUNT\n-- DEMO_PASSWORD_HASH\nCOMMIT;";
+
+test("demo viewing requests use the API time-window contract and repair seeded rows", () => {
+  const sql = readFileSync(
+    fileURLToPath(new URL("../prisma/seed-demo.sql", import.meta.url)),
+    "utf8",
+  );
+  const viewingRequestsInsert = sql.slice(
+    sql.indexOf("INSERT INTO viewing_requests ("),
+    sql.indexOf("CREATE TEMP TABLE seed_demo_services"),
+  );
+
+  assert.match(viewingRequestsInsert, /'startAt'/);
+  assert.match(viewingRequestsInsert, /'endAt'/);
+  assert.doesNotMatch(viewingRequestsInsert, /'start',/);
+  assert.doesNotMatch(viewingRequestsInsert, /'end',/);
+  assert.match(viewingRequestsInsert, /ON CONFLICT \(id\) DO UPDATE SET\s+requested_time_windows = EXCLUDED\.requested_time_windows/);
+});
 
 test("uses a useful default and accepts bounded demo listing counts", () => {
   assert.equal(parseDemoListingCount(undefined), 24);

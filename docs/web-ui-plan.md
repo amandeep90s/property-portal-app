@@ -61,8 +61,8 @@ keyboard, localization or legal-content acceptance.
 | WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding`, `/provider/services`, `/provider/service-enquiries`; browser validation outstanding                        |
 | WEB-23 | Payments, subscriptions, promotions and lead credits           | Post     | Deferred    | Requires approved commercial policy, provider and operational readiness                                                            |
 | WEB-24 | Responsive header, language switcher and theme control         | P0       | Complete    | Localized Punjabi/English/Hindi switching, light/dark/system theme, mobile menus                                                   |
-| WEB-25 | Cross-route visual design refresh                              | P0       | In progress | Semantic tokens and Geist typography applied; complete route-by-route rendered/responsive review                                   |
-| WEB-26 | Protected workspace sidebar and post-login dashboard           | P0       | Complete    | Shared protected sidebar shell and real-workflow dashboard                                                                         |
+| WEB-25 | Cross-route visual design refresh                              | P0       | In progress | Shared workspace canvas and seller dashboard entry points applied; complete route-by-route rendered/responsive review              |
+| WEB-26 | Protected workspace sidebar and post-login dashboard           | P0       | In progress | Shared protected sidebar shell; dashboard now groups owner/dealer workflows, with rendered/responsive review outstanding           |
 | WEB-27 | Shared footer and public legal placeholder pages               | P0       | In progress | `/privacy-policy`, `/terms-and-conditions`; approved content is a release gate                                                     |
 | WEB-28 | Account menu, settings and password change                     | P0       | In progress | Protected account menu and password page; complete responsive/password-change validation                                           |
 | WEB-29 | Separate goods marketplace                                     | MVP      | In progress | `/goods`, `/seller/goods/...`, `/seller/goods-enquiries`, `/admin/goods`, `/admin/goods-duplicates`; validate                      |
@@ -80,6 +80,9 @@ contact delivery is disabled by default until configured and approved.
 - Use feature-owned server actions or server-only feature methods with
   `@repo/api-client` and `@repo/contracts`. Never expose API URLs, cookies,
   tokens, private contact details or evidence to browser state.
+- Use the shared `WorkspacePage` canvas for authenticated workspace content so
+  seller, provider and account routes keep consistent gutters and vertical
+  rhythm. Build page-specific content from the installed shadcn/ui components.
 - Preserve accessible responsive layouts, keyboard controls, loading, empty,
   validation, failure, disabled and permission states. Do not invent listings,
   photos, activity or trust claims.

@@ -1,6 +1,7 @@
 "use client";
 
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { WorkspacePage } from "@/components/layout/workspace-page";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,159 +61,154 @@ export function SellerGoodsPage() {
   }
 
   return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <WorkspacePageHeader title={t("title")} description={t("description")} />
+    <WorkspacePage>
+      <WorkspacePageHeader title={t("title")} description={t("description")} />
 
-        <Alert>
-          <AlertDescription>{t("privateNotice")}</AlertDescription>
+      <Alert>
+        <AlertDescription>{t("privateNotice")}</AlertDescription>
+      </Alert>
+      {submit.isError && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {submit.error instanceof ApiClientError && submit.error.status === 401
+              ? t("signInRequired")
+              : submit.error instanceof ApiClientError && submit.error.status === 403
+                ? t("permissionFailed")
+                : submit.error instanceof ApiClientError && submit.error.status === 429
+                  ? t("rateLimited")
+                  : t("submitFailed")}
+          </AlertDescription>
         </Alert>
-        {submit.isError && (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {submit.error instanceof ApiClientError && submit.error.status === 401
-                ? t("signInRequired")
-                : submit.error instanceof ApiClientError && submit.error.status === 403
-                  ? t("permissionFailed")
-                  : submit.error instanceof ApiClientError && submit.error.status === 429
-                    ? t("rateLimited")
-                    : t("submitFailed")}
-            </AlertDescription>
-          </Alert>
-        )}
-        {submit.isSuccess && (
-          <Alert>
-            <AlertDescription>{t("submitted")}</AlertDescription>
-          </Alert>
-        )}
-        {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
-        {session.isError && (
-          <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />
-        )}
-        {userId && profile.isError && (
-          <ErrorState message={errorMessage(profile.error, t("requestFailed"))} retry={() => void profile.refetch()} />
-        )}
-        {userId && profile.isSuccess && !canManage && (
-          <Card className="border-border shadow-none">
-            <CardContent className="space-y-4 p-6">
-              <h2 className="text-lg font-semibold">{t("capabilityTitle")}</h2>
-              <p className="text-sm text-muted-foreground">{t("capabilityDescription")}</p>
-              <Link href="/account" className={buttonVariants({ variant: "outline" })}>
-                {t("account")}
+      )}
+      {submit.isSuccess && (
+        <Alert>
+          <AlertDescription>{t("submitted")}</AlertDescription>
+        </Alert>
+      )}
+      {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
+      {session.isError && (
+        <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />
+      )}
+      {userId && profile.isError && (
+        <ErrorState message={errorMessage(profile.error, t("requestFailed"))} retry={() => void profile.refetch()} />
+      )}
+      {userId && profile.isSuccess && !canManage && (
+        <Card className="border-border shadow-none">
+          <CardContent className="space-y-4 p-6">
+            <h2 className="text-lg font-semibold">{t("capabilityTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("capabilityDescription")}</p>
+            <Link href="/account" className={buttonVariants({ variant: "outline" })}>
+              {t("account")}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+      {userId && canManage && (
+        <section className="space-y-4" aria-label={t("drafts")}>
+          <h2 className="text-xl font-semibold">{t("drafts")}</h2>
+          {drafts.data?.pages.some((page) => page.items.length > 0) && (
+            <div className="flex justify-end">
+              <Link
+                href="/seller/goods/new"
+                className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
+              >
+                <Plus aria-hidden="true" />
+                {t("create")}
               </Link>
-            </CardContent>
-          </Card>
-        )}
-        {userId && canManage && (
-          <section className="space-y-4" aria-label={t("drafts")}>
-            <h2 className="text-xl font-semibold">{t("drafts")}</h2>
-            {drafts.data?.pages.some((page) => page.items.length > 0) && (
-              <div className="flex justify-end">
-                <Link
-                  href="/seller/goods/new"
-                  className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
-                >
-                  <Plus aria-hidden="true" />
+            </div>
+          )}
+          {drafts.isPending && <Loading label={t("loading")} />}
+          {drafts.isError && (
+            <ErrorState message={errorMessage(drafts.error, t("requestFailed"))} retry={() => void drafts.refetch()} />
+          )}
+          {drafts.isSuccess && drafts.data.pages.every((page) => page.items.length === 0) && (
+            <Card className="border-dashed shadow-none">
+              <CardContent className="flex flex-col items-start gap-4 p-6">
+                <Package aria-hidden="true" className="size-5 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">{t("empty")}</p>
+                <Link href="/seller/goods/new" className={buttonVariants({ variant: "outline" })}>
                   {t("create")}
                 </Link>
-              </div>
-            )}
-            {drafts.isPending && <Loading label={t("loading")} />}
-            {drafts.isError && (
-              <ErrorState
-                message={errorMessage(drafts.error, t("requestFailed"))}
-                retry={() => void drafts.refetch()}
-              />
-            )}
-            {drafts.isSuccess && drafts.data.pages.every((page) => page.items.length === 0) && (
-              <Card className="border-dashed shadow-none">
-                <CardContent className="flex flex-col items-start gap-4 p-6">
-                  <Package aria-hidden="true" className="size-5 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">{t("empty")}</p>
-                  <Link href="/seller/goods/new" className={buttonVariants({ variant: "outline" })}>
-                    {t("create")}
-                  </Link>
+              </CardContent>
+            </Card>
+          )}
+          {drafts.data?.pages
+            .flatMap((page) => page.items)
+            .map((item) => (
+              <Card key={item.id} className="border-border shadow-none">
+                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="outline">{t("draft")}</Badge>
+                      <Badge variant="secondary">{t(`categories.${item.categoryDetails.category}`)}</Badge>
+                      <Badge variant="outline">{t(`offers.${item.offer.type}`)}</Badge>
+                    </div>
+                    <h3 className="break-words font-semibold">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {item.cityName}, {item.stateName} ·{" "}
+                      {formatInrAmount(
+                        item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
+                        locale,
+                      )}
+                      {item.offer.type === "RENT" && ` ${t(`periods.${item.offer.period}`)}`}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/seller/goods/${encodeURIComponent(item.id)}`}
+                      className={buttonVariants({ variant: "outline" })}
+                      aria-label={t("editNamed", { title: item.title })}
+                    >
+                      {t("edit")}
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      aria-label={t("deleteNamed", { title: item.title })}
+                      disabled={remove.isPending}
+                      onClick={() => {
+                        remove.reset();
+                        setDeleteTarget({ id: item.id, title: item.title });
+                      }}
+                    >
+                      {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
+                    </Button>
+                    <Button
+                      type="button"
+                      disabled={submit.isPending || remove.isPending}
+                      onClick={() => submit.mutate(item.id)}
+                    >
+                      {submit.isPending && submit.variables === item.id ? t("submitting") : t("submitForReview")}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
-            )}
-            {drafts.data?.pages
-              .flatMap((page) => page.items)
-              .map((item) => (
-                <Card key={item.id} className="border-border shadow-none">
-                  <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline">{t("draft")}</Badge>
-                        <Badge variant="secondary">{t(`categories.${item.categoryDetails.category}`)}</Badge>
-                        <Badge variant="outline">{t(`offers.${item.offer.type}`)}</Badge>
-                      </div>
-                      <h3 className="break-words font-semibold">{item.title}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {item.cityName}, {item.stateName} ·{" "}
-                        {formatInrAmount(
-                          item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
-                          locale,
-                        )}
-                        {item.offer.type === "RENT" && ` ${t(`periods.${item.offer.period}`)}`}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Link
-                        href={`/seller/goods/${encodeURIComponent(item.id)}`}
-                        className={buttonVariants({ variant: "outline" })}
-                        aria-label={t("editNamed", { title: item.title })}
-                      >
-                        {t("edit")}
-                      </Link>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        aria-label={t("deleteNamed", { title: item.title })}
-                        disabled={remove.isPending}
-                        onClick={() => {
-                          remove.reset();
-                          setDeleteTarget({ id: item.id, title: item.title });
-                        }}
-                      >
-                        {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
-                      </Button>
-                      <Button
-                        type="button"
-                        disabled={submit.isPending || remove.isPending}
-                        onClick={() => submit.mutate(item.id)}
-                      >
-                        {submit.isPending && submit.variables === item.id ? t("submitting") : t("submitForReview")}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            <DeleteConfirmationDialog
-              open={deleteTarget !== null}
-              onOpenChange={(open) => {
-                if (!open) setDeleteTarget(null);
-              }}
-              onConfirm={() => {
-                if (deleteTarget) remove.mutate(deleteTarget.id);
-              }}
-              description={t("confirmDelete", { title: deleteTarget?.title ?? "" })}
-              pending={remove.isPending}
-              error={remove.isError ? errorMessage(remove.error, t("deleteFailed")) : undefined}
-            />
-            {drafts.hasNextPage && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={drafts.isFetchingNextPage}
-                onClick={() => void drafts.fetchNextPage()}
-              >
-                {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
-              </Button>
-            )}
-          </section>
-        )}
-      </div>
-    </main>
+            ))}
+          <DeleteConfirmationDialog
+            open={deleteTarget !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeleteTarget(null);
+            }}
+            onConfirm={() => {
+              if (deleteTarget) remove.mutate(deleteTarget.id);
+            }}
+            description={t("confirmDelete", { title: deleteTarget?.title ?? "" })}
+            pending={remove.isPending}
+            error={remove.isError ? errorMessage(remove.error, t("deleteFailed")) : undefined}
+          />
+          {drafts.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={drafts.isFetchingNextPage}
+              onClick={() => void drafts.fetchNextPage()}
+            >
+              {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
+            </Button>
+          )}
+        </section>
+      )}
+    </WorkspacePage>
   );
 }
 
@@ -258,50 +254,48 @@ export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
   };
 
   return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <WorkspacePageHeader title={t(draftId ? "edit" : "create")} description={t("description")} />
-        {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
-        {session.isError && (
-          <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />
-        )}
-        {userId && profile.isError && (
-          <ErrorState message={errorMessage(profile.error, t("requestFailed"))} retry={() => void profile.refetch()} />
-        )}
-        {userId && profile.isSuccess && !canManage && (
-          <Card className="border-border shadow-none">
-            <CardContent className="space-y-4 p-6">
-              <h2 className="text-lg font-semibold">{t("capabilityTitle")}</h2>
-              <p className="text-sm text-muted-foreground">{t("capabilityDescription")}</p>
-              <Link href="/account" className={buttonVariants({ variant: "outline" })}>
-                {t("account")}
-              </Link>
-            </CardContent>
-          </Card>
-        )}
-        {userId && canManage && (categories.isPending || (draftId && draft.isPending)) && (
-          <Loading label={t("loading")} />
-        )}
-        {userId && canManage && editorHasError && (
-          <ErrorState message={errorMessage(editorError, t("editorLoadFailed"))} retry={retryEditor} />
-        )}
-        {userId && canManage && categories.data && (!draftId || draft.data) && (
-          <section aria-label={t(draftId ? "edit" : "create")} className="space-y-4">
-            <GoodsDraftForm
-              key={draftId ?? "new"}
-              draft={draftId ? (draft.data ?? null) : null}
-              categories={categories.data}
-              onCancel={() => router.push("/seller/goods")}
-              onSaved={(saved) => {
-                queryClient.setQueryData(["seller-goods-draft", userId, saved.id], saved);
-                void queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
-                router.push("/seller/goods");
-              }}
-            />
-          </section>
-        )}
-      </div>
-    </main>
+    <WorkspacePage>
+      <WorkspacePageHeader title={t(draftId ? "edit" : "create")} description={t("description")} />
+      {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
+      {session.isError && (
+        <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />
+      )}
+      {userId && profile.isError && (
+        <ErrorState message={errorMessage(profile.error, t("requestFailed"))} retry={() => void profile.refetch()} />
+      )}
+      {userId && profile.isSuccess && !canManage && (
+        <Card className="border-border shadow-none">
+          <CardContent className="space-y-4 p-6">
+            <h2 className="text-lg font-semibold">{t("capabilityTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("capabilityDescription")}</p>
+            <Link href="/account" className={buttonVariants({ variant: "outline" })}>
+              {t("account")}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+      {userId && canManage && (categories.isPending || (draftId && draft.isPending)) && (
+        <Loading label={t("loading")} />
+      )}
+      {userId && canManage && editorHasError && (
+        <ErrorState message={errorMessage(editorError, t("editorLoadFailed"))} retry={retryEditor} />
+      )}
+      {userId && canManage && categories.data && (!draftId || draft.data) && (
+        <section aria-label={t(draftId ? "edit" : "create")} className="space-y-4">
+          <GoodsDraftForm
+            key={draftId ?? "new"}
+            draft={draftId ? (draft.data ?? null) : null}
+            categories={categories.data}
+            onCancel={() => router.push("/seller/goods")}
+            onSaved={(saved) => {
+              queryClient.setQueryData(["seller-goods-draft", userId, saved.id], saved);
+              void queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
+              router.push("/seller/goods");
+            }}
+          />
+        </section>
+      )}
+    </WorkspacePage>
   );
 }
 
