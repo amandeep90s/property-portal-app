@@ -2162,6 +2162,22 @@
     "title": "ਜੀ ਆਇਆਂ ਨੂੰ",
     "description": "ਆਪਣਾ ਖਾਤਾ ਸੰਭਾਲੋ ਅਤੇ ਜਾਇਦਾਦ ਨਾਲ ਜੁੜੀਆਂ ਕਾਰਵਾਈਆਂ ਜਾਰੀ ਰੱਖੋ।",
     "sectionsLabel": "ਵਰਕਸਪੇਸ ਦੇ ਪੰਨੇ",
+    "sellerWorkspace": "ਵਿਕਰੇਤਾ ਵਰਕਸਪੇਸ",
+    "sellerWorkspaceDescription": "ਸੂਚੀਆਂ ਅਤੇ ਪੁੱਛਗਿੱਛਾਂ ਵਿੱਚ ਆਪਣਾ ਕੰਮ ਜਾਰੀ ਰੱਖੋ।",
+    "sellerSectionsLabel": "ਵਿਕਰੇਤਾ ਟੂਲ",
+    "createListing": "ਸੂਚੀ ਬਣਾਓ",
+    "sellerLinks": {
+      "propertyListings": "ਜਾਇਦਾਦ ਸੂਚੀਆਂ",
+      "propertyEnquiries": "ਜਾਇਦਾਦ ਪੁੱਛਗਿੱਛਾਂ",
+      "viewingRequests": "ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ",
+      "goodsListings": "ਸਾਮਾਨ ਦੀਆਂ ਸੂਚੀਆਂ"
+    },
+    "sellerDescriptions": {
+      "propertyListings": "ਖਰੜੇ ਬਣਾਓ, ਸਮੀਖਿਆ ਲਈ ਭੇਜੋ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਸੂਚੀਆਂ ਸੰਭਾਲੋ।",
+      "propertyEnquiries": "ਗਾਹਕ ਪੁੱਛਗਿੱਛਾਂ ਵੇਖੋ ਅਤੇ ਜਵਾਬ ਦੀ ਸਥਿਤੀ ਅੱਪਡੇਟ ਕਰੋ।",
+      "viewingRequests": "ਆਪਣੀਆਂ ਜਾਇਦਾਦਾਂ ਵੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਜਵਾਬ ਦਿਓ।",
+      "goodsListings": "ਸਥਾਨਕ ਸਾਮਾਨ ਦੀਆਂ ਸੂਚੀਆਂ ਬਣਾਓ ਅਤੇ ਸੰਭਾਲੋ।"
+    },
     "checkingSignIn": "ਸਾਈਨ ਇਨ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ",
     "signInTitle": "ਵਰਕਸਪੇਸ ਖੋਲ੍ਹਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ",
     "signInDescription": "ਸਾਈਨ ਇਨ ਕਰਨ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡਾ ਵਰਕਸਪੇਸ ਉਪਲਬਧ ਹੋਵੇਗਾ।",

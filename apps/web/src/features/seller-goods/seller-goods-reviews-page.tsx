@@ -1,6 +1,7 @@
 "use client";
 
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { WorkspacePage } from "@/components/layout/workspace-page";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -53,116 +54,112 @@ export function SellerGoodsReviewsPage() {
   }
 
   return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="flex w-full flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <WorkspacePageHeader title={t("title")} description={t("description")} />
-        {(session.isPending || (userId && profile.isPending)) && (
-          <div role="status" aria-label={t("loading")} className="space-y-3">
-            <Skeleton className="h-10 w-1/3" />
-            <Skeleton className="h-32 w-full" />
-          </div>
-        )}
-        {session.isError && (
-          <ErrorState message={message(session.error, t("loadFailed"))} retry={() => void session.refetch()} />
-        )}
-        {userId && profile.isError && (
-          <ErrorState message={message(profile.error, t("loadFailed"))} retry={() => void profile.refetch()} />
-        )}
-        {userId && profile.isSuccess && !canManage && (
-          <Card className="border-border shadow-none">
-            <CardContent className="space-y-4 p-6">
-              <h2 className="text-lg font-semibold">{goodsT("capabilityTitle")}</h2>
-              <p className="text-sm text-muted-foreground">{goodsT("capabilityDescription")}</p>
-              <Link href="/account" className={buttonVariants({ variant: "outline" })}>
-                {goodsT("account")}
-              </Link>
-            </CardContent>
-          </Card>
-        )}
-        {userId && canManage && (
-          <section aria-label={t("title")} className="space-y-4">
-            {reviews.isPending && (
-              <div role="status" aria-label={t("loading")}>
-                <Skeleton className="h-32 w-full" />
-              </div>
-            )}
-            {reviews.isError && (
-              <ErrorState message={message(reviews.error, t("loadFailed"))} retry={() => void reviews.refetch()} />
-            )}
-            {returnToDraft.isError && <ErrorState message={message(returnToDraft.error, t("returnFailed"))} />}
-            {reviews.isSuccess && reviews.data.pages.every((page) => page.items.length === 0) && (
-              <Card className="border-dashed shadow-none">
-                <CardContent className="space-y-4 p-6">
-                  <p className="text-sm text-muted-foreground">{t("empty")}</p>
-                  <Link href="/seller/goods" className={buttonVariants({ variant: "outline" })}>
-                    {t("viewDrafts")}
-                  </Link>
+    <WorkspacePage>
+      <WorkspacePageHeader title={t("title")} description={t("description")} />
+      {(session.isPending || (userId && profile.isPending)) && (
+        <div role="status" aria-label={t("loading")} className="space-y-3">
+          <Skeleton className="h-10 w-1/3" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      )}
+      {session.isError && (
+        <ErrorState message={message(session.error, t("loadFailed"))} retry={() => void session.refetch()} />
+      )}
+      {userId && profile.isError && (
+        <ErrorState message={message(profile.error, t("loadFailed"))} retry={() => void profile.refetch()} />
+      )}
+      {userId && profile.isSuccess && !canManage && (
+        <Card className="border-border shadow-none">
+          <CardContent className="space-y-4 p-6">
+            <h2 className="text-lg font-semibold">{goodsT("capabilityTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{goodsT("capabilityDescription")}</p>
+            <Link href="/account" className={buttonVariants({ variant: "outline" })}>
+              {goodsT("account")}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+      {userId && canManage && (
+        <section aria-label={t("title")} className="space-y-4">
+          {reviews.isPending && (
+            <div role="status" aria-label={t("loading")}>
+              <Skeleton className="h-32 w-full" />
+            </div>
+          )}
+          {reviews.isError && (
+            <ErrorState message={message(reviews.error, t("loadFailed"))} retry={() => void reviews.refetch()} />
+          )}
+          {returnToDraft.isError && <ErrorState message={message(returnToDraft.error, t("returnFailed"))} />}
+          {reviews.isSuccess && reviews.data.pages.every((page) => page.items.length === 0) && (
+            <Card className="border-dashed shadow-none">
+              <CardContent className="space-y-4 p-6">
+                <p className="text-sm text-muted-foreground">{t("empty")}</p>
+                <Link href="/seller/goods" className={buttonVariants({ variant: "outline" })}>
+                  {t("viewDrafts")}
+                </Link>
+              </CardContent>
+            </Card>
+          )}
+          {reviews.data?.pages
+            .flatMap((page) => page.items)
+            .map((item) => (
+              <Card key={item.id} className="border-border shadow-none">
+                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
+                      <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
+                      <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
+                    </div>
+                    <h2 className="break-words font-semibold">{item.title}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {item.cityName}, {item.stateName} ·{" "}
+                      {formatInrAmount(
+                        item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
+                        locale,
+                      )}
+                      {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {t("updated", {
+                        date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(item.updatedAt)),
+                      })}
+                    </p>
+                    {item.status === "REJECTED" && (
+                      <p className="whitespace-pre-wrap break-words text-sm">
+                        <span className="font-medium">{t("reason")}: </span>
+                        {item.moderationReason ?? t("reasonUnavailable")}
+                      </p>
+                    )}
+                  </div>
+                  {item.status === "REJECTED" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={returnToDraft.isPending}
+                      onClick={() => returnToDraft.mutate(item.id)}
+                    >
+                      {returnToDraft.isPending && returnToDraft.variables === item.id
+                        ? t("returning")
+                        : t("editRejected")}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
-            )}
-            {reviews.data?.pages
-              .flatMap((page) => page.items)
-              .map((item) => (
-                <Card key={item.id} className="border-border shadow-none">
-                  <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
-                        <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
-                        <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
-                      </div>
-                      <h2 className="break-words font-semibold">{item.title}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {item.cityName}, {item.stateName} ·{" "}
-                        {formatInrAmount(
-                          item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
-                          locale,
-                        )}
-                        {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {t("updated", {
-                          date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-                            new Date(item.updatedAt),
-                          ),
-                        })}
-                      </p>
-                      {item.status === "REJECTED" && (
-                        <p className="whitespace-pre-wrap break-words text-sm">
-                          <span className="font-medium">{t("reason")}: </span>
-                          {item.moderationReason ?? t("reasonUnavailable")}
-                        </p>
-                      )}
-                    </div>
-                    {item.status === "REJECTED" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={returnToDraft.isPending}
-                        onClick={() => returnToDraft.mutate(item.id)}
-                      >
-                        {returnToDraft.isPending && returnToDraft.variables === item.id
-                          ? t("returning")
-                          : t("editRejected")}
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            {reviews.hasNextPage && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={reviews.isFetchingNextPage}
-                onClick={() => void reviews.fetchNextPage()}
-              >
-                {reviews.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
-              </Button>
-            )}
-          </section>
-        )}
-      </div>
-    </main>
+            ))}
+          {reviews.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={reviews.isFetchingNextPage}
+              onClick={() => void reviews.fetchNextPage()}
+            >
+              {reviews.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
+            </Button>
+          )}
+        </section>
+      )}
+    </WorkspacePage>
   );
 }
 
