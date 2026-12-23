@@ -1,41 +1,37 @@
-# Product documentation
+# Documentation
 
-Start with the [PRD](./PRD.md) for product goals, scope, priorities and links to
-feature requirements.
+Feature documents define product requirements and acceptance outcomes. Current
+implementation references describe what exists today; schema models or planned
+endpoints are not proof that a user-facing workflow is complete.
 
-## Feature requirements
+## Product
 
-- [Accounts and trust](./features/accounts-and-trust.md) — roles, onboarding,
-  verification and access controls.
-- [Listings and discovery](./features/listings-and-discovery.md) — listing
-  lifecycle, property details, moderation, search and freshness.
-- [Goods marketplace](./features/goods-marketplace.md) — separate goods
-  discovery, seller workflows and contact-led introductions.
-- [Enquiries and privacy](./features/enquiries-and-privacy.md) — contact reveal,
-  seller leads, consent and privacy requests.
-- [Public information pages](./features/public-information-pages.md) — FAQ,
-  contact form and public team overview.
-- [Services and growth](./features/services-and-growth.md) — provider directory,
-  reviews and pilot measures.
-- [Payments and subscriptions](./features/payments-and-subscriptions.md) —
-  post-pilot plans, promotions, checkout, refunds and payment controls.
-- [Launch readiness](./launch-readiness.md) — release gates, decided scope and
-  pilot/enterprise operational targets.
-- [Web UI plan](./web-ui-plan.md) — role-based web UI roadmap and per-feature
-  implementation status.
-- [MVP pending development, confirmations and blockers](./MVP_PENDING_DEVELOPMENT_CONFIRMATIONS_BLOCKERS.md)
-  — consolidated MVP review across the web, API and worker applications.
+- [PRD](./PRD.md) — vision, objectives, scope priorities and release gates.
+- [Accounts and trust](./features/accounts-and-trust.md)
+- [Listings and discovery](./features/listings-and-discovery.md)
+- [Goods marketplace](./features/goods-marketplace.md)
+- [Enquiries and privacy](./features/enquiries-and-privacy.md)
+- [Services and growth](./features/services-and-growth.md)
+- [Public information pages](./features/public-information-pages.md)
+- [Payments and subscriptions](./features/payments-and-subscriptions.md)
+- [Launch readiness](./launch-readiness.md) — gates, decided scope, blockers
+  and deployment baseline.
+- [Web UI plan](./web-ui-plan.md) — role-based routes, status and delivery
+  sequence.
 
-## Current implementation references
+## Implementation
 
-- [Architecture](./ARCHITECTURE.md) — current system boundaries and workflows.
-- [API](./API.md) — implemented API contracts and implementation status.
-- [Database](./DATABASE.md) — current data model and migration guidance.
-- [Deployment strategies](./deployment-strategies.md) — pilot and production
-  deployment topologies and eKYC infrastructure readiness.
-- [Design system](./design-system.md) — visual foundation and conventions
-  and accessible responsive UI guidance.
+- [Architecture](./ARCHITECTURE.md) — system boundaries and current workflows.
+- [API](./API.md) — route groups, conventions and implementation constraints.
+- [Database](./DATABASE.md) — data model, migrations and seed commands.
+- [Design system](./design-system.md) — visual, responsive and accessibility
+  standards for `apps/web`.
 
-Feature documents define product intent; implementation references describe
-what exists today. A schema model or planned endpoint is not proof that a
-user-facing workflow is complete.
+## Ownership
+
+- Update feature requirements when product behavior or acceptance outcomes
+  change.
+- Update current-state docs when implementation, API or data contracts change.
+- Update `web-ui-plan.md` in the same change as web feature status changes.
+- Keep `PRD.md` as the scope index and `launch-readiness.md` as the source for
+  release gates and operational targets.
