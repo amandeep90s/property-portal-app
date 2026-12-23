@@ -233,6 +233,7 @@ Final identity approval remains disabled.
 Web defaults to `http://localhost:3000`; API defaults to
 `http://localhost:3001`. PostgreSQL with PostGIS is required; local database
 commands require loopback URLs. The API reads `apps/.env` or its process
-environment, not the root `.env`. See the root [README](../README.md) for setup
-and validation commands, and [Launch readiness](./launch-readiness.md) for
-deployment constraints and open gates.
+environment; local tooling also loads the root `.env`. See the root
+[README](../README.md) for setup and validation commands, and
+[Launch readiness](./launch-readiness.md) for deployment constraints and open
+gates.

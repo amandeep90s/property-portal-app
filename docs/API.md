@@ -158,7 +158,8 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   S3-compatible API. Requires `LISTING_IMAGES_ENABLED=true`,
   `LISTING_IMAGES_BUCKET`, `LISTING_IMAGES_REGION=auto`,
   `LISTING_IMAGES_ENDPOINT`, `LISTING_IMAGES_ACCESS_KEY_ID` and
-  `LISTING_IMAGES_SECRET_ACCESS_KEY` in `apps/.env` or the process environment.
+  `LISTING_IMAGES_SECRET_ACCESS_KEY` in the local API environment (`apps/.env`
+  or the root `.env`) or the process environment.
   The R2 bucket must be private; disable public access, `r2.dev` and public
   custom domains in Cloudflare. R2 does not support public-access-block status
   checks, so the API fails safely when storage is unavailable or misconfigured

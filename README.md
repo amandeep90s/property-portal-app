@@ -22,10 +22,11 @@ Next.js web app, NestJS API, Prisma/PostgreSQL + PostGIS and a pg-boss worker.
 ## Local development
 
 1. Copy `.env.example` to `.env` and set `DATABASE_URL`.
-2. Configure `apps/.env` for the API. The API reads `apps/.env` or its process
-   environment, not the root `.env`. Set `DATABASE_URL`, a 32+ character
-   `JWT_ACCESS_SECRET`, email settings for registration/password reset, and a
-   matching 32+ byte `AUTH_PROXY_SECRET` for web and API.
+2. Configure the local API environment (`apps/.env` or the root `.env` used by
+   local tooling) or its process environment. Set `DATABASE_URL`, a 32+
+   character `JWT_ACCESS_SECRET`, email settings for
+   registration/password reset, and a matching 32+ byte `AUTH_PROXY_SECRET` for
+   web and API.
 3. Install, prepare the database and start the apps:
 
    ```sh

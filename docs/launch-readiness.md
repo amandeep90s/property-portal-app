@@ -95,17 +95,17 @@ backup/restore, WAF and legal/privacy approval.
 
 ## Open blockers and confirmations
 
-| Priority | Blocker / confirmation                            | Required resolution                                                                                          |
-| -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| P0       | Legal/privacy approval not recorded               | Approve consent/version, purpose, access, retention, deletion, grievance and policies                        |
-| P0       | Verification evidence processing disabled         | Complete legal/privacy and evidence controls before enabling review workflows                                |
-| P0       | Listing-image R2 storage not validated            | Configure a private R2 bucket and run [local setup](./development/cloudflare-r2-local-setup.md) smoke checks |
-| P0       | Pathankot catalog/inventory validation incomplete | Reconcile public/admin catalogs and verify URL state, keyboard and disclosure rules                          |
-| P0       | Target migrations/deployment not validated        | Deploy migrations, regenerate client and run configured-environment validation                               |
-| P0       | Pilot operational evidence missing                | Document SLIs/alerts, backup/restore result, rollback and incident owner                                     |
-| MVP      | Redis/trusted ingress not configured              | Configure shared rate-limit storage and one-IP ingress forwarding policy                                     |
-| MVP      | Email and storage providers not validated         | Validate Resend delivery/retries and private R2/verification storage in configured environments              |
-| MVP      | Browser/authenticated acceptance incomplete       | Validate responsive, keyboard, locale, empty/error and role mutation journeys                                |
+| Priority | Blocker / confirmation                            | Required resolution                                                                                                                                                             |
+| -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Legal/privacy approval not recorded               | Approve consent/version, purpose, access, retention, deletion, grievance and policies                                                                                           |
+| P0       | Verification evidence processing disabled         | Complete legal/privacy and evidence controls before enabling review workflows                                                                                                   |
+| P0       | Listing-image R2 smoke validation incomplete      | Finish cover/gallery/moderator, negative-config and bucket-privacy checks in [local setup](./development/cloudflare-r2-local-setup.md); upload/delete and live SDK smoke passed |
+| P0       | Pathankot catalog/inventory validation incomplete | Reconcile public/admin catalogs and verify URL state, keyboard and disclosure rules                                                                                             |
+| P0       | Target migrations/deployment not validated        | Deploy migrations, regenerate client and run configured-environment validation                                                                                                  |
+| P0       | Pilot operational evidence missing                | Document SLIs/alerts, backup/restore result, rollback and incident owner                                                                                                        |
+| MVP      | Redis/trusted ingress not configured              | Configure shared rate-limit storage and one-IP ingress forwarding policy                                                                                                        |
+| MVP      | Email and storage providers not validated         | Validate Resend delivery/retries and private R2/verification storage in configured environments                                                                                 |
+| MVP      | Browser/authenticated acceptance incomplete       | Validate responsive, keyboard, locale, empty/error and role mutation journeys                                                                                                   |
 
 Founder/product confirmations still needed: catalog/inventory owner and fresh
 supply, launch date after gates close, incident/support ownership, formal scope
@@ -135,8 +135,16 @@ build (62 static pages), plus:
 
 These checks cover checked-in source and migrations locally only. They do not
 replace configured-provider, object-storage, Redis/ingress, deployment,
-authenticated browser, legal/privacy or operational validation. No live
-Resend/R2/S3/Redis or browser acceptance validation was performed.
+authenticated browser, legal/privacy or operational validation.
+
+On 2026-12-23 the opt-in live R2 smoke test passed against the dedicated local
+development bucket: upload, 60-second signed GET with `image/jpeg` inline and
+`private, no-store` headers, deletion and subsequent 404, with cleanup. Manual
+seller-draft upload and delete were also confirmed in the running app. Remaining
+manual checklist items (cover/ordering/revision/audit, public and moderator
+galleries, negative configuration behavior and Cloudflare bucket-privacy
+confirmation) have not yet been recorded. No live Resend/S3/Redis validation was
+performed.
 
 ## Delivery sequence
 

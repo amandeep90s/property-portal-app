@@ -44,17 +44,20 @@ only. It does not use ACLs, public URLs or `ServerSideEncryption` headers.
    deletion (`Object Read & Write` restricted to that bucket is sufficient).
 3. Copy the **Access Key ID** and **Secret Access Key** at creation time. These
    are server-only credentials:
-   - Put them in `apps/.env` or the API process environment only.
-   - Do not commit `apps/.env`, paste secrets into docs/chat, or use
+   - Put them in the local API environment (`apps/.env`, the root `.env` used
+     in this workspace, or the API process environment) only.
+   - Do not commit `.env` or `apps/.env`, paste secrets into docs/chat, or use
      `NEXT_PUBLIC_*`.
    - Do not expose credentials in browser bundles, responses or logs.
 
 Revoke or rotate the token if it is lost or exposed.
 
-## 3. Configure `apps/.env`
+## 3. Configure the local API environment
 
-The API reads `apps/.env` or its process environment, not the root `.env`. In
-`apps/.env`, set:
+The API's Nest config loads `apps/.env`, and the shared database package also
+loads the existing root `.env`. Use whichever local API environment file you
+already maintain (in this workspace that is the root `.env`), keep a single
+copy, and never commit it. Set:
 
 ```dotenv
 LISTING_IMAGES_ENABLED=true
@@ -65,7 +68,7 @@ LISTING_IMAGES_ACCESS_KEY_ID=<SCOPED_R2_ACCESS_KEY_ID>
 LISTING_IMAGES_SECRET_ACCESS_KEY=<SCOPED_R2_SECRET_ACCESS_KEY>
 ```
 
-Keep the existing API values in `apps/.env` such as `DATABASE_URL`,
+Keep the existing API values in that file such as `DATABASE_URL`,
 `JWT_ACCESS_SECRET` and `AUTH_PROXY_SECRET`; `.env.example` is the reference for
 the full local configuration.
 
@@ -124,13 +127,15 @@ bucket (the bucket name must include `dev`), uploads one temporary JPEG under
 `listing-images/smoke-<uuid>.jpg`, reads it through a 60-second signed GET URL,
 verifies JPEG inline metadata and deletion, then removes the object in cleanup.
 
-Build the API first, then run from the repository root with `apps/.env` loaded
-(the filtered command executes in `apps/api`):
+Build the API first, then run from the repository root. Load the env file that
+holds your local API values; the filtered command executes in `apps/api`, so
+`../../.env` is the root `.env` used in this workspace (use
+`../../apps/.env` if that is where you configured API values):
 
 ```sh
 pnpm --filter api build
 LISTING_IMAGES_R2_SMOKE_TEST=true \
-  pnpm --filter api exec node --env-file=../../apps/.env --experimental-vm-modules \
+  pnpm --filter api exec node --env-file=../../.env --experimental-vm-modules \
   ./node_modules/jest/bin/jest.js --runInBand test/listing-images.test.mjs \
   --testNamePattern="smoke uploads, reads and deletes"
 ```
