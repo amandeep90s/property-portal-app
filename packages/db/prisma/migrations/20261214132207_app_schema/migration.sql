@@ -635,7 +635,9 @@ CREATE TABLE "privacy_requests" (
     "id" UUID NOT NULL,
     "user_id" UUID,
     "request_type" "privacy_request_type" NOT NULL,
+    "details" VARCHAR(2000),
     "status" "privacy_request_status" NOT NULL DEFAULT 'OPEN',
+    "status_reason" VARCHAR(500),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "resolved_at" TIMESTAMPTZ(6),
 

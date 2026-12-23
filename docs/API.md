@@ -133,9 +133,12 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - Privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`,
   `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`.
   Request types are `ACCESS`, `CORRECTION`, `DELETION`, `CONSENT_WITHDRAWAL`
-  and `GRIEVANCE`. Admin routes require global `USER_SUPPORT`; status changes
-  require a reason. These routes track requests only and do not execute data
-  operations.
+  and `GRIEVANCE`. Creation accepts optional `details` up to 2,000 characters;
+  details are visible only to the account owner and global `USER_SUPPORT` admins
+  and are not copied into audit metadata. Admin routes require global
+  `USER_SUPPORT`; status changes require a reason that is audited and returned
+  to the account owner as the latest status reason. These routes track requests
+  only and do not execute data operations.
 
 ## Listings
 

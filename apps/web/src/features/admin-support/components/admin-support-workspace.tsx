@@ -449,6 +449,12 @@ function PrivacyRequestRow({
         </div>
         <Badge variant={terminalStatuses.has(request.status) ? "outline" : "secondary"}>{statusLabel}</Badge>
       </div>
+      {request.details && (
+        <p className="mt-3 whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
+          <span className="mb-1 block font-medium text-foreground">{t("requestDetails")}</span>
+          {request.details}
+        </p>
+      )}
       {allowedStatuses.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
           {t("requestResolvedAt", {

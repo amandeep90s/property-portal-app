@@ -1171,7 +1171,9 @@ model PrivacyRequest {
   id          String               @id @default(uuid(7)) @db.Uuid
   userId      String?              @map("user_id") @db.Uuid
   requestType PrivacyRequestType   @map("request_type")
+  details     String?              @db.VarChar(2000)
   status      PrivacyRequestStatus @default(OPEN)
+  statusReason String?             @map("status_reason") @db.VarChar(500)
   createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   resolvedAt  DateTime?            @map("resolved_at") @db.Timestamptz(6)
 
