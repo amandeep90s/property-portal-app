@@ -130,9 +130,9 @@ for provisioning, security requirements and outstanding validation.
 Verification approval remains disabled; real document collection is not yet
 available. See [Verification review](docs/API.md#verification-review) for
 scope, safeguards and outstanding validation.
-The source implementation of WhatsApp phone verification is documented in
-[Phone verification](docs/API.md#phone-verification); live delivery still needs
-Meta configuration and testing.
+The current MVP provides admin-assisted manual phone verification, documented in
+[Phone verification](docs/API.md#phone-verification); Firebase and WhatsApp OTP
+providers are deferred and no Meta configuration is required.
 The [verification document foundation](docs/API.md#verification-documents) is
 disabled by default and restricted to synthetic development/test data.
 The [listing draft API](docs/API.md#listing-catalogs-and-drafts) supports private seller drafts

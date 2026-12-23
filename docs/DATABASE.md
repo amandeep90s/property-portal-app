@@ -107,7 +107,7 @@ the database stores document metadata and references, not the file content.
 
 Current checked-in migrations in `packages/db/prisma/migrations/` (all four
 verified applying cleanly to local databases, including a fresh disposable
-database on 2026-12-16):
+database on 2026-12-23):
 
 - `20261214132207_app_schema` — consolidated application schema (accounts,
   verification, property/goods/service models, enquiries, saved searches/alerts,
@@ -166,8 +166,11 @@ or production environments.
 `20261214132207_app_schema`) tracks admin-assisted manual phone
 verification submissions and immutable decision history (`PENDING`, `VERIFIED`,
 `REJECTED`, `CANCELLED`) with `PhoneVerificationProvider` (`MANUAL`, `FIREBASE`,
-`WHATSAPP`). A partial unique index (`phone_verification_requests_one_pending_per_user_idx`)
-enforces at most one active `PENDING` request per user. `User` stores
+`WHATSAPP`). Partial unique indexes
+(`phone_verification_requests_one_pending_per_user_idx` and
+`phone_verification_requests_one_pending_per_phone_idx`, both included in
+`20261214132207_app_schema`) enforce at most one active `PENDING` request per
+user and per normalized phone number. `User` stores
 `phone_number_normalized`, `phone_verification_status` (`NOT_SUBMITTED`,
 `PENDING`, `VERIFIED`, `REJECTED`), `phone_verification_provider`,
 `phone_verified_by_id`, and `phone_verification_updated_at`; changing a mobile
@@ -239,12 +242,14 @@ and modifies that disposable database, signs in with each scenario, and checks
 password rotation, session invalidation and a reduced listing count.
 
 On 2026-12-16 a freshly created disposable database
-(`property_portal_mvp_validation`) accepted all four migrations, and the full
-API run passed **57 suites / 234 tests**, including all 23 integration suites
-with 0 skipped. Without the integration URLs the
-run passes 34 unit/HTTP suites (205 tests) and skips 23 suites. This local
-validation does not replace running migrations and verification against the
-target/staging environment.
+(`property_portal_mvp_validation`) accepted all four then-current migrations,
+and the full API run passed **57 suites / 234 tests**, including all 23
+integration suites with 0 skipped. Without the integration URLs the run passes
+34 unit/HTTP suites (205 tests) and skips 23 suites. On 2026-12-23 a fresh
+disposable database accepted all four migrations and the full API suite passed
+**57 suites / 241 tests**, including concurrent duplicate-phone submission
+coverage. These local validations do not replace running migrations and
+verification against the target/staging environment.
 
 Before deploying an application release that changes the schema, apply the
 corresponding migration and regenerate/build the Prisma client as required by
