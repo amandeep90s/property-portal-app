@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminPhoneVerificationsRepository } from "@/admin/repositories/prisma-admin-phone-verifications.repository.js";
 import { PrismaManualPhoneVerificationRepository } from "@/phone-verification/repositories/prisma-manual-phone-verification.repository.js";
@@ -141,6 +141,78 @@ databaseTest("manual phone verification enforces PostgreSQL constraints, history
   } catch (error) {
     if (error !== rollback) throw error;
   } finally {
+    await client.$disconnect();
+  }
+});
+
+databaseTest("concurrent submissions by different users allow only one pending request per phone", async () => {
+  const client = createPrismaClient(databaseUrl);
+  const firstUserId = randomUUID();
+  const secondUserId = randomUUID();
+  const sharedPhone = `+9198${String(randomInt(0, 100_000_000)).padStart(8, "0")}`;
+
+  try {
+    await client.$executeRaw`
+      INSERT INTO "users" ("id", "email", "status", "email_verified_at", "updated_at")
+      VALUES
+        (${firstUserId}::uuid, ${`first-${firstUserId}@example.com`}, 'ACTIVE', statement_timestamp(), statement_timestamp()),
+        (${secondUserId}::uuid, ${`second-${secondUserId}@example.com`}, 'ACTIVE', statement_timestamp(), statement_timestamp())
+    `;
+
+    const userRepo = new PrismaManualPhoneVerificationRepository({ client });
+    const results = await Promise.allSettled([
+      userRepo.submit(firstUserId, sharedPhone),
+      userRepo.submit(secondUserId, sharedPhone),
+    ]);
+
+    const fulfilled = results.filter((result) => result.status === "fulfilled");
+    const rejected = results.filter((result) => result.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toMatchObject({ code: "CONFLICT" });
+    expect(fulfilled[0].value).toMatchObject({
+      phoneNumberNormalized: sharedPhone,
+      status: "PENDING",
+    });
+
+    const requests = await client.phoneVerificationRequest.findMany({
+      where: { phoneNumberNormalized: sharedPhone },
+      select: { id: true, status: true },
+    });
+    expect(requests).toHaveLength(1);
+    expect(requests[0].status).toBe("PENDING");
+
+    const users = await client.user.findMany({
+      where: { id: { in: [firstUserId, secondUserId] } },
+      select: {
+        id: true,
+        phone: true,
+        phoneVerificationStatus: true,
+        phoneVerifiedAt: true,
+      },
+    });
+    expect(users).toHaveLength(2);
+    expect(users.filter((user) => user.phoneVerificationStatus === "PENDING")).toHaveLength(1);
+    expect(users.filter((user) => user.phoneVerificationStatus === "NOT_SUBMITTED")).toHaveLength(1);
+    expect(users.some((user) => user.phoneVerificationStatus === "VERIFIED")).toBe(false);
+    expect(users.every((user) => user.phone === null && user.phoneVerifiedAt === null)).toBe(true);
+
+    const submittedAudits = await client.auditLog.count({
+      where: {
+        action: "PHONE_VERIFICATION_SUBMITTED",
+        entityType: "PHONE_VERIFICATION_REQUEST",
+        entityId: requests[0].id,
+      },
+    });
+    expect(submittedAudits).toBe(1);
+  } finally {
+    await client.auditLog.deleteMany({
+      where: { actorUserId: { in: [firstUserId, secondUserId] } },
+    });
+    await client.phoneVerificationRequest.deleteMany({
+      where: { userId: { in: [firstUserId, secondUserId] } },
+    });
+    await client.user.deleteMany({ where: { id: { in: [firstUserId, secondUserId] } } });
     await client.$disconnect();
   }
 });

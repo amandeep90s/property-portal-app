@@ -423,7 +423,9 @@ Rules and safeguards:
   grant scope) can list/approve/reject; admin routes audit reads and decisions.
 - Admins cannot review their own requests (and admin-target requests are excluded).
 - Duplicate active pending request for the same user is rejected (`409`).
-- A normalized number with an active pending request by another user is rejected (`409`).
+- A normalized number with an active pending request by another user is rejected
+  (`409`), including concurrent submissions; a partial unique index on pending
+  normalized phone numbers allows only one request to be created.
 - Approval is transactional and fails (`409`) if the number is already verified
   by another account; only one concurrent approval can win.
 - Statuses: user `NOT_SUBMITTED|PENDING|VERIFIED|REJECTED`; request
@@ -656,7 +658,7 @@ The seed hashes the configured password and creates the user, `ADMIN` role,
 initial scopes and an audit record listing all granted permissions in one transaction.
 `ALL` expands the database permission enum, including every current permission.
 It refuses to overwrite an
-existing account. The default demo seed does not create an admin. For shared
+existing account. The demo seed does not create an admin. For shared
 or deployed environments, provision admins offline with a verified email,
 the ADMIN role, only the necessary scopes and an audit record.
 
@@ -1258,13 +1260,15 @@ checkout has no web test suite; the former web tests were removed in commit
 Redis services and do not replace configured-environment or browser acceptance
 validation.
 
-Manual phone-verification revalidation (2026-12-22): reset the local
-development database, applied all four migrations from scratch and reseeded the
-demo data; the full API suite passed **57 suites and 240 tests** with the
-manual phone-verification integration suite enabled. Workspace lint,
-type-check and production build passed, with worker 19/19, database 12/12 and
-API-client 8/8 tests passing. No live provider, configured deployment or
-authenticated browser validation was performed.
+Manual phone-verification revalidation (2026-12-23): reset the disposable
+local API database and applied all four migrations from scratch; the full API
+suite passed **57 suites and 241 tests** with the manual phone-verification
+integration suite enabled, including concurrent duplicate-phone submission and
+approval coverage. Prisma client generation and migration status were
+confirmed, and workspace lint, type-check and production build passed with
+worker 19/19, database 12/12 and API-client 8/8 tests passing. No live
+provider, configured deployment or authenticated browser validation was
+performed.
 
 Before any real-data release, complete legal/privacy review, consent and
 retention policies, consent withdrawal, draft cancellation/deletion,

@@ -107,7 +107,7 @@ the database stores document metadata and references, not the file content.
 
 Current checked-in migrations in `packages/db/prisma/migrations/` (all four
 verified applying cleanly to local databases, including a fresh disposable
-database on 2026-12-16):
+database on 2026-12-23):
 
 - `20261214132207_app_schema` — consolidated application schema (accounts,
   verification, property/goods/service models, enquiries, saved searches/alerts,
@@ -122,43 +122,54 @@ database on 2026-12-16):
 Run commands from the repository root:
 
 ```sh
-pnpm db:setup       # apply checked-in migrations and seed local data
-pnpm db:generate    # regenerate Prisma client
-pnpm db:migrate     # create/apply a development migration
-pnpm db:seed        # rerun the development seed
-pnpm db:seed:admin  # optional local-only admin account bootstrap
-pnpm db:studio      # open Prisma Studio
+pnpm db:setup         # apply checked-in migrations and seed master data
+pnpm db:generate      # regenerate Prisma client
+pnpm db:migrate       # create/apply a development migration
+pnpm db:seed:master   # rerun the master data seed
+pnpm db:seed:demo     # separately load/refresh synthetic demo data
+pnpm db:seed:admin    # optional local-only admin account bootstrap
+pnpm db:studio        # open Prisma Studio
 ```
 
-`pnpm db:setup` and `pnpm db:seed` are restricted to loopback database URLs.
+`pnpm db:setup`, `pnpm db:seed`, `pnpm db:seed:master`, `pnpm db:seed:demo`
+and `pnpm db:reset` are restricted to loopback database URLs. `pnpm db:seed`
+runs the configured master seed through Prisma and does not load demo data.
 `pnpm db:seed:admin` is also restricted to a loopback database and refuses
-production mode. It is separate from the repeatable demo seed, requires the
-admin seed variables in the root `.env`, and refuses to overwrite an existing
-admin email. See [Local development admin seed](./API.md#local-development-admin-seed)
-for the required values and email delivery setup.
+production mode. The admin seed script lives in
+`packages/db/scripts/seed-admin.mjs` alongside the master and demo seed
+scripts. It is separate from the repeatable master and demo seeds, requires
+the admin seed variables in the root `.env`, and refuses to overwrite
+an existing admin email. See
+[Local development admin seed](./API.md#local-development-admin-seed) for the
+required values and email delivery setup.
 
 The admin authentication migration history was rewritten for development.
 Recreate a disposable development database before applying these migrations;
 rerunning the seed alone does not update an existing schema. Do not apply this
 rewritten history to a database whose existing data must be retained.
-The seed is development data, not a production catalog. It seeds 39 active
-Pathankot localities and active home-service categories, and creates 24
-synthetic, publicly visible listings and seller profiles by default. Rerunning
-the seed restores the starter categories' names and active status without
-changing their IDs or removing other categories. Previous demo-only locality
-rows are deactivated, and demo listings use the seeded Pathankot localities. Set
-`DEMO_LISTING_COUNT` to a whole number from 1 to 500 before `pnpm db:seed` to
-choose the number of demo listings; sellers are generated as needed, with up
-to three listings each. Re-running the seed updates its reserved demo records.
-Reducing the count does not remove previously created records. Demo users use
-`example.test` email addresses. The generated listing sellers have no login
-credentials; separate sign-in accounts are described below. Demo listings have
-no photos because image bytes live in private object storage; public
-galleries therefore use their normal empty state until images are explicitly
-configured. Do not treat synthetic listings as reviewed or production
-inventory. `pnpm db:reset` is
-destructive, requires `CONFIRM_LOCAL_DB_RESET=1`, and also refuses
-non-loopback database URLs. `pnpm db:push` synchronizes a schema without
+The master seed lives in `packages/db/prisma/seed-master.sql` and is run by
+`packages/db/scripts/seed-master.mjs`. It seeds the approved property types and
+purposes, 39 active Pathankot localities and active home-service categories.
+Rerunning the master seed restores the seeded records' names, relationships and
+active status without changing their IDs or removing unrelated catalog rows.
+`pnpm db:setup` and `pnpm db:reset` run only this master seed automatically;
+neither command loads demo data. `pnpm db:reset` is destructive, requires
+`CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
+
+The demo seed lives in `packages/db/prisma/seed-demo.sql` and is run separately
+by `packages/db/scripts/seed-demo.mjs` via `pnpm db:seed:demo`. It requires the
+master seed to have run and fails with a clear error when required master data
+is missing. It creates 24 synthetic, publicly visible listings and seller
+profiles by default. Demo users use `example.test` email addresses. The
+generated listing sellers have no login credentials; separate sign-in accounts
+are described below. Demo listings have no photos because image bytes live in
+private object storage; public galleries therefore use their normal empty state
+until images are explicitly configured. Set `DEMO_LISTING_COUNT` to a whole
+number from 1 to 500 before `pnpm db:seed:demo` to choose the number of demo
+listings; sellers are generated as needed, with up to three listings each.
+Re-running the demo seed updates its reserved demo records. Reducing the count
+does not remove previously created records. Do not treat synthetic listings as
+reviewed or production inventory. `pnpm db:push` synchronizes a schema without
 creating a migration and should not replace checked-in migrations for shared
 or production environments.
 
@@ -166,8 +177,11 @@ or production environments.
 `20261214132207_app_schema`) tracks admin-assisted manual phone
 verification submissions and immutable decision history (`PENDING`, `VERIFIED`,
 `REJECTED`, `CANCELLED`) with `PhoneVerificationProvider` (`MANUAL`, `FIREBASE`,
-`WHATSAPP`). A partial unique index (`phone_verification_requests_one_pending_per_user_idx`)
-enforces at most one active `PENDING` request per user. `User` stores
+`WHATSAPP`). Partial unique indexes
+(`phone_verification_requests_one_pending_per_user_idx` and
+`phone_verification_requests_one_pending_per_phone_idx`, both included in
+`20261214132207_app_schema`) enforce at most one active `PENDING` request per
+user and per normalized phone number. `User` stores
 `phone_number_normalized`, `phone_verification_status` (`NOT_SUBMITTED`,
 `PENDING`, `VERIFIED`, `REJECTED`), `phone_verification_provider`,
 `phone_verified_by_id`, and `phone_verification_updated_at`; changing a mobile
@@ -176,8 +190,8 @@ same transaction.
 
 ## Local demo accounts
 
-After a successful `pnpm db:setup` or `pnpm db:seed`, use the regular web
-sign-in page with one of these synthetic accounts:
+After a successful `pnpm db:seed:demo`, use the regular web sign-in page with
+one of these synthetic accounts:
 
 | Email                                   | Scenario                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -195,8 +209,9 @@ environment to a local-only password of 12–128 characters before running the
 seed. Do not reuse a real password. The seed uses the API's installed Argon2id
 dependency and stores only its hash in the database.
 
-Every seed run resets these accounts' password and seeded profile/verification
-fields, revokes their refresh tokens and invalidates their existing sessions.
+Every demo seed run resets these accounts' password and seeded
+profile/verification fields, revokes their refresh tokens and invalidates their
+existing sessions.
 It preserves any additional non-admin capabilities and unrelated activity.
 An identifier conflict or an admin role on a demo account stops the seed; do
 not use these accounts in a shared or production database. Local commands
@@ -222,8 +237,8 @@ The public demo property listing sellers remain separate, cannot
 sign in and have no verified phones, so contact reveal for those property
 listings remains unavailable. Identity or dealer
 business verification does not grant listing authority: new listings still
-need separate authority approval, photos and moderation. The default demo
-seed does not create an admin login. A separate local-only admin seed is
+need separate authority approval, photos and moderation. The demo seed does not
+create an admin login. A separate local-only admin seed is
 available when explicitly configured; production admin access uses the
 trusted-operator bootstrap described in the
 [API documentation](./API.md#admin-authentication-and-permissions).
@@ -234,17 +249,20 @@ and later drops a disposable loopback database derived from `DATABASE_URL`
 (for example `property_portal_api_test`), or uses all ten explicitly configured
 integration URLs. See the
 [API testing notes](./API.md#testing-and-release-notes) for the
-variable list and safeguards. The `demo-seed.integration.test.mjs` suite seeds
-and modifies that disposable database, signs in with each scenario, and checks
-password rotation, session invalidation and a reduced listing count.
+variable list and safeguards. The `demo-seed.integration.test.mjs` suite seeds the master and demo scripts,
+modifies that disposable database, signs in with each scenario, and checks
+password rotation, session invalidation, master-data restoration and a reduced
+listing count.
 
 On 2026-12-16 a freshly created disposable database
-(`property_portal_mvp_validation`) accepted all four migrations, and the full
-API run passed **57 suites / 234 tests**, including all 23 integration suites
-with 0 skipped. Without the integration URLs the
-run passes 34 unit/HTTP suites (205 tests) and skips 23 suites. This local
-validation does not replace running migrations and verification against the
-target/staging environment.
+(`property_portal_mvp_validation`) accepted all four then-current migrations,
+and the full API run passed **57 suites / 234 tests**, including all 23
+integration suites with 0 skipped. Without the integration URLs the run passes
+34 unit/HTTP suites (205 tests) and skips 23 suites. On 2026-12-23 a fresh
+disposable database accepted all four migrations and the full API suite passed
+**57 suites / 241 tests**, including concurrent duplicate-phone submission
+coverage. These local validations do not replace running migrations and
+verification against the target/staging environment.
 
 Before deploying an application release that changes the schema, apply the
 corresponding migration and regenerate/build the Prisma client as required by

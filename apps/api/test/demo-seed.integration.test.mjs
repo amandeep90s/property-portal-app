@@ -20,17 +20,21 @@ databaseTest(
     const dbRoot = fileURLToPath(new URL("../../../packages/db/", import.meta.url));
     const password = randomBytes(24).toString("base64url");
     const nextPassword = randomBytes(24).toString("base64url");
-    const seed = (value, count) =>
-      execFileSync(process.execPath, ["scripts/seed-local.mjs"], {
+    const runSeed = (script, extraEnvironment = {}) =>
+      execFileSync(process.execPath, [`scripts/${script}`], {
         cwd: dbRoot,
         env: {
           ...process.env,
           NODE_ENV: "test",
           DATABASE_URL: databaseUrl,
-          DEMO_ACCOUNT_PASSWORD: value,
-          DEMO_LISTING_COUNT: String(count),
+          ...extraEnvironment,
         },
         stdio: "pipe",
+      });
+    const seedDemo = (value, count) =>
+      runSeed("seed-demo.mjs", {
+        DEMO_ACCOUNT_PASSWORD: value,
+        DEMO_LISTING_COUNT: String(count),
       });
     const client = createPrismaClient(databaseUrl);
     const auth = new AuthService(
@@ -45,7 +49,8 @@ databaseTest(
     let originalGoodsTitle;
 
     try {
-      seed(password, 24);
+      runSeed("seed-master.mjs");
+      seedDemo(password, 24);
       const services = new PrismaServicesRepository({ client });
       const goods = new GoodsDiscoveryRepository({ client });
       const goodsEnquiries = new GoodsEnquiriesRepository({ client });
@@ -62,18 +67,33 @@ databaseTest(
       const seededGoods = await client.goodsListing.findMany({ where: demoGoodsWhere });
       const compareAsc = (a, b) => a.localeCompare(b);
       expect([...new Set(seededGoods.map((item) => item.categoryDetails.category))].sort(compareAsc)).toEqual([
-        "APPLIANCES", "CARS", "ELECTRONICS", "FURNITURE", "MOTORCYCLES_SCOOTERS", "TOOLS", "TRACTORS",
+        "APPLIANCES",
+        "CARS",
+        "ELECTRONICS",
+        "FURNITURE",
+        "MOTORCYCLES_SCOOTERS",
+        "TOOLS",
+        "TRACTORS",
       ]);
-      expect([...new Set(seededGoods.filter((item) => item.offer.type === "RENT")
-        .map((item) => item.offer.period))].sort(compareAsc)).toEqual(["DAY", "MONTH", "WEEK"]);
+      expect(
+        [...new Set(seededGoods.filter((item) => item.offer.type === "RENT").map((item) => item.offer.period))].sort(
+          compareAsc,
+        ),
+      ).toEqual(["DAY", "MONTH", "WEEK"]);
       const search = await goods.listPublic({ page: 1, pageSize: 20, sort: "NEWEST", q: "DEMO COMPACT CAR" });
       expect(search.items).toHaveLength(4);
       expect(search.hasMore).toBe(false);
       const firstGoodsPage = await goods.listPublic({
-        page: 1, pageSize: 20, sort: "NEWEST", q: "local search and detail-page testing",
+        page: 1,
+        pageSize: 20,
+        sort: "NEWEST",
+        q: "local search and detail-page testing",
       });
       const secondGoodsPage = await goods.listPublic({
-        page: 2, pageSize: 20, sort: "NEWEST", q: "local search and detail-page testing",
+        page: 2,
+        pageSize: 20,
+        sort: "NEWEST",
+        q: "local search and detail-page testing",
       });
       expect(firstGoodsPage.items).toHaveLength(20);
       expect(firstGoodsPage.hasMore).toBe(true);
@@ -156,13 +176,24 @@ databaseTest(
       }
       await expect(auth.login("demo-owner@example.test", nextPassword)).rejects.toThrow();
 
-      seed(nextPassword, 1);
+      seedDemo(nextPassword, 1);
       expect(await client.goodsListing.count({ where: demoGoodsWhere })).toBe(30);
-      expect((await client.goodsListing.findUniqueOrThrow({ where: { id: editedGoodsId } })).title)
-        .toBe("Seller-edited demo car");
-      expect((await client.goodsEnquiry.findUniqueOrThrow({ where: { id: ownerEnquiryId } })).sellerResponseStatus)
-        .toBe("CONTACTED");
+      expect((await client.goodsListing.findUniqueOrThrow({ where: { id: editedGoodsId } })).title).toBe(
+        "Seller-edited demo car",
+      );
+      expect(
+        (await client.goodsEnquiry.findUniqueOrThrow({ where: { id: ownerEnquiryId } })).sellerResponseStatus,
+      ).toBe("CONTACTED");
       expect(await client.goodsEnquiry.count({ where: { id: { in: [ownerEnquiryId, dealerEnquiryId] } } })).toBe(2);
+      expect(await client.serviceCategory.findUniqueOrThrow({ where: { id: plumber.id } })).toMatchObject({
+        name: "Changed name",
+        isActive: false,
+      });
+      expect(await client.serviceCategory.findUnique({ where: { id: customCategory.id } })).toMatchObject({
+        slug: customCategorySlug,
+        isActive: true,
+      });
+      runSeed("seed-master.mjs");
       expect((await services.listCategories()).find((category) => category.slug === "plumber")).toMatchObject({
         id: plumber.id,
         name: "Plumber",

@@ -1,6 +1,6 @@
 # MVP Pending Development, Confirmations and Blockers
 
-**Review date:** 2026-12-16
+**Review date:** 2026-12-23
 **Scope reviewed:** Remaining MVP work reconciled with the PRD, Web UI plan,
 API/database status and recorded validation.
 **MVP scope:** Pathankot property pilot, goods marketplace, local services,
@@ -11,7 +11,7 @@ Punjab-wide location coverage remains future expansion.
 
 The MVP is in progress and is not ready for public launch. Local disposable
 database, automated test, lint, type-check and production-build validation
-passed on 2026-12-16; configured-environment, provider, browser acceptance,
+passed on 2026-12-23; configured-environment, provider, browser acceptance,
 legal/privacy and operational gates remain open.
 
 | Area                             | Status  | Summary                                                                                                                                           |
@@ -48,12 +48,14 @@ legal/privacy and operational gates remain open.
 
 ### API and infrastructure
 
-1. Deploy the consolidated checked-in migrations (`20261214132207_app_schema`,
-   `20261214132208_admin_sessions`, `20261214132209_verification_location_snapshot`,
+1. Deploy the checked-in migrations (`20261214132207_app_schema`,
+   `20261214132208_admin_sessions`,
+   `20261214132209_verification_location_snapshot` and
    `20261214132211_admin_email_otp`) to target/production environments, ensure
    the Prisma client is regenerated, and run the integration suite or smoke
-   validation against the configured environment (all four migrations and the
-   full API suite passed on a fresh disposable local database on 2026-12-16).
+   validation against the configured environment (all four migrations and all
+   57 API suites / 241 tests passed on a fresh disposable local database on
+   2026-12-23).
 2. Configure and validate listing-image S3 storage, upload, cover selection,
    public gallery and signed-URL recovery.
 3. (Deferred) Automated phone OTP (WhatsApp/Firebase) is out of MVP scope.
@@ -138,13 +140,14 @@ legal/privacy and operational gates remain open.
   provider, deployment, legal/privacy and browser acceptance gates remain open;
   no feature status is promoted by this revalidation.
 
-### Manual phone-verification revalidation (2026-12-22)
+### Manual phone-verification revalidation (2026-12-23)
 
-- Reset the local development PostgreSQL database and applied all four
-  checked-in migrations from scratch, regenerated the Prisma client and
-  reseeded the demo data.
-- The full API suite passed **57 suites and 240 tests**, including the manual
-  phone-verification integration suite; workspace `pnpm lint`, `pnpm check-types`
+- Reset the disposable local API database and applied all four checked-in
+  migrations from scratch; regenerated the Prisma client and confirmed
+  migration status is up to date.
+- The full API suite passed **57 suites and 241 tests**, including the manual
+  phone-verification integration suite with concurrent duplicate-phone
+  submission and approval coverage; workspace `pnpm lint`, `pnpm check-types`
   and `pnpm build` passed. Worker tests passed 19/19, database tests 12/12 and
   API-client tests 8/8.
 - These local checks do not replace configured deployment, provider or
@@ -221,8 +224,6 @@ but remain outside their documented acceptance completion:
 
 ### External configuration confirmations
 
-- (Deferred) WhatsApp/Firebase OTP credentials only if automated OTP is
-  approved post-MVP. Manual phone verification uses admin operations.
 - Resend account/domain and accepted production email behavior.
 - Private S3-compatible listing-image bucket and credentials.
 - Private verification-document bucket, if real evidence processing is enabled.
@@ -242,9 +243,8 @@ but remain outside their documented acceptance completion:
 | -------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P0       | Legal/privacy approval not recorded                        | Real personal data, verification evidence and public contact handling remain prohibited.                                                                                                                                               | Obtain and record written approval covering consent, retention, deletion, grievance and policies.                                                             |
 | P0       | Verification evidence processing disabled                  | Seller identity, dealer-business and listing-authority approval cannot complete.                                                                                                                                                       | Complete legal/privacy controls and evidence storage before enabling evidence workflows.                                                                      |
-| Deferred | Automated WhatsApp/Firebase phone OTP                      | Manual admin-assisted phone verification is implemented for MVP. Automated OTP is deferred.                                                                                                                                            | No MVP action. Revisit post-MVP if automated OTP is required.                                                                                                 |
 | P0       | Listing-image storage not confirmed                        | Production gallery and goods photos cannot be validated.                                                                                                                                                                               | Configure private S3 storage and validate upload, cover, signed URLs and recovery.                                                                            |
-| P0       | Target-environment migration deployment pending            | All four checked-in migrations and all 57 API suites (234 tests) passed on a fresh disposable local database on 2026-12-16, but target/production deployment, Prisma client regeneration and configured-environment validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation against the configured environment. |
+| P0       | Target-environment migration deployment pending            | All four checked-in migrations and all 57 API suites (241 tests) passed on a fresh disposable local database on 2026-12-23, but target/production deployment, Prisma client regeneration and configured-environment validation remain. | Deploy checked-in migrations to target environments, ensure Prisma client is generated, and run PostgreSQL/API validation against the configured environment. |
 | P0       | Pathankot locality data not reconciled                     | Public discovery and admin catalog behavior are inconsistent.                                                                                                                                                                          | Reconcile catalog/API behavior and validate filters, URL state and keyboard selection.                                                                        |
 | P0       | Operational deployment profile missing                     | Public launch lacks availability, backup/restore and incident evidence.                                                                                                                                                                | Document topology, limits, recovery targets, restore exercise, rollback and incident ownership.                                                               |
 | MVP      | Redis and trusted-ingress configuration missing            | Shared and production rate limits are not release-ready.                                                                                                                                                                               | Configure Redis and ingress/proxy allowlisting.                                                                                                               |
@@ -253,6 +253,8 @@ but remain outside their documented acceptance completion:
 
 ## Deferred or excluded
 
+- Automated phone OTP providers (WhatsApp/Firebase) are deferred; manual
+  admin-assisted phone verification is the MVP workflow.
 - Customer safety/content reports remain follow-on scope.
 - Public FAQ, contact and team pages remain follow-on where not already
   implemented in source.
@@ -272,7 +274,7 @@ but remain outside their documented acceptance completion:
 2. Configure database, Redis, storage and approved email providers (manual
    phone verification uses administrator contact outside the platform).
 3. Rerun PostgreSQL/API integration tests in the configured target/staging
-   environment (local disposable-database validation passed on 2026-12-16).
+   environment (local disposable-database validation passed on 2026-12-23).
 4. Complete property, goods, service-provider, saved-feature, viewing-request
    and review browser journeys.
 5. Complete responsive, keyboard and localization validation.

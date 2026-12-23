@@ -30,11 +30,11 @@ app.
 Read-only browser validation on 2026-12-14 loaded active records on all three
 catalog pages; responsive overflow checks passed at 320, 390, 768, 1024 and
 1440 px. Catalog edits and deactivation remain unvalidated.
-The local development seed supplies active home-service categories covering
+The local master seed supplies active home-service categories covering
 construction, repairs, installations and household services for the provider
 form and public filters. Re-running it restores the seeded names and active
 status while preserving category IDs and unrelated categories.
-It also creates verified and unverified demo service-provider accounts and
+The demo seed separately creates verified and unverified demo service-provider accounts and
 24 published synthetic services for the verified provider, so public discovery
 can be tested locally without creating production-like marketplace data.
 The web implementation now also adds `/provider/services` for authenticated

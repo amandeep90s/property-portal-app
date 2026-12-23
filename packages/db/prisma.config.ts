@@ -10,7 +10,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
-    seed: "node scripts/seed-local.mjs",
+    seed: "node scripts/seed-master.mjs",
   },
   ...(databaseUrl ? { datasource: { url: databaseUrl } } : {}),
 });

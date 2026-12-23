@@ -13,8 +13,7 @@ freshness. Current API behavior is documented in
 - **LST-03 — Location:** The product's geographic target is Punjab-wide property
   discovery across supported cities and localities; the initial launch is
   Pathankot only. Use product-managed location data and aliases; do not expose
-  exact private addresses or coordinates publicly. The development seed
-  includes 39 active Pathankot localities for this pilot. Locality coverage for
+  exact private addresses or coordinates publicly. The master seed includes 39 active Pathankot localities for this pilot. Locality coverage for
   other cities is not an initial-launch requirement. District-level browsing is
   excluded from scope.
 - **LST-04 — Area:** Preserve entered amount, unit and basis. Support sq ft,
@@ -382,7 +381,7 @@ be refreshed or shared without losing its criteria. Discovery user-facing
 copy is part of the Punjabi, English and Hindi P0 localization scope. See the
 [design system](../design-system.md) for shared visual conventions.
 
-The loopback-only database seed creates synthetic, published listings and
+The loopback-only demo seed creates synthetic, published listings and
 seller profiles for public-page previews. These records are clearly labeled
 as demo data, their generated sellers have no login credentials or photos, and
 are not reviewed or production inventory. See
