@@ -54,6 +54,8 @@ databaseTest(
       const services = new PrismaServicesRepository({ client });
       const goods = new GoodsDiscoveryRepository({ client });
       const goodsEnquiries = new GoodsEnquiriesRepository({ client });
+      const ownerEmail = "demo-owner@example.test";
+      const dealerEmail = "demo-dealer@example.test";
       const ownerId = "aa000000-0000-4000-8000-000000000001";
       const dealerId = "aa000000-0000-4000-8000-000000000002";
       const ownerGoodsId = "ae000000-0000-4000-8000-000000000001";
@@ -141,12 +143,17 @@ databaseTest(
         data: { name: "Custom category", slug: customCategorySlug },
       });
       const accounts = [
-        ["demo-owner@example.test", ["OWNER"], ["IDENTITY"], true],
-        ["demo-dealer@example.test", ["DEALER"], ["DEALER_BUSINESS", "IDENTITY"], true],
-        ["demo-unverified-owner@example.test", ["OWNER"], [], false],
-        ["demo-customer@example.test", [], [], false],
-        ["demo-provider@example.test", ["SERVICE_PROVIDER"], ["IDENTITY"], true],
-        ["demo-unverified-provider@example.test", ["SERVICE_PROVIDER"], [], false],
+        ["demo-owner@example.test", ["OWNER"], ["IDENTITY"], "VERIFIED"],
+        [
+          "demo-dealer@example.test",
+          ["DEALER"],
+          ["DEALER_BUSINESS", "IDENTITY", "RERA_AGENT_REGISTRATION"],
+          "VERIFIED",
+        ],
+        ["demo-unverified-owner@example.test", ["OWNER"], [], "PENDING"],
+        ["demo-customer@example.test", [], [], "NOT_SUBMITTED"],
+        ["demo-provider@example.test", ["SERVICE_PROVIDER"], ["IDENTITY"], "VERIFIED"],
+        ["demo-unverified-provider@example.test", ["SERVICE_PROVIDER"], [], "REJECTED"],
       ];
       expect(
         await client.service.count({
@@ -158,14 +165,23 @@ databaseTest(
         }),
       ).toBe(24);
       let ownerSession;
-      for (const [email, roles, verificationTypes, phoneVerified] of accounts) {
+      for (const [email, roles, verificationTypes, phoneVerificationStatus] of accounts) {
         const session = await auth.login(email, password);
         expect(session.user.roles).toEqual(roles);
         const user = await client.user.findUniqueOrThrow({
           where: { email },
           include: { verifications: true },
         });
-        expect(Boolean(user.phoneVerifiedAt)).toBe(phoneVerified);
+        expect(user.phoneVerificationStatus).toBe(phoneVerificationStatus);
+        const phoneRequests = await client.phoneVerificationRequest.findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: "desc" },
+        });
+        expect(phoneRequests.map((request) => request.status)).toEqual(
+          phoneVerificationStatus === "NOT_SUBMITTED"
+            ? []
+            : [phoneVerificationStatus],
+        );
         expect(
           user.verifications
             .filter((v) => v.status === "VERIFIED")
@@ -216,11 +232,33 @@ databaseTest(
           },
         }),
       ).toBe(24);
+      // The discovery-only demo-seller-NNN accounts are retired: every demo
+      // listing belongs to the verified owner or dealer login.
+      expect(await client.user.count({ where: { email: { startsWith: "demo-seller-" } } })).toBe(0);
       expect(
-        await client.userRole.count({
-          where: { user: { email: "demo-seller-008@example.test" }, role: "DEALER" },
+        await client.listing.count({
+          where: { seller: { email: { notIn: [ownerEmail, dealerEmail] } } },
         }),
-      ).toBe(1);
+      ).toBe(0);
+      // Both verified sellers carry one listing in every workflow state, and
+      // every seeded listing has an approved, unexpired authority so drafts can
+      // be submitted and published listings can be edited.
+      for (const email of [ownerEmail, dealerEmail]) {
+        for (const status of ["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED"]) {
+          expect(
+            await client.listing.count({ where: { seller: { email }, status } }),
+          ).toBeGreaterThanOrEqual(1);
+        }
+      }
+      expect(
+        await client.listing.count({
+          where: { authorizations: { none: { status: "APPROVED", expiresAt: null } } },
+        }),
+      ).toBe(0);
+      // Drafts are complete except for the photo, which is the upload step.
+      expect(
+        await client.listing.count({ where: { status: "DRAFT", images: { some: {} } } }),
+      ).toBe(0);
     } finally {
       try {
         if (originalGoodsTitle) {
