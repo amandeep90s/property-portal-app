@@ -1,7 +1,7 @@
 # Web Design System
 
 This is the implemented visual source of truth for `apps/web`. Feature
-behavior and acceptance criteria remain in the [feature requirements](./README.md#feature-requirements);
+behavior and acceptance criteria remain in the [feature requirements](./README.md#product);
 route rollout and validation status remain in the [web UI plan](./web-ui-plan.md).
 
 ## Design philosophy
