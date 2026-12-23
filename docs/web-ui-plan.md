@@ -59,7 +59,7 @@ non-shallow server navigation, pending controls and page reset on Apply/Clear.
 Goods add only the approved title/description keyword field (`q`, maximum
 120 characters), forwarded and validated through the shared contract/API.
 Goods location defaults, explicit unrestricted locations and invalid numeric
-inputs remain distinct. The development seed now supplies 24 services and
+inputs remain distinct. The demo seed now supplies 24 services and
 30 goods across all goods categories and rental periods; goods seller edits
 and enquiry state survive reseeding. Dependency-free adapter/location tests
 pass. Dependency-backed contracts, database execution, rendered controls,

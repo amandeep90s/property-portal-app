@@ -22,7 +22,6 @@ const requireApiDependency = createRequire(
 );
 const argon2 = requireApiDependency("argon2");
 const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
-runPrisma(["db", "execute", "--file", "prisma/seed.sql"]);
 const demoSeedSql = readFileSync(
   fileURLToPath(new URL("../prisma/seed-demo.sql", import.meta.url)),
   "utf8",

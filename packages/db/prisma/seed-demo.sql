@@ -1,5 +1,41 @@
 BEGIN;
 
+DO $$
+BEGIN
+    IF (
+        SELECT count(*) FROM property_types
+        WHERE slug IN (
+              'house', 'apartment-flat', 'villa', 'plot-land', 'builder-floor',
+              'farmhouse', 'studio', 'pg', 'shop-showroom', 'office'
+          )
+    ) < 10 OR (
+        SELECT count(*) FROM service_categories
+        WHERE slug IN (
+              'plumber', 'electrician', 'ac-installation-repair', 'painter',
+              'home-cleaning', 'movers-packers', 'pest-control', 'carpenter',
+              'architect', 'interior-designer', 'mason',
+              'construction-contractor', 'flooring-tiling',
+              'solar-installation-repair', 'waterproofing',
+              'appliance-installation-repair', 'cctv-installation-repair',
+              'bathroom-renovation', 'kitchen-renovation',
+              'borewell-water-pump', 'gardening-landscaping', 'inverter-ups',
+              'locksmith', 'property-surveyor'
+          )
+    ) < 24 OR (
+        SELECT count(*) FROM localities
+        WHERE country_code = 'IN'
+          AND state_code = 'PB'
+          AND city_name = 'Pathankot'
+          AND slug IN (
+              'model-town', 'dalhousie-road', 'dhangu-road',
+              'jalandhar-bypass', 'gandhi-chowk', 'jammu-road', 'saili-road',
+              'indira-colony'
+          )
+    ) < 8 THEN
+        RAISE EXCEPTION 'Master data is missing or incomplete. Run pnpm db:seed:master (or pnpm db:setup/pnpm db:reset) before pnpm db:seed:demo.';
+    END IF;
+END $$;
+
 -- DEMO_LISTING_COUNT
 -- DEMO_PASSWORD_HASH
 

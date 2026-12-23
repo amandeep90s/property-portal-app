@@ -658,7 +658,7 @@ The seed hashes the configured password and creates the user, `ADMIN` role,
 initial scopes and an audit record listing all granted permissions in one transaction.
 `ALL` expands the database permission enum, including every current permission.
 It refuses to overwrite an
-existing account. The default demo seed does not create an admin. For shared
+existing account. The demo seed does not create an admin. For shared
 or deployed environments, provision admins offline with a verified email,
 the ADMIN role, only the necessary scopes and an audit record.
 

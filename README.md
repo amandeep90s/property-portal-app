@@ -29,8 +29,8 @@ property marketplace.
    `DATABASE_URL`, a `JWT_ACCESS_SECRET` of at least 32 characters, and the
    email settings needed for registration and password reset. See `.env.example`
    for the available settings.
-3. Install dependencies, apply migrations and the development seed, generate
-   the Prisma client and start the apps:
+3. Install dependencies, apply migrations and the master seed, generate the
+   Prisma client and start the apps:
 
    ```sh
    pnpm install
@@ -39,22 +39,29 @@ property marketplace.
    pnpm dev
    ```
 
-`pnpm db:setup` applies checked-in migrations and seeds the local database.
-`pnpm db:seed` can be rerun safely. Both commands accept only loopback database
-URLs. The seed includes the approved property categories and a clearly named
-synthetic Pathankot locality for development; replace it with an approved local
-catalog before public launch. It also creates 24 synthetic published listings
-and seller profiles by default, using reserved `.test` email addresses. Set
-`DEMO_LISTING_COUNT` to a whole number from 1 to 500 to change the number of
-demo listings. Rerunning the seed updates the generated demo records; reducing
-the count does not delete records created by an earlier run. Demo listing
-photos are not created because image files are stored separately in private
-object storage. The seed also creates local sign-in accounts and prints a
-freshly generated shared password once after a successful seed. See
+`pnpm db:setup` applies checked-in migrations and runs only the master seed
+(property types and purposes, home-service categories and 39 Pathankot
+localities). The master seed lives in `packages/db/prisma/seed-master.sql` and
+can be rerun safely with `pnpm db:seed:master`; `pnpm db:seed` runs the same
+master seed through Prisma. Local database commands accept only loopback
+database URLs. Replace the development catalog with an approved local catalog
+before public launch.
+
+Demo data is loaded separately with `pnpm db:seed:demo`, which requires the
+master seed to be present. It creates 24 synthetic published listings and
+seller profiles by default using reserved `.test` email addresses, plus local
+sign-in accounts, 24 provider services and 30 goods. Set `DEMO_LISTING_COUNT` to
+a whole number from 1 to 500 before `pnpm db:seed:demo` to change the number of
+demo listings. Rerunning the demo seed updates the generated demo records;
+reducing the count does not delete records created by an earlier run. Demo
+listing photos are not created because image files are stored separately in
+private object storage. The demo seed prints a freshly generated shared account
+password once after a successful run. See
 [local demo accounts](docs/DATABASE.md#local-demo-accounts) for the account
 names, verification states, and how to supply your own password.
-`pnpm db:reset` is destructive, requires
-`CONFIRM_LOCAL_DB_RESET=1`, and also refuses non-loopback database URLs.
+`pnpm db:reset` is destructive, requires `CONFIRM_LOCAL_DB_RESET=1`, refuses
+non-loopback database URLs, and after resetting runs only the master seed, not
+the demo seed. Run `pnpm db:seed:demo` afterward if demo data is wanted.
 
 The worker starts with `pnpm dev` and polls pending outbox records into the
 PostgreSQL-backed pg-boss queue. Register event handlers in
