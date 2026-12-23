@@ -116,7 +116,7 @@ export function ProviderServicesTable({
                 return (
                   <TableRow key={service.id}>
                     <TableCell className="max-w-72 whitespace-normal">
-                      <p className="break-words font-medium">{service.title}</p>
+                      <p className="wrap-break-word font-medium">{service.title}</p>
                       <p className="text-xs text-muted-foreground">
                         {t("providerUpdatedAt", { date: new Date(service.updatedAt).toLocaleDateString(locale) })}
                       </p>

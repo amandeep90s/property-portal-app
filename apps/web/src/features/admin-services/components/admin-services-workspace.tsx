@@ -96,7 +96,7 @@ export function AdminServicesWorkspace() {
               {query.data.items.map((service) => (
                 <TableRow key={service.id}>
                   <TableCell className="max-w-72 whitespace-normal">
-                    <p className="break-words font-medium">{service.title}</p>
+                    <p className="wrap-break-word font-medium">{service.title}</p>
                     <p className="text-sm text-muted-foreground">{service.category.name}</p>
                   </TableCell>
                   <TableCell className="max-w-56 whitespace-normal">
@@ -211,7 +211,7 @@ function ServiceReviewDialog({
         <Detail label={t("updatedLabel")} value={new Date(service.updatedAt).toLocaleString(locale)} />
         <div className="space-y-1 sm:col-span-2">
           <dt className="text-xs font-medium text-muted-foreground">{t("descriptionLabel")}</dt>
-          <dd className="whitespace-pre-wrap break-words">{service.description}</dd>
+          <dd className="whitespace-pre-wrap wrap-break-word">{service.description}</dd>
         </div>
         <div className="space-y-1 sm:col-span-2">
           <dt className="text-xs font-medium text-muted-foreground">{t("localityIdsLabel")}</dt>
@@ -277,7 +277,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
+      <dd className="wrap-break-word">{value}</dd>
     </div>
   );
 }

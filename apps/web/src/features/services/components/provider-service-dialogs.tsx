@@ -53,12 +53,12 @@ export function ProviderServiceViewDialog({ service, localities, onOpenChange }:
             />
             <div className="space-y-1 sm:col-span-2">
               <dt className="text-xs font-medium text-muted-foreground">{t("providerServiceDescription")}</dt>
-              <dd className="whitespace-pre-wrap break-words">{service.description}</dd>
+              <dd className="whitespace-pre-wrap wrap-break-word">{service.description}</dd>
             </div>
             {service.moderationReason && (
               <div className="space-y-1 sm:col-span-2">
                 <dt className="text-xs font-medium text-muted-foreground">{t("providerModerationReason")}</dt>
-                <dd className="whitespace-pre-wrap break-words">{service.moderationReason}</dd>
+                <dd className="whitespace-pre-wrap wrap-break-word">{service.moderationReason}</dd>
               </div>
             )}
             <Detail label={t("providerUpdatedLabel")} value={new Date(service.updatedAt).toLocaleString(locale)} />
@@ -123,7 +123,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
+      <dd className="wrap-break-word">{value}</dd>
     </div>
   );
 }

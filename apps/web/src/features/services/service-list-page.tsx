@@ -39,10 +39,10 @@ export async function ServiceListPage({
       {results.items.length === 0 ? (
         <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {results.items.map((service) => (
             <Card key={service.id} className="gap-0 rounded-xl py-0 shadow-none">
-              <MarketplacePlaceholderImage kind="service" className="aspect-[16/9]" />
+              <MarketplacePlaceholderImage kind="service" className="aspect-video" />
               <CardContent className="space-y-3 p-5">
                 <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
                   {service.category.name}

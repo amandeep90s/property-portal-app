@@ -91,7 +91,7 @@ export function AdminGoodsWorkspace() {
               {query.data.items.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="max-w-72 whitespace-normal">
-                    <p className="break-words font-medium">{item.title}</p>
+                    <p className="wrap-break-word font-medium">{item.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {goodsT(`categories.${item.categoryDetails.category}`)}
                     </p>
@@ -213,7 +213,7 @@ function GoodsReviewDialog({
         )}
         <div className="space-y-1 sm:col-span-2">
           <dt className="text-xs font-medium text-muted-foreground">{goodsT("fields.description")}</dt>
-          <dd className="whitespace-pre-wrap break-words">{item.description}</dd>
+          <dd className="whitespace-pre-wrap wrap-break-word">{item.description}</dd>
         </div>
       </dl>
       <p className="text-sm text-muted-foreground">{t("photosUnavailable")}</p>
@@ -274,7 +274,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
+      <dd className="wrap-break-word">{value}</dd>
     </div>
   );
 }

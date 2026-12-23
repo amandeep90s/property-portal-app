@@ -345,7 +345,7 @@ function LocalityRow({ item, onEdit }: { item: AdminLocalityResponse; onEdit: ()
       <TableCell className="whitespace-normal font-medium">
         {item.name}
         {item.aliases.length > 0 && (
-          <p className="mt-1 break-words text-xs font-normal text-muted-foreground">{item.aliases.join(", ")}</p>
+          <p className="mt-1 wrap-break-word text-xs font-normal text-muted-foreground">{item.aliases.join(", ")}</p>
         )}
       </TableCell>
       <TableCell className="whitespace-normal">

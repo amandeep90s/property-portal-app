@@ -22,7 +22,7 @@ export function ContactRevealSuccess({ seller, whatsappUrl }: ContactRevealSucce
           </span>
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{t("sellerName")}</p>
-            <p className="break-words text-base font-semibold">{seller.name}</p>
+            <p className="wrap-break-word text-base font-semibold">{seller.name}</p>
           </div>
         </div>
         <div className="space-y-1">

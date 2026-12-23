@@ -109,7 +109,7 @@ export default function DashboardPage() {
               {t("createListing")}
             </Link>
           </div>
-          <section aria-label={t("sellerSectionsLabel")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label={t("sellerSectionsLabel")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {sellerDestinations.map(({ href, key, icon: Icon }) => (
               <Link
                 key={href}

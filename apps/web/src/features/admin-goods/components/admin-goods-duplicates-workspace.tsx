@@ -239,9 +239,9 @@ function GoodsComparisonItem({ label, item }: { label: string; item: Pair["sourc
         <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
         <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
       </div>
-      <p className="break-words font-medium">{item.title}</p>
+      <p className="wrap-break-word font-medium">{item.title}</p>
       <p className="break-all font-mono text-xs text-muted-foreground">{t("itemId", { id: item.id })}</p>
-      <p className="break-words text-sm text-muted-foreground">
+      <p className="wrap-break-word text-sm text-muted-foreground">
         {item.cityName}, {item.stateName}
       </p>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -259,7 +259,7 @@ function GoodsComparisonItem({ label, item }: { label: string; item: Pair["sourc
       </dl>
       <div className="space-y-1 text-sm">
         <p className="text-muted-foreground">{goodsT("fields.description")}</p>
-        <p className="whitespace-pre-wrap break-words">{item.description}</p>
+        <p className="whitespace-pre-wrap wrap-break-word">{item.description}</p>
       </div>
     </section>
   );
@@ -269,7 +269,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value}</dd>
+      <dd className="wrap-break-word">{value}</dd>
     </div>
   );
 }

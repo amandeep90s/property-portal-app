@@ -148,7 +148,7 @@ function ReviewContent({
             <Detail label={t("photoCount")} value={String(listing.photoCount)} />
             <div className="space-y-1 sm:col-span-2">
               <p className="text-xs font-medium text-muted-foreground">{t("descriptionLabel")}</p>
-              <p className="break-words whitespace-pre-wrap text-sm leading-6">{listing.description}</p>
+              <p className="wrap-break-word whitespace-pre-wrap text-sm leading-6">{listing.description}</p>
             </div>
           </CardContent>
         </Card>
@@ -164,7 +164,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="break-words text-sm">{value}</p>
+      <p className="wrap-break-word text-sm">{value}</p>
     </div>
   );
 }

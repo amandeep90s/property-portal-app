@@ -105,12 +105,14 @@ export function SellerGoodsEnquiriesPage() {
                         {t("receivedAt", { date: new Date(item.createdAt).toLocaleString(locale) })}
                       </span>
                     </div>
-                    <h2 className="break-words font-semibold">{item.listing.title}</h2>
-                    <p className="break-words text-sm">{item.customerName}</p>
+                    <h2 className="wrap-break-word font-semibold">{item.listing.title}</h2>
+                    <p className="wrap-break-word text-sm">{item.customerName}</p>
                     {item.message && (
                       <div className="space-y-1">
                         <h3 className="text-sm font-medium">{t("message")}</h3>
-                        <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{item.message}</p>
+                        <p className="whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">
+                          {item.message}
+                        </p>
                       </div>
                     )}
                   </div>

@@ -135,7 +135,7 @@ export function SellerGoodsListingsPage() {
                       <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
                       <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
                     </div>
-                    <h2 className="break-words font-semibold">{item.title}</h2>
+                    <h2 className="wrap-break-word font-semibold">{item.title}</h2>
                     <p className="text-sm text-muted-foreground">
                       {item.cityName}, {item.stateName} ·{" "}
                       {formatInrAmount(

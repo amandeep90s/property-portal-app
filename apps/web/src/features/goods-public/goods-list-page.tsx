@@ -49,10 +49,10 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
         (results.items.length === 0 ? (
           <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {results.items.map((item) => (
               <Card key={item.id} className="gap-0 rounded-xl py-0 shadow-none">
-                <MarketplacePlaceholderImage kind="goods" className="aspect-[16/9]" />
+                <MarketplacePlaceholderImage kind="goods" className="aspect-video" />
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
