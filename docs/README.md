@@ -24,6 +24,8 @@ endpoints are not proof that a user-facing workflow is complete.
 - [Architecture](./ARCHITECTURE.md) — system boundaries and current workflows.
 - [API](./API.md) — route groups, conventions and implementation constraints.
 - [Database](./DATABASE.md) — data model, migrations and seed commands.
+- [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md) —
+  private listing-image bucket, scoped token, `apps/.env` and smoke checklist.
 - [Design system](./design-system.md) — visual, responsive and accessibility
   standards for `apps/web`.
 

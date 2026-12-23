@@ -58,15 +58,16 @@ describe("duplicate candidate matching", () => {
 
   test("identifies actual matching-field changes rather than submitted fields", () => {
     const listing = matchingListing();
-    expect(duplicateMaterialChanges(listing, {
-      ...listing,
-      title: "Another property",
-      localityId: null,
-      areaValue: { toString: () => "120" },
-    })).toEqual(["title", "localityId", "areaValue"]);
+    expect(
+      duplicateMaterialChanges(listing, {
+        ...listing,
+        title: "Another property",
+        localityId: null,
+        areaValue: { toString: () => "120" },
+      }),
+    ).toEqual(["title", "localityId", "areaValue"]);
     expect(duplicateMaterialChanges({ ...listing, areaValue: { toString: () => "100" } }, listing)).toEqual([]);
-    expect(duplicateMaterialChanges({ ...listing, areaSqmNormalized: "20" }, listing))
-      .toEqual(["areaSqmNormalized"]);
+    expect(duplicateMaterialChanges({ ...listing, areaSqmNormalized: "20" }, listing)).toEqual(["areaSqmNormalized"]);
   });
 
   test("scores normalized same-locality matches as review candidates only", () => {
@@ -91,37 +92,51 @@ describe("duplicate candidate matching", () => {
 
   test("requires a strong text or image signal and a location or area anchor", () => {
     const submitted = matchingListing();
-    expect(scoreDuplicateCandidate(
-      submitted,
-      matchingListing({
-        id: candidateId,
-        localityId: "018f0000-0000-7000-8000-000000000008",
-        title: "Different apartment",
-        description: "Completely unrelated description",
-        areaValue: "500",
-        areaUnit: "SQFT",
-        areaBasis: "BUILT_UP",
-      }),
-    )).toBeNull();
+    expect(
+      scoreDuplicateCandidate(
+        submitted,
+        matchingListing({
+          id: candidateId,
+          localityId: "018f0000-0000-7000-8000-000000000008",
+          title: "Different apartment",
+          description: "Completely unrelated description",
+          areaValue: "500",
+          areaUnit: "SQFT",
+          areaBasis: "BUILT_UP",
+        }),
+      ),
+    ).toBeNull();
   });
 
   test("does not compare different purpose or property categories", () => {
     const submitted = matchingListing();
-    expect(scoreDuplicateCandidate(submitted, matchingListing({
-      id: candidateId,
-      purpose: "RENT",
-    }))).toBeNull();
-    expect(scoreDuplicateCandidate(submitted, matchingListing({
-      id: candidateId,
-      propertyTypeId: "018f0000-0000-7000-8000-000000000009",
-    }))).toBeNull();
+    expect(
+      scoreDuplicateCandidate(
+        submitted,
+        matchingListing({
+          id: candidateId,
+          purpose: "RENT",
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      scoreDuplicateCandidate(
+        submitted,
+        matchingListing({
+          id: candidateId,
+          propertyTypeId: "018f0000-0000-7000-8000-000000000009",
+        }),
+      ),
+    ).toBeNull();
   });
 
   test("rejects malformed stored image hashes rather than silently ignoring them", () => {
-    expect(() => scoreDuplicateCandidate(
-      matchingListing({ imageHashes: ["bad-hash"] }),
-      matchingListing({ id: candidateId, imageHashes: ["0000000000000000"] }),
-    )).toThrow("Stored listing image perceptual hash is invalid");
+    expect(() =>
+      scoreDuplicateCandidate(
+        matchingListing({ imageHashes: ["bad-hash"] }),
+        matchingListing({ id: candidateId, imageHashes: ["0000000000000000"] }),
+      ),
+    ).toThrow("Stored listing image perceptual hash is invalid");
   });
 });
 
@@ -146,9 +161,12 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
       controllers: [AdminListingDuplicatesController, ListingDuplicatesController],
-      providers: [ThrottlerGuard, AccessTokenGuard,
+      providers: [
+        ThrottlerGuard,
+        AccessTokenGuard,
         { provide: AuthService, useValue: auth },
-        { provide: ListingDuplicatesService, useValue: service }],
+        { provide: ListingDuplicatesService, useValue: service },
+      ],
     }).compile();
     app = module.createNestApplication();
     app.use(cookieParser());
@@ -166,9 +184,12 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     await expect(service.candidates({ userId }, { page: 1, pageSize: 20 })).rejects.toThrow();
     expect(() => service.comparison({ userId }, candidateId)).toThrow();
     await expect(service.comparisonImages({ userId }, candidateId)).rejects.toThrow();
-    expect(() => service.resolveCandidate({ userId }, candidateId, {
-      status: "NOT_DUPLICATE", reason: "test",
-    })).toThrow();
+    expect(() =>
+      service.resolveCandidate({ userId }, candidateId, {
+        status: "NOT_DUPLICATE",
+        reason: "test",
+      }),
+    ).toThrow();
     expect(repository.listCandidates).not.toHaveBeenCalled();
     expect(repository.comparison).not.toHaveBeenCalled();
     expect(repository.comparisonImages).not.toHaveBeenCalled();
@@ -191,7 +212,10 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     const values = {
       LISTING_IMAGES_ENABLED: "true",
       LISTING_IMAGES_BUCKET: "test-bucket",
-      LISTING_IMAGES_REGION: "test-region",
+      LISTING_IMAGES_REGION: "auto",
+      LISTING_IMAGES_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      LISTING_IMAGES_ACCESS_KEY_ID: "test-access-key",
+      LISTING_IMAGES_SECRET_ACCESS_KEY: "test-secret-key",
     };
     const signer = new ListingImagesService({}, storage, { get: (name) => values[name] });
     const service = new ListingDuplicatesService(repository, signer);
@@ -206,46 +230,73 @@ describe("duplicate review and appeal HTTP boundaries", () => {
 
   test("requires authentication and validates decision inputs", async () => {
     await request(app.getHttpServer()).get("/admin/listing-duplicate-candidates").expect(401);
-    await request(app.getHttpServer()).post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
-      .set("Cookie", "property_access=admin").send({ status: "DUPLICATE", reason: "test" }).expect(400);
-    await request(app.getHttpServer()).post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
-      .set("Cookie", "property_access=admin").send({ status: "NOT_DUPLICATE", listingId, reason: "test" }).expect(400);
-    await request(app.getHttpServer()).post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
-      .set("Cookie", "property_access=admin").send({ status: "DUPLICATE", listingId, reason: "  test  " })
-      .expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
+      .set("Cookie", "property_access=admin")
+      .send({ status: "DUPLICATE", reason: "test" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
+      .set("Cookie", "property_access=admin")
+      .send({ status: "NOT_DUPLICATE", listingId, reason: "test" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`/admin/listing-duplicate-candidates/${candidateId}/resolve`)
+      .set("Cookie", "property_access=admin")
+      .send({ status: "DUPLICATE", listingId, reason: "  test  " })
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(service.resolveCandidate).toHaveBeenCalledWith(admin, candidateId, {
-      status: "DUPLICATE", listingId, reason: "test",
+      status: "DUPLICATE",
+      listingId,
+      reason: "test",
     });
   });
 
   test("requires authentication and a valid candidate ID for comparison", async () => {
     await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`).expect(401);
-    await request(app.getHttpServer()).get("/admin/listing-duplicate-candidates/not-a-uuid/comparison")
-      .set("Cookie", "property_access=admin").expect(400);
-    await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`)
-      .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .get("/admin/listing-duplicate-candidates/not-a-uuid/comparison")
+      .set("Cookie", "property_access=admin")
+      .expect(400);
+    await request(app.getHttpServer())
+      .get(`/admin/listing-duplicate-candidates/${candidateId}/comparison`)
+      .set("Cookie", "property_access=admin")
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(service.comparison).toHaveBeenCalledWith(admin, candidateId);
   });
 
   test("requires authentication and a valid candidate ID for comparison images", async () => {
     await request(app.getHttpServer()).get(`/admin/listing-duplicate-candidates/${candidateId}/images`).expect(401);
-    await request(app.getHttpServer()).get("/admin/listing-duplicate-candidates/not-a-uuid/images")
-      .set("Cookie", "property_access=admin").expect(400);
+    await request(app.getHttpServer())
+      .get("/admin/listing-duplicate-candidates/not-a-uuid/images")
+      .set("Cookie", "property_access=admin")
+      .expect(400);
     const response = await request(app.getHttpServer())
       .get(`/admin/listing-duplicate-candidates/${candidateId}/images`)
-      .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
+      .set("Cookie", "property_access=admin")
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(response.body).toEqual({ listing: { items: [] }, candidateListing: { items: [] } });
     expect(service.comparisonImages).toHaveBeenCalledWith(admin, candidateId);
   });
 
   test("validates appeals and passes the authenticated seller identity", async () => {
     auth.verifyAccessToken.mockResolvedValue({ userId });
-    await request(app.getHttpServer()).post(`/listings/${listingId}/duplicate-appeals`)
-      .set("Cookie", "property_access=seller").send({ candidateId, reason: " " }).expect(400);
-    await request(app.getHttpServer()).post(`/listings/${listingId}/duplicate-appeals`)
-      .set("Cookie", "property_access=seller").send({ candidateId, reason: "different properties" }).expect(201);
+    await request(app.getHttpServer())
+      .post(`/listings/${listingId}/duplicate-appeals`)
+      .set("Cookie", "property_access=seller")
+      .send({ candidateId, reason: " " })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`/listings/${listingId}/duplicate-appeals`)
+      .set("Cookie", "property_access=seller")
+      .send({ candidateId, reason: "different properties" })
+      .expect(201);
     expect(service.createAppeal).toHaveBeenCalledWith({ userId }, listingId, {
-      candidateId, reason: "different properties",
+      candidateId,
+      reason: "different properties",
     });
   });
 });

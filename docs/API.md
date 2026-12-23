@@ -153,9 +153,18 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   `POST /listings/drafts/:id/images/:imageId/cover`,
   `GET /listings/:slug/images`, `GET /admin/listings/:id/images`. Max 20
   images, 5 MiB each, JPEG/PNG/WebP. Images are re-encoded to JPEG, metadata
-  stripped and bounded to 2048 px per side, then stored in private S3.
-  Requires `LISTING_IMAGES_ENABLED`, bucket/region and AWS credentials.
-  Gallery URLs are 60-second signed URLs for eligible published listings only.
+  stripped and bounded to 2048 px per side, then stored under a server-generated
+  `listing-images/` key in a private Cloudflare R2 bucket using its
+  S3-compatible API. Requires `LISTING_IMAGES_ENABLED=true`,
+  `LISTING_IMAGES_BUCKET`, `LISTING_IMAGES_REGION=auto`,
+  `LISTING_IMAGES_ENDPOINT`, `LISTING_IMAGES_ACCESS_KEY_ID` and
+  `LISTING_IMAGES_SECRET_ACCESS_KEY` in `apps/.env` or the process environment.
+  The R2 bucket must be private; disable public access, `r2.dev` and public
+  custom domains in Cloudflare. R2 does not support public-access-block status
+  checks, so the API fails safely when storage is unavailable or misconfigured
+  instead of falling back to public storage. Gallery URLs are 60-second signed
+  GET URLs for eligible published listings only; verification-document storage
+  remains separate.
 - **Listing authority:** `POST /listings/drafts/:id/authority`,
   `GET /seller/listing-authorizations`; admin queue/review under
   `/admin/listing-authorizations`. Synthetic-data-only; requires
@@ -362,5 +371,7 @@ Integration URL variables: `ADMIN_AUTH_INTEGRATION_DATABASE_URL`,
 
 `pnpm --filter api test:unit` runs unit/HTTP suites only and skips integration
 suites without URLs. Integration tests may modify data; use only disposable
-databases. Local runs mock or omit live Resend, S3, Redis and browser
-acceptance; see [Launch readiness](./launch-readiness.md) for open gates.
+databases. Local runs mock or omit live Resend, R2/S3, Redis and browser
+acceptance; see [Launch readiness](./launch-readiness.md) for open gates and
+[Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md) for the
+required local R2 smoke test.

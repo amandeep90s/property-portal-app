@@ -29,10 +29,12 @@ and migration together.
   implemented.
 
 `ListingImage` stores object keys, ordering, cover status, dimensions and
-perceptual hashes. Image bytes live in private S3 storage, not PostgreSQL.
-Provider service-area locality UUIDs are validated from JSONB against active
-localities by the API. Reviews use `USER`, `LISTING` or `SERVICE` context,
-enforce one review per customer/target and expose approved reviews only.
+perceptual hashes. Listing-image bytes live in a private Cloudflare R2 bucket,
+not PostgreSQL; verification-document bytes remain in separate private object
+storage. Provider service-area locality UUIDs are validated from JSONB against
+active localities by the API. Reviews use `USER`, `LISTING` or `SERVICE`
+context, enforce one review per customer/target and expose approved reviews
+only.
 
 ## Ownership and lifecycle
 

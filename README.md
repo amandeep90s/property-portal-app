@@ -110,6 +110,7 @@ database when integration URLs are not supplied. See
 - [Architecture](docs/ARCHITECTURE.md)
 - [API](docs/API.md)
 - [Database](docs/DATABASE.md)
+- [Cloudflare R2 local setup](docs/development/cloudflare-r2-local-setup.md)
 - [Web UI plan](docs/web-ui-plan.md)
 - [Launch readiness](docs/launch-readiness.md)
 - [Design system](docs/design-system.md)

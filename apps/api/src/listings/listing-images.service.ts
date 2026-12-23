@@ -5,7 +5,11 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
-import { S3ObjectStorageService, type S3StorageLocation } from "@/infrastructure/storage/s3-object-storage.service.js";
+import {
+  S3ObjectStorageService,
+  type S3StorageLocation,
+  validateS3StorageLocation,
+} from "@/infrastructure/storage/s3-object-storage.service.js";
 import { PrismaListingImagesRepository } from "@/listings/repositories/prisma-listing-images.repository.js";
 
 export const MAX_LISTING_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -57,12 +61,16 @@ export class ListingImagesService {
   ) {}
 
   private location(): S3StorageLocation {
-    const bucket = this.config.get<string>("LISTING_IMAGES_BUCKET");
-    const region = this.config.get<string>("LISTING_IMAGES_REGION");
-    if (this.config.get<string>("LISTING_IMAGES_ENABLED") !== "true" || !bucket || !region) {
+    if (this.config.get<string>("LISTING_IMAGES_ENABLED") !== "true") {
       throw new ServiceUnavailableException("Listing image storage is unavailable");
     }
-    return { bucket, region };
+    return validateS3StorageLocation({
+      bucket: this.config.get<string>("LISTING_IMAGES_BUCKET") ?? "",
+      region: this.config.get<string>("LISTING_IMAGES_REGION") ?? "",
+      endpoint: this.config.get<string>("LISTING_IMAGES_ENDPOINT") ?? "",
+      accessKeyId: this.config.get<string>("LISTING_IMAGES_ACCESS_KEY_ID") ?? "",
+      secretAccessKey: this.config.get<string>("LISTING_IMAGES_SECRET_ACCESS_KEY") ?? "",
+    });
   }
 
   async upload(userId: string, listingId: string, file: ListingImageFile | undefined) {
@@ -129,7 +137,7 @@ export class ListingImagesService {
     try {
       await this.storage.remove(location, key);
     } catch {
-      this.logger.error(`Image deletion requires reconciliation for storage key ${key}`);
+      this.logger.error(`Image deletion requires reconciliation for image ${imageId}`);
       throw new ServiceUnavailableException("Image deletion requires operator attention");
     }
   }

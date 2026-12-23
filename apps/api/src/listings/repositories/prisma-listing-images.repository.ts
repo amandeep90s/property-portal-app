@@ -111,11 +111,11 @@ export class PrismaListingImagesRepository {
               },
             });
           } catch (error: unknown) {
-            this.logger.warn(`Image upload failed; reconcile storage key ${image.key}`);
+            this.logger.warn(`Image upload failed; reconcile image ${image.id}`);
             try {
               await cleanup();
             } catch {
-              this.logger.error(`Image upload cleanup failed for storage key ${image.key}`);
+              this.logger.error(`Image upload cleanup failed for image ${image.id}`);
               throw new ApplicationError("SERVICE_UNAVAILABLE", "Image upload cleanup requires operator attention");
             }
             throw error;
@@ -126,7 +126,7 @@ export class PrismaListingImagesRepository {
       )
       .catch((error: unknown) => {
         if (callbackCompleted) {
-          this.logger.error(`Image upload commit outcome requires reconciliation for storage key ${image.key}`);
+          this.logger.error(`Image upload commit outcome requires reconciliation for image ${image.id}`);
         }
         throw error;
       });

@@ -120,11 +120,17 @@ and at least one image. Catalog references must be active. Draft mutations are
 audited without logging field values.
 
 Listing images are decoded, resized and re-encoded as JPEG, metadata-stripped,
-and stored in a private S3 bucket. `ListingImage` stores the object key,
-dimensions, order and cover status. Gallery responses issue short-lived signed
-URLs; public gallery access is limited to currently eligible published
-listings. S3 and PostgreSQL are not transactional; failed writes attempt cleanup
-and ambiguous outcomes require reconciliation.
+and stored in a private Cloudflare R2 bucket through its S3-compatible API.
+`S3ObjectStorageService` uses the configured HTTPS R2 endpoint, `auto` region
+and server-only API token credentials; it does not call unsupported
+public-access-block operations. Bucket privacy must be enforced in Cloudflare
+by keeping public access, `r2.dev` access and public custom domains disabled.
+`ListingImage` stores the object key, dimensions, order and cover status.
+Gallery responses issue short-lived signed GET URLs; public gallery access is
+limited to currently eligible published listings. R2 and PostgreSQL are not
+transactional; failed writes attempt cleanup and ambiguous outcomes require
+reconciliation. Local R2 setup is in
+[Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md).
 
 Listing moderation requires an active `LISTING_MODERATION` grant scoped to the
 listing city or globally. Approval publishes only after seller, phone,
@@ -218,9 +224,9 @@ providers are deferred.
 Identity/business verification document upload and listing-authority evidence
 flow are synthetic-data-only foundations disabled by default in
 `development`/`test`. They reject Aadhaar, validate file signatures and size,
-use private S3 storage and short-lived reviewer URLs, and remain gated for real
-documents until privacy/legal and operational requirements are met. Final
-identity approval remains disabled.
+use separate private S3 storage and short-lived reviewer URLs, and remain gated
+for real documents until privacy/legal and operational requirements are met.
+Final identity approval remains disabled.
 
 ## Development topology
 

@@ -22,8 +22,11 @@ Current API behavior is in [API](../API.md); web status is in the
 - **LST-06 — Rental/PG:** Show rent, deposit, maintenance, brokerage and
   availability. For PG show price basis, occupancy/sharing, meals and charges
   where supplied. Do not infer sensitive tenant preferences.
-- **LST-07 — Media:** Show listing photos while keeping verification evidence
-  private. Public gallery access is limited to eligible published listings.
+- **LST-07 — Media:** Show listing photos from private listing-image storage
+  while keeping verification evidence in separate private storage. Public
+  gallery access is limited to eligible published listings. Listing images use
+  Cloudflare R2 locally with a private bucket; the bucket must not have public
+  access or a public custom domain.
 
 ## Lifecycle and moderation
 
