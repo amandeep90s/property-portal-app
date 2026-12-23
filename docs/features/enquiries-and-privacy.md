@@ -33,8 +33,11 @@ the [Web UI plan](../web-ui-plan.md).
 - Explain enquiry/verification data purpose, access, retention and support
   contact before collection.
 - Support access, correction, deletion, consent-withdrawal and grievance
-  requests through authenticated accounts. Request tracking records type/status
-  and audit history only; it does not execute data operations until privacy,
+  requests through authenticated accounts. A request may include up to 2,000
+  characters of context; warn users not to submit passwords, OTPs, government
+  identifiers, financial details or document contents. Request tracking records
+  type, context, status and the latest admin status reason, with transition
+  audit history; status changes do not execute data operations until privacy,
   retention and legal policies are approved.
 - Admin privacy-request updates require global `USER_SUPPORT`, a reason and
   audited transitions.
@@ -65,6 +68,8 @@ the [Web UI plan](../web-ui-plan.md).
 - Sellers retrieve only leads for their own listings.
 - Marketing opt-in is independent of contact consent.
 - Privacy and report requests have auditable status/resolution paths.
+- Users can provide and track limited request context and see the latest status
+  reason; support admins can review it and record a reason for each transition.
 - Duplicate/retry submissions do not create unintended repeated reveals or
   notifications.
 - Real personal-data processing remains disabled until approved policies and

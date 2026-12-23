@@ -16,10 +16,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FormTextarea } from "@/components/form/form-textarea";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { privacyRequestsApi } from "./lib/privacy-requests-api";
 
-type RequestForm = { requestType: string };
+type RequestForm = { requestType: string; details: string };
 
 export function PrivacyRequestsPage() {
   const t = useTranslations("PrivacyRequests");
@@ -68,7 +69,7 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const queryKey = ["privacy-requests", userId];
-  const form = useForm<RequestForm>({ defaultValues: { requestType: "" } });
+  const form = useForm<RequestForm>({ defaultValues: { requestType: "", details: "" } });
   const requestsQuery = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => privacyRequestsApi.getMine({ page: pageParam, pageSize: 20 }),
@@ -141,6 +142,15 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
                   disabled={createMutation.isPending}
                   onValueChange={() => form.clearErrors("requestType")}
                 />
+                <FormTextarea
+                  control={form.control}
+                  name="details"
+                  label={t("detailsLabel")}
+                  description={t("detailsHelp")}
+                  rows={4}
+                  maxLength={2000}
+                  disabled={createMutation.isPending}
+                />
                 {createMutation.isError && <ErrorMessage message={t("submitFailed")} />}
                 {createMutation.isSuccess && (
                   <Alert role="status">
@@ -209,6 +219,13 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
                         </span>
                       )}
                     </div>
+                    {request.details && <p className="mt-3 whitespace-pre-wrap text-sm">{request.details}</p>}
+                    {request.statusReason && (
+                      <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm text-muted-foreground">
+                        <span className="font-medium text-foreground">{t("statusReason")}: </span>
+                        {request.statusReason}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>

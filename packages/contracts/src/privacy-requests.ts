@@ -8,6 +8,7 @@ export const privacyRequestIdSchema = z.strictObject({ id: z.uuid() });
 
 export const privacyRequestCreateSchema = z.strictObject({
   requestType: privacyRequestTypeSchema,
+  details: z.string().trim().max(2000).optional(),
 });
 
 export const privacyRequestListQuerySchema = z.strictObject({
@@ -18,7 +19,9 @@ export const privacyRequestListQuerySchema = z.strictObject({
 export const privacyRequestResponseSchema = z.strictObject({
   id: z.uuid(),
   requestType: privacyRequestTypeSchema,
+  details: z.string().nullable(),
   status: privacyRequestStatusSchema,
+  statusReason: z.string().nullable(),
   createdAt: z.iso.datetime(),
   resolvedAt: z.iso.datetime().nullable(),
 });
@@ -55,6 +58,7 @@ export const adminPrivacyRequestPatchSchema = z.strictObject({
 export const adminPrivacyRequestPatchResponseSchema = z.strictObject({
   id: z.uuid(),
   status: z.enum(["IN_REVIEW", "COMPLETED", "REJECTED"]),
+  statusReason: z.string().nullable(),
   resolvedAt: z.iso.datetime().nullable(),
 });
 

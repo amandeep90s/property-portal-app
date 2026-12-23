@@ -145,14 +145,14 @@ admin login.
 
 After `pnpm db:seed:demo`, sign in through the regular web login:
 
-| Email                                   | Scenario                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Email                                   | Scenario                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `demo-owner@example.test`               | Owner with verified email and manually verified synthetic Indian mobile, synthetic identity and published listing `demo-verified-owner-listing` for image-upload testing |
-| `demo-dealer@example.test`              | Dealer with verified email and manually verified synthetic Indian mobile, synthetic identity and dealer-business checks |
-| `demo-unverified-owner@example.test`    | Owner with a pending manual mobile-verification request and no identity verification       |
-| `demo-customer@example.test`            | Customer with verified email, no seller capability                                         |
-| `demo-provider@example.test`            | Service provider with verified email and manually verified synthetic Indian mobile and synthetic identity verification |
-| `demo-unverified-provider@example.test` | Service provider with a rejected manual mobile-verification request and no identity verification |
+| `demo-dealer@example.test`              | Dealer with verified email and manually verified synthetic Indian mobile, synthetic identity and dealer-business checks                                                  |
+| `demo-unverified-owner@example.test`    | Owner with a pending manual mobile-verification request and no identity verification                                                                                     |
+| `demo-customer@example.test`            | Customer with verified email, no seller capability                                                                                                                       |
+| `demo-provider@example.test`            | Service provider with verified email and manually verified synthetic Indian mobile and synthetic identity verification                                                   |
+| `demo-unverified-provider@example.test` | Service provider with a rejected manual mobile-verification request and no identity verification                                                                         |
 
 The command prints a randomly generated shared password once after success.
 Alternatively set `DEMO_ACCOUNT_PASSWORD` to a local-only 12–128 character

@@ -13,7 +13,9 @@ import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 export interface PrivacyRequestRow {
   id: string;
   requestType: "ACCESS" | "CORRECTION" | "DELETION" | "CONSENT_WITHDRAWAL" | "GRIEVANCE";
+  details: string | null;
   status: "OPEN" | "IN_REVIEW" | "COMPLETED" | "REJECTED";
+  statusReason: string | null;
   createdAt: Date;
   resolvedAt: Date | null;
 }
@@ -25,6 +27,7 @@ export interface AdminPrivacyRequestRow extends PrivacyRequestRow {
 export interface AdminPrivacyRequestStatusRow {
   id: string;
   status: "IN_REVIEW" | "COMPLETED" | "REJECTED";
+  statusReason: string | null;
   resolvedAt: Date | null;
 }
 
@@ -35,8 +38,16 @@ export class PrivacyRequestsRepository {
   create(userId: string, input: PrivacyRequestCreate): Promise<PrivacyRequestRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const request = await transaction.privacyRequest.create({
-        data: { userId, requestType: input.requestType },
-        select: { id: true, requestType: true, status: true, createdAt: true, resolvedAt: true },
+        data: { userId, requestType: input.requestType, details: input.details || null },
+        select: {
+          id: true,
+          requestType: true,
+          details: true,
+          status: true,
+          statusReason: true,
+          createdAt: true,
+          resolvedAt: true,
+        },
       });
       await transaction.auditLog.create({
         data: {
@@ -58,7 +69,15 @@ export class PrivacyRequestsRepository {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize + 1,
-        select: { id: true, requestType: true, status: true, createdAt: true, resolvedAt: true },
+        select: {
+          id: true,
+          requestType: true,
+          details: true,
+          status: true,
+          statusReason: true,
+          createdAt: true,
+          resolvedAt: true,
+        },
       });
       await transaction.auditLog.create({
         data: {
@@ -77,6 +96,7 @@ export class PrivacyRequestsRepository {
       await this.requireGlobalUserSupport(transaction, principal);
       const rows = await transaction.$queryRaw<AdminPrivacyRequestRow[]>(Prisma.sql`
         SELECT target."id", target."user_id" AS "userId", target."request_type" AS "requestType",
+          target."details", target."status_reason" AS "statusReason",
           target."status", target."created_at" AS "createdAt", target."resolved_at" AS "resolvedAt"
         FROM "privacy_requests" AS target
         WHERE ${adminPermissionPredicate(principal, "USER_SUPPORT")}
@@ -111,6 +131,7 @@ export class PrivacyRequestsRepository {
       const rows = await transaction.$queryRaw<AdminPrivacyRequestStatusRow[]>(Prisma.sql`
         UPDATE "privacy_requests" AS target
         SET "status" = ${input.status}::privacy_request_status,
+          "status_reason" = ${input.reason},
           "resolved_at" = CASE
             WHEN ${input.status}::privacy_request_status IN ('COMPLETED', 'REJECTED')
               THEN statement_timestamp()
@@ -122,7 +143,8 @@ export class PrivacyRequestsRepository {
             OR (target."status" = 'IN_REVIEW' AND ${input.status}::privacy_request_status
               IN ('COMPLETED', 'REJECTED')))
           AND ${adminPermissionPredicate(principal, "USER_SUPPORT")}
-        RETURNING target."id", target."status", target."resolved_at" AS "resolvedAt"
+        RETURNING target."id", target."status", target."status_reason" AS "statusReason",
+          target."resolved_at" AS "resolvedAt"
       `);
       const row = rows[0];
       if (!row) {
