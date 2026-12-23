@@ -70,14 +70,15 @@ with `ap-south-2` Hyderabad optional for DR) inside a VPC:
 
 - ECS Fargate (or App Runner with VPC connector) behind an ALB for `apps/web`;
   `apps/api` and `apps/worker` in private subnets with no public ingress.
-- Amazon RDS PostgreSQL + PostGIS, ElastiCache Redis, and private S3 buckets
-  with KMS encryption for listing images and verification documents.
+- Amazon RDS PostgreSQL + PostGIS, ElastiCache Redis, a private Cloudflare R2
+  bucket for listing images, and separate private S3 buckets with KMS
+  encryption for verification documents.
 - `apps/web` calls `apps/api` over internal VPC DNS through `API_BASE_URL` and
   `AUTH_PROXY_SECRET`; only `apps/web` is public. Use a NAT Gateway with a
   static egress IP for future eKYC provider allowlisting.
 - Deploy checked-in migrations, regenerate the Prisma client and build all
-  workspaces per release. Configure Resend, ingress/forwarded-header
-  replacement, `TRUSTED_PROXIES` and Redis-backed rate limits.
+  workspaces per release. Configure Resend, Cloudflare R2, ingress/forwarded-
+  header replacement, `TRUSTED_PROXIES` and Redis-backed rate limits.
 
 A hardened single-region VPS/Docker Compose deployment may be used only for a
 closed synthetic-data pilot; move to the managed topology before real personal
@@ -94,24 +95,25 @@ backup/restore, WAF and legal/privacy approval.
 
 ## Open blockers and confirmations
 
-| Priority | Blocker / confirmation                            | Required resolution                                                                    |
-| -------- | ------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| P0       | Legal/privacy approval not recorded               | Approve consent/version, purpose, access, retention, deletion, grievance and policies  |
-| P0       | Verification evidence processing disabled         | Complete legal/privacy and evidence controls before enabling review workflows          |
-| P0       | Listing-image storage not configured/validated    | Configure private S3 and validate upload, cover, signed URLs, gallery and recovery     |
-| P0       | Pathankot catalog/inventory validation incomplete | Reconcile public/admin catalogs and verify URL state, keyboard and disclosure rules    |
-| P0       | Target migrations/deployment not validated        | Deploy migrations, regenerate client and run configured-environment validation         |
-| P0       | Pilot operational evidence missing                | Document SLIs/alerts, backup/restore result, rollback and incident owner               |
-| MVP      | Redis/trusted ingress not configured              | Configure shared rate-limit storage and one-IP ingress forwarding policy               |
-| MVP      | Email and storage providers not validated         | Validate Resend delivery/retries and private object storage in configured environments |
-| MVP      | Browser/authenticated acceptance incomplete       | Validate responsive, keyboard, locale, empty/error and role mutation journeys          |
+| Priority | Blocker / confirmation                            | Required resolution                                                                                                                                                             |
+| -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Legal/privacy approval not recorded               | Approve consent/version, purpose, access, retention, deletion, grievance and policies                                                                                           |
+| P0       | Verification evidence processing disabled         | Complete legal/privacy and evidence controls before enabling review workflows                                                                                                   |
+| P0       | Listing-image R2 smoke validation incomplete      | Finish cover/gallery/moderator, negative-config and bucket-privacy checks in [local setup](./development/cloudflare-r2-local-setup.md); upload/delete and live SDK smoke passed |
+| P0       | Pathankot catalog/inventory validation incomplete | Reconcile public/admin catalogs and verify URL state, keyboard and disclosure rules                                                                                             |
+| P0       | Target migrations/deployment not validated        | Deploy migrations, regenerate client and run configured-environment validation                                                                                                  |
+| P0       | Pilot operational evidence missing                | Document SLIs/alerts, backup/restore result, rollback and incident owner                                                                                                        |
+| MVP      | Redis/trusted ingress not configured              | Configure shared rate-limit storage and one-IP ingress forwarding policy                                                                                                        |
+| MVP      | Email and storage providers not validated         | Validate Resend delivery/retries and private R2/verification storage in configured environments                                                                                 |
+| MVP      | Browser/authenticated acceptance incomplete       | Validate responsive, keyboard, locale, empty/error and role mutation journeys                                                                                                   |
 
 Founder/product confirmations still needed: catalog/inventory owner and fresh
 supply, launch date after gates close, incident/support ownership, formal scope
 change-control record, and approved real team/company/policy content. External
-confirmations needed: Resend/domain, S3 buckets, Redis, PostgreSQL topology and
-restore process, ingress/TLS/trusted-proxy setup, and whether the public contact
-form may be enabled and which inbox owns it. Content still using placeholders:
+confirmations needed: Resend/domain, Cloudflare R2 bucket/API token, separate
+verification-document storage, Redis, PostgreSQL topology and restore process,
+ingress/TLS/trusted-proxy setup, and whether the public contact form may be
+enabled and which inbox owns it. Content still using placeholders:
 privacy/terms, team profiles, testimonials and draft about/company copy.
 
 Deferred/excluded: automated OTP providers, customer safety/content report
@@ -121,11 +123,11 @@ public enterprise SLA claims and unapproved Punjab-wide expansion.
 ## Validation record
 
 Local validation on 2026-12-23 passed workspace lint, type-check and production
-build (61 static pages), plus:
+build (62 static pages), plus:
 
-- API: 57 suites / 241 tests on a fresh disposable migrated database, including
-  23 PostgreSQL integration suites and concurrent manual phone-verification
-  coverage.
+- API: 57 suites / 246 tests (245 passed, 1 opt-in live R2 smoke skipped) on a
+  fresh disposable migrated database, including 23 PostgreSQL integration suites
+  and concurrent manual phone-verification coverage.
 - Worker: 19/19 tests.
 - Database: 12/12 tests; master/demo/admin seed checks and disposable DB
   inspection passed separately.
@@ -133,8 +135,16 @@ build (61 static pages), plus:
 
 These checks cover checked-in source and migrations locally only. They do not
 replace configured-provider, object-storage, Redis/ingress, deployment,
-authenticated browser, legal/privacy or operational validation. No live
-Resend/S3/Redis or browser acceptance validation was performed.
+authenticated browser, legal/privacy or operational validation.
+
+On 2026-12-23 the opt-in live R2 smoke test passed against the dedicated local
+development bucket: upload, 60-second signed GET with `image/jpeg` inline and
+`private, no-store` headers, deletion and subsequent 404, with cleanup. Manual
+seller-draft upload and delete were also confirmed in the running app. Remaining
+manual checklist items (cover/ordering/revision/audit, public and moderator
+galleries, negative configuration behavior and Cloudflare bucket-privacy
+confirmation) have not yet been recorded. No live Resend/S3/Redis validation was
+performed.
 
 ## Delivery sequence
 
@@ -159,4 +169,5 @@ Resend/S3/Redis or browser acceptance validation was performed.
 - [API](./API.md)
 - [Database](./DATABASE.md)
 - [Web UI plan](./web-ui-plan.md)
+- [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md)
 - [Feature requirements](./README.md#product)

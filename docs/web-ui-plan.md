@@ -105,9 +105,10 @@ contact delivery is disabled by default until configured and approved.
 ## Validation summary
 
 Local workspace checks on 2026-12-23 passed lint, type-check, production build
-(61 static pages), API tests (57 suites / 241 tests), worker (19), database (12)
-and API-client (8). There is no current web unit-test suite. Browser validation
-covered representative read-only public, account, seller and admin states and
-responsive widths, but authenticated mutations, configured storage/email/Redis
-flows, full keyboard/assistive-technology acceptance and legal-content review
-remain outstanding. See [Launch readiness](./launch-readiness.md).
+and API tests (57 suites / 245 passed, 1 opt-in live R2 smoke skipped) plus
+worker (19), database (12) and API-client (8). There is no current web
+unit-test suite. Browser validation covered representative read-only public,
+account, seller and admin states and responsive widths, but authenticated
+mutations, configured storage/email/Redis flows, full
+keyboard/assistive-technology acceptance and legal-content review remain
+outstanding. See [Launch readiness](./launch-readiness.md).
