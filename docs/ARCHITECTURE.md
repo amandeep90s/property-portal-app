@@ -49,7 +49,9 @@ saved-search alerts.
   `/login` or `/admin/login`; this is only an optimistic route gate. The API is
   always authoritative for session, capability and grant checks.
 - Account and seller pages use a shared protected sidebar and workspace
-  layout. Administrator navigation is grant-aware. Public pages use a shared
+  layout. Seller navigation groups show only for `OWNER`/`DEALER` capabilities,
+  provider navigation only for `SERVICE_PROVIDER`; Account and Activity links
+  stay visible to every signed-in user. Administrator navigation is grant-aware. Public pages use a shared
   header/footer with Home, Properties, Goods and Services discovery.
 - `API_BASE_URL` is server-only. The integration appends `/api/v1` if absent.
   The web server signs the forwarded client IP with `AUTH_PROXY_SECRET`; the API

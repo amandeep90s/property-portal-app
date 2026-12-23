@@ -147,19 +147,19 @@ After `pnpm db:seed:demo`, sign in through the regular web login:
 
 | Email                                   | Scenario                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `demo-owner@example.test`               | Owner with verified email, fictional phone and synthetic identity verification             |
-| `demo-dealer@example.test`              | Dealer with verified email, fictional phone, synthetic identity and dealer-business checks |
-| `demo-unverified-owner@example.test`    | Owner with verified email, no phone or identity verification                               |
+| `demo-owner@example.test`               | Owner with verified email and manually verified synthetic Indian mobile, synthetic identity and published listing `demo-verified-owner-listing` for image-upload testing |
+| `demo-dealer@example.test`              | Dealer with verified email and manually verified synthetic Indian mobile, synthetic identity and dealer-business checks |
+| `demo-unverified-owner@example.test`    | Owner with a pending manual mobile-verification request and no identity verification       |
 | `demo-customer@example.test`            | Customer with verified email, no seller capability                                         |
-| `demo-provider@example.test`            | Service provider with verified email, fictional phone and synthetic identity verification  |
-| `demo-unverified-provider@example.test` | Service provider with verified email, no phone or identity verification                    |
+| `demo-provider@example.test`            | Service provider with verified email and manually verified synthetic Indian mobile and synthetic identity verification |
+| `demo-unverified-provider@example.test` | Service provider with a rejected manual mobile-verification request and no identity verification |
 
 The command prints a randomly generated shared password once after success.
 Alternatively set `DEMO_ACCOUNT_PASSWORD` to a local-only 12–128 character
 password. Only the Argon2id hash is stored. Every demo run resets these
 accounts' password/profile fields, revokes refresh tokens and invalidates
 sessions; unrelated capabilities/activity are preserved. Never use demo
-accounts, fictional US 555 numbers or synthetic checks outside local testing.
+accounts, synthetic Indian mobile numbers or synthetic checks outside local testing.
 The public demo property sellers cannot sign in and have no verified phones, so
 listing-seller contact reveal remains unavailable for them. Identity/business
 verification never bypasses listing-authority approval, images or moderation.

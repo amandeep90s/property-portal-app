@@ -23,10 +23,11 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
   const imagesQuery = useQuery({
     queryKey,
     queryFn: () => sellerListingsApi.getImages(draftId),
-    staleTime: 0,
+    // Signed URLs expire after 60s: refetch on focus only once they are 50s old.
+    staleTime: 50_000,
     gcTime: 0,
-    refetchInterval: 40_000,
-    refetchOnWindowFocus: "always",
+    refetchInterval: 50_000,
+    refetchOnWindowFocus: true,
     retry: false,
   });
   const refreshImages = async () => {

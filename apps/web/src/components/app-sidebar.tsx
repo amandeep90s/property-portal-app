@@ -18,6 +18,7 @@ import {
   WrenchIcon,
 } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
+import { useAccountCapabilities } from "@/features/account/lib/use-account-capabilities";
 import {
   Sidebar,
   SidebarContent,
@@ -81,6 +82,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const t = useTranslations("ProtectedNav");
   const servicesT = useTranslations("Services");
   const pathname = usePathname();
+  const { isSeller, isServiceProvider } = useAccountCapabilities();
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -142,98 +144,106 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             ))}
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("groupPropertyListings")}</SidebarGroupLabel>
-          <SidebarMenu>
-            {sellerLinks
-              .filter(({ href }) => href === "/seller/onboarding" || href.startsWith("/seller/listings"))
-              .map(({ href, key, icon: Icon }) => (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
-                    tooltip={t(key)}
-                    isActive={isSellerLinkActive(pathname, href)}
-                    render={<Link href={href} />}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{t(key)}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("groupPropertyLeads")}</SidebarGroupLabel>
-          <SidebarMenu>
-            {sellerLinks
-              .filter(({ href }) => href === "/seller/enquiries" || href === "/seller/viewing-requests")
-              .map(({ href, key, icon: Icon }) => (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
-                    tooltip={t(key)}
-                    isActive={isSellerLinkActive(pathname, href)}
-                    render={<Link href={href} />}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{t(key)}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("groupGoods")}</SidebarGroupLabel>
-          <SidebarMenu>
-            {sellerLinks
-              .filter(({ href }) => href.startsWith("/seller/goods"))
-              .map(({ href, key, icon: Icon }) => (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
-                    tooltip={t(key)}
-                    isActive={isSellerLinkActive(pathname, href)}
-                    render={<Link href={href} />}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{t(key)}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t("groupServices")}</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={servicesT("providerOnboardingTitle")}
-                isActive={pathname === "/provider/onboarding"}
-                render={<Link href="/provider/onboarding" />}
-              >
-                <ShieldCheckIcon aria-hidden="true" />
-                <span>{servicesT("providerOnboardingTitle")}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={servicesT("providerServicesTitle")}
-                isActive={pathname === "/provider/services"}
-                render={<Link href="/provider/services" />}
-              >
-                <WrenchIcon aria-hidden="true" />
-                <span>{servicesT("providerServicesTitle")}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={servicesT("inboxTitle")}
-                isActive={pathname === "/provider/service-enquiries"}
-                render={<Link href="/provider/service-enquiries" />}
-              >
-                <ClipboardListIcon aria-hidden="true" />
-                <span>{servicesT("inboxTitle")}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+        {isSeller && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupPropertyListings")}</SidebarGroupLabel>
+            <SidebarMenu>
+              {sellerLinks
+                .filter(({ href }) => href === "/seller/onboarding" || href.startsWith("/seller/listings"))
+                .map(({ href, key, icon: Icon }) => (
+                  <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                      tooltip={t(key)}
+                      isActive={isSellerLinkActive(pathname, href)}
+                      render={<Link href={href} />}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{t(key)}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {isSeller && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupPropertyLeads")}</SidebarGroupLabel>
+            <SidebarMenu>
+              {sellerLinks
+                .filter(({ href }) => href === "/seller/enquiries" || href === "/seller/viewing-requests")
+                .map(({ href, key, icon: Icon }) => (
+                  <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                      tooltip={t(key)}
+                      isActive={isSellerLinkActive(pathname, href)}
+                      render={<Link href={href} />}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{t(key)}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {isSeller && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupGoods")}</SidebarGroupLabel>
+            <SidebarMenu>
+              {sellerLinks
+                .filter(({ href }) => href.startsWith("/seller/goods"))
+                .map(({ href, key, icon: Icon }) => (
+                  <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                      tooltip={t(key)}
+                      isActive={isSellerLinkActive(pathname, href)}
+                      render={<Link href={href} />}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{t(key)}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {isServiceProvider && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupServices")}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={servicesT("providerOnboardingTitle")}
+                  isActive={pathname === "/provider/onboarding"}
+                  render={<Link href="/provider/onboarding" />}
+                >
+                  <ShieldCheckIcon aria-hidden="true" />
+                  <span>{servicesT("providerOnboardingTitle")}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={servicesT("providerServicesTitle")}
+                  isActive={pathname === "/provider/services"}
+                  render={<Link href="/provider/services" />}
+                >
+                  <WrenchIcon aria-hidden="true" />
+                  <span>{servicesT("providerServicesTitle")}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={servicesT("inboxTitle")}
+                  isActive={pathname === "/provider/service-enquiries"}
+                  render={<Link href="/provider/service-enquiries" />}
+                >
+                  <ClipboardListIcon aria-hidden="true" />
+                  <span>{servicesT("inboxTitle")}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border p-2">
         <NavUser />
