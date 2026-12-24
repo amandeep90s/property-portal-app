@@ -11,6 +11,7 @@ import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toListingQueryInput } from "@/features/listings/lib/discovery-search";
+import { LocalityAvailabilityInfo } from "@/features/listings/components/locality-availability-info";
 import { getLocalities, getPropertyTypes } from "@/features/listings/lib/listing-api";
 import { listingSearchHref } from "@/features/listings/lib/listing-search-url";
 import { defaultFilters, isPurpose, purposes } from "@/features/listings/lib/search-state";
@@ -101,6 +102,14 @@ export function HomeSearchForm() {
           control={form.control}
           name="localityId"
           label={listingsT("localityLabel")}
+          labelSuffix={
+            localities.isSuccess && localities.data.length === 0 ? (
+              <LocalityAvailabilityInfo
+                label={listingsT("localityLabel")}
+                description={listingsT("noLocalitiesAvailable")}
+              />
+            ) : undefined
+          }
           placeholder={localities.isPending ? listingsT("loading") : listingsT("anyLocality")}
           emptyMessage={listingsT("noFilterOptions")}
           options={[
@@ -138,9 +147,6 @@ export function HomeSearchForm() {
             </Button>
           </AlertDescription>
         </Alert>
-      )}
-      {localities.isSuccess && localities.data.length === 0 && (
-        <p className="text-sm text-muted-foreground">{listingsT("noLocalitiesAvailable")}</p>
       )}
       {form.formState.errors.root && (
         <p role="alert" className="text-sm text-destructive">

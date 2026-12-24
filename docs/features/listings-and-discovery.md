@@ -74,6 +74,9 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
   asking price after numeric-price listings.
 - Support common locality spellings and aliases. Field-level validation and
   clear URL-backed filter state are required.
+- When no locality options are configured for the selected city, show a
+  localized info popover beside the locality label explaining that city-wide
+  search is still available.
 - Do not conflate identity, dealer-business and listing-authority checks in
   trust labels. Expose only public contract fields; exact addresses,
   coordinates, contact details, verification statuses and evidence remain

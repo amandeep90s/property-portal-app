@@ -77,6 +77,9 @@ function ServiceFilterForm({
         placeholder={t("allCategories")}
         emptyMessage={t("noFilterOptions")}
         readOnly={pending}
+        emptyValueAsPlaceholder
+        autoHighlight
+        prioritizeExactMatches
         options={[
           { value: "", label: t("allCategories") },
           ...categories.map((category) => ({ value: category.id, label: category.name })),
@@ -89,6 +92,9 @@ function ServiceFilterForm({
         placeholder={t("allLocalities")}
         emptyMessage={t("noFilterOptions")}
         readOnly={pending}
+        emptyValueAsPlaceholder
+        autoHighlight
+        prioritizeExactMatches
         options={[
           { value: "", label: t("allLocalities") },
           ...localities.map((locality) => ({ value: locality.id, label: locality.name })),

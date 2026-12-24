@@ -42,7 +42,9 @@ occurred.
   listing is an offer, not a reservation.
 - **GDS-09 — Search:** Separate goods search with category, sale/rental type,
   location, price and category-specific filters. Filters/sorting are shareable
-  through URL state. Vehicle-only filters reject non-vehicle categories.
+  through URL state. State and city filters accept replacement text after
+  clearing and prioritize exact location matches. Vehicle-only filters reject
+  non-vehicle categories.
 - **GDS-10 — Seller workflow:** Owners create/edit drafts, manage photos when
   supported, submit for moderation and manage availability. They can pause,
   resume after eligibility recheck, report sold/rented, or return expired/

@@ -183,6 +183,9 @@ function GoodsSearchForm({
         placeholder={t("allStates")}
         emptyMessage={optionsT("noOptions")}
         readOnly={pending}
+        emptyValueAsPlaceholder
+        autoHighlight
+        prioritizeExactMatches
         onValueChange={() => form.setValue("cityName", "")}
         options={[{ value: "", label: t("allStates") }, ...stateOptions]}
       />
@@ -193,6 +196,9 @@ function GoodsSearchForm({
         placeholder={t("allCities")}
         emptyMessage={optionsT("noOptions")}
         readOnly={pending || !stateCode}
+        emptyValueAsPlaceholder
+        autoHighlight
+        prioritizeExactMatches
         options={[{ value: "", label: t("allCities") }, ...cityOptions]}
       />
       {fields.map((field) => (
