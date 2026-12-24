@@ -14,6 +14,7 @@ import {
   sellerListingLifecycleActionSchema,
   sellerListingListQuerySchema,
   sellerListingListResponseSchema,
+  listingAuthorityAttestationSchema,
   submitListingResponseSchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
@@ -27,10 +28,13 @@ export async function listSellerListings(query: unknown) {
   });
 }
 
-export async function submitSellerListing(id: unknown) {
+export async function submitSellerListing(id: unknown, input: unknown) {
   const { id: parsedId } = listingDraftIdSchema.parse({ id });
+  const attestation = listingAuthorityAttestationSchema.parse(input);
   return apiClient.request(`listings/drafts/${encodeURIComponent(parsedId)}/submit`, submitListingResponseSchema, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(attestation),
   });
 }
 

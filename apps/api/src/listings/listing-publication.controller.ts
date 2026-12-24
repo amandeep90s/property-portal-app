@@ -18,7 +18,9 @@ import {
   publicListingQuerySchema,
   publicListingResponseSchema,
   publicListingSlugSchema,
+  listingAuthorityAttestationSchema,
   submitListingResponseSchema,
+  type ListingAuthorityAttestation,
   type ListingDraftId,
   type ListingLifecycleResponse,
   type PublicListingQuery,
@@ -29,7 +31,12 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
-import { ApiAccessAuth, ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
+import {
+  ApiAccessAuth,
+  ApiValidatedBody,
+  ApiValidatedQuery,
+  ApiZodResponse,
+} from "@/common/swagger/schema-decorators.js";
 import { ListingPublicationService } from "@/listings/listing-publication.service.js";
 
 @Controller("listings")
@@ -44,7 +51,7 @@ export class ListingPublicationController {
   @ApiOperation({
     summary: "Submit a listing draft for moderation",
     description:
-      "Requires a verified phone and identity, approved listing authority, at least one photo, and complete listing details.",
+      "Requires a verified phone and identity, a seller declaration that they are the owner or have owner permission to advertise the property, at least one photo, and complete listing details.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(submitListingResponseSchema, HttpStatus.ACCEPTED)
@@ -53,8 +60,9 @@ export class ListingPublicationController {
   submit(
     @CurrentUser() principal: AuthPrincipal,
     @Param(new ZodValidationPipe(listingDraftIdSchema)) params: ListingDraftId,
+    @ApiValidatedBody(listingAuthorityAttestationSchema) body: ListingAuthorityAttestation,
   ) {
-    return this.publication.submit(principal.userId, params.id);
+    return this.publication.submit(principal.userId, params.id, body);
   }
 
   @Post(":id/renew")

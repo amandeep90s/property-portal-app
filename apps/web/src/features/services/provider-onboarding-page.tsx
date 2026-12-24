@@ -140,15 +140,50 @@ export function ProviderOnboardingPage() {
       ) : verificationQuery.isError ? (
         <RequestError onRetry={() => void verificationQuery.refetch()} message={t("requestFailed")} />
       ) : (
-        <IdentityVerificationCard items={verificationQuery.data.items} locale={locale} />
+        <>
+          <IdentityVerificationCard items={verificationQuery.data.items} locale={locale} />
+          <ProviderNextStep identityReady={hasCurrentVerifiedIdentity(verificationQuery.data.items)} />
+        </>
       )}
 
-      <Alert>
-        <TriangleAlert aria-hidden="true" />
-        <AlertTitle>{t("evidenceUnavailableTitle")}</AlertTitle>
-        <AlertDescription>{t("evidenceUnavailableDescription")}</AlertDescription>
-      </Alert>
+      {verificationQuery.isSuccess && !hasCurrentVerifiedIdentity(verificationQuery.data.items) && (
+        <Alert>
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{t("evidenceUnavailableTitle")}</AlertTitle>
+          <AlertDescription>{t("evidenceUnavailableDescription")}</AlertDescription>
+        </Alert>
+      )}
     </ProviderOnboardingFrame>
+  );
+}
+
+function hasCurrentVerifiedIdentity(items: Verification[]) {
+  const now = Date.now();
+  return items.some(
+    (item) =>
+      item.verificationType === "IDENTITY" &&
+      item.status === "VERIFIED" &&
+      (item.expiresAt === null || new Date(item.expiresAt).getTime() > now),
+  );
+}
+
+function ProviderNextStep({ identityReady }: { identityReady: boolean }) {
+  const t = useTranslations("ProviderOnboarding");
+
+  return (
+    <Card className="border-border shadow-none">
+      <CardHeader>
+        <h2 className="text-lg font-semibold tracking-tight">{t("nextStepTitle")}</h2>
+        <CardDescription>
+          {t(identityReady ? "identityReadyDescription" : "identityRequiredDescription")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href="/provider/services" className={buttonVariants({ size: "lg" })}>
+          {t("manageServices")}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 

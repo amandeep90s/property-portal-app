@@ -117,9 +117,11 @@ synchronously through the API and is not stored or retried by the application.
 
 Seller drafts are private to an active owner/dealer account. Draft creation and
 editing do not require verified phone/identity; submission requires verified
-phone, current verified identity, approved unexpired listing-authority evidence
-and at least one image. Catalog references must be active. Draft mutations are
-audited without logging field values.
+phone, current verified identity, the seller's declaration that they own the
+property or have the owner's permission to advertise it, and at least one
+image. The declaration is versioned and timestamped but does not independently
+verify ownership or authority. Catalog references must be active. Draft
+mutations are audited without logging field values.
 
 Listing images are decoded, resized and re-encoded as JPEG, metadata-stripped,
 and stored in a private Cloudflare R2 bucket through its S3-compatible API.
@@ -136,7 +138,8 @@ reconciliation. Local R2 setup is in
 
 Listing moderation requires an active `LISTING_MODERATION` grant scoped to the
 listing city or globally. Approval publishes only after seller, phone,
-identity, authority and image prerequisites still pass. Publication sets the
+identity, declaration (or approved legacy evidence for historical submissions)
+and image prerequisites still pass. Publication sets the
 configured lifetime (60–90 days, default 90) and initial availability
 confirmation. Sellers can pause, confirm availability to resume, close as
 sold/rented/leased, or renew an expired listing to draft for resubmission.
@@ -223,8 +226,8 @@ an Indian mobile number, a global `USER_SUPPORT` admin verifies reachability
 outside the platform and approves or rejects with a reason. Automated OTP
 providers are deferred.
 
-Identity/business verification document upload and listing-authority evidence
-flow are synthetic-data-only foundations disabled by default in
+Identity/business verification document upload and the legacy listing-authority
+evidence flow are synthetic-data-only foundations disabled by default in
 `development`/`test`. They reject Aadhaar, validate file signatures and size,
 use separate private S3 storage and short-lived reviewer URLs, and remain gated
 for real documents until privacy/legal and operational requirements are met.

@@ -169,16 +169,22 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   instead of falling back to public storage. Gallery URLs are 60-second signed
   GET URLs for eligible published listings only; verification-document storage
   remains separate.
-- **Listing authority:** `POST /listings/drafts/:id/authority`,
+- **Legacy listing authority evidence:** `POST /listings/drafts/:id/authority`,
   `GET /seller/listing-authorizations`; admin queue/review under
   `/admin/listing-authorizations`. Synthetic-data-only; requires
   `VERIFICATION_DOCUMENTS_ENABLED` and verified phone/identity. Evidence types
   are restricted by role; Aadhaar is rejected. Admin routes require
-  `LISTING_MODERATION` scoped to the listing city or global.
-- **Submission:** `POST /listings/drafts/:id/submit` requires verified phone,
-  current verified identity, approved unexpired listing authority, at least
-  one image, description (20+ chars), price, area/unit/basis and locality.
-  Success moves `DRAFT` → `PENDING_REVIEW` transactionally with an audit event.
+  `LISTING_MODERATION` scoped to the listing city or global. This synthetic
+  evidence workflow is retained for existing records and is not required for
+  new listing submissions.
+- **Submission:** `POST /listings/drafts/:id/submit` accepts
+  `{ "authorityAttested": true }` and requires verified phone, current
+  verified identity, the seller's declaration that they own the property or
+  have the owner's permission to advertise it, at least one image, description
+  (20+ chars), price, area/unit/basis and locality. The API records the
+  declaration timestamp and notice version and includes it in the submission
+  audit event. Success moves `DRAFT` → `PENDING_REVIEW` transactionally.
+  Declaration is not independent verification of ownership or authority.
 - **Seller lifecycle:** `GET /listings/seller/mine` (optional
   `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS`), `POST /listings/:id/pause`,
   `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented` and
@@ -191,7 +197,8 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   `GET /admin/listings/:id`, `POST /admin/listings/:id/start-review`,
   `/approve` and `/reject`. Requires `LISTING_MODERATION` in the listing city
   or global; self/out-of-scope records are excluded. Approval rechecks phone,
-  identity, authority and image prerequisites. Rejection requires a reason and
+  identity, seller declaration (or approved legacy evidence for historical
+  submissions) and image prerequisites. Rejection requires a reason and
   is audited. Review reads/decisions are audited.
 - **Duplicate review:** `POST /listings/:id/duplicate-reports` accepts an
   optional description (up to 2,000 chars) for eligible published listings and

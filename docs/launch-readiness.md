@@ -10,10 +10,11 @@ acceptance, legal/privacy and operational gates remain open.
 - **Legal and privacy:** Obtain Indian legal/privacy review of consent,
   retention, deletion, grievance and policy content before real personal-data
   processing or public launch. Use synthetic data until approved.
-- **Verification evidence:** Real identity/business and listing-authority
-  evidence processing is disabled by default and requires the legal/privacy,
-  access-control, retention and operational controls above. Verification is
-  never proof of title or ownership.
+- **Verification evidence:** Real identity/business evidence processing is
+  disabled by default and requires the legal/privacy, access-control, retention
+  and operational controls above. Seller authority declarations are recorded
+  for each submission, but are not independent verification or proof of title
+  or ownership.
 - **Pilot operations:** Use a small deployment; document actual availability,
   cost, recovery capacity and incident ownership. Do not claim enterprise
   readiness without evidence.

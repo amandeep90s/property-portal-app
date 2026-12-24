@@ -20,7 +20,7 @@ import {
 export const sellerListingsApi = {
   listListings: async (page: number, group: SellerListingGroup) =>
     unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20, group })),
-  submitListing: async (id: string) => unwrapApiAction(await submitSellerListingAction(id)),
+  submitListing: async (id: string, input: unknown) => unwrapApiAction(await submitSellerListingAction(id, input)),
   updateLifecycle: async (id: string, action: SellerListingLifecycleAction) =>
     unwrapApiAction(await updateSellerListingLifecycleAction(id, action)),
   createDuplicateAppeal: async (id: string, input: unknown) =>

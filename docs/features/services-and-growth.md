@@ -6,6 +6,11 @@ options. Current API behavior is in [API](../API.md); web status is in the
 
 ## Service providers
 
+- Provider setup at `/provider/onboarding` shows the account's identity
+  verification records and directs active providers to manage service drafts.
+  Providers may prepare drafts before identity approval, but the API requires
+  current verified identity at submission. Real identity evidence upload stays
+  unavailable until the documented legal/privacy and operational gates pass.
 - Providers create a profile, choose service categories, define service areas,
   describe offerings and optionally provide starting prices/photos when
   supported.

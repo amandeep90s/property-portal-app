@@ -13,7 +13,9 @@ import type {
   PublicListingResponse,
   PublicListingSummary,
   SubmitListingResponse,
+  ListingAuthorityAttestation,
 } from "@repo/contracts";
+import { listingAuthorityAttestationNoticeVersion } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
@@ -64,8 +66,11 @@ export class ListingPublicationService {
     private readonly config: ConfigService,
   ) {}
 
-  async submit(userId: string, id: string): Promise<SubmitListingResponse> {
-    const row = await this.repository.submit(userId, id);
+  async submit(userId: string, id: string, attestation: ListingAuthorityAttestation): Promise<SubmitListingResponse> {
+    if (!attestation.authorityAttested) {
+      throw new Error("A seller authority declaration is required to submit a listing");
+    }
+    const row = await this.repository.submit(userId, id, listingAuthorityAttestationNoticeVersion);
     return {
       id: row.id,
       status: "PENDING_REVIEW",
@@ -132,6 +137,7 @@ export class ListingPublicationService {
     return {
       ...row,
       price: row.price?.toString() ?? null,
+      authorityAttestedAt: row.authorityAttestedAt?.toISOString() ?? null,
       submittedAt: row.submittedAt.toISOString(),
     };
   }

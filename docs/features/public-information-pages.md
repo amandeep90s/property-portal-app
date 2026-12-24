@@ -23,8 +23,9 @@ where not approved for launch; current web status is in the
 ## FAQ
 
 - Explain available search filters/sorting, consented contact reveal, listing
-  moderation and the difference between phone, identity, dealer-business and
-  listing-authority checks.
+  moderation, seller identity/business checks and the required per-listing
+  owner/permission declaration. State that the portal does not verify ownership
+  or advertising authority and customers should check directly with sellers.
 - Describe public location/contact privacy and the status-only privacy-request
   workflow.
 - Keep answers consistent with implemented behavior in Punjabi, English and

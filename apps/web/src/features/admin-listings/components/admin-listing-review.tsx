@@ -257,6 +257,7 @@ function ReviewDecisionPanel({
   onDecision: (decision: CompletedDecision) => void;
 }) {
   const t = useTranslations("AdminListings");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [showRejectForm, setShowRejectForm] = useState(false);
   const rejectForm = useForm<RejectForm>({ defaultValues: { reason: "" } });
@@ -319,12 +320,21 @@ function ReviewDecisionPanel({
             passed={listing.identityVerified}
           />
           <CheckRow
-            label={t("authorityCheck")}
-            value={listing.authorityStatus ? t(`authorityStatuses.${listing.authorityStatus}`) : t("notProvided")}
-            passed={listing.authorityStatus === "APPROVED"}
+            label={t("authorityDeclarationCheck")}
+            value={
+              listing.authorityAttestedAt
+                ? t("authorityDeclaredAt", { date: new Date(listing.authorityAttestedAt).toLocaleString(locale) })
+                : t("notDeclared")
+            }
+            passed={listing.authorityAttestedAt !== null}
           />
           <CheckRow label={t("photoCount")} value={String(listing.photoCount)} passed={listing.photoCount > 0} />
         </ul>
+        {listing.authorityStatus && (
+          <p className="text-xs leading-5 text-muted-foreground">
+            {t("legacyAuthorityEvidenceStatus", { status: t(`authorityStatuses.${listing.authorityStatus}`) })}
+          </p>
+        )}
         <Alert>
           <AlertDescription>{t("approvalNote")}</AlertDescription>
         </Alert>

@@ -54,6 +54,7 @@ export interface AdminListingReviewRow {
   furnishing: "UNFURNISHED" | "SEMI_FURNISHED" | "FURNISHED" | "NOT_APPLICABLE" | null;
   photoCount: number;
   identityVerified: boolean;
+  authorityAttestedAt: Date | null;
   authorityStatus: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVOKED" | "EXPIRED" | null;
   submittedAt: Date;
 }
@@ -270,7 +271,7 @@ export class PrismaListingPublicationRepository {
     });
   }
 
-  async submit(userId: string, id: string) {
+  async submit(userId: string, id: string, attestationVersion: string) {
     return this.prisma.client.$transaction(async (transaction) => {
       const seller = await transaction.$queryRaw<{ id: string }[]>`
         SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid
@@ -327,7 +328,6 @@ export class PrismaListingPublicationRepository {
       const evidence = await transaction.$queryRaw<
         {
           identityVerified: boolean;
-          authorizationApproved: boolean;
           hasImage: boolean;
         }[]
       >`
@@ -340,18 +340,10 @@ export class PrismaListingPublicationRepository {
               AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
           ) AS "identityVerified",
           EXISTS (
-            SELECT 1 FROM "listing_authorizations" AS listing_authorization
-            WHERE listing_authorization."listing_id" = ${id}::uuid
-              AND listing_authorization."submitter_user_id" = ${userId}::uuid
-              AND listing_authorization."status" = 'APPROVED'
-              AND (listing_authorization."expires_at" IS NULL OR listing_authorization."expires_at" > statement_timestamp())
-          ) AS "authorizationApproved",
-          EXISTS (
             SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = ${id}::uuid
           ) AS "hasImage"
       `;
       if (!evidence[0]?.identityVerified) missing.push("verified identity");
-      if (!evidence[0]?.authorizationApproved) missing.push("approved listing authority");
       if (!evidence[0]?.hasImage) missing.push("at least one property photo");
       if (missing.length) {
         throw new ApplicationError(
@@ -366,7 +358,11 @@ export class PrismaListingPublicationRepository {
 
       const updated = await transaction.listing.update({
         where: { id },
-        data: { status: "PENDING_REVIEW" },
+        data: {
+          status: "PENDING_REVIEW",
+          authorityAttestedAt: new Date(),
+          authorityAttestationVersion: attestationVersion,
+        },
         select: { id: true, status: true, updatedAt: true },
       });
       await this.generateDuplicateCandidates(transaction, id);
@@ -376,7 +372,12 @@ export class PrismaListingPublicationRepository {
           action: "LISTING_SUBMITTED_FOR_REVIEW",
           entityType: "LISTING",
           entityId: id,
-          metadata: { from: "DRAFT", to: "PENDING_REVIEW" },
+          metadata: {
+            from: "DRAFT",
+            to: "PENDING_REVIEW",
+            authorityAttested: true,
+            authorityAttestationVersion: attestationVersion,
+          },
         },
       });
       return updated;
@@ -601,6 +602,7 @@ export class PrismaListingPublicationRepository {
           listing."furnishing",
           (SELECT count(*)::int FROM "listing_images" AS image
             WHERE image."listing_id" = listing."id") AS "photoCount",
+          listing."authority_attested_at" AS "authorityAttestedAt",
           EXISTS (
             SELECT 1 FROM "user_verifications" AS verification
             WHERE verification."user_id" = listing."seller_user_id"
@@ -703,10 +705,13 @@ export class PrismaListingPublicationRepository {
               AND verification."status" = 'VERIFIED'
               AND (verification."expires_at" IS NULL OR verification."expires_at" > statement_timestamp())
           )
-          AND EXISTS (
-            SELECT 1 FROM "listing_authorizations" AS listing_authorization
-            WHERE listing_authorization."listing_id" = listing."id" AND listing_authorization."status" = 'APPROVED'
-              AND (listing_authorization."expires_at" IS NULL OR listing_authorization."expires_at" > statement_timestamp())
+          AND (
+            listing."authority_attested_at" IS NOT NULL
+            OR EXISTS (
+              SELECT 1 FROM "listing_authorizations" AS listing_authorization
+              WHERE listing_authorization."listing_id" = listing."id" AND listing_authorization."status" = 'APPROVED'
+                AND (listing_authorization."expires_at" IS NULL OR listing_authorization."expires_at" > statement_timestamp())
+            )
           )
           AND EXISTS (SELECT 1 FROM "listing_images" AS image WHERE image."listing_id" = listing."id")
           AND NOT EXISTS (

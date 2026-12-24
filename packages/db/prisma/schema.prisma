@@ -850,41 +850,43 @@ model PropertyTypePurpose {
 }
 
 model Listing {
-  id                       String                                 @id @default(uuid(7)) @db.Uuid
-  sellerUserId             String                                 @map("seller_user_id") @db.Uuid
-  title                    String                                 @db.VarChar(240)
-  slug                     String                                 @unique @db.VarChar(240)
-  description              String                                 @db.Text
-  purpose                  PropertyPurpose
-  propertyTypeId           String                                 @map("property_type_id") @db.Uuid
-  countryCode              String                                 @map("country_code") @db.Char(2)
-  countryName              String                                 @map("country_name") @db.VarChar(120)
-  stateCode                String                                 @map("state_code") @db.VarChar(12)
-  stateName                String                                 @map("state_name") @db.VarChar(120)
-  cityName                 String                                 @map("city_name") @db.VarChar(120)
-  localityId               String?                                @map("locality_id") @db.Uuid
-  address                  String?                                @db.Text
+  id                          String                                 @id @default(uuid(7)) @db.Uuid
+  sellerUserId                String                                 @map("seller_user_id") @db.Uuid
+  title                       String                                 @db.VarChar(240)
+  slug                        String                                 @unique @db.VarChar(240)
+  description                 String                                 @db.Text
+  purpose                     PropertyPurpose
+  propertyTypeId              String                                 @map("property_type_id") @db.Uuid
+  countryCode                 String                                 @map("country_code") @db.Char(2)
+  countryName                 String                                 @map("country_name") @db.VarChar(120)
+  stateCode                   String                                 @map("state_code") @db.VarChar(12)
+  stateName                   String                                 @map("state_name") @db.VarChar(120)
+  cityName                    String                                 @map("city_name") @db.VarChar(120)
+  localityId                  String?                                @map("locality_id") @db.Uuid
+  address                     String?                                @db.Text
   // PostGIS column; never expose its exact value publicly without an explicit policy.
-  location                 Unsupported("geography(Point, 4326)")?
-  price                    BigInt?
-  priceType                PriceType                              @map("price_type")
-  negotiable               Boolean                                @default(false)
-  areaValue                Decimal?                               @map("area_value") @db.Decimal(14, 2)
-  areaUnit                 AreaUnit?                              @map("area_unit")
-  areaBasis                AreaBasis                              @default(UNSPECIFIED) @map("area_basis")
-  areaSqmNormalized        Decimal?                               @map("area_sqm_normalized") @db.Decimal(14, 4)
-  duplicateMatchRevision   Int                                    @default(0) @map("duplicate_match_revision")
-  bedrooms                 Int?
-  bathrooms                Int?
-  furnishing               Furnishing?
-  status                   ListingStatus                          @default(DRAFT)
-  publishedAt              DateTime?                              @map("published_at") @db.Timestamptz(6)
-  expiresAt                DateTime?                              @map("expires_at") @db.Timestamptz(6)
-  lastConfirmedAvailableAt DateTime?                              @map("last_confirmed_available_at") @db.Timestamptz(6)
-  soldAt                   DateTime?                              @map("sold_at") @db.Timestamptz(6)
-  createdAt                DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt                DateTime?                              @map("deleted_at") @db.Timestamptz(6)
+  location                    Unsupported("geography(Point, 4326)")?
+  price                       BigInt?
+  priceType                   PriceType                              @map("price_type")
+  negotiable                  Boolean                                @default(false)
+  areaValue                   Decimal?                               @map("area_value") @db.Decimal(14, 2)
+  areaUnit                    AreaUnit?                              @map("area_unit")
+  areaBasis                   AreaBasis                              @default(UNSPECIFIED) @map("area_basis")
+  areaSqmNormalized           Decimal?                               @map("area_sqm_normalized") @db.Decimal(14, 4)
+  duplicateMatchRevision      Int                                    @default(0) @map("duplicate_match_revision")
+  bedrooms                    Int?
+  bathrooms                   Int?
+  furnishing                  Furnishing?
+  authorityAttestedAt         DateTime?                              @map("authority_attested_at") @db.Timestamptz(6)
+  authorityAttestationVersion String?                                @map("authority_attestation_version") @db.VarChar(80)
+  status                      ListingStatus                          @default(DRAFT)
+  publishedAt                 DateTime?                              @map("published_at") @db.Timestamptz(6)
+  expiresAt                   DateTime?                              @map("expires_at") @db.Timestamptz(6)
+  lastConfirmedAvailableAt    DateTime?                              @map("last_confirmed_available_at") @db.Timestamptz(6)
+  soldAt                      DateTime?                              @map("sold_at") @db.Timestamptz(6)
+  createdAt                   DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                   DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                   DateTime?                              @map("deleted_at") @db.Timestamptz(6)
 
   seller              User                        @relation("ListingSeller", fields: [sellerUserId], references: [id], onDelete: Restrict)
   propertyType        PropertyType                @relation(fields: [propertyTypeId], references: [id], onDelete: Restrict)
@@ -1168,14 +1170,14 @@ model ViewingRequest {
 }
 
 model PrivacyRequest {
-  id          String               @id @default(uuid(7)) @db.Uuid
-  userId      String?              @map("user_id") @db.Uuid
-  requestType PrivacyRequestType   @map("request_type")
-  details     String?              @db.VarChar(2000)
-  status      PrivacyRequestStatus @default(OPEN)
-  statusReason String?             @map("status_reason") @db.VarChar(500)
-  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  resolvedAt  DateTime?            @map("resolved_at") @db.Timestamptz(6)
+  id           String               @id @default(uuid(7)) @db.Uuid
+  userId       String?              @map("user_id") @db.Uuid
+  requestType  PrivacyRequestType   @map("request_type")
+  details      String?              @db.VarChar(2000)
+  status       PrivacyRequestStatus @default(OPEN)
+  statusReason String?              @map("status_reason") @db.VarChar(500)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt   DateTime?            @map("resolved_at") @db.Timestamptz(6)
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
