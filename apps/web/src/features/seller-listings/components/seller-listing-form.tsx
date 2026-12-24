@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { City } from "country-state-city";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { Building2, ListChecks, MapPin } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import type { ListingDraftResponse } from "@repo/contracts";
 import { listingDraftInputSchema } from "@repo/contracts";
@@ -222,7 +223,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
         <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
           <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
             <FieldGroup>
-              <h3 className="text-base font-semibold tracking-tight">{t("formSections.overview")}</h3>
+              <SectionHeading icon={Building2} title={t("formSections.overview")} />
               <FormInput
                 control={form.control}
                 name="title"
@@ -282,7 +283,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
                 />
               </div>
               <div className="border-t border-border pt-5">
-                <h3 className="text-base font-semibold tracking-tight">{t("formSections.locationAndPrice")}</h3>
+                <SectionHeading icon={MapPin} title={t("formSections.locationAndPrice")} />
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormCombobox
@@ -393,7 +394,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
                 </Button>
               )}
               <div className="border-t border-border pt-5">
-                <h3 className="text-base font-semibold tracking-tight">{t("formSections.specifications")}</h3>
+                <SectionHeading icon={ListChecks} title={t("formSections.specifications")} />
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect
@@ -503,5 +504,16 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
         })}
       </p>
     </div>
+  );
+}
+
+function SectionHeading({ icon: Icon, title }: { icon: typeof Building2; title: string }) {
+  return (
+    <h3 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      {title}
+    </h3>
   );
 }

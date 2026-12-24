@@ -11,8 +11,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import {
   ArrowRight,
+  Boxes,
+  Clock3,
   LockKeyhole,
   MapPin,
+  MessageSquareText,
   Package,
   PackagePlus,
   Pencil,
@@ -29,12 +32,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInrAmount } from "@/lib/format-inr";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { GoodsDraftForm } from "./components/goods-draft-form";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
 export function SellerGoodsPage() {
   const t = useTranslations("SellerGoods");
+  const workspaceT = useTranslations("SellerWorkspace");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -80,6 +85,34 @@ export function SellerGoodsPage() {
           {t("create")}
         </Link>
       </WorkspacePageHeader>
+
+      {canManage && (
+        <SellerSectionNav
+          label={workspaceT("navigationLabel")}
+          activeKey="goodsDrafts"
+          items={[
+            { key: "goodsDrafts", href: "/seller/goods", label: workspaceT("goodsDrafts"), icon: Package },
+            {
+              key: "goodsReview",
+              href: "/seller/goods/reviews",
+              label: workspaceT("goodsReview"),
+              icon: Clock3,
+            },
+            {
+              key: "goodsManage",
+              href: "/seller/goods/listings",
+              label: workspaceT("goodsManage"),
+              icon: Boxes,
+            },
+            {
+              key: "goodsEnquiries",
+              href: "/seller/goods-enquiries",
+              label: workspaceT("goodsEnquiries"),
+              icon: MessageSquareText,
+            },
+          ]}
+        />
+      )}
 
       <Alert className="rounded-xl border-border/80 bg-card">
         <LockKeyhole className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -253,6 +286,7 @@ export function SellerGoodsPage() {
 
 export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
   const t = useTranslations("SellerGoods");
+  const workspaceT = useTranslations("SellerWorkspace");
   const router = useRouter();
   const queryClient = useQueryClient();
   const { session, userId, profile, canManage } = useSellerGoodsAccess();
@@ -295,6 +329,33 @@ export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
   return (
     <WorkspacePage>
       <WorkspacePageHeader title={t(draftId ? "edit" : "create")} description={t("description")} />
+      {canManage && (
+        <SellerSectionNav
+          label={workspaceT("navigationLabel")}
+          activeKey="goodsDrafts"
+          items={[
+            { key: "goodsDrafts", href: "/seller/goods", label: workspaceT("goodsDrafts"), icon: Package },
+            {
+              key: "goodsReview",
+              href: "/seller/goods/reviews",
+              label: workspaceT("goodsReview"),
+              icon: Clock3,
+            },
+            {
+              key: "goodsManage",
+              href: "/seller/goods/listings",
+              label: workspaceT("goodsManage"),
+              icon: Boxes,
+            },
+            {
+              key: "goodsEnquiries",
+              href: "/seller/goods-enquiries",
+              label: workspaceT("goodsEnquiries"),
+              icon: MessageSquareText,
+            },
+          ]}
+        />
+      )}
       {(session.isPending || (userId && profile.isPending)) && <Loading label={t("loading")} />}
       {session.isError && (
         <ErrorState message={errorMessage(session.error, t("requestFailed"))} retry={() => void session.refetch()} />

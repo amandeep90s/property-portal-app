@@ -9,7 +9,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
 import { ApiClientError } from "@repo/api-client";
-import { Bell, MapPin, Search, TriangleAlert } from "lucide-react";
+import { Bell, MapPin, Plus, Search, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import type { SavedSearchCreateInput, SavedSearchResponse, SavedSearchUpdateInput } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
@@ -38,6 +38,7 @@ export function SavedSearchesPage() {
   const t = useTranslations("SavedSearches");
   const [filters] = useQueryStates(searchParsers);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
   const [feedback, setFeedback] = useState<"created" | "updated" | null>(null);
   const sessionQuery = useAuthSessionQuery();
   const queryClient = useQueryClient();
@@ -54,6 +55,7 @@ export function SavedSearchesPage() {
       id ? savedItemsApi.updateSearch(id, input) : savedItemsApi.createSearch(input),
     onSuccess: async (_search, variables) => {
       setEditingId(null);
+      setIsCreating(false);
       setFeedback(variables.id ? "updated" : "created");
       await queryClient.invalidateQueries({ queryKey: ["saved-searches"] });
     },
@@ -101,17 +103,40 @@ export function SavedSearchesPage() {
     <SavedSearchesFrame>
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
 
-      <SavedSearchForm
-        key={editingSearch?.id ?? "new-search"}
-        search={editingSearch}
-        initialFilters={filters}
-        isPending={saveMutation.isPending}
-        onSave={(input) => {
-          setFeedback(null);
-          saveMutation.mutate({ id: editingSearch?.id ?? null, input });
-        }}
-        onCancelEdit={() => setEditingId(null)}
-      />
+      {editingSearch || isCreating ? (
+        <SavedSearchForm
+          key={editingSearch?.id ?? "new-search"}
+          search={editingSearch}
+          initialFilters={filters}
+          isPending={saveMutation.isPending}
+          onSave={(input) => {
+            setFeedback(null);
+            saveMutation.mutate({ id: editingSearch?.id ?? null, input });
+          }}
+          onCancelEdit={() => {
+            setEditingId(null);
+            setIsCreating(false);
+          }}
+        />
+      ) : (
+        <Card className="rounded-xl shadow-none">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <Search className="size-5" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <p className="font-medium">{t("createPromptTitle")}</p>
+                <p className="text-sm leading-5 text-muted-foreground">{t("createPromptDescription")}</p>
+              </div>
+            </div>
+            <Button type="button" className="sm:shrink-0" onClick={() => setIsCreating(true)}>
+              <Plus aria-hidden="true" />
+              {t("newTitle")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {feedback && (
         <Alert>
@@ -139,10 +164,13 @@ export function SavedSearchesPage() {
 
       {searches.length > 0 && (
         <section aria-labelledby="saved-search-list-title" className="space-y-4">
-          <h2 id="saved-search-list-title" className="text-xl font-semibold tracking-tight">
-            {t("title")}
-          </h2>
-          <div className="grid gap-3">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
+            <h2 id="saved-search-list-title" className="text-lg font-semibold tracking-tight">
+              {t("savedListTitle")}
+            </h2>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
             {searches.map((search) => (
               <SavedSearchCard
                 key={search.id}
@@ -225,23 +253,32 @@ function SavedSearchCard({
 
   return (
     <Card className="rounded-xl shadow-none">
-      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={search.alertFrequency === "OFF" ? "outline" : "secondary"}>
-              {t("alertStatus", { frequency: t(`frequency.${search.alertFrequency}`) })}
-            </Badge>
-            <span className="text-sm text-muted-foreground">
-              {t("sortLabel")}: {t(`sort.${criteria.sort}`)}
-            </span>
-          </div>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            {summary.map((item, index) => (
-              <li key={typeof item === "string" ? `${item}-${index}` : index}>{item}</li>
-            ))}
-          </ul>
+      <CardHeader className="gap-3 px-5 pb-3 pt-5 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span className="truncate">{searchLocation}</span>
+          </CardTitle>
+          <Badge variant={search.alertFrequency === "OFF" ? "outline" : "secondary"} className="gap-1.5">
+            <Bell className="size-3.5" aria-hidden="true" />
+            {t(`frequency.${search.alertFrequency}`)}
+          </Badge>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-xs text-muted-foreground">
+          {t("sortLabel")}: {t(`sort.${criteria.sort}`)}
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4 px-5 pb-5">
+        <ul className="flex flex-wrap gap-2">
+          {summary
+            .filter((item) => typeof item === "string")
+            .map((item, index) => (
+              <li key={`${item}-${index}`} className="rounded-md bg-muted px-2.5 py-1.5 text-sm text-muted-foreground">
+                {item}
+              </li>
+            ))}
+        </ul>
+        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
           <Button type="button" variant="outline" size="sm" disabled={isEditing} onClick={onEdit}>
             {t("edit")}
           </Button>

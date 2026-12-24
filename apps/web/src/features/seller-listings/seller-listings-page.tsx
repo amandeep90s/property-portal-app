@@ -9,8 +9,33 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
-import { FileText, Plus, TriangleAlert } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarDays,
+  CircleAlert,
+  CircleX,
+  Clock3,
+  ExternalLink,
+  FileText,
+  House,
+  IndianRupee,
+  MapPin,
+  Pencil,
+  Plus,
+  Send,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,15 +46,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { sellerListingsApi } from "./lib/seller-listings-api";
 
 export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const t = useTranslations("SellerListings");
+  const workspaceT = useTranslations("SellerWorkspace");
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [appealReasons, setAppealReasons] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<
+    | { kind: "submit"; id: string; title: string }
+    | { kind: "lifecycle"; id: string; title: string; action: SellerListingLifecycleAction }
+    | null
+  >(null);
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
@@ -53,12 +85,18 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   });
   const submitMutation = useMutation({
     mutationFn: (id: string) => sellerListingsApi.submitListing(id),
-    onSuccess: refreshListings,
+    onSuccess: async () => {
+      setConfirmTarget(null);
+      await refreshListings();
+    },
   });
   const lifecycleMutation = useMutation({
     mutationFn: ({ id, action }: { id: string; action: SellerListingLifecycleAction }) =>
       sellerListingsApi.updateLifecycle(id, action),
-    onSuccess: refreshListings,
+    onSuccess: async () => {
+      setConfirmTarget(null);
+      await refreshListings();
+    },
   });
   const appealMutation = useMutation({
     mutationFn: ({ id, candidateId, reason }: { id: string; candidateId: string; reason: string }) =>
@@ -137,6 +175,27 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         </div>
       </WorkspacePageHeader>
 
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey={group}
+        items={[
+          { key: "DRAFTS", href: "/seller/listings/drafts", label: workspaceT("propertyDrafts"), icon: FileText },
+          {
+            key: "IN_REVIEW",
+            href: "/seller/listings/in-review",
+            label: workspaceT("propertyReview"),
+            icon: Clock3,
+          },
+          { key: "ACTIVE", href: "/seller/listings", label: workspaceT("properties"), icon: BadgeCheck },
+          {
+            key: "APPEALS",
+            href: "/seller/listings/appeals",
+            label: workspaceT("propertyAppeals"),
+            icon: CircleAlert,
+          },
+        ]}
+      />
+
       {group === "DRAFTS" && (
         <Alert>
           <AlertDescription>{t("submissionRequirements")}</AlertDescription>
@@ -181,16 +240,16 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                     : null;
 
             function runLifecycle(action: SellerListingLifecycleAction) {
-              const actionLabel = t(`actions.${action}`);
-              if (window.confirm(t("confirmLifecycle", { action: actionLabel, title: listing.title }))) {
-                lifecycleMutation.mutate({ id: listing.id, action });
-              }
+              setConfirmTarget({
+                kind: "lifecycle",
+                id: listing.id,
+                title: listing.title || t("untitled"),
+                action,
+              });
             }
 
             function submitListing() {
-              if (window.confirm(t("confirmSubmission", { title: listing.title }))) {
-                submitMutation.mutate(listing.id);
-              }
+              setConfirmTarget({ kind: "submit", id: listing.id, title: listing.title || t("untitled") });
             }
 
             function submitAppeal(event: FormEvent<HTMLFormElement>) {
@@ -206,55 +265,76 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
 
             return (
               <Card key={listing.id} className="rounded-lg border-border/80 bg-card shadow-none">
-                <CardContent className="grid content-start gap-3 p-4">
-                  <div className="min-w-0 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
-                      <Badge
-                        variant={
-                          listing.status === "PUBLISHED"
-                            ? "default"
-                            : listing.status === "REJECTED"
-                              ? "destructive"
-                              : listing.status === "DRAFT" ||
-                                  listing.status === "PENDING_REVIEW" ||
-                                  listing.status === "UNDER_REVIEW"
-                                ? "secondary"
-                                : "outline"
-                        }
-                      >
-                        {t(`status.${listing.status}`)}
-                      </Badge>
-                      <span className="text-sm text-muted-foreground">
-                        {t("updatedAt", {
-                          date: new Date(listing.updatedAt).toLocaleDateString(locale),
-                        })}
-                      </span>
-                    </div>
-                    <h2 className="line-clamp-2 text-base leading-6 font-semibold tracking-tight">
-                      {listing.title || t("untitled")}
-                    </h2>
-                    <p className="text-sm leading-5 text-muted-foreground">
-                      {[listing.locality, listing.cityName].filter(Boolean).join(", ")}
-                    </p>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                      <span className="font-medium text-foreground">
-                        {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
-                      </span>
-                      {listing.expiresAt && (
-                        <span className="text-muted-foreground">
-                          {t("expiresAt", {
-                            date: new Date(listing.expiresAt).toLocaleDateString(locale),
+                <CardContent className="grid content-start gap-4 p-5">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+                      <House className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
+                        <Badge
+                          variant={
+                            listing.status === "PUBLISHED"
+                              ? "default"
+                              : listing.status === "REJECTED"
+                                ? "destructive"
+                                : listing.status === "DRAFT" ||
+                                    listing.status === "PENDING_REVIEW" ||
+                                    listing.status === "UNDER_REVIEW"
+                                  ? "secondary"
+                                  : "outline"
+                          }
+                        >
+                          {listing.status === "PUBLISHED" ? (
+                            <BadgeCheck className="size-3.5" aria-hidden="true" />
+                          ) : listing.status === "REJECTED" ? (
+                            <CircleX className="size-3.5" aria-hidden="true" />
+                          ) : listing.status === "DRAFT" ? (
+                            <FileText className="size-3.5" aria-hidden="true" />
+                          ) : listing.status === "PENDING_REVIEW" || listing.status === "UNDER_REVIEW" ? (
+                            <Clock3 className="size-3.5" aria-hidden="true" />
+                          ) : (
+                            <CircleAlert className="size-3.5" aria-hidden="true" />
+                          )}
+                          {t(`status.${listing.status}`)}
+                        </Badge>
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <CalendarDays className="size-3.5" aria-hidden="true" />
+                          {t("updatedAt", {
+                            date: new Date(listing.updatedAt).toLocaleDateString(locale),
                           })}
                         </span>
-                      )}
-                      {listing.lastConfirmedAvailableAt && (
-                        <span className="text-muted-foreground">
-                          {t("availabilityConfirmedAt", {
-                            date: new Date(listing.lastConfirmedAvailableAt).toLocaleDateString(locale),
-                          })}
+                      </div>
+                      <h2 className="line-clamp-2 text-base leading-6 font-semibold tracking-tight">
+                        {listing.title || t("untitled")}
+                      </h2>
+                      <p className="flex items-start gap-1.5 text-sm leading-5 text-muted-foreground">
+                        <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                        <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                        <span className="flex items-center gap-1.5 font-semibold text-foreground">
+                          <IndianRupee className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                          {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
                         </span>
-                      )}
+                        {listing.expiresAt && (
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <CalendarDays className="size-3.5" aria-hidden="true" />
+                            {t("expiresAt", {
+                              date: new Date(listing.expiresAt).toLocaleDateString(locale),
+                            })}
+                          </span>
+                        )}
+                        {listing.lastConfirmedAvailableAt && (
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <BadgeCheck className="size-3.5" aria-hidden="true" />
+                            {t("availabilityConfirmedAt", {
+                              date: new Date(listing.lastConfirmedAvailableAt).toLocaleDateString(locale),
+                            })}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -265,9 +345,11 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                           href={`/seller/listings/${encodeURIComponent(listing.id)}`}
                           className={buttonVariants({ variant: "outline" })}
                         >
+                          <Pencil aria-hidden="true" />
                           {t("editDraft")}
                         </Link>
                         <Button type="button" disabled={isWorking} onClick={submitListing}>
+                          <Send aria-hidden="true" />
                           {submitMutation.isPending && submitMutation.variables === listing.id
                             ? t("submitting")
                             : t("submitForReview")}
@@ -281,6 +363,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                             setDeleteTarget({ id: listing.id, title: listing.title || t("untitled") });
                           }}
                         >
+                          <Trash2 aria-hidden="true" />
                           {deleteMutation.isPending && deleteMutation.variables === listing.id
                             ? t("deleting")
                             : t("deleteDraft")}
@@ -322,6 +405,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                             href={`/listings/${encodeURIComponent(listing.slug)}`}
                             className={buttonVariants({ variant: "link" })}
                           >
+                            <ExternalLink aria-hidden="true" />
                             {t("viewPublicListing")}
                           </Link>
                         )}
@@ -395,6 +479,45 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         pending={deleteMutation.isPending}
         error={deleteMutation.isError ? t("requestFailed") : undefined}
       />
+      <AlertDialog
+        open={confirmTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !submitMutation.isPending && !lifecycleMutation.isPending) setConfirmTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirmActionTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmTarget?.kind === "submit"
+                ? t("confirmSubmission", { title: confirmTarget.title })
+                : confirmTarget?.kind === "lifecycle"
+                  ? t("confirmLifecycle", {
+                      action: t(`actions.${confirmTarget.action}`),
+                      title: confirmTarget.title,
+                    })
+                  : null}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={submitMutation.isPending || lifecycleMutation.isPending}>
+              {t("cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              disabled={submitMutation.isPending || lifecycleMutation.isPending}
+              onClick={() => {
+                if (confirmTarget?.kind === "submit") submitMutation.mutate(confirmTarget.id);
+                if (confirmTarget?.kind === "lifecycle") {
+                  lifecycleMutation.mutate({ id: confirmTarget.id, action: confirmTarget.action });
+                }
+              }}
+            >
+              {submitMutation.isPending || lifecycleMutation.isPending ? t("confirming") : t("confirmAction")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {submitMutation.isError && (
         <RequestError
           message={t(

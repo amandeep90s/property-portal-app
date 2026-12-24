@@ -7,7 +7,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarDays,
+  CircleAlert,
+  Clock3,
+  MapPin,
+  MessageSquareText,
+  Package,
+  Plus,
+  Tag,
+} from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsLifecycleAction } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -25,6 +35,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInrAmount } from "@/lib/format-inr";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
@@ -32,6 +43,7 @@ type Selection = { id: string; title: string; action: SellerGoodsLifecycleAction
 
 export function SellerGoodsListingsPage() {
   const t = useTranslations("SellerGoodsListings");
+  const workspaceT = useTranslations("SellerWorkspace");
   const goodsT = useTranslations("SellerGoods");
   const locale = useLocale();
   const client = useQueryClient();
@@ -83,6 +95,31 @@ export function SellerGoodsListingsPage() {
           {goodsT("create")}
         </Link>
       </WorkspacePageHeader>
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="goodsManage"
+        items={[
+          { key: "goodsDrafts", href: "/seller/goods", label: workspaceT("goodsDrafts"), icon: Package },
+          {
+            key: "goodsReview",
+            href: "/seller/goods/reviews",
+            label: workspaceT("goodsReview"),
+            icon: Clock3,
+          },
+          {
+            key: "goodsManage",
+            href: "/seller/goods/listings",
+            label: workspaceT("goodsManage"),
+            icon: BadgeCheck,
+          },
+          {
+            key: "goodsEnquiries",
+            href: "/seller/goods-enquiries",
+            label: workspaceT("goodsEnquiries"),
+            icon: MessageSquareText,
+          },
+        ]}
+      />
       {(session.isPending || (userId && profile.isPending)) && (
         <div role="status" aria-label={t("loading")} className="space-y-3">
           <Skeleton className="h-10 w-1/3" />
@@ -132,36 +169,67 @@ export function SellerGoodsListingsPage() {
             </Card>
           )}
           {listingItems.length > 0 && (
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3">
               {listingItems.map((item) => (
-                <Card key={item.id} className="border-border shadow-none">
-                  <CardContent className="grid content-start gap-3 p-4">
-                    <div className="min-w-0 space-y-2.5">
-                      <div className="flex flex-wrap gap-2">
-                        <Badge
-                          variant={
-                            item.status === "PUBLISHED"
-                              ? "default"
-                              : item.status === "EXPIRED"
-                                ? "secondary"
-                                : "outline"
-                          }
-                        >
-                          {t(`statuses.${item.status}`)}
-                        </Badge>
-                        <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
-                        <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
+                <Card key={item.id} className="rounded-xl border-border/80 shadow-none">
+                  <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
+                        <Package className="size-[18px]" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge
+                            className="gap-1"
+                            variant={
+                              item.status === "PUBLISHED"
+                                ? "default"
+                                : item.status === "EXPIRED"
+                                  ? "secondary"
+                                  : "outline"
+                            }
+                          >
+                            {item.status === "PUBLISHED" ? (
+                              <BadgeCheck className="size-3.5" aria-hidden="true" />
+                            ) : item.status === "PAUSED" || item.status === "EXPIRED" ? (
+                              <CircleAlert className="size-3.5" aria-hidden="true" />
+                            ) : (
+                              <Clock3 className="size-3.5" aria-hidden="true" />
+                            )}
+                            {t(`statuses.${item.status}`)}
+                          </Badge>
+                          <Badge variant="secondary" className="font-normal">
+                            {goodsT(`categories.${item.categoryDetails.category}`)}
+                          </Badge>
+                          <Badge variant="outline" className="font-normal">
+                            {goodsT(`offers.${item.offer.type}`)}
+                          </Badge>
+                        </div>
+                        <h2 className="line-clamp-2 wrap-break-word font-semibold leading-5">{item.title}</h2>
                       </div>
-                      <h2 className="line-clamp-2 wrap-break-word font-semibold">{item.title}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {item.cityName}, {item.stateName} ·{" "}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
+                      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                        {item.cityName}, {item.stateName}
+                      </p>
+                      <p className="flex items-center gap-1.5 font-semibold">
+                        <Tag className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                         {formatInrAmount(
                           item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
                           locale,
                         )}
-                        {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
+                        {item.offer.type === "RENT" && (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            {goodsT(`periods.${item.offer.period}`)}
+                          </span>
+                        )}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <p className="flex items-center gap-1.5">
+                        <CalendarDays className="size-3.5" aria-hidden="true" />
                         {t("updated", {
                           date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
                             new Date(item.updatedAt),
@@ -169,7 +237,8 @@ export function SellerGoodsListingsPage() {
                         })}
                       </p>
                       {item.expiresAt && (item.status === "PUBLISHED" || item.status === "PAUSED") && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="flex items-center gap-1.5">
+                          <Clock3 className="size-3.5" aria-hidden="true" />
                           {t("expires", {
                             date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
                               new Date(item.expiresAt),

@@ -8,17 +8,20 @@ import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
+import { Boxes, CalendarDays, CircleX, Clock3, MapPin, MessageSquareText, Package, Pencil, Tag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInrAmount } from "@/lib/format-inr";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
 export function SellerGoodsReviewsPage() {
   const t = useTranslations("SellerGoodsReviews");
+  const workspaceT = useTranslations("SellerWorkspace");
   const goodsT = useTranslations("SellerGoods");
   const locale = useLocale();
   const router = useRouter();
@@ -57,6 +60,26 @@ export function SellerGoodsReviewsPage() {
   return (
     <WorkspacePage>
       <WorkspacePageHeader title={t("title")} description={t("description")} />
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="goodsReview"
+        items={[
+          { key: "goodsDrafts", href: "/seller/goods", label: workspaceT("goodsDrafts"), icon: Package },
+          {
+            key: "goodsReview",
+            href: "/seller/goods/reviews",
+            label: workspaceT("goodsReview"),
+            icon: Clock3,
+          },
+          { key: "goodsManage", href: "/seller/goods/listings", label: workspaceT("goodsManage"), icon: Boxes },
+          {
+            key: "goodsEnquiries",
+            href: "/seller/goods-enquiries",
+            label: workspaceT("goodsEnquiries"),
+            icon: MessageSquareText,
+          },
+        ]}
+      />
       {(session.isPending || (userId && profile.isPending)) && (
         <div role="status" aria-label={t("loading")} className="space-y-3">
           <Skeleton className="h-10 w-1/3" />
@@ -102,41 +125,72 @@ export function SellerGoodsReviewsPage() {
             </Card>
           )}
           {reviewItems.length > 0 && (
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3">
               {reviewItems.map((item) => (
-                <Card key={item.id} className="border-border shadow-none">
-                  <CardContent className="grid content-start gap-3 p-4">
-                    <div className="min-w-0 space-y-2.5">
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant={item.status === "REJECTED" ? "destructive" : "secondary"}>
-                          {t(`statuses.${item.status}`)}
-                        </Badge>
-                        <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
-                        <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
+                <Card key={item.id} className="rounded-xl border-border/80 shadow-none">
+                  <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
+                        <Package className="size-[18px]" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant={item.status === "REJECTED" ? "destructive" : "secondary"} className="gap-1">
+                            {item.status === "REJECTED" ? (
+                              <CircleX className="size-3.5" aria-hidden="true" />
+                            ) : (
+                              <Clock3 className="size-3.5" aria-hidden="true" />
+                            )}
+                            {t(`statuses.${item.status}`)}
+                          </Badge>
+                          <Badge variant="secondary" className="font-normal">
+                            {goodsT(`categories.${item.categoryDetails.category}`)}
+                          </Badge>
+                          <Badge variant="outline" className="font-normal">
+                            {goodsT(`offers.${item.offer.type}`)}
+                          </Badge>
+                        </div>
+                        <h2 className="line-clamp-2 wrap-break-word font-semibold leading-5">{item.title}</h2>
                       </div>
-                      <h2 className="line-clamp-2 wrap-break-word font-semibold">{item.title}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {item.cityName}, {item.stateName} ·{" "}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
+                      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                        {item.cityName}, {item.stateName}
+                      </p>
+                      <p className="flex items-center gap-1.5 font-semibold">
+                        <Tag className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                         {formatInrAmount(
                           item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
                           locale,
                         )}
-                        {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
+                        {item.offer.type === "RENT" && (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            {goodsT(`periods.${item.offer.period}`)}
+                          </span>
+                        )}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <p className="flex items-center gap-1.5">
+                        <CalendarDays className="size-3.5" aria-hidden="true" />
                         {t("updated", {
                           date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
                             new Date(item.updatedAt),
                           ),
                         })}
                       </p>
-                      {item.status === "REJECTED" && (
-                        <p className="whitespace-pre-wrap wrap-break-word text-sm">
+                    </div>
+                    {item.status === "REJECTED" && (
+                      <Alert variant="destructive" className="rounded-lg py-3">
+                        <CircleX aria-hidden="true" />
+                        <AlertDescription className="whitespace-pre-wrap wrap-break-word text-sm">
                           <span className="font-medium">{t("reason")}: </span>
                           {item.moderationReason ?? t("reasonUnavailable")}
-                        </p>
-                      )}
-                    </div>
+                        </AlertDescription>
+                      </Alert>
+                    )}
                     {item.status === "REJECTED" && (
                       <div className="border-t border-border pt-3">
                         <Button
@@ -146,6 +200,7 @@ export function SellerGoodsReviewsPage() {
                           disabled={returnToDraft.isPending}
                           onClick={() => returnToDraft.mutate(item.id)}
                         >
+                          <Pencil aria-hidden="true" />
                           {returnToDraft.isPending && returnToDraft.variables === item.id
                             ? t("returning")
                             : t("editRejected")}
