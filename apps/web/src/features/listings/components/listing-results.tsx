@@ -21,6 +21,7 @@ type ListingResultsProps = {
   isLoading: boolean;
   isSuccess: boolean;
   isError: boolean;
+  isRetrying: boolean;
   hasNextPage: boolean;
   isLoadingNextPage: boolean;
   invalidFilters: boolean;
@@ -34,6 +35,7 @@ export function ListingResults({
   isLoading,
   isSuccess,
   isError,
+  isRetrying,
   hasNextPage,
   isLoadingNextPage,
   invalidFilters,
@@ -91,8 +93,8 @@ export function ListingResults({
           <TriangleAlert aria-hidden="true" />
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
             <span>{t("requestFailed")}</span>
-            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-              {t("retry")}
+            <Button type="button" variant="outline" size="sm" disabled={isRetrying} onClick={onRetry}>
+              {isRetrying ? t("loading") : t("retry")}
             </Button>
           </AlertDescription>
         </Alert>

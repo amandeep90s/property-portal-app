@@ -38,7 +38,7 @@ keyboard, localization or legal-content acceptance.
 | ID     | Feature                                                        | Priority | Status      | Key paths / remaining work                                                                                                                                                                                                                   |
 | ------ | -------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WEB-01 | Registration, email verification, sign-in/out, password reset  | P0       | Complete    | `/register`, `/login`, verification/reset flows, cookie-backed session and logout                                                                                                                                                            |
-| WEB-02 | Landing and public property discovery                          | P0       | In progress | `/`, `/listings`; filters/URL state/empty/error states exist; complete keyboard/API-failure acceptance                                                                                                                                       |
+| WEB-02 | Landing and public property discovery                          | P0       | In progress | `/`, `/listings`; keyboard combobox and filter-tab order reviewed; API-down errors and retry controls verified; demo data recovered after API restart                                                                                   |
 | WEB-03 | Listing detail, gallery and public seller profile              | P0       | In progress | `/listings/:slug`, `/sellers/:username`; complete gallery/storage and error-flow validation                                                                                                                                                  |
 | WEB-04 | Account profile, capabilities and settings                     | P0       | In progress | `/account`, `/account/settings`, `/account/mobile-verification`; phone flow centralized; profile/capability mutations and broader validation outstanding                                                                                     |
 | WEB-05 | Saved listings and saved searches/alerts                       | MVP      | In progress | `/saved-listings`, `/saved-searches`; saved searches now use a compact create prompt and responsive card grid; complete authenticated/runtime validation and digest delivery                                                                 |
@@ -71,6 +71,21 @@ keyboard, localization or legal-content acceptance.
 WEB-30's public pages remain follow-on scope where not approved for launch;
 contact delivery is disabled by default until configured and approved.
 
+## Current focus
+
+The active item is **WEB-02 — landing and public property discovery**. The
+search UI and URL-backed filters already exist, and the remaining work is
+acceptance validation rather than a new provider, legal decision or evidence
+workflow. Validate keyboard operation and API failure/retry behavior across the
+landing and listings routes, including localized copy and mobile layouts.
+Record fixes and evidence here; keep the route In progress until the full
+documented discovery acceptance is satisfied.
+
+After WEB-02, continue with WEB-03 gallery and error-flow validation, then
+WEB-06 contact-reveal validation. These can be exercised with approved
+synthetic accounts and listings. Real personal-data and evidence processing
+remain gated by [launch readiness](./launch-readiness.md).
+
 ## Implementation rules
 
 - Keep route files thin under `apps/web/src/app`; domain behavior belongs in
@@ -95,8 +110,9 @@ contact delivery is disabled by default until configured and approved.
 
 ## Delivery sequence
 
-1. **Public/account foundation:** finish WEB-02, WEB-03, WEB-04, WEB-06 and
-   WEB-13 acceptance; complete WEB-05 and WEB-11 with runtime validation.
+1. **Public/account foundation:** continue WEB-02 as listed above; then
+   finish WEB-03, WEB-04, WEB-06 and WEB-13 acceptance; complete WEB-05 and
+   WEB-11 with runtime validation.
 2. **Seller/admin operations:** finish WEB-07 to WEB-10, WEB-14 to WEB-16 and
    WEB-18 to WEB-20; keep WEB-17 blocked until evidence/legal gates pass.
 3. **Expanded MVP verticals:** finish WEB-21, WEB-22, WEB-29 and WEB-30
@@ -133,3 +149,14 @@ Goods management layout review on 2026-12-24 verified authenticated desktop card
 Submitted-goods layout review on 2026-12-24 verified authenticated desktop cards and preserved moderation states, feedback and edit actions. Web lint, type-check, formatting and diff checks passed.
 
 Privacy-request layout review on 2026-12-24 verified the authenticated desktop form/history split and empty-history state. Web lint, type-check, formatting and diff checks passed.
+
+WEB-02 implementation on 2026-12-24 added pending feedback and disabled states
+to homepage and listing filter-option retries and public listing search retry.
+Browser review confirmed keyboard open/close on the homepage purpose combobox,
+keyboard activation to `/listings`, and logical Tab order through listing
+filters. With the local API stopped, both routes showed their localized error
+states and retry controls; retry attempts kept the errors visible while the
+API remained down. After the API restarted, the listings route returned 12
+demo results and homepage filter options and featured listings loaded again;
+the failure messages cleared and the browser reported no console errors.
+Targeted web lint, type-check, format and diff checks passed.

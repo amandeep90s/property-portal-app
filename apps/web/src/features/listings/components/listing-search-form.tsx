@@ -139,6 +139,7 @@ type ListingSearchFormProps = {
   localities: LocalityListResponse["items"] | undefined;
   propertyTypesLoading: boolean;
   localitiesLoading: boolean;
+  isRetryingFilterOptions: boolean;
   hasNoLocalities: boolean;
   filterOptionsError: boolean;
   validationError: boolean;
@@ -156,6 +157,7 @@ export function ListingSearchForm({
   localities,
   propertyTypesLoading,
   localitiesLoading,
+  isRetryingFilterOptions,
   hasNoLocalities,
   filterOptionsError,
   validationError,
@@ -314,8 +316,14 @@ export function ListingSearchForm({
               <TriangleAlert aria-hidden="true" />
               <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
                 <span>{t("filterOptionsFailed")}</span>
-                <Button type="button" variant="outline" size="sm" onClick={onRetryFilterOptions}>
-                  {t("retry")}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isRetryingFilterOptions}
+                  onClick={onRetryFilterOptions}
+                >
+                  {isRetryingFilterOptions ? t("loading") : t("retry")}
                 </Button>
               </AlertDescription>
             </Alert>
