@@ -128,7 +128,14 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         title={t(`pages.${group}.title`)}
         description={t(`pages.${group}.description`)}
         eyebrow={t("eyebrow")}
-      />
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/seller/listings/new" className={buttonVariants({ size: "sm" })}>
+            <Plus aria-hidden="true" />
+            {t("createDraft")}
+          </Link>
+        </div>
+      </WorkspacePageHeader>
 
       {group === "DRAFTS" && (
         <Alert>
@@ -158,17 +165,6 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
       )}
       {listings.length > 0 && (
         <div className="grid gap-3 md:grid-cols-2">
-          {group === "DRAFTS" && (
-            <div className="flex justify-end md:col-span-2">
-              <Link
-                href="/seller/listings/new"
-                className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
-              >
-                <Plus aria-hidden="true" />
-                {t("createDraft")}
-              </Link>
-            </div>
-          )}
           {listings.map((listing) => {
             const isWorking =
               (lifecycleMutation.isPending && lifecycleMutation.variables?.id === listing.id) ||
@@ -214,7 +210,19 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                   <div className="min-w-0 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
-                      <Badge variant={listing.status === "PUBLISHED" ? "default" : "outline"}>
+                      <Badge
+                        variant={
+                          listing.status === "PUBLISHED"
+                            ? "default"
+                            : listing.status === "REJECTED"
+                              ? "destructive"
+                              : listing.status === "DRAFT" ||
+                                  listing.status === "PENDING_REVIEW" ||
+                                  listing.status === "UNDER_REVIEW"
+                                ? "secondary"
+                                : "outline"
+                        }
+                      >
                         {t(`status.${listing.status}`)}
                       </Badge>
                       <span className="text-sm text-muted-foreground">

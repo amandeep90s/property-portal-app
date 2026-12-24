@@ -6,7 +6,7 @@ import { WorkspacePage } from "@/components/layout/workspace-page";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { CircleUserRound, TriangleAlert } from "lucide-react";
+import { ArrowRight, CircleUserRound, Phone, TriangleAlert } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "./lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { CapabilityOptions } from "./components/capability-options";
-import { PhoneVerificationCard } from "./components/phone-verification-card";
 import { ProfileEditor } from "./components/profile-editor";
 
 export function AccountPage() {
@@ -107,7 +106,28 @@ export function AccountPage() {
         <ProfileEditor key={profileQuery.data?.username ?? "new-profile"} profile={profileQuery.data} />
         <CapabilityOptions profile={profileQuery.data} />
       </div>
-      <PhoneVerificationCard />
+      <Card className="rounded-lg border-border/80 shadow-none">
+        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Phone className="size-4" aria-hidden="true" />
+            </span>
+            <div className="space-y-1">
+              <h2 className="font-semibold">{t("mobileVerificationLinkTitle")}</h2>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+                {t("mobileVerificationLinkDescription")}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/account/mobile-verification"
+            className={buttonVariants({ variant: "outline", className: "shrink-0" })}
+          >
+            {t("mobileVerificationAction")}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </CardContent>
+      </Card>
     </AccountFrame>
   );
 }

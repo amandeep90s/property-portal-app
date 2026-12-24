@@ -7,6 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { Plus } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsLifecycleAction } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -76,7 +77,12 @@ export function SellerGoodsListingsPage() {
 
   return (
     <WorkspacePage>
-      <WorkspacePageHeader title={t("title")} description={t("description")} />
+      <WorkspacePageHeader title={t("title")} description={t("description")}>
+        <Link href="/seller/goods/new" className={buttonVariants({ size: "sm" })}>
+          <Plus aria-hidden="true" />
+          {goodsT("create")}
+        </Link>
+      </WorkspacePageHeader>
       {(session.isPending || (userId && profile.isPending)) && (
         <div role="status" aria-label={t("loading")} className="space-y-3">
           <Skeleton className="h-10 w-1/3" />
@@ -132,7 +138,17 @@ export function SellerGoodsListingsPage() {
                   <CardContent className="grid content-start gap-3 p-4">
                     <div className="min-w-0 space-y-2.5">
                       <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
+                        <Badge
+                          variant={
+                            item.status === "PUBLISHED"
+                              ? "default"
+                              : item.status === "EXPIRED"
+                                ? "secondary"
+                                : "outline"
+                          }
+                        >
+                          {t(`statuses.${item.status}`)}
+                        </Badge>
                         <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
                         <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
                       </div>

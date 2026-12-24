@@ -148,19 +148,19 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
               <ProfileLocationFields form={form} profile={profile} />
               <FormInput control={form.control} name="businessName" label={t("businessName")} maxLength={200} />
               <FormInput control={form.control} name="businessType" label={t("businessType")} maxLength={120} />
+              <FormCombobox
+                control={form.control}
+                name="preferredLanguage"
+                label={t("preferredLanguage")}
+                options={[
+                  { value: "EN", label: t("languages.english") },
+                  { value: "HI", label: t("languages.hindi") },
+                  { value: "PA", label: t("languages.punjabi") },
+                ]}
+                placeholder={t("preferredLanguage")}
+                emptyMessage={comboT("noOptions")}
+              />
             </div>
-            <FormCombobox
-              control={form.control}
-              name="preferredLanguage"
-              label={t("preferredLanguage")}
-              options={[
-                { value: "EN", label: t("languages.english") },
-                { value: "HI", label: t("languages.hindi") },
-                { value: "PA", label: t("languages.punjabi") },
-              ]}
-              placeholder={t("preferredLanguage")}
-              emptyMessage={comboT("noOptions")}
-            />
           </FieldGroup>
           {requestError && <AuthMessage variant="error">{requestError}</AuthMessage>}
           {saveMutation.isSuccess && <AuthMessage variant="success">{t("saved")}</AuthMessage>}
