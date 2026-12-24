@@ -31,6 +31,8 @@ behavior is in [API](../API.md); web status is in the
   before publishing. For the MVP this is admin-assisted manual verification
   (`MANUAL`): users submit a number, a global `USER_SUPPORT` admin verifies
   reachability outside the platform and approves or rejects with a reason.
+  The account form, status and history are centralized at
+  `/account/mobile-verification`, linked from Account and Seller onboarding.
   `FIREBASE`/`WHATSAPP` providers remain schema extensibility only; no
   automated OTP integration is active. Phone verification does not certify
   identity, ownership or authority to advertise a property.

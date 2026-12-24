@@ -18,6 +18,7 @@ import {
   ClipboardListIcon,
   InboxIcon,
   PackageIcon,
+  PlusIcon,
   SearchIcon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -105,9 +106,16 @@ export default function DashboardPage() {
               </h2>
               <p className="text-sm text-muted-foreground">{t("sellerWorkspaceDescription")}</p>
             </div>
-            <Link href="/seller/listings/new" className={buttonVariants({ size: "sm" })}>
-              {t("createListing")}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/seller/listings/new" className={buttonVariants({ size: "sm" })}>
+                <PlusIcon aria-hidden="true" />
+                {t("createListing")}
+              </Link>
+              <Link href="/seller/goods/new" className={buttonVariants({ size: "sm", variant: "outline" })}>
+                <PackageIcon aria-hidden="true" />
+                {t("createGoodsListing")}
+              </Link>
+            </div>
           </div>
           <section aria-label={t("sellerSectionsLabel")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {sellerDestinations.map(({ href, key, icon: Icon }) => (

@@ -11,6 +11,7 @@ import { SessionControls } from "@/features/auth/components/session-controls";
 const routeTitles = [
   ["/dashboard", "dashboard"],
   ["/account/privacy-requests", "privacyRequests"],
+  ["/account/mobile-verification", "mobileVerification"],
   ["/account/settings", "settings"],
   ["/account", "account"],
   ["/saved-listings", "savedListings"],

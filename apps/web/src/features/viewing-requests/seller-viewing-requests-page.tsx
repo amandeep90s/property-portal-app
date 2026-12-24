@@ -118,13 +118,23 @@ export function SellerViewingRequestsPage() {
         </Empty>
       )}
       {requests.length > 0 && (
-        <div className="grid gap-3">
+        <div className="grid gap-3 lg:grid-cols-2">
           {requests.map((request) => (
             <Card key={request.id} className="rounded-xl border-border bg-card shadow-none">
-              <CardContent className="grid gap-5 p-5 sm:flex sm:items-start sm:justify-between sm:p-6">
-                <div className="min-w-0 space-y-4">
+              <CardContent className="grid content-start gap-3 p-4">
+                <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={request.status === "REQUESTED" ? "secondary" : "outline"}>
+                    <Badge
+                      variant={
+                        request.status === "REQUESTED"
+                          ? "secondary"
+                          : request.status === "CONFIRMED"
+                            ? "default"
+                            : request.status === "DECLINED"
+                              ? "destructive"
+                              : "outline"
+                      }
+                    >
                       {t(`status.${request.status}`)}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
@@ -133,15 +143,16 @@ export function SellerViewingRequestsPage() {
                   </div>
                   <Link
                     href={`/listings/${encodeURIComponent(request.listing.slug)}`}
-                    className="text-lg font-semibold tracking-tight underline-offset-4 hover:underline"
+                    className="line-clamp-2 text-base font-semibold tracking-tight underline-offset-4 hover:underline"
                   >
                     {request.listing.title}
                   </Link>
                   <ViewingRequestTimeWindows windows={request.requestedTimeWindows} />
                 </div>
                 {request.status === "REQUESTED" && (
-                  <div className="flex flex-wrap gap-2 sm:shrink-0">
+                  <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                     <Button
+                      size="sm"
                       type="button"
                       variant="outline"
                       disabled={statusMutation.isPending}
@@ -154,6 +165,7 @@ export function SellerViewingRequestsPage() {
                         : t("decline")}
                     </Button>
                     <Button
+                      size="sm"
                       type="button"
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: request.id, status: "CONFIRMED" })}

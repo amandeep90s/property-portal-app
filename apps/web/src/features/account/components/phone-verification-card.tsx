@@ -4,7 +4,17 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { CheckCircle2, Clock, Phone, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Headset,
+  Phone,
+  RotateCw,
+  ShieldAlert,
+  TriangleAlert,
+  XCircle,
+} from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import {
   normalizeIndianMobileNumber,
@@ -64,7 +74,7 @@ function statusIcon(status: PhoneVerificationStatus) {
   }
 }
 
-export function PhoneVerificationCard() {
+export function PhoneVerificationCard({ showHeading = true }: { showHeading?: boolean }) {
   const t = useTranslations("AccountPhoneVerification");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -161,14 +171,18 @@ export function PhoneVerificationCard() {
 
   return (
     <Card className="rounded-lg border-border/80 shadow-none">
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Phone className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>{t("title")}</span>
-          </CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </div>
+      <CardHeader
+        className={showHeading ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" : "flex justify-end pb-0"}
+      >
+        {showHeading && (
+          <div className="space-y-1">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Phone className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span>{t("title")}</span>
+            </CardTitle>
+            <CardDescription>{t("description")}</CardDescription>
+          </div>
+        )}
         <Badge variant={statusBadgeVariant(data.status)} className="w-fit gap-1.5">
           {statusIcon(data.status)}
           <span>{t(`status.${data.status}`)}</span>
@@ -176,26 +190,35 @@ export function PhoneVerificationCard() {
       </CardHeader>
 
       <CardContent className="space-y-5">
-        <Alert>
-          <Phone className="size-4" aria-hidden="true" />
+        <Alert className="rounded-xl border-primary/15 bg-primary/[0.035]">
+          <Headset className="size-4" aria-hidden="true" />
           <AlertTitle>{t("manualNoticeTitle")}</AlertTitle>
           <AlertDescription>{t("manualNoticeDescription")}</AlertDescription>
         </Alert>
 
-        <dl className="grid gap-4 rounded-lg border border-border/70 bg-muted/20 p-4 sm:grid-cols-3">
-          <div className="space-y-1">
-            <dt className="text-xs font-medium text-muted-foreground">{t("currentNumberLabel")}</dt>
-            <dd className="font-mono text-sm font-medium">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div className="min-w-0 rounded-xl border border-border/70 bg-card p-4">
+            <dt className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Phone className="size-3.5" aria-hidden="true" />
+              {t("currentNumberLabel")}
+            </dt>
+            <dd className="break-all font-mono text-sm font-medium">
               {data.phoneNumberNormalized ?? data.phoneNumber ?? t("notProvided")}
             </dd>
           </div>
-          <div className="space-y-1">
-            <dt className="text-xs font-medium text-muted-foreground">{t("submittedAtLabel")}</dt>
-            <dd className="text-sm">{formatTimestamp(data.submittedAt, locale) ?? t("notAvailable")}</dd>
+          <div className="min-w-0 rounded-xl border border-border/70 bg-card p-4">
+            <dt className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <CalendarDays className="size-3.5" aria-hidden="true" />
+              {t("submittedAtLabel")}
+            </dt>
+            <dd className="text-sm font-medium">{formatTimestamp(data.submittedAt, locale) ?? t("notAvailable")}</dd>
           </div>
-          <div className="space-y-1">
-            <dt className="text-xs font-medium text-muted-foreground">{t("updatedAtLabel")}</dt>
-            <dd className="text-sm">{formatTimestamp(data.updatedAt, locale) ?? t("notAvailable")}</dd>
+          <div className="min-w-0 rounded-xl border border-border/70 bg-card p-4">
+            <dt className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <RotateCw className="size-3.5" aria-hidden="true" />
+              {t("updatedAtLabel")}
+            </dt>
+            <dd className="text-sm font-medium">{formatTimestamp(data.updatedAt, locale) ?? t("notAvailable")}</dd>
           </div>
         </dl>
 

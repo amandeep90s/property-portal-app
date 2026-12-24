@@ -124,11 +124,11 @@ export function SellerEnquiriesPage() {
         </Empty>
       )}
       {enquiries.length > 0 && (
-        <div className="grid gap-3">
+        <div className="grid gap-3 lg:grid-cols-2">
           {enquiries.map((enquiry) => (
             <Card key={enquiry.id} className="rounded-xl border-border bg-card shadow-none">
-              <CardContent className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-                <div className="min-w-0 space-y-4">
+              <CardContent className="grid content-start gap-3 p-4">
+                <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={enquiry.status === "NEW" ? "secondary" : "outline"}>
                       {t(`status.${enquiry.status}`)}
@@ -140,7 +140,7 @@ export function SellerEnquiriesPage() {
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-lg font-semibold tracking-tight">{enquiry.customerName}</h2>
+                    <h2 className="text-base font-semibold tracking-tight">{enquiry.customerName}</h2>
                     <Link
                       href={`/listings/${encodeURIComponent(enquiry.listing.slug)}`}
                       className="text-sm font-medium text-primary underline-offset-4 hover:underline"
@@ -151,7 +151,7 @@ export function SellerEnquiriesPage() {
                   {enquiry.message && (
                     <div className="space-y-1">
                       <h3 className="text-sm font-medium">{t("message")}</h3>
-                      <p className="text-sm leading-6 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
+                      <p className="text-sm leading-5 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
                         {enquiry.message}
                       </p>
                     </div>
@@ -164,7 +164,7 @@ export function SellerEnquiriesPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex flex-col gap-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+                <div className="grid gap-3 border-t border-border pt-3">
                   <div className="grid gap-2 text-sm">
                     <a className="font-medium underline underline-offset-4" href={`tel:${enquiry.customerPhone}`}>
                       {enquiry.customerPhone}
@@ -180,7 +180,7 @@ export function SellerEnquiriesPage() {
                       <span className="text-muted-foreground">{t("noEmail")}</span>
                     )}
                   </div>
-                  <div className="grid gap-2">
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center sm:gap-3">
                     <label className="text-sm font-medium" htmlFor={`enquiry-status-${enquiry.id}`}>
                       {t("responseStatus")}
                     </label>

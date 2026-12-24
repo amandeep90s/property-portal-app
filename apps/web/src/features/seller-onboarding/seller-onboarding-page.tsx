@@ -7,13 +7,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CircleUserRound, TriangleAlert } from "lucide-react";
+import { ArrowRight, CircleUserRound, Phone, TriangleAlert } from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PhoneVerificationCard } from "@/features/account/components/phone-verification-card";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { VerificationStatuses } from "./components/verification-statuses";
@@ -103,7 +102,24 @@ export function SellerOnboardingPage() {
     <SellerOnboardingFrame>
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
-        <PhoneVerificationCard />
+        <Card className="border-border shadow-none">
+          <CardContent className="flex h-full flex-col items-start gap-5 p-6">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Phone className="size-4" aria-hidden="true" />
+            </span>
+            <div className="space-y-2">
+              <h2 className="text-lg font-semibold">{t("phoneTitle")}</h2>
+              <p className="text-sm leading-6 text-muted-foreground">{t("phoneDescription")}</p>
+            </div>
+            <Link
+              href="/account/mobile-verification"
+              className={buttonVariants({ variant: "outline", className: "mt-auto" })}
+            >
+              {t("phoneAction")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
         {verificationQuery.isPending ? (
           <div role="status" aria-label={t("loading")} className="space-y-4">
             <Skeleton className="h-10 w-2/3" />

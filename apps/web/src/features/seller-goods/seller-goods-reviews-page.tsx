@@ -43,6 +43,7 @@ export function SellerGoodsReviewsPage() {
       router.push(`/seller/goods/${encodeURIComponent(draft.id)}`);
     },
   });
+  const reviewItems = reviews.data?.pages.flatMap((page) => page.items) ?? [];
 
   function message(error: unknown, fallback: string) {
     if (error instanceof ApiClientError) {
@@ -100,53 +101,62 @@ export function SellerGoodsReviewsPage() {
               </CardContent>
             </Card>
           )}
-          {reviews.data?.pages
-            .flatMap((page) => page.items)
-            .map((item) => (
-              <Card key={item.id} className="border-border shadow-none">
-                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
-                      <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
-                      <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
-                    </div>
-                    <h2 className="wrap-break-word font-semibold">{item.title}</h2>
-                    <p className="text-sm text-muted-foreground">
-                      {item.cityName}, {item.stateName} ·{" "}
-                      {formatInrAmount(
-                        item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
-                        locale,
-                      )}
-                      {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {t("updated", {
-                        date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(item.updatedAt)),
-                      })}
-                    </p>
-                    {item.status === "REJECTED" && (
-                      <p className="whitespace-pre-wrap wrap-break-word text-sm">
-                        <span className="font-medium">{t("reason")}: </span>
-                        {item.moderationReason ?? t("reasonUnavailable")}
+          {reviewItems.length > 0 && (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {reviewItems.map((item) => (
+                <Card key={item.id} className="border-border shadow-none">
+                  <CardContent className="grid content-start gap-3 p-4">
+                    <div className="min-w-0 space-y-2.5">
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant={item.status === "REJECTED" ? "destructive" : "secondary"}>
+                          {t(`statuses.${item.status}`)}
+                        </Badge>
+                        <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
+                        <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
+                      </div>
+                      <h2 className="line-clamp-2 wrap-break-word font-semibold">{item.title}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        {item.cityName}, {item.stateName} ·{" "}
+                        {formatInrAmount(
+                          item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
+                          locale,
+                        )}
+                        {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
                       </p>
+                      <p className="text-sm text-muted-foreground">
+                        {t("updated", {
+                          date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+                            new Date(item.updatedAt),
+                          ),
+                        })}
+                      </p>
+                      {item.status === "REJECTED" && (
+                        <p className="whitespace-pre-wrap wrap-break-word text-sm">
+                          <span className="font-medium">{t("reason")}: </span>
+                          {item.moderationReason ?? t("reasonUnavailable")}
+                        </p>
+                      )}
+                    </div>
+                    {item.status === "REJECTED" && (
+                      <div className="border-t border-border pt-3">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={returnToDraft.isPending}
+                          onClick={() => returnToDraft.mutate(item.id)}
+                        >
+                          {returnToDraft.isPending && returnToDraft.variables === item.id
+                            ? t("returning")
+                            : t("editRejected")}
+                        </Button>
+                      </div>
                     )}
-                  </div>
-                  {item.status === "REJECTED" && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={returnToDraft.isPending}
-                      onClick={() => returnToDraft.mutate(item.id)}
-                    >
-                      {returnToDraft.isPending && returnToDraft.variables === item.id
-                        ? t("returning")
-                        : t("editRejected")}
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
           {reviews.hasNextPage && (
             <Button
               type="button"

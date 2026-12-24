@@ -222,6 +222,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
         <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
           <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
             <FieldGroup>
+              <h3 className="text-base font-semibold tracking-tight">{t("formSections.overview")}</h3>
               <FormInput
                 control={form.control}
                 name="title"
@@ -279,6 +280,9 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
                         : undefined
                   }
                 />
+              </div>
+              <div className="border-t border-border pt-5">
+                <h3 className="text-base font-semibold tracking-tight">{t("formSections.locationAndPrice")}</h3>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormCombobox
@@ -388,6 +392,9 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
                   {t("clearArea")}
                 </Button>
               )}
+              <div className="border-t border-border pt-5">
+                <h3 className="text-base font-semibold tracking-tight">{t("formSections.specifications")}</h3>
+              </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect
                   control={form.control}

@@ -9,7 +9,19 @@ import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import { Package, Plus, TriangleAlert } from "lucide-react";
+import {
+  ArrowRight,
+  LockKeyhole,
+  MapPin,
+  Package,
+  PackagePlus,
+  Pencil,
+  Plus,
+  Send,
+  Tag,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -62,9 +74,15 @@ export function SellerGoodsPage() {
 
   return (
     <WorkspacePage>
-      <WorkspacePageHeader title={t("title")} description={t("description")} />
+      <WorkspacePageHeader title={t("title")} description={t("description")}>
+        <Link href="/seller/goods/new" className={buttonVariants({ size: "sm" })}>
+          <Plus aria-hidden="true" />
+          {t("create")}
+        </Link>
+      </WorkspacePageHeader>
 
-      <Alert>
+      <Alert className="rounded-xl border-border/80 bg-card">
+        <LockKeyhole className="size-4 text-muted-foreground" aria-hidden="true" />
         <AlertDescription>{t("privateNotice")}</AlertDescription>
       </Alert>
       {submit.isError && (
@@ -105,85 +123,106 @@ export function SellerGoodsPage() {
       )}
       {userId && canManage && (
         <section className="space-y-4" aria-label={t("drafts")}>
-          <h2 className="text-xl font-semibold">{t("drafts")}</h2>
-          {drafts.data?.pages.some((page) => page.items.length > 0) && (
-            <div className="flex justify-end">
-              <Link
-                href="/seller/goods/new"
-                className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
-              >
-                <Plus aria-hidden="true" />
-                {t("create")}
-              </Link>
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Package className="size-4" aria-hidden="true" />
+            </span>
+            <h2 className="text-xl font-semibold tracking-tight">{t("drafts")}</h2>
+          </div>
           {drafts.isPending && <Loading label={t("loading")} />}
           {drafts.isError && (
             <ErrorState message={errorMessage(drafts.error, t("requestFailed"))} retry={() => void drafts.refetch()} />
           )}
           {drafts.isSuccess && drafts.data.pages.every((page) => page.items.length === 0) && (
-            <Card className="border-dashed shadow-none">
-              <CardContent className="flex flex-col items-start gap-4 p-6">
-                <Package aria-hidden="true" className="size-5 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">{t("empty")}</p>
-                <Link href="/seller/goods/new" className={buttonVariants({ variant: "outline" })}>
+            <Card className="overflow-hidden rounded-xl border-dashed border-border/80 bg-muted/10 shadow-none">
+              <CardContent className="flex min-h-72 flex-col items-center justify-center gap-4 px-6 py-10 text-center sm:px-10">
+                <span className="flex size-16 items-center justify-center rounded-2xl border border-border/70 bg-card text-primary shadow-sm">
+                  <PackagePlus className="size-7" aria-hidden="true" />
+                </span>
+                <div className="max-w-lg space-y-2">
+                  <h3 className="text-lg font-semibold tracking-tight">{t("emptyTitle")}</h3>
+                  <p className="text-sm leading-6 text-muted-foreground">{t("empty")}</p>
+                </div>
+                <Link href="/seller/goods/new" className={buttonVariants({ className: "mt-1" })}>
+                  <Plus aria-hidden="true" />
                   {t("create")}
+                  <ArrowRight aria-hidden="true" />
                 </Link>
               </CardContent>
             </Card>
           )}
-          {drafts.data?.pages
-            .flatMap((page) => page.items)
-            .map((item) => (
-              <Card key={item.id} className="border-border shadow-none">
-                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline">{t("draft")}</Badge>
-                      <Badge variant="secondary">{t(`categories.${item.categoryDetails.category}`)}</Badge>
-                      <Badge variant="outline">{t(`offers.${item.offer.type}`)}</Badge>
-                    </div>
-                    <h3 className="wrap-break-word font-semibold">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {item.cityName}, {item.stateName} ·{" "}
-                      {formatInrAmount(
-                        item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
-                        locale,
-                      )}
-                      {item.offer.type === "RENT" && ` ${t(`periods.${item.offer.period}`)}`}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={`/seller/goods/${encodeURIComponent(item.id)}`}
-                      className={buttonVariants({ variant: "outline" })}
-                      aria-label={t("editNamed", { title: item.title })}
-                    >
-                      {t("edit")}
-                    </Link>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      aria-label={t("deleteNamed", { title: item.title })}
-                      disabled={remove.isPending}
-                      onClick={() => {
-                        remove.reset();
-                        setDeleteTarget({ id: item.id, title: item.title });
-                      }}
-                    >
-                      {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
-                    </Button>
-                    <Button
-                      type="button"
-                      disabled={submit.isPending || remove.isPending}
-                      onClick={() => submit.mutate(item.id)}
-                    >
-                      {submit.isPending && submit.variables === item.id ? t("submitting") : t("submitForReview")}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          {drafts.data?.pages && (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {drafts.data.pages
+                .flatMap((page) => page.items)
+                .map((item) => (
+                  <Card key={item.id} className="rounded-xl border-border/80 shadow-none">
+                    <CardContent className="grid content-start gap-4 p-5">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                          <Package className="size-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="outline">{t("draft")}</Badge>
+                            <Badge variant="secondary">{t(`categories.${item.categoryDetails.category}`)}</Badge>
+                            <Badge variant="outline">{t(`offers.${item.offer.type}`)}</Badge>
+                          </div>
+                          <h3 className="line-clamp-2 wrap-break-word font-semibold leading-6">{item.title}</h3>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/70 pt-3 text-sm">
+                        <span className="flex items-center gap-1.5 text-muted-foreground">
+                          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                          {item.cityName}, {item.stateName}
+                        </span>
+                        <span className="flex items-center gap-1.5 font-medium">
+                          <Tag className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          {formatInrAmount(
+                            item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
+                            locale,
+                          )}
+                          {item.offer.type === "RENT" && ` ${t(`periods.${item.offer.period}`)}`}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2 border-t border-border/70 pt-3">
+                        <Link
+                          href={`/seller/goods/${encodeURIComponent(item.id)}`}
+                          className={buttonVariants({ variant: "outline", size: "sm" })}
+                          aria-label={t("editNamed", { title: item.title })}
+                        >
+                          <Pencil aria-hidden="true" />
+                          {t("edit")}
+                        </Link>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          aria-label={t("deleteNamed", { title: item.title })}
+                          disabled={remove.isPending}
+                          onClick={() => {
+                            remove.reset();
+                            setDeleteTarget({ id: item.id, title: item.title });
+                          }}
+                        >
+                          <Trash2 aria-hidden="true" />
+                          {remove.isPending && remove.variables === item.id ? t("deleting") : t("delete")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={submit.isPending || remove.isPending}
+                          onClick={() => submit.mutate(item.id)}
+                        >
+                          <Send aria-hidden="true" />
+                          {submit.isPending && submit.variables === item.id ? t("submitting") : t("submitForReview")}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          )}
           <DeleteConfirmationDialog
             open={deleteTarget !== null}
             onOpenChange={(open) => {

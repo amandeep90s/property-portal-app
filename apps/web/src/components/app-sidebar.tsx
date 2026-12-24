@@ -11,6 +11,7 @@ import {
   ClipboardListIcon,
   LayoutDashboardIcon,
   PackageIcon,
+  PhoneIcon,
   SearchIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -33,6 +34,7 @@ import {
 
 const accountLinks = [
   { href: "/account", key: "account", icon: UserRoundIcon },
+  { href: "/account/mobile-verification", key: "mobileVerification", icon: PhoneIcon },
   { href: "/account/settings", key: "settings", icon: SettingsIcon },
   { href: "/account/privacy-requests", key: "privacyRequests", icon: ShieldCheckIcon },
 ] as const;
