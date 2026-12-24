@@ -83,6 +83,12 @@ surface follows the active theme.
   tables should scroll within their own surfaces, not widen the page.
 - Use the 0.25rem spacing scale. Let page titles and primary actions breathe;
   group related fields with smaller regular gaps.
+- Seller property listing management uses a responsive two-column card grid
+  from `md` upward; goods listings and seller lead inboxes use two columns from
+  `lg` upward. Keep status, title, locality and price easy to scan, with
+  lifecycle or response controls grouped below the details. Let appeal forms
+  use the card's full inner width and keep lead contact information inside its
+  authorized seller card.
 - Shared component radius is 0.75rem. Prefer compact radii for dense controls
   and cards; reserve larger shapes for a specific usability purpose.
 - Use thin borders and subtle elevation when they distinguish an interactive

@@ -45,8 +45,8 @@ keyboard, localization or legal-content acceptance.
 | WEB-06 | Consented listing enquiry and contact reveal                   | P0       | In progress | Listing detail dialog; complete successful reveal, rate-limit and authenticated customer validation                                |
 | WEB-07 | Seller onboarding, manual phone verification and status        | P0       | In progress | `/seller/onboarding`, `/account`; real evidence remains gated; browser validation outstanding                                      |
 | WEB-08 | Seller listing drafts, property details, photos and authority  | P0       | In progress | `/seller/listings/drafts`, new/edit; draft photo flows exist; authority upload remains gated                                       |
-| WEB-09 | Listing submission, moderation feedback and lifecycle          | P0       | In progress | `/seller/listings/...` groups; completion requires authority/evidence gate and browser validation                                  |
-| WEB-10 | Seller enquiry inbox and response status                       | P0       | In progress | `/seller/enquiries`; validate non-empty lead details and status mutations                                                          |
+| WEB-09 | Listing submission, moderation feedback and lifecycle          | P0       | In progress | `/seller/listings/...` groups use compact responsive cards; completion requires authority/evidence gate and browser validation     |
+| WEB-10 | Seller enquiry inbox and response status                       | P0       | In progress | `/seller/enquiries` uses compact responsive lead cards; validate non-empty lead details and status mutations                       |
 | WEB-11 | Viewing request creation, tracking and seller decisions        | MVP      | In progress | `/viewing-requests`, `/seller/viewing-requests`; complete browser/runtime validation                                               |
 | WEB-12 | Customer reviews and duplicate listing reports                 | MVP / P1 | In progress | Listing/service/seller review flows and duplicate-report form; complete runtime/browser validation                                 |
 | WEB-13 | Privacy request submission and personal tracking               | P0       | In progress | `/account/privacy-requests`; context and latest admin reason shown; status handling remains manual; browser validation outstanding |
@@ -65,7 +65,7 @@ keyboard, localization or legal-content acceptance.
 | WEB-26 | Protected workspace sidebar and post-login dashboard           | P0       | In progress | Shared protected sidebar shell; dashboard now groups owner/dealer workflows, with rendered/responsive review outstanding           |
 | WEB-27 | Shared footer and public legal placeholder pages               | P0       | In progress | `/privacy-policy`, `/terms-and-conditions`; approved content is a release gate                                                     |
 | WEB-28 | Account menu, settings and password change                     | P0       | In progress | Protected account menu and password page; complete responsive/password-change validation                                           |
-| WEB-29 | Separate goods marketplace                                     | MVP      | In progress | `/goods`, `/seller/goods/...`, `/seller/goods-enquiries`, `/admin/goods`, `/admin/goods-duplicates`; validate                      |
+| WEB-29 | Separate goods marketplace                                     | MVP      | In progress | `/goods`, `/seller/goods/...` and seller goods leads use compact responsive cards; validate `/admin/goods` and duplicates          |
 | WEB-30 | About, FAQ, contact and team pages                             | P1       | In progress | `/about`, `/faq`, `/contact`, `/team`; approved content/contact gate and browser validation outstanding                            |
 
 WEB-30's public pages remain follow-on scope where not approved for launch;

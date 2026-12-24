@@ -57,6 +57,7 @@ export function SellerGoodsListingsPage() {
       ]);
     },
   });
+  const listingItems = listings.data?.pages.flatMap((page) => page.items) ?? [];
 
   function message(error: unknown, fallback: string) {
     if (error instanceof ApiClientError) {
@@ -124,86 +125,97 @@ export function SellerGoodsListingsPage() {
               </CardContent>
             </Card>
           )}
-          {listings.data?.pages
-            .flatMap((page) => page.items)
-            .map((item) => (
-              <Card key={item.id} className="border-border shadow-none">
-                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
-                      <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
-                      <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
-                    </div>
-                    <h2 className="wrap-break-word font-semibold">{item.title}</h2>
-                    <p className="text-sm text-muted-foreground">
-                      {item.cityName}, {item.stateName} ·{" "}
-                      {formatInrAmount(
-                        item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
-                        locale,
-                      )}
-                      {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {t("updated", {
-                        date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(item.updatedAt)),
-                      })}
-                    </p>
-                    {item.expiresAt && (item.status === "PUBLISHED" || item.status === "PAUSED") && (
+          {listingItems.length > 0 && (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {listingItems.map((item) => (
+                <Card key={item.id} className="border-border shadow-none">
+                  <CardContent className="grid content-start gap-3 p-4">
+                    <div className="min-w-0 space-y-2.5">
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
+                        <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
+                        <Badge variant="outline">{goodsT(`offers.${item.offer.type}`)}</Badge>
+                      </div>
+                      <h2 className="line-clamp-2 wrap-break-word font-semibold">{item.title}</h2>
                       <p className="text-sm text-muted-foreground">
-                        {t("expires", {
+                        {item.cityName}, {item.stateName} ·{" "}
+                        {formatInrAmount(
+                          item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
+                          locale,
+                        )}
+                        {item.offer.type === "RENT" && ` ${goodsT(`periods.${item.offer.period}`)}`}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {t("updated", {
                           date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-                            new Date(item.expiresAt),
+                            new Date(item.updatedAt),
                           ),
                         })}
                       </p>
-                    )}
-                  </div>
-                  {(item.status === "PUBLISHED" || item.status === "PAUSED") && (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={change.isPending}
-                        onClick={() =>
-                          select({
-                            id: item.id,
-                            title: item.title,
-                            action: item.status === "PUBLISHED" ? "PAUSE" : "CONFIRM_AVAILABLE",
-                          })
-                        }
-                      >
-                        {t(item.status === "PUBLISHED" ? "actions.PAUSE" : "actions.CONFIRM_AVAILABLE")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={change.isPending}
-                        onClick={() =>
-                          select({
-                            id: item.id,
-                            title: item.title,
-                            action: item.offer.type === "SALE" ? "MARK_SOLD" : "MARK_RENTED",
-                          })
-                        }
-                      >
-                        {t(item.offer.type === "SALE" ? "actions.MARK_SOLD" : "actions.MARK_RENTED")}
-                      </Button>
+                      {item.expiresAt && (item.status === "PUBLISHED" || item.status === "PAUSED") && (
+                        <p className="text-sm text-muted-foreground">
+                          {t("expires", {
+                            date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+                              new Date(item.expiresAt),
+                            ),
+                          })}
+                        </p>
+                      )}
                     </div>
-                  )}
-                  {item.status === "EXPIRED" && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={change.isPending}
-                      onClick={() => select({ id: item.id, title: item.title, action: "RENEW" })}
-                    >
-                      {t("actions.RENEW")}
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                    {(item.status === "PUBLISHED" || item.status === "PAUSED" || item.status === "EXPIRED") && (
+                      <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                        {(item.status === "PUBLISHED" || item.status === "PAUSED") && (
+                          <>
+                            <Button
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                              disabled={change.isPending}
+                              onClick={() =>
+                                select({
+                                  id: item.id,
+                                  title: item.title,
+                                  action: item.status === "PUBLISHED" ? "PAUSE" : "CONFIRM_AVAILABLE",
+                                })
+                              }
+                            >
+                              {t(item.status === "PUBLISHED" ? "actions.PAUSE" : "actions.CONFIRM_AVAILABLE")}
+                            </Button>
+                            <Button
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                              disabled={change.isPending}
+                              onClick={() =>
+                                select({
+                                  id: item.id,
+                                  title: item.title,
+                                  action: item.offer.type === "SALE" ? "MARK_SOLD" : "MARK_RENTED",
+                                })
+                              }
+                            >
+                              {t(item.offer.type === "SALE" ? "actions.MARK_SOLD" : "actions.MARK_RENTED")}
+                            </Button>
+                          </>
+                        )}
+                        {item.status === "EXPIRED" && (
+                          <Button
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                            disabled={change.isPending}
+                            onClick={() => select({ id: item.id, title: item.title, action: "RENEW" })}
+                          >
+                            {t("actions.RENEW")}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
           {listings.hasNextPage && (
             <Button
               type="button"

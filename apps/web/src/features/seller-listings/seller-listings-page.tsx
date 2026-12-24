@@ -157,9 +157,9 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         </Empty>
       )}
       {listings.length > 0 && (
-        <div className="grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {group === "DRAFTS" && (
-            <div className="flex justify-end">
+            <div className="flex justify-end md:col-span-2">
               <Link
                 href="/seller/listings/new"
                 className={buttonVariants({ className: "h-auto min-h-10 whitespace-normal" })}
@@ -210,118 +210,120 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
 
             return (
               <Card key={listing.id} className="rounded-lg border-border/80 bg-card shadow-none">
-                <CardContent className="grid gap-4 p-5 sm:p-6">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
-                        <Badge variant={listing.status === "PUBLISHED" ? "default" : "outline"}>
-                          {t(`status.${listing.status}`)}
-                        </Badge>
-                        <span className="text-sm text-muted-foreground">
-                          {t("updatedAt", {
-                            date: new Date(listing.updatedAt).toLocaleDateString(locale),
+                <CardContent className="grid content-start gap-3 p-4">
+                  <div className="min-w-0 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
+                      <Badge variant={listing.status === "PUBLISHED" ? "default" : "outline"}>
+                        {t(`status.${listing.status}`)}
+                      </Badge>
+                      <span className="text-sm text-muted-foreground">
+                        {t("updatedAt", {
+                          date: new Date(listing.updatedAt).toLocaleDateString(locale),
+                        })}
+                      </span>
+                    </div>
+                    <h2 className="line-clamp-2 text-base leading-6 font-semibold tracking-tight">
+                      {listing.title || t("untitled")}
+                    </h2>
+                    <p className="text-sm leading-5 text-muted-foreground">
+                      {[listing.locality, listing.cityName].filter(Boolean).join(", ")}
+                    </p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                      <span className="font-medium text-foreground">
+                        {formatListingPrice(listing.price, locale, t("priceOnRequest"))}
+                      </span>
+                      {listing.expiresAt && (
+                        <span className="text-muted-foreground">
+                          {t("expiresAt", {
+                            date: new Date(listing.expiresAt).toLocaleDateString(locale),
                           })}
                         </span>
-                      </div>
-                      <h2 className="text-lg font-semibold tracking-tight">{listing.title || t("untitled")}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {[listing.locality, listing.cityName].filter(Boolean).join(", ")}
-                      </p>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                        <span>{formatListingPrice(listing.price, locale, t("priceOnRequest"))}</span>
-                        {listing.expiresAt && (
-                          <span>
-                            {t("expiresAt", {
-                              date: new Date(listing.expiresAt).toLocaleDateString(locale),
-                            })}
-                          </span>
-                        )}
-                        {listing.lastConfirmedAvailableAt && (
-                          <span>
-                            {t("availabilityConfirmedAt", {
-                              date: new Date(listing.lastConfirmedAvailableAt).toLocaleDateString(locale),
-                            })}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                      {group === "DRAFTS" && listing.status === "DRAFT" && (
-                        <>
-                          <Link
-                            href={`/seller/listings/${encodeURIComponent(listing.id)}`}
-                            className={buttonVariants({ variant: "outline" })}
-                          >
-                            {t("editDraft")}
-                          </Link>
-                          <Button type="button" disabled={isWorking} onClick={submitListing}>
-                            {submitMutation.isPending && submitMutation.variables === listing.id
-                              ? t("submitting")
-                              : t("submitForReview")}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            disabled={isWorking}
-                            onClick={() => {
-                              deleteMutation.reset();
-                              setDeleteTarget({ id: listing.id, title: listing.title || t("untitled") });
-                            }}
-                          >
-                            {deleteMutation.isPending && deleteMutation.variables === listing.id
-                              ? t("deleting")
-                              : t("deleteDraft")}
-                          </Button>
-                        </>
                       )}
-                      {group === "ACTIVE" && (listing.status === "PUBLISHED" || listing.status === "PAUSED") && (
-                        <>
-                          {listing.status === "PUBLISHED" && (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              disabled={isWorking}
-                              onClick={() => runLifecycle("pause")}
-                            >
-                              {t("actions.pause")}
-                            </Button>
-                          )}
+                      {listing.lastConfirmedAvailableAt && (
+                        <span className="text-muted-foreground">
+                          {t("availabilityConfirmedAt", {
+                            date: new Date(listing.lastConfirmedAvailableAt).toLocaleDateString(locale),
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {group === "DRAFTS" && listing.status === "DRAFT" && (
+                      <>
+                        <Link
+                          href={`/seller/listings/${encodeURIComponent(listing.id)}`}
+                          className={buttonVariants({ variant: "outline" })}
+                        >
+                          {t("editDraft")}
+                        </Link>
+                        <Button type="button" disabled={isWorking} onClick={submitListing}>
+                          {submitMutation.isPending && submitMutation.variables === listing.id
+                            ? t("submitting")
+                            : t("submitForReview")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          disabled={isWorking}
+                          onClick={() => {
+                            deleteMutation.reset();
+                            setDeleteTarget({ id: listing.id, title: listing.title || t("untitled") });
+                          }}
+                        >
+                          {deleteMutation.isPending && deleteMutation.variables === listing.id
+                            ? t("deleting")
+                            : t("deleteDraft")}
+                        </Button>
+                      </>
+                    )}
+                    {group === "ACTIVE" && (listing.status === "PUBLISHED" || listing.status === "PAUSED") && (
+                      <>
+                        {listing.status === "PUBLISHED" && (
                           <Button
                             type="button"
                             variant="outline"
                             disabled={isWorking}
-                            onClick={() => runLifecycle("confirm-availability")}
+                            onClick={() => runLifecycle("pause")}
                           >
-                            {t("actions.confirm-availability")}
+                            {t("actions.pause")}
                           </Button>
-                          {closeAction && (
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              disabled={isWorking}
-                              onClick={() => runLifecycle(closeAction)}
-                            >
-                              {t(`actions.${closeAction}`)}
-                            </Button>
-                          )}
-                          {listing.status === "PUBLISHED" && (
-                            <Link
-                              href={`/listings/${encodeURIComponent(listing.slug)}`}
-                              className={buttonVariants({ variant: "link" })}
-                            >
-                              {t("viewPublicListing")}
-                            </Link>
-                          )}
-                        </>
-                      )}
-                      {group === "ACTIVE" && listing.status === "EXPIRED" && (
-                        <Button type="button" disabled={isWorking} onClick={() => runLifecycle("renew")}>
-                          {t("actions.renew")}
+                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isWorking}
+                          onClick={() => runLifecycle("confirm-availability")}
+                        >
+                          {t("actions.confirm-availability")}
                         </Button>
-                      )}
-                    </div>
+                        {closeAction && (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={isWorking}
+                            onClick={() => runLifecycle(closeAction)}
+                          >
+                            {t(`actions.${closeAction}`)}
+                          </Button>
+                        )}
+                        {listing.status === "PUBLISHED" && (
+                          <Link
+                            href={`/listings/${encodeURIComponent(listing.slug)}`}
+                            className={buttonVariants({ variant: "link" })}
+                          >
+                            {t("viewPublicListing")}
+                          </Link>
+                        )}
+                      </>
+                    )}
+                    {group === "ACTIVE" && listing.status === "EXPIRED" && (
+                      <Button type="button" disabled={isWorking} onClick={() => runLifecycle("renew")}>
+                        {t("actions.renew")}
+                      </Button>
+                    )}
                   </div>
 
                   {group === "APPEALS" && listing.status === "REJECTED" && (
