@@ -18,7 +18,7 @@ import { useAccountProfileQuery } from "@/features/account/lib/use-account-profi
 import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
-import { ProviderIdentityDocumentPanel } from "./components/provider-identity-document-panel";
+import { IdentityDocumentPanel } from "@/features/seller-onboarding/components/identity-document-panel";
 import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
 
 type Verification = VerificationListResponse["items"][number];
@@ -158,7 +158,7 @@ export function ProviderOnboardingPage() {
           ) : phoneVerificationQuery.isError ? (
             <RequestError onRetry={() => void phoneVerificationQuery.refetch()} message={t("requestFailed")} />
           ) : (
-            <ProviderIdentityDocumentPanel
+            <IdentityDocumentPanel
               items={verificationQuery.data.items}
               phoneVerified={phoneVerificationQuery.data.status === "VERIFIED"}
             />

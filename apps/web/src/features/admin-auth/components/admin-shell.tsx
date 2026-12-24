@@ -47,12 +47,15 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const duplicatesT = useTranslations("AdminDuplicates");
   const moderationT = useTranslations("AdminModeration");
   const configurationT = useTranslations("AdminConfiguration");
+  const enquiriesT = useTranslations("AdminEnquiries");
+  const verificationsT = useTranslations("AdminVerifications");
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [user, setUser] = useState<SessionResponse["user"] | null>(null);
   const [sessionError, setSessionError] = useState(false);
   const canAccessSupport = grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
+  const canVerifySellers = grants.some((grant) => grant.permission === "SELLER_VERIFICATION");
   const canModerateListings = grants.some((grant) => grant.permission === "LISTING_MODERATION");
   const canConfigureCatalog = grants.some((grant) => grant.permission === "CONFIGURATION");
   const canManageGlobalCatalog = grants.some(
@@ -182,6 +185,31 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                   >
                     <PhoneIcon aria-hidden="true" />
                     <span>{t("phoneVerifications")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/enquiries")}
+                    render={<Link href="/admin/enquiries" />}
+                  >
+                    <ClipboardCheckIcon aria-hidden="true" />
+                    <span>{enquiriesT("title")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canVerifySellers && (
+            <SidebarGroup>
+              <SidebarGroupLabel>{verificationsT("title")}</SidebarGroupLabel>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/admin/verifications")}
+                    render={<Link href="/admin/verifications" />}
+                  >
+                    <ShieldCheckIcon aria-hidden="true" />
+                    <span>{verificationsT("title")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

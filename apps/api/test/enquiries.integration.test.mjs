@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { createPrismaClient } from "@repo/db";
+import { ADMIN_VISIBLE_LISTING_CONSENT_VERSION } from "@repo/contracts";
+import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";
 import { PrismaListingEnquiriesRepository } from "@/listings/repositories/prisma-listing-enquiries.repository.js";
 
 const databaseUrl = process.env.ENQUIRY_INTEGRATION_DATABASE_URL;
@@ -170,6 +172,72 @@ databaseTest("stores consent and scopes enquiry reads and status updates to the 
           where: { actorUserId: sellerId, action: "SELLER_ENQUIRIES_VIEWED" },
         }),
       ).toBe(1);
+
+      const adminId = randomUUID();
+      const sessionId = randomUUID();
+      await transaction.$executeRaw`
+        INSERT INTO "users" ("id", "status", "email_verified_at", "updated_at")
+        VALUES (${adminId}::uuid, 'ACTIVE', statement_timestamp(), statement_timestamp())
+      `;
+      await transaction.$executeRaw`
+        INSERT INTO "user_roles" ("user_id", "role") VALUES (${adminId}::uuid, 'ADMIN')
+      `;
+      await transaction.$executeRaw`
+        INSERT INTO "refresh_tokens" ("id", "user_id", "token_hash", "is_admin_session", "expires_at")
+        VALUES (${sessionId}::uuid, ${adminId}::uuid, ${randomUUID()}, true,
+          statement_timestamp() + INTERVAL '15 minutes')
+      `;
+      await transaction.$executeRaw`
+        INSERT INTO "admin_access_scopes" ("id", "user_id", "permission", "scope_type", "granted_by")
+        VALUES (${randomUUID()}::uuid, ${adminId}::uuid, 'USER_SUPPORT', 'GLOBAL', ${adminId}::uuid)
+      `;
+      const adminRepository = new PrismaAdminEnquiriesRepository({
+        client: { $transaction: (callback) => callback(transaction) },
+      });
+      const admin = { userId: adminId, adminSessionId: sessionId };
+      const query = { page: 1, pageSize: 20 };
+
+      const repeated = await repository.create(`listing-${listingId}`, {
+        ...input,
+        consentNoticeVersion: ADMIN_VISIBLE_LISTING_CONSENT_VERSION,
+      });
+      expect(repeated.id).toBe(created.id);
+      await transaction.enquiry.update({
+        where: { id: created.id },
+        data: { consentNoticeVersion: ADMIN_VISIBLE_LISTING_CONSENT_VERSION },
+      });
+      expect(await adminRepository.list(admin, query)).toEqual([]);
+
+      const newer = await repository.create(`listing-${listingId}`, {
+        ...input,
+        customerPhone: "+919876543219",
+        consentNoticeVersion: ADMIN_VISIBLE_LISTING_CONSENT_VERSION,
+      });
+      const adminRows = await adminRepository.list(admin, query);
+      expect(adminRows.map(({ id }) => id)).toEqual([newer.id]);
+      expect(adminRows[0]).toMatchObject({
+        customerName: input.customerName,
+        sellerId,
+        sellerName: "Seller One",
+        sellerCapabilities: ["OWNER"],
+      });
+      expect(adminRows[0]).not.toHaveProperty("customerPhone");
+      await transaction.$executeRaw`
+        UPDATE "admin_access_scopes"
+        SET "scope_type" = 'CITY', "country_code" = 'IN', "state_code" = 'PB', "city_name" = 'Pathankot'
+        WHERE "user_id" = ${adminId}::uuid AND "permission" = 'USER_SUPPORT'
+      `;
+      expect(await adminRepository.list(admin, query)).toEqual([]);
+      const adminAudit = await transaction.auditLog.findFirstOrThrow({
+        where: { actorUserId: adminId, action: "ADMIN_ENQUIRIES_VIEWED" },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(JSON.stringify(adminAudit.metadata)).not.toContain(input.customerPhone);
+      await transaction.$executeRaw`
+        UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
+        WHERE "user_id" = ${adminId}::uuid AND "permission" = 'USER_SUPPORT'
+      `;
+      expect(await adminRepository.list(admin, query)).toEqual([]);
       throw rollback;
     }, { timeout: 30_000 });
     throw new Error("Test transaction unexpectedly committed");

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const ADMIN_VISIBLE_LISTING_CONSENT_VERSION = "listing-contact-consent-v2";
+
 const pagination = {
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -55,6 +57,29 @@ export const sellerEnquiryListResponseSchema = z.strictObject({
   hasMore: z.boolean(),
 });
 
+export const adminEnquiryListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      listing: z.strictObject({ id: z.uuid(), slug: z.string(), title: z.string() }),
+      customerName: z.string(),
+      customerUserId: z.uuid().nullable(),
+      seller: z.strictObject({
+        id: z.uuid(),
+        name: z.string().nullable(),
+        username: z.string().nullable(),
+        capabilities: z.array(z.enum(["OWNER", "DEALER"])),
+      }),
+      status: enquiryResponseStatusSchema,
+      contactRevealedAt: z.iso.datetime().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+
 export const sellerEnquiryIdSchema = z.strictObject({ id: z.uuid() });
 export const sellerEnquiryStatusInputSchema = z.strictObject({
   status: z.enum(["CONTACTED", "VIEWING_ARRANGED", "CLOSED", "SPAM"]),
@@ -69,5 +94,6 @@ export type EnquiryCreateInput = z.infer<typeof enquiryCreateSchema>;
 export type EnquiryCreateResponse = z.infer<typeof enquiryCreateResponseSchema>;
 export type SellerEnquiryQuery = z.infer<typeof sellerEnquiryQuerySchema>;
 export type SellerEnquiryListResponse = z.infer<typeof sellerEnquiryListResponseSchema>;
+export type AdminEnquiryListResponse = z.infer<typeof adminEnquiryListResponseSchema>;
 export type SellerEnquiryStatusInput = z.infer<typeof sellerEnquiryStatusInputSchema>;
 export type SellerEnquiryStatusResponse = z.infer<typeof sellerEnquiryStatusResponseSchema>;

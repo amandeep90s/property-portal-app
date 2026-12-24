@@ -209,6 +209,10 @@ follow-on scope.
   choice. The API stores the enquiry/consent transactionally before returning
   the seller's verified phone and WhatsApp link. Seller lead reads and status
   updates are owner-scoped. Per-phone limits and duplicate suppression apply.
+  A separate audited, disabled-by-default admin API and UI are limited to
+  global `USER_SUPPORT` and new enquiries with updated admin-access consent.
+  They identify the customer and seller without returning customer contact
+  details or message bodies. Production use requires the real-data gates.
 - **Privacy requests:** Authenticated accounts submit `ACCESS`, `CORRECTION`,
   `DELETION`, `CONSENT_WITHDRAWAL` or `GRIEVANCE` requests and view status
   history. Admins with global `USER_SUPPORT` can update status with a reason.
@@ -232,7 +236,11 @@ In local development/test, verification files can use a separate
 `verification-documents/` prefix in the private R2 bucket. The upload rejects
 Aadhaar, validates file signatures and size, and provides short-lived reviewer
 URLs. Real document processing remains gated on privacy/legal and operational
-requirements. Final identity approval remains disabled.
+requirements. Identity approval is disabled by default and currently restricted
+to development/test synthetic-data environments. Manual review is the intended
+production approach before any future eKYC integration; production consent,
+storage, retention and operational controls remain to be implemented and
+validated before lifting that restriction.
 
 ## Development topology
 

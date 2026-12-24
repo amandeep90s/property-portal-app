@@ -93,18 +93,19 @@ export class AdminVerificationsController {
   @Post(":id/approve")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: "Approve a verification",
-    description: "Approval is currently unavailable until evidence review and phone verification are implemented.",
+    summary: "Approve an identity verification",
+    description: "Available only when explicitly enabled for development or test.",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid" })
+  @ApiZodResponse(adminVerificationDecisionResponseSchema)
   @ApiServiceUnavailableResponse({ description: "Approval is not currently available." })
   @ApiUnauthorizedResponse({ description: "Authentication is required." })
   @ApiForbiddenResponse({ description: "An active administrator session is required." })
   approve(
     @CurrentUser() principal: AuthPrincipal,
-    @Param(new ZodValidationPipe(adminVerificationIdSchema)) _params: AdminVerificationId,
+    @Param(new ZodValidationPipe(adminVerificationIdSchema)) params: AdminVerificationId,
   ) {
-    return this.verifications.approve(principal);
+    return this.verifications.approve(principal, params.id);
   }
 }

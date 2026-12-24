@@ -1,4 +1,5 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type {
   AdminVerificationDecisionResponse,
   AdminVerificationQueueQuery,
@@ -10,7 +11,10 @@ import type { AuthPrincipal } from "@/auth/auth.types.js";
 
 @Injectable()
 export class AdminVerificationsService {
-  constructor(private readonly repository: PrismaAdminVerificationsRepository) {}
+  constructor(
+    private readonly repository: PrismaAdminVerificationsRepository,
+    private readonly config: ConfigService,
+  ) {}
 
   async listQueue(
     principal: AuthPrincipal,
@@ -21,6 +25,9 @@ export class AdminVerificationsService {
       items: rows.slice(0, pageSize).map((row) => ({
         id: row.id,
         userId: row.userId,
+        userName: row.userName,
+        username: row.username,
+        capabilities: row.capabilities,
         verificationType: row.verificationType,
         status: row.status,
         location:
@@ -50,10 +57,17 @@ export class AdminVerificationsService {
     return { ...result, reviewedAt: result.reviewedAt?.toISOString() ?? null };
   }
 
-  approve(principal: AuthPrincipal): never {
-    requireAdminPrincipal(principal);
-    throw new ServiceUnavailableException(
-      "Approval is unavailable until evidence review and phone verification are implemented",
-    );
+  async approve(principal: AuthPrincipal, id: string): Promise<AdminVerificationDecisionResponse> {
+    const admin = requireAdminPrincipal(principal);
+    const environment = this.config.get<string>("NODE_ENV");
+    if (
+      this.config.get<string>("IDENTITY_APPROVAL_ENABLED") !== "true" ||
+      this.config.get<string>("VERIFICATION_DOCUMENTS_ENABLED") !== "true" ||
+      (environment !== "development" && environment !== "test")
+    ) {
+      throw new ServiceUnavailableException("Identity approval is unavailable");
+    }
+    const result = await this.repository.approve(admin, id);
+    return { ...result, reviewedAt: result.reviewedAt?.toISOString() ?? null };
   }
 }

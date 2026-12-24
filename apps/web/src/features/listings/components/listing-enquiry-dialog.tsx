@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiClientError } from "@repo/api-client";
-import { enquiryCreateSchema } from "@repo/contracts";
+import { ADMIN_VISIBLE_LISTING_CONSENT_VERSION, enquiryCreateSchema } from "@repo/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -26,7 +26,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { createListingEnquiry } from "@/features/listings/lib/listing-api";
 import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 
-const consentNoticeVersion = "listing-contact-consent-v1";
+const consentNoticeVersion = ADMIN_VISIBLE_LISTING_CONSENT_VERSION;
 
 type EnquiryFormValues = {
   customerName: string;

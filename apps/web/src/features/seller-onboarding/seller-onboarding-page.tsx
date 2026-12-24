@@ -14,8 +14,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { VerificationStatuses } from "./components/verification-statuses";
+import { IdentityDocumentPanel } from "./components/identity-document-panel";
 import { sellerOnboardingApi } from "./lib/seller-onboarding-api";
 
 export function SellerOnboardingPage() {
@@ -28,6 +30,12 @@ export function SellerOnboardingPage() {
   const verificationQuery = useQuery({
     queryKey: ["seller-verifications"],
     queryFn: sellerOnboardingApi.getMyVerifications,
+    enabled: Boolean(sessionQuery.data && hasSellerCapability),
+    retry: false,
+  });
+  const phoneVerificationQuery = useQuery({
+    queryKey: ["phone-verification-status"],
+    queryFn: phoneVerificationApi.getStatus,
     enabled: Boolean(sessionQuery.data && hasSellerCapability),
     retry: false,
   });
@@ -131,10 +139,19 @@ export function SellerOnboardingPage() {
           <VerificationStatuses items={verificationQuery.data.items} />
         )}
       </div>
-      <Alert>
-        <TriangleAlert aria-hidden="true" />
-        <AlertDescription>{t("evidenceUnavailable")}</AlertDescription>
-      </Alert>
+      {verificationQuery.data &&
+        (phoneVerificationQuery.isPending ? (
+          <div role="status" aria-label={t("loading")}>
+            <Skeleton className="h-40 w-full rounded-xl" />
+          </div>
+        ) : phoneVerificationQuery.isError ? (
+          <RequestError onRetry={() => void phoneVerificationQuery.refetch()} message={t("requestFailed")} />
+        ) : (
+          <IdentityDocumentPanel
+            items={verificationQuery.data.items}
+            phoneVerified={phoneVerificationQuery.data.status === "VERIFIED"}
+          />
+        ))}
     </SellerOnboardingFrame>
   );
 }

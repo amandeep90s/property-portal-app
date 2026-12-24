@@ -6,6 +6,10 @@ export const adminVerificationIdSchema = z.object({ id: z.uuid() });
 export const adminVerificationRejectSchema = z.object({
   reason: z.string().trim().min(1).max(500),
 });
+export const adminVerificationActionSchema = adminVerificationIdSchema.extend({
+  decision: z.enum(["start-review", "approve", "reject"]),
+  reason: z.unknown().optional(),
+});
 
 const locationSchema = z.object({
   countryCode: z.string(),
@@ -18,6 +22,9 @@ export const adminVerificationQueueResponseSchema = z.object({
     z.object({
       id: z.uuid(),
       userId: z.uuid(),
+      userName: z.string().nullable(),
+      username: z.string().nullable(),
+      capabilities: z.array(z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"])),
       verificationType: z.enum(["IDENTITY", "DEALER_BUSINESS", "RERA_AGENT_REGISTRATION"]),
       status: z.enum(["PENDING", "UNDER_REVIEW"]),
       location: locationSchema.nullable(),
@@ -32,7 +39,7 @@ export const adminVerificationQueueResponseSchema = z.object({
 
 export const adminVerificationDecisionResponseSchema = z.object({
   id: z.uuid(),
-  status: z.enum(["UNDER_REVIEW", "REJECTED"]),
+  status: z.enum(["UNDER_REVIEW", "REJECTED", "VERIFIED"]),
   reviewedAt: z.iso.datetime().nullable(),
 });
 
