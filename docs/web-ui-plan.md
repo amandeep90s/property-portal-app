@@ -38,7 +38,7 @@ keyboard, localization or legal-content acceptance.
 | ID     | Feature                                                        | Priority | Status      | Key paths / remaining work                                                                                                                                                                                                                   |
 | ------ | -------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WEB-01 | Registration, email verification, sign-in/out, password reset  | P0       | Complete    | `/register`, `/login`, verification/reset flows, cookie-backed session and logout                                                                                                                                                            |
-| WEB-02 | Landing and public property discovery                          | P0       | In progress | `/`, `/listings`; keyboard combobox and filter-tab order reviewed; API-down errors and retry controls verified; demo data recovered after API restart                                                                                   |
+| WEB-02 | Landing and public property discovery                          | P0       | In progress | `/`, `/listings`, `/goods`, `/services`; cleared filters accept replacement text with exact-match priority; unavailable-locality guidance opens from a label info icon; API-down and recovery verified                                       |
 | WEB-03 | Listing detail, gallery and public seller profile              | P0       | In progress | `/listings/:slug`, `/sellers/:username`; complete gallery/storage and error-flow validation                                                                                                                                                  |
 | WEB-04 | Account profile, capabilities and settings                     | P0       | In progress | `/account`, `/account/settings`, `/account/mobile-verification`; phone flow centralized; profile/capability mutations and broader validation outstanding                                                                                     |
 | WEB-05 | Saved listings and saved searches/alerts                       | MVP      | In progress | `/saved-listings`, `/saved-searches`; saved searches now use a compact create prompt and responsive card grid; complete authenticated/runtime validation and digest delivery                                                                 |
@@ -160,3 +160,25 @@ API remained down. After the API restarted, the listings route returned 12
 demo results and homepage filter options and featured listings loaded again;
 the failure messages cleared and the browser reported no console errors.
 Targeted web lint, type-check, format and diff checks passed.
+
+WEB-02 location-filter correction on 2026-12-24 stopped mapping empty State
+and City values back to selected “All …” options; those labels now render as
+input placeholders, leaving the cleared comboboxes ready for new text. Browser
+review verified clearing State, entering and selecting Gujarat, clearing City,
+entering and selecting Surat, and applying `stateCode=GJ&cityName=Surat`.
+Exact city-name matches take priority over longer labels containing that name.
+
+WEB-02 locality guidance update on 2026-12-24 replaced the inline empty-
+locality message with a localized info icon and popover beside the Locality
+label on listing and homepage search forms. The popover explains that search
+across the full city remains available when no locality options are configured.
+
+Goods State and City filters now also treat empty location values as input
+placeholders, highlight typed exact matches and select them with Enter without
+submitting the form. Browser review confirmed Maharashtra and Mumbai can be
+selected after clearing the prior values and applied as
+`stateCode=MH&cityName=Mumbai`.
+
+Service listing Category and Locality filters now use the same clear-to-empty,
+typed matching and Enter-selection behavior. This route has no separate State
+or City filters.

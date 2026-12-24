@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { matchesLocality, withCurrentOption } from "../lib/discovery-search";
+import { LocalityAvailabilityInfo } from "./locality-availability-info";
 import {
   defaultFilters,
   purposes,
@@ -53,22 +54,37 @@ function FilterCombobox({
   filter,
 }: FilterComboboxProps) {
   const id = useId();
-  const descriptionId = description ? `${id}-description` : undefined;
   const t = useTranslations("Listings");
+  const normalizedLabel = (label: string) => label.normalize("NFC").toLocaleLowerCase();
+  const exactLabels = useMemo(() => new Set(options.map((option) => normalizedLabel(option.label))), [options]);
+  const activeFilter = useMemo(() => {
+    if (filter) return filter;
+
+    return (option: FilterOption, query: string) => {
+      const normalizedQuery = normalizedLabel(query);
+      return exactLabels.has(normalizedQuery)
+        ? normalizedLabel(option.label) === normalizedQuery
+        : normalizedLabel(option.label).includes(normalizedQuery);
+    };
+  }, [exactLabels, filter]);
 
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {description && <LocalityAvailabilityInfo label={label} description={description} />}
+      </div>
       <Combobox<FilterOption>
         items={options}
-        value={options.find((option) => option.value === value) ?? null}
+        value={value ? (options.find((option) => option.value === value) ?? null) : null}
         onValueChange={(option) => onValueChange(option?.value ?? "")}
+        autoHighlight
         itemToStringLabel={(option) => option.label}
         isItemEqualToValue={(left, right) => left.value === right.value}
-        filter={filter}
+        filter={activeFilter}
         disabled={disabled}
       >
-        <ComboboxInput id={id} aria-describedby={descriptionId} className="w-full" disabled={disabled} showClear />
+        <ComboboxInput id={id} placeholder={options[0]?.label} className="w-full" disabled={disabled} showClear />
         <ComboboxContent>
           <ComboboxEmpty>{t("noFilterOptions")}</ComboboxEmpty>
           <ComboboxList>
@@ -80,11 +96,6 @@ function FilterCombobox({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      {description && (
-        <p id={descriptionId} className="text-sm text-muted-foreground">
-          {description}
-        </p>
-      )}
     </div>
   );
 }

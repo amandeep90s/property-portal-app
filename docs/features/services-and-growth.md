@@ -12,8 +12,9 @@ options. Current API behavior is in [API](../API.md); web status is in the
 - Provider identity checks and moderation follow the same privacy/trust
   principles as seller verification: verification does not prove quality,
   licensing unless a specific check says so, or completed work.
-- Customers discover providers by category and locality. Providers manage only
-  their own services and leads.
+- Customers discover providers by category and locality. Service listing
+  filters allow typing and selecting a replacement after clearing the current
+  value. Providers manage only their own services and leads.
 - Authentication and consent are required for service enquiries. Customers
   explicitly consent to share their profile name (when available) and verified
   email/phone with the provider; providers see only their own consented leads.
