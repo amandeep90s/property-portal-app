@@ -96,6 +96,46 @@ databaseTest(
       `;
           const globalQueue = await repository.listQueue(principal, 1, 20);
           expect(globalQueue.map((row) => row.id).sort()).toEqual([legacyId, otherCityId].sort());
+
+          const approvalId = randomUUID();
+          const documentId = randomUUID();
+          await tx.$executeRaw`
+        UPDATE "users" SET "phone" = '+919876543210', "phone_verified_at" = statement_timestamp()
+        WHERE "id" = ${subjectId}::uuid
+      `;
+          await tx.$executeRaw`
+        INSERT INTO "user_verifications"
+          ("id", "user_id", "verification_type", "status", "country_code", "state_code", "city_name",
+            "submitted_at", "updated_at")
+        VALUES (${approvalId}::uuid, ${subjectId}::uuid, 'IDENTITY', 'UNDER_REVIEW',
+          'IN', 'PB', 'Pathankot', CURRENT_TIMESTAMP - INTERVAL '1 second', statement_timestamp())
+      `;
+          await tx.$executeRaw`
+        INSERT INTO "verification_documents"
+          ("id", "verification_id", "document_type", "storage_key", "original_filename", "mime_type", "file_size")
+        VALUES (${documentId}::uuid, ${approvalId}::uuid, 'PAN', ${randomUUID()},
+          'document.pdf', 'application/pdf', 16)
+      `;
+          await expect(repository.approve(principal, approvalId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await tx.auditLog.create({
+            data: {
+              actorUserId: adminId,
+              action: "ADMIN_VERIFICATION_DOCUMENT_ACCESS_REQUESTED",
+              entityType: "VERIFICATION_DOCUMENT",
+              entityId: documentId,
+              metadata: { verificationId: approvalId },
+            },
+          });
+          const approved = await repository.approve(principal, approvalId);
+          expect(approved.status).toBe("VERIFIED");
+          const approvedRecord = await tx.userVerification.findUniqueOrThrow({ where: { id: approvalId } });
+          expect(approvedRecord.reviewedById).toBe(adminId);
+          expect(approvedRecord.expiresAt).toBeNull();
+          await expect(repository.approve(principal, approvalId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          expect(await tx.auditLog.count({
+            where: { actorUserId: adminId, entityId: approvalId, action: "ADMIN_VERIFICATION_APPROVED" },
+          })).toBe(1);
+
           await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "user_id" = ${adminId}::uuid AND "permission" = 'SELLER_VERIFICATION'

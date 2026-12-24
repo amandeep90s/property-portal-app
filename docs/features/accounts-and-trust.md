@@ -67,7 +67,43 @@ documents directly with the seller.
 - Define consent, retention, deletion and grievance handling before processing
   real verification documents. Local identity document uploads use private R2
   storage when explicitly enabled; production processing remains gated.
-  Identity approval remains disabled until release gates are met.
+  Production identity approval remains disabled until release gates are met.
+
+### Manual admin identity review
+
+Manual document review is the intended production verification method for
+owners, dealers and service providers until a future eKYC integration is
+approved and implemented. An admin portal workflow now exists in source;
+production evidence processing and approval remain blocked by the controls
+below. Identity approval is separate from listing, dealer-business and
+professional-credential approval.
+
+- Keep review and approval disabled by default until the existing legal,
+  privacy and operational gates are satisfied. Remove the current
+  development/test-only restriction only after production controls and
+  validation are complete; eKYC is not a prerequisite for manual review.
+- Before real-document collection, implement and validate recorded,
+  versioned consent at the API boundary, approved retention/deletion and
+  grievance handling, private production Cloudflare R2 evidence storage with
+  validated encryption and scoped access controls, and an incident/operations
+  procedure. Bucket privacy alone does not satisfy the remaining gates.
+- Account deletion must include deletion of the user's identity documents from
+  private storage. This is not implemented by the current privacy-request
+  tracker. Define and approve deletion timing, backups and any legally required
+  exceptions, and validate failure handling before production processing.
+- Enforce an active `SELLER_VERIFICATION` grant and its location scope on
+  every review, evidence access and decision; audit sensitive reads and
+  transitions without recording document contents.
+- Require a submitted, eligible identity document and an explicit human
+  review before approval. Preserve phone verification and current-account
+  eligibility checks. The requested policy is no automatic expiry; a revocation
+  workflow is still needed before the full portal workflow is complete.
+- Rejections require a reason and a resubmission path. Keep evidence private
+  and outside browser state, and validate access, expiration, concurrent
+  decisions and audit failure behavior.
+- Validate the end-to-end seller/provider upload, reviewer document access and
+  approve/reject paths, including authorization, concurrency, storage failures,
+  audit failures and responsive localized UI, before production enablement.
 
 ## Seller onboarding
 

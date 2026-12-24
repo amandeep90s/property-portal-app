@@ -548,6 +548,7 @@ CREATE TABLE "enquiries" (
     "consent" BOOLEAN NOT NULL,
     "consent_at" TIMESTAMPTZ(6) NOT NULL,
     "consent_notice_version" VARCHAR(80) NOT NULL,
+    "admin_access_consent" BOOLEAN NOT NULL DEFAULT false,
     "marketing_opt_in" BOOLEAN NOT NULL DEFAULT false,
     "marketing_opt_in_at" TIMESTAMPTZ(6),
     "contact_revealed_at" TIMESTAMPTZ(6),

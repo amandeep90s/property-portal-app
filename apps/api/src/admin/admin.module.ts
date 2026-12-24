@@ -5,6 +5,9 @@ import { AdminCatalogController } from "@/admin/admin-catalog.controller.js";
 import { AdminCatalogService } from "@/admin/admin-catalog.service.js";
 import { AdminDashboardController } from "@/admin/admin-dashboard.controller.js";
 import { AdminDashboardService } from "@/admin/admin-dashboard.service.js";
+import { AdminEnquiriesController } from "@/admin/admin-enquiries.controller.js";
+import { AdminEnquiriesService } from "@/admin/admin-enquiries.service.js";
+import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";
 import { AdminModerationController } from "@/admin/admin-moderation.controller.js";
 import { AdminModerationService } from "@/admin/admin-moderation.service.js";
 import { AdminUsersController } from "@/admin/admin-users.controller.js";
@@ -35,6 +38,7 @@ import { ListingsModule } from "@/listings/listings.module.js";
     AdminAccessController,
     AdminCatalogController,
     AdminDashboardController,
+    AdminEnquiriesController,
     AdminModerationController,
     AdminUsersController,
     AdminPhoneVerificationsController,
@@ -48,6 +52,8 @@ import { ListingsModule } from "@/listings/listings.module.js";
     AdminAccessService,
     AdminCatalogService,
     AdminDashboardService,
+    AdminEnquiriesService,
+    PrismaAdminEnquiriesRepository,
     AdminModerationService,
     AdminUsersService,
     AdminPhoneVerificationsService,

@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
-import type { EnquiryCreateInput, SellerEnquiryQuery, SellerEnquiryStatusInput } from "@repo/contracts";
+import {
+  ADMIN_VISIBLE_LISTING_CONSENT_VERSION,
+  type EnquiryCreateInput,
+  type SellerEnquiryQuery,
+  type SellerEnquiryStatusInput,
+} from "@repo/contracts";
 import { appendOutboxEvent, ENQUIRY_NOTIFICATION_REQUESTED_EVENT, Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -111,6 +116,7 @@ export class PrismaListingEnquiriesRepository {
           consent: true,
           consentAt: now,
           consentNoticeVersion: input.consentNoticeVersion,
+          adminAccessConsent: input.consentNoticeVersion === ADMIN_VISIBLE_LISTING_CONSENT_VERSION,
           marketingOptIn: input.marketingOptIn,
           marketingOptInAt: input.marketingOptIn ? now : null,
           contactRevealedAt: now,

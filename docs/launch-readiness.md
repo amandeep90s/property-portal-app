@@ -34,6 +34,15 @@ Approved baseline decisions:
   submit an Indian mobile number and a global `USER_SUPPORT` admin verifies
   reachability outside the platform and approves/rejects. Automated
   WhatsApp/Firebase OTP is deferred.
+- **Identity verification:** Manual administrator review of submitted identity
+  documents is the intended production workflow before any future eKYC
+  integration. This decision does not approve real-data processing; consent,
+  dedicated production storage, retention, access, revocation and operational
+  controls and their validation remain required.
+- **Account deletion:** Delete the user's identity documents from private
+  storage as part of account deletion. The current privacy-request workflow
+  tracks requests only; account and document deletion, timing, backup handling
+  and any legally required exceptions remain to be approved and implemented.
 - **Geography:** Initial launch is Pathankot only. Punjab-wide product scope is
   future expansion; district-level browsing is excluded. The current Pathankot
   catalog is not proof of Punjab-wide coverage.
@@ -71,9 +80,10 @@ with `ap-south-2` Hyderabad optional for DR) inside a VPC:
 
 - ECS Fargate (or App Runner with VPC connector) behind an ALB for `apps/web`;
   `apps/api` and `apps/worker` in private subnets with no public ingress.
-- Amazon RDS PostgreSQL + PostGIS, ElastiCache Redis, a private Cloudflare R2
-  bucket for listing images, and separate private S3 buckets with KMS
-  encryption for verification documents.
+- Amazon RDS PostgreSQL + PostGIS, ElastiCache Redis and private Cloudflare R2
+  storage for listing images and verification documents. The owner reports
+  that the R2 bucket is private; validate its public-access configuration and
+  evidence access isolation before processing real documents.
 - `apps/web` calls `apps/api` over internal VPC DNS through `API_BASE_URL` and
   `AUTH_PROXY_SECRET`; only `apps/web` is public. Use a NAT Gateway with a
   static egress IP for future eKYC provider allowlisting.
@@ -88,9 +98,10 @@ cross-cloud latency and exposes `apps/api` publicly, so it is not recommended.
 
 Prepare eKYC without re-architecting: keep data/logs/backups in Indian regions;
 allowlist a static egress IP and route eKYC callbacks through a dedicated signed
-webhook path; enforce SSE-KMS, private access and retention lifecycle rules on
-verification storage; redact KYC identifiers from logs; process async eKYC
-events through the idempotent outbox/worker; share rate limits through Redis.
+webhook path; validate R2 encryption, key controls, private access and
+appropriate retention lifecycle rules for verification storage; redact KYC
+identifiers from logs; process async eKYC events through the idempotent
+outbox/worker; share rate limits through Redis.
 Before enabling real eKYC or personal data, complete Multi-AZ RDS with tested
 backup/restore, WAF and legal/privacy approval.
 

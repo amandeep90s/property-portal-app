@@ -53,7 +53,7 @@ keyboard, localization or legal-content acceptance.
 | WEB-14 | Admin sign-in, profile, password and grant-aware shell         | P0       | In progress | `/admin/login`, `/admin/profile`, `/admin/change-password`; complete mutation/session validation                                                                                                                                             |
 | WEB-15 | Admin support dashboard, user status and privacy queue         | P0       | In progress | `/admin`, `/admin/support`, `/admin/privacy-requests`; complete non-empty mutation and pagination validation                                                                                                                                 |
 | WEB-16 | Admin catalog configuration                                    | MVP      | In progress | `/admin/configuration/...`; complete create/edit/deactivate and scope validation                                                                                                                                                             |
-| WEB-17 | Identity, dealer-business and listing-authority review         | P0       | Blocked     | Legal/privacy and evidence safeguards; UI must show unavailable, not a false completion path                                                                                                                                                 |
+| WEB-17 | Identity, dealer-business and listing-authority review         | P0       | In progress | `/admin/verifications` and seller/provider identity upload; production evidence/approval controls, legal/privacy gates and end-to-end validation outstanding                                                                                 |
 | WEB-18 | Admin listing moderation and gallery                           | P0       | In progress | `/admin/listings`; complete non-empty review, photo and decision validation                                                                                                                                                                  |
 | WEB-19 | Admin duplicate candidate and seller-appeal review             | P0       | In progress | `/admin/duplicates/candidates`, `/admin/duplicates/appeals`; complete browser decision validation                                                                                                                                            |
 | WEB-20 | Admin reports and review moderation                            | MVP / P1 | In progress | `/admin/moderation/reports`, `/admin/moderation/reviews`; report workflows follow-on; complete decisions                                                                                                                                     |
@@ -67,9 +67,19 @@ keyboard, localization or legal-content acceptance.
 | WEB-28 | Account menu, settings and password change                     | P0       | In progress | Protected account menu and password page; complete responsive/password-change validation                                                                                                                                                     |
 | WEB-29 | Separate goods marketplace                                     | MVP      | In progress | `/goods`; seller drafts, review, lifecycle and enquiries share workflow navigation and icon-led cards/forms; seller management and submitted-goods cards use tighter metadata and status layouts; lists lack photo previews and exact totals |
 | WEB-30 | About, FAQ, contact and team pages                             | P1       | In progress | `/about`, `/faq`, `/contact`, `/team`; approved content/contact gate and browser validation outstanding                                                                                                                                      |
+| WEB-31 | Admin property-enquiry details                                 | P0       | In progress | `/admin/enquiries` shows consented customer-to-seller connections; migration, authorization/consent and responsive validation outstanding                                                                                                    |
 
 WEB-30's public pages remain follow-on scope where not approved for launch;
 contact delivery is disabled by default until configured and approved.
+
+The requested admin identity-review workflow remains under WEB-17. Its portal
+and scoped API support review, rejection and disabled-by-default synthetic-data
+approval. Production manual approval before future eKYC is the intended
+direction, but the safeguards in [Accounts and trust](./features/accounts-and-trust.md)
+and validation remain outstanding. WEB-31's consent and access boundaries are in
+[Enquiries and privacy](./features/enquiries-and-privacy.md). Neither item is
+approved for real-data processing by this plan; existing launch gates and
+change control still apply.
 
 ## Current focus
 

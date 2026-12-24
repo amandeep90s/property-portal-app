@@ -1052,6 +1052,7 @@ model Enquiry {
   consent              Boolean
   consentAt            DateTime              @map("consent_at") @db.Timestamptz(6)
   consentNoticeVersion String                @map("consent_notice_version") @db.VarChar(80)
+  adminAccessConsent   Boolean               @default(false) @map("admin_access_consent")
   marketingOptIn       Boolean               @default(false) @map("marketing_opt_in")
   marketingOptInAt     DateTime?             @map("marketing_opt_in_at") @db.Timestamptz(6)
   contactRevealedAt    DateTime?             @map("contact_revealed_at") @db.Timestamptz(6)

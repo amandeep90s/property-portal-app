@@ -124,13 +124,19 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   snapshot. Aadhaar is rejected; uploads are limited to 5 MiB and checked by
   file signature. Objects use a separate `verification-documents/` prefix in
   the configured private R2 bucket; the API returns no public object URL.
-  Approval is still disabled (`503`).
+  Identity approval is disabled by default (`503`).
 - Admin verification routes: `GET /admin/verifications`,
   `POST /admin/verifications/:id/start-review`, `/reject` and `/approve`;
   `GET /admin/verifications/:id/documents`;
   `POST /admin/verifications/:id/documents/:documentId/access`. They require
   `SELLER_VERIFICATION` scoped to the submission location; document URLs expire
-  in 60 seconds. R2 bucket privacy and scoped object access are required; see
+  in 60 seconds. Identity approval additionally requires
+  `IDENTITY_APPROVAL_ENABLED=true`, `VERIFICATION_DOCUMENTS_ENABLED=true`, and
+  `NODE_ENV=development` or `test`; it requires a current matching document
+  whose access was requested by the reviewer, verified phone, active account
+  and an under-review submission. Approvals have no automatic expiry.
+  Requesting access is not proof that the reviewer inspected the document.
+  Production approval remains disabled. R2 bucket privacy and scoped object access are required; see
   `VERIFICATION_DOCUMENTS_*` in `.env.example` and the R2 setup guide.
 - Privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`,
   `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`.
@@ -241,7 +247,15 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   reservations; API responses omit customer contact details and notifications
   omit contact details and time windows.
 - **Listing enquiries:** `POST /listings/:slug/enquiries`,
-  `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`. Requires
+  `GET /seller/enquiries`, `PATCH /seller/enquiries/:id/status`, and
+  `GET /admin/enquiries`. Admin reads require global `USER_SUPPORT` and return
+  only new enquiries recorded with the updated admin-access consent; older
+  enquiries are excluded. Admin reads are disabled by default and require
+  `ADMIN_ENQUIRIES_ENABLED=true`. Production enablement requires the existing
+  legal/privacy and operational gates. The response identifies the customer,
+  seller, listing and status without customer phone, email or message body;
+  seller roles are current roles. Reads are audited without contact or message data.
+  Submission requires
   customer name, E.164 phone, affirmative consent and consent-notice version;
   email/message are optional and marketing opt-in is separate. The API stores
   the enquiry/consent transactionally before returning the active seller's

@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
+import { ConfigService } from "@nestjs/config";
 import {
   adminVerificationDecisionResponseSchema,
   adminVerificationQueueResponseSchema,
@@ -22,6 +23,7 @@ describe("admin verification API", () => {
   let app;
   let auth;
   let repository;
+  let settings;
 
   beforeEach(async () => {
     auth = { verifyAccessToken: jest.fn().mockResolvedValue(principal) };
@@ -30,6 +32,9 @@ describe("admin verification API", () => {
         {
           id: verificationId,
           userId: subjectId,
+          userName: "Seller",
+          username: "seller",
+          capabilities: ["OWNER"],
           verificationType: "IDENTITY",
           status: "PENDING",
           countryCode: "IN",
@@ -50,12 +55,19 @@ describe("admin verification API", () => {
         status: "REJECTED",
         reviewedAt: new Date("2026-01-02T00:00:00Z"),
       }),
+      approve: jest.fn().mockResolvedValue({
+        id: verificationId,
+        status: "VERIFIED",
+        reviewedAt: new Date("2026-01-02T00:00:00Z"),
+      }),
     };
+    settings = { NODE_ENV: "test", VERIFICATION_DOCUMENTS_ENABLED: "true" };
     const module = await Test.createTestingModule({
       controllers: [AdminVerificationsController],
       providers: [
         AccessTokenGuard,
         AdminVerificationsService,
+        { provide: ConfigService, useValue: { get: (key) => settings[key] } },
         { provide: AuthService, useValue: auth },
         { provide: PrismaAdminVerificationsRepository, useValue: repository },
       ],
@@ -114,6 +126,9 @@ describe("admin verification API", () => {
       {
         id: verificationId,
         userId: subjectId,
+        userName: "Seller",
+        username: "seller",
+        capabilities: ["OWNER"],
         verificationType: "IDENTITY",
         status: "PENDING",
         countryCode: null,
@@ -125,6 +140,9 @@ describe("admin verification API", () => {
       {
         id: "018f0000-0000-7000-8000-000000000004",
         userId: subjectId,
+        userName: null,
+        username: null,
+        capabilities: [],
         verificationType: "IDENTITY",
         status: "PENDING",
         countryCode: null,
@@ -161,6 +179,32 @@ describe("admin verification API", () => {
       .post(`/admin/verifications/${verificationId}/approve`)
       .set("Cookie", "property_access=admin")
       .expect(503);
+    expect(repository.approve).not.toHaveBeenCalled();
+  });
+
+  test("approval requires both gates and a non-production environment", async () => {
+    settings.IDENTITY_APPROVAL_ENABLED = "true";
+    settings.NODE_ENV = "production";
+    await request(app.getHttpServer())
+      .post(`/admin/verifications/${verificationId}/approve`)
+      .set("Cookie", "property_access=admin")
+      .expect(503);
+    settings.NODE_ENV = "test";
+    settings.VERIFICATION_DOCUMENTS_ENABLED = "false";
+    await request(app.getHttpServer())
+      .post(`/admin/verifications/${verificationId}/approve`)
+      .set("Cookie", "property_access=admin")
+      .expect(503);
+    expect(repository.approve).not.toHaveBeenCalled();
+
+    settings.VERIFICATION_DOCUMENTS_ENABLED = "true";
+    const response = await request(app.getHttpServer())
+      .post(`/admin/verifications/${verificationId}/approve`)
+      .set("Cookie", "property_access=admin")
+      .expect(200);
+    expect(repository.approve).toHaveBeenCalledWith(principal, verificationId);
+    expect(adminVerificationDecisionResponseSchema.safeParse(response.body).success).toBe(true);
+    expect(response.body.status).toBe("VERIFIED");
   });
 });
 
@@ -180,4 +224,18 @@ test("a failed audit is surfaced instead of reporting a successful decision", as
     client: { $transaction: (callback) => callback(transaction) },
   });
   await expect(repository.reject(principal, verificationId, "reason")).rejects.toBe(auditError);
+});
+
+test("a failed audit is surfaced instead of reporting identity approval", async () => {
+  const auditError = new Error("audit unavailable");
+  const transaction = {
+    $queryRaw: jest.fn()
+      .mockResolvedValueOnce([{ id: verificationId }])
+      .mockResolvedValueOnce([{ id: verificationId, status: "VERIFIED", reviewedAt: new Date() }]),
+    auditLog: { create: jest.fn().mockRejectedValue(auditError) },
+  };
+  const repository = new PrismaAdminVerificationsRepository({
+    client: { $transaction: (callback) => callback(transaction) },
+  });
+  await expect(repository.approve(principal, verificationId)).rejects.toBe(auditError);
 });
