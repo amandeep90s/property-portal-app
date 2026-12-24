@@ -58,7 +58,7 @@ keyboard, localization or legal-content acceptance.
 | WEB-19 | Admin duplicate candidate and seller-appeal review             | P0       | In progress | `/admin/duplicates/candidates`, `/admin/duplicates/appeals`; complete browser decision validation                                                                                                                                            |
 | WEB-20 | Admin reports and review moderation                            | MVP / P1 | In progress | `/admin/moderation/reports`, `/admin/moderation/reviews`; report workflows follow-on; complete decisions                                                                                                                                     |
 | WEB-21 | Public service discovery, details, enquiries and reviews       | MVP      | In progress | `/services`, `/services/:id`; complete runtime/browser validation                                                                                                                                                                            |
-| WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding` now explains the identity gate and links to service management; `/provider/services` and `/provider/service-enquiries` still need end-to-end acceptance validation                                                    |
+| WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding` explains identity status and links to services; `/provider/services` allows drafts but disables review submission until identity is current; mutation and lead acceptance remain                                      |
 | WEB-23 | Payments, subscriptions, promotions and lead credits           | Post     | Deferred    | Requires approved commercial policy, provider and operational readiness                                                                                                                                                                      |
 | WEB-24 | Responsive header, language switcher and theme control         | P0       | Complete    | Localized Punjabi/English/Hindi switching, light/dark/system theme, mobile menus                                                                                                                                                             |
 | WEB-25 | Cross-route visual design refresh                              | P0       | In progress | Seller listing, form, lead, viewing and goods cards use meaningful icons; shared `SellerSectionNav`; finish full route/theme/accessibility review                                                                                            |
@@ -229,4 +229,13 @@ confirmed the verified state, service-management handoff, empty provider
 services state, and empty service-enquiries state. The create-service dialog
 was inspected and closed without saving synthetic data. WEB-22 remains In
 progress while service draft mutations, moderation submission, and lead
+management acceptance remain outstanding.
+
+The unverified demo provider review confirmed the no-record identity state and
+unavailable-document notice. Provider setup now offers private identity
+document submission in development/test after phone verification, using the
+existing verification API and an isolated R2 prefix. Provider service
+management keeps draft creation available but disables review submission until
+current verified identity is confirmed, with a direct setup link. WEB-22 remains
+in progress while service draft mutations, moderation submission, and lead
 management acceptance remain outstanding.

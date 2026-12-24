@@ -227,11 +227,12 @@ outside the platform and approves or rejects with a reason. Automated OTP
 providers are deferred.
 
 Identity/business verification document upload and the legacy listing-authority
-evidence flow are synthetic-data-only foundations disabled by default in
-`development`/`test`. They reject Aadhaar, validate file signatures and size,
-use separate private S3 storage and short-lived reviewer URLs, and remain gated
-for real documents until privacy/legal and operational requirements are met.
-Final identity approval remains disabled.
+evidence flow use private S3-compatible storage and remain disabled by default.
+In local development/test, verification files can use a separate
+`verification-documents/` prefix in the private R2 bucket. The upload rejects
+Aadhaar, validates file signatures and size, and provides short-lived reviewer
+URLs. Real document processing remains gated on privacy/legal and operational
+requirements. Final identity approval remains disabled.
 
 ## Development topology
 

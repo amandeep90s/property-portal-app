@@ -566,7 +566,11 @@
     "requestFailedTitle": "Enquiry unavailable",
     "enquirySuccessTitle": "Enquiry sent",
     "enquirySuccess": "Your enquiry was sent to the provider.",
-    "rateLimited": "Too many enquiries. Please wait before trying again."
+    "rateLimited": "Too many enquiries. Please wait before trying again.",
+    "providerIdentityRequired": "You can save service drafts now. A current verified identity is required before submitting a service for moderator review.",
+    "providerIdentityCheckPending": "Checking identity status. Service submission is unavailable until the current status is confirmed.",
+    "providerIdentityCheckFailed": "Identity status could not be checked, so service submission is unavailable.",
+    "providerIdentitySetupLink": "Review provider setup"
   },
   "AdminServices": {
     "title": "Service moderation",
@@ -1213,7 +1217,7 @@
   "ProviderOnboarding": {
     "eyebrow": "Service provider",
     "title": "Provider setup",
-    "description": "Review your service-provider capability and identity-verification status. Publishing a service requires current verified identity; enabling a capability does not verify identity.",
+    "description": "Review your service-provider capability and identity status. You can prepare service drafts at any time; current verified identity is required to submit services for review.",
     "loading": "Loading provider setup...",
     "signInTitle": "Sign in to view provider setup",
     "signInDescription": "Sign in to view your provider capability and identity-verification status.",
@@ -1242,11 +1246,32 @@
     },
     "submittedOn": "Submitted {date}",
     "rejectionReason": "Reason: {reason}",
-    "evidenceUnavailableTitle": "Identity-document submission is unavailable",
-    "evidenceUnavailableDescription": "Identity evidence submission and review are gated pending legal and privacy approval. Do not upload real identity documents here.",
     "nextStepTitle": "Your next step",
     "identityReadyDescription": "Your identity meets the current service-publishing requirement. Create a service draft and submit it for moderator review when it is ready.",
-    "identityRequiredDescription": "You can create service drafts now. A current verified identity is required before you can submit a service for moderator review."
+    "identityRequiredDescription": "You can create service drafts now. A current verified identity is required before you can submit a service for moderator review.",
+    "identityDocumentsTitle": "Identity document",
+    "identityDocumentsDescription": "Submit one identity document for review. It is stored privately and available only to authorized verification reviewers.",
+    "identityAlreadyVerified": "Your identity is currently verified. No additional document is needed for provider setup.",
+    "identityReviewPending": "Your identity document is awaiting review. You can continue preparing service drafts while review is in progress.",
+    "identityPhoneRequiredTitle": "Verify your phone before submitting identity documents",
+    "identityPhoneRequiredDescription": "The verification request requires a verified phone number. You can update or verify your number in account settings.",
+    "verifyPhone": "Verify phone",
+    "identityDocumentType": "Document type",
+    "identityDocumentTypes": {
+      "PAN": "PAN card",
+      "VOTER_ID": "Voter ID",
+      "DRIVING_LICENCE": "Driving licence",
+      "PASSPORT": "Passport"
+    },
+    "identityDocumentFile": "Document file",
+    "identityDocumentHint": "PDF, JPEG, or PNG up to 5 MiB. Aadhaar documents are not accepted.",
+    "identityDocumentConsent": "I confirm this document is mine and consent to private storage and review by authorized identity-verification staff.",
+    "identityDocumentUploadedNeedsPhone": "Your document is stored privately as a draft. Verify your phone number to submit it for review.",
+    "identityDocumentUpload": "Upload identity document",
+    "identityDocumentSubmit": "Upload and submit for review",
+    "identityDocumentSubmitting": "Uploading document...",
+    "identityUploadFailedTitle": "Document could not be submitted",
+    "identityUploadFailedDescription": "Check the file type and size, then try again. If the issue continues, contact support."
   },
   "SellerListings": {
     "eyebrow": "Seller workspace",

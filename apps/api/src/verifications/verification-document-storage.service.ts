@@ -1,128 +1,71 @@
-import {
-  DeleteObjectCommand,
-  GetPublicAccessBlockCommand,
-  GetObjectCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { Injectable, ServiceUnavailableException, type OnModuleDestroy } from "@nestjs/common";
+import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import {
+  S3ObjectStorageService,
+  type S3StorageLocation,
+  validateS3StorageLocation,
+} from "@/infrastructure/storage/s3-object-storage.service.js";
 
 @Injectable()
-export class VerificationDocumentStorageService implements OnModuleDestroy {
-  private client?: S3Client;
-  private clientRegion?: string;
-
-  constructor(private readonly config: ConfigService) {}
-
-  onModuleDestroy(): void {
-    this.client?.destroy();
-  }
+export class VerificationDocumentStorageService {
+  constructor(
+    private readonly config: ConfigService,
+    private readonly storage: S3ObjectStorageService,
+  ) {}
 
   assertConfigured(): void {
-    this.settings();
+    this.location();
   }
 
   async put(key: string, bytes: Buffer, mimeType: string): Promise<void> {
-    const { client, bucket } = this.settings();
-    await this.assertPrivate(client, bucket);
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        Body: bytes,
-        ContentType: mimeType,
-        ContentDisposition: "attachment",
-        CacheControl: "no-store",
-        ServerSideEncryption: "AES256",
-      }),
-      { abortSignal: AbortSignal.timeout(10_000) },
-    );
+    await this.storage.put(this.location(), key, bytes, mimeType, "attachment");
   }
 
   async remove(key: string): Promise<void> {
-    const { client, bucket } = this.settings();
-    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }), {
-      abortSignal: AbortSignal.timeout(10_000),
-    });
+    await this.storage.remove(this.location(), key);
   }
 
   async createReviewUrl(key: string): Promise<string> {
-    const { client, bucket } = this.settings();
-    await this.assertPrivate(client, bucket);
-    return getSignedUrl(
-      client,
-      new GetObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        ResponseContentDisposition: "attachment",
-        ResponseContentType: "application/octet-stream",
-        ResponseCacheControl: "no-store",
-      }),
-      { expiresIn: 60 },
-    );
+    return this.storage.signedReadUrl(this.location(), key, "application/octet-stream", "attachment");
   }
 
   async assertAvailable(key: string, fileSize: number): Promise<void> {
-    const { client, bucket } = this.settings();
-    await this.assertPrivate(client, bucket);
-    try {
-      const object = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }), {
-        abortSignal: AbortSignal.timeout(10_000),
-      });
-      if (object.ContentLength !== fileSize || object.ServerSideEncryption !== "AES256") {
-        throw new ServiceUnavailableException("Verification document is unavailable or invalid");
-      }
-    } catch (error: unknown) {
-      if (error instanceof ServiceUnavailableException) {
-        throw error;
-      }
+    const result = await this.storage.head(this.location(), key);
+    if (result.contentLength !== fileSize) {
       throw new ServiceUnavailableException("Verification document is unavailable or invalid");
     }
   }
 
-  private async assertPrivate(client: S3Client, bucket: string): Promise<void> {
-    let block;
-    try {
-      const response = await client.send(new GetPublicAccessBlockCommand({ Bucket: bucket }), {
-        abortSignal: AbortSignal.timeout(5_000),
-      });
-      block = response.PublicAccessBlockConfiguration;
-    } catch {
-      throw new ServiceUnavailableException("Cannot verify private document storage configuration");
-    }
-    if (
-      !block?.BlockPublicAcls ||
-      !block.IgnorePublicAcls ||
-      !block.BlockPublicPolicy ||
-      !block.RestrictPublicBuckets
-    ) {
-      throw new ServiceUnavailableException("Document storage must block public access");
-    }
-  }
-
-  private settings(): { client: S3Client; bucket: string } {
-    const bucket = this.config.get<string>("VERIFICATION_DOCUMENTS_BUCKET");
-    const region = this.config.get<string>("VERIFICATION_DOCUMENTS_REGION");
+  private location(): S3StorageLocation {
     const nodeEnv = this.config.get<string>("NODE_ENV");
     if (
       this.config.get<string>("VERIFICATION_DOCUMENTS_ENABLED") !== "true" ||
-      (nodeEnv !== "development" && nodeEnv !== "test") ||
-      !bucket ||
-      !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket) ||
-      !region ||
-      !/^[a-z0-9-]+$/.test(region)
+      (nodeEnv !== "development" && nodeEnv !== "test")
     ) {
       throw new ServiceUnavailableException("Verification document storage is unavailable");
     }
-    if (!this.client) {
-      this.client = new S3Client({ region });
-      this.clientRegion = region;
-    } else if (this.clientRegion !== region) {
-      throw new ServiceUnavailableException("Document storage region changed; restart the API");
-    }
-    return { client: this.client, bucket };
+
+    return validateS3StorageLocation({
+      bucket:
+        this.config.get<string>("VERIFICATION_DOCUMENTS_BUCKET") ||
+        this.config.get<string>("LISTING_IMAGES_BUCKET") ||
+        "",
+      region:
+        this.config.get<string>("VERIFICATION_DOCUMENTS_REGION") ||
+        this.config.get<string>("LISTING_IMAGES_REGION") ||
+        "",
+      endpoint:
+        this.config.get<string>("VERIFICATION_DOCUMENTS_ENDPOINT") ||
+        this.config.get<string>("LISTING_IMAGES_ENDPOINT") ||
+        "",
+      accessKeyId:
+        this.config.get<string>("VERIFICATION_DOCUMENTS_ACCESS_KEY_ID") ||
+        this.config.get<string>("LISTING_IMAGES_ACCESS_KEY_ID") ||
+        "",
+      secretAccessKey:
+        this.config.get<string>("VERIFICATION_DOCUMENTS_SECRET_ACCESS_KEY") ||
+        this.config.get<string>("LISTING_IMAGES_SECRET_ACCESS_KEY") ||
+        "",
+    });
   }
 }

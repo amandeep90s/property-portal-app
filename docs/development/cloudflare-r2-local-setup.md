@@ -1,19 +1,23 @@
 # Cloudflare R2 local setup
 
-Local development setup for private listing-image storage. Listing images use
-Cloudflare R2's S3-compatible API through the existing `S3ObjectStorageService`
-and API upload workflow. Verification documents use separate private S3 storage;
-do not put verification evidence in this bucket.
+Local development setup for private listing images and verification documents.
+Both use Cloudflare R2's S3-compatible API through the shared
+`S3ObjectStorageService`. Verification documents use the distinct
+`verification-documents/` object prefix in the private bucket and are never
+returned through public routes.
 
 ## Scope
 
-- Listing images only: seller draft uploads, draft galleries, cover/delete
-  actions, public gallery and moderator gallery.
+- Listing images: seller draft uploads, draft galleries, cover/delete actions,
+  public gallery and moderator gallery.
+- Verification documents: signed-in identity submissions and authorized
+  administrator review links. This flow is limited to local `development` and
+  `test` environments and remains disabled unless explicitly enabled.
 - Bucket and API token are for local development. Use a dedicated development
   bucket, never a production bucket.
 - No production deployment, public bucket, `r2.dev` access, public custom
-  domain, CDN, Cloudflare Images, direct browser-to-R2 upload, or verification
-  upload changes are part of this setup.
+  domain, CDN, Cloudflare Images or direct browser-to-R2 upload changes are
+  part of this setup.
 - The API verifies configuration on image operations. R2 does not implement
   `GetPublicAccessBlock`, so bucket privacy cannot be inferred by the API;
   enforce it in Cloudflare and never fall back to public access.
@@ -66,7 +70,15 @@ LISTING_IMAGES_REGION=auto
 LISTING_IMAGES_ENDPOINT=https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
 LISTING_IMAGES_ACCESS_KEY_ID=<SCOPED_R2_ACCESS_KEY_ID>
 LISTING_IMAGES_SECRET_ACCESS_KEY=<SCOPED_R2_SECRET_ACCESS_KEY>
+VERIFICATION_DOCUMENTS_ENABLED=true
 ```
+
+Verification-document storage uses the same bucket, endpoint and credentials
+when the corresponding `VERIFICATION_DOCUMENTS_*` values are blank. It writes
+only to `verification-documents/<server-generated-id>`. Set explicit
+verification-document values when a separate R2 bucket or token is preferred.
+Keep the bucket private with `r2.dev` and public custom domains disabled; the
+API does not rely on unsupported R2 public-access-block checks.
 
 Keep the existing API values in that file such as `DATABASE_URL`,
 `JWT_ACCESS_SECRET` and `AUTH_PROXY_SECRET`; `.env.example` is the reference for

@@ -1,4 +1,10 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Injectable, OnModuleDestroy, ServiceUnavailableException } from "@nestjs/common";
 
@@ -107,6 +113,18 @@ export class S3ObjectStorageService implements OnModuleDestroy {
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }), {
         abortSignal: AbortSignal.timeout(10_000),
       });
+    } catch {
+      throw new ServiceUnavailableException("Object storage is unavailable");
+    }
+  }
+
+  async head(location: S3StorageLocation, key: string): Promise<{ contentLength: number | undefined }> {
+    const { client, bucket } = this.settings(location);
+    try {
+      const result = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }), {
+        abortSignal: AbortSignal.timeout(10_000),
+      });
+      return { contentLength: result.ContentLength };
     } catch {
       throw new ServiceUnavailableException("Object storage is unavailable");
     }

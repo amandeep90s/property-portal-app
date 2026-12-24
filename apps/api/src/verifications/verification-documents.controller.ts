@@ -49,7 +49,8 @@ export class VerificationDocumentsController {
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Create a verification draft",
-    description: "Disabled by default and limited to synthetic development/test data.",
+    description:
+      "Creates an identity or business verification draft when private verification-document storage is enabled in development/test.",
   })
   @ApiAccessAuth()
   @ApiZodResponse(verificationDraftResponseSchema, 201, "Verification draft created.")
@@ -67,7 +68,7 @@ export class VerificationDocumentsController {
   @ApiOperation({
     summary: "Upload a verification document",
     description:
-      "Disabled by default and limited to synthetic development/test data. Uploads one PDF, JPEG, or PNG document (maximum 5 MiB).",
+      "Stores one private PDF, JPEG, or PNG verification document (maximum 5 MiB) in the configured R2-compatible bucket.",
   })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })
@@ -89,7 +90,7 @@ export class VerificationDocumentsController {
   }
 
   @Post(":id/submit")
-  @ApiOperation({ summary: "Submit a verification for review" })
+  @ApiOperation({ summary: "Submit a verification and its private document for review" })
   @ApiAccessAuth()
   @ApiParam({ name: "id", format: "uuid", description: "Verification draft ID." })
   @ApiZodResponse(verificationSubmissionResponseSchema, HttpStatus.OK, "Verification submitted for review.")

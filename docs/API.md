@@ -115,21 +115,23 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - `GET /verifications/requirements` returns the account-type verification
   requirement matrix. Requirements remain separate dimensions: identity,
   business, ownership, listing authority and professional credentials.
-- Synthetic document foundation (disabled unless explicitly enabled in
+- Private R2 document flow (disabled unless explicitly enabled in
   `development`/`test`): `POST /verifications/drafts`,
   `POST /verifications/:id/documents`, `POST /verifications/:id/submit`,
   `GET /verifications/me`. A draft is unique per account/type among active
   records. Submissions require verified email, verified phone, a matching
   current document and a recognized location, and record an immutable location
   snapshot. Aadhaar is rejected; uploads are limited to 5 MiB and checked by
-  file signature. Approval is disabled (`503`).
+  file signature. Objects use a separate `verification-documents/` prefix in
+  the configured private R2 bucket; the API returns no public object URL.
+  Approval is still disabled (`503`).
 - Admin verification routes: `GET /admin/verifications`,
   `POST /admin/verifications/:id/start-review`, `/reject` and `/approve`;
   `GET /admin/verifications/:id/documents`;
   `POST /admin/verifications/:id/documents/:documentId/access`. They require
   `SELLER_VERIFICATION` scoped to the submission location; document URLs expire
-  in 60 seconds. Synthetic bucket configuration and access controls are
-  required; see `VERIFICATION_DOCUMENTS_*` in `.env.example`.
+  in 60 seconds. R2 bucket privacy and scoped object access are required; see
+  `VERIFICATION_DOCUMENTS_*` in `.env.example` and the R2 setup guide.
 - Privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`,
   `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`.
   Request types are `ACCESS`, `CORRECTION`, `DELETION`, `CONSENT_WITHDRAWAL`

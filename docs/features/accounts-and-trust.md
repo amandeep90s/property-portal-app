@@ -65,9 +65,9 @@ documents directly with the seller.
 - Require a fresh seller declaration on every listing submission. Preserve any
   legacy authority evidence privately for existing records and review history.
 - Define consent, retention, deletion and grievance handling before processing
-  real verification documents. The current document/authority flows are
-  synthetic-data-only and disabled by default. Identity approval remains
-  disabled until release gates are met.
+  real verification documents. Local identity document uploads use private R2
+  storage when explicitly enabled; production processing remains gated.
+  Identity approval remains disabled until release gates are met.
 
 ## Seller onboarding
 

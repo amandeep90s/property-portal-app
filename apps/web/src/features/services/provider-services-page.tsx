@@ -12,9 +12,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities } from "@/features/listings/lib/listing-api";
 import { serviceApi } from "./lib/service-api";
+import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
 import { ProviderServiceArchiveDialog, ProviderServiceViewDialog } from "./components/provider-service-dialogs";
 import { ProviderServiceFormDialog } from "./components/provider-service-form-dialog";
 import { ProviderServicesTable } from "./components/provider-services-table";
+import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
 
 export function ProviderServicesPage() {
   const t = useTranslations("Services");
@@ -29,6 +31,11 @@ export function ProviderServicesPage() {
   const services = useQuery({
     queryKey: ["provider-services", page],
     queryFn: () => serviceApi.listProviderServices({ page, pageSize: 20 }),
+    retry: false,
+  });
+  const verification = useQuery({
+    queryKey: ["provider-onboarding-verifications"],
+    queryFn: sellerOnboardingApi.getMyVerifications,
     retry: false,
   });
   const localities = useQuery({
@@ -52,6 +59,7 @@ export function ProviderServicesPage() {
   const forbidden = services.error instanceof ApiClientError && services.error.status === 403;
   const unauthorized = services.error instanceof ApiClientError && services.error.status === 401;
   const serviceItems = services.data?.items ?? [];
+  const identityReady = verification.isSuccess && hasCurrentVerifiedIdentity(verification.data.items);
 
   function openCreateDialog() {
     setSaved(null);
@@ -101,6 +109,29 @@ export function ProviderServicesPage() {
               </AlertDescription>
             </Alert>
           )}
+          {verification.isPending ? (
+            <Alert>
+              <AlertDescription>{t("providerIdentityCheckPending")}</AlertDescription>
+            </Alert>
+          ) : verification.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                <span>{t("providerIdentityCheckFailed")}</span>
+                <Link href="/provider/onboarding" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {t("providerIdentitySetupLink")}
+                </Link>
+              </AlertDescription>
+            </Alert>
+          ) : !identityReady ? (
+            <Alert>
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                <span>{t("providerIdentityRequired")}</span>
+                <Link href="/provider/onboarding" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {t("providerIdentitySetupLink")}
+                </Link>
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <ProviderServiceFormDialog
             open={formOpen}
             service={selectedService}
@@ -122,6 +153,7 @@ export function ProviderServicesPage() {
             hasMore={services.data?.hasMore ?? false}
             page={page}
             submitPending={submit.isPending}
+            submitDisabled={!identityReady}
             submitError={submit.isError}
             onRetry={() => void services.refetch()}
             onPageChange={setPage}
