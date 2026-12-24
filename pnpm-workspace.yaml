@@ -9,6 +9,12 @@ allowBuilds:
   argon2: true
   msgpackr-extract: true
   prisma: true
+minimumReleaseAgeExclude:
+  - "@aws-sdk/client-s3@3.1197.0"
+  - "@aws-sdk/middleware-sdk-s3@3.972.99"
+  - "@aws-sdk/s3-request-presigner@3.1197.0"
+  - "@hookform/resolvers@7.0.27"
+  - resend@6.51.2
 overrides:
   effect@<=3.22.0: ^3.22.1
   glob@>=9.0.0 <=14.0.1: ^14.0.2

@@ -16,15 +16,15 @@
   "dependencies": {
     "@repo/db": "workspace:*",
     "dotenv": "18.0.10",
-    "pg-boss": "^12.40.1",
+    "pg-boss": "^12.43.0",
     "pino": "10.4.0"
   },
   "devDependencies": {
     "@repo/oxlint-config": "workspace:*",
     "@repo/prettier-config": "workspace:*",
-    "@types/node": "26.6.11",
-    "oxlint": "1.95.0",
-    "prettier": "3.10.1",
+    "@types/node": "26.6.12",
+    "oxlint": "1.99.0",
+    "prettier": "3.10.3",
     "typescript": "6.0.3"
   }
 }
