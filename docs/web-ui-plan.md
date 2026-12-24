@@ -39,12 +39,12 @@ keyboard, localization or legal-content acceptance.
 | ------ | -------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WEB-01 | Registration, email verification, sign-in/out, password reset  | P0       | Complete    | `/register`, `/login`, verification/reset flows, cookie-backed session and logout                                                                                                                                                            |
 | WEB-02 | Landing and public property discovery                          | P0       | In progress | `/`, `/listings`, `/goods`, `/services`; cleared filters accept replacement text with exact-match priority; unavailable-locality guidance opens from a label info icon; API-down and recovery verified                                       |
-| WEB-03 | Listing detail, gallery and public seller profile              | P0       | In progress | `/listings/:slug`, `/sellers/:username`; complete gallery/storage and error-flow validation                                                                                                                                                  |
+| WEB-03 | Listing detail, gallery and public seller profile              | P0       | In progress | `/listings/:slug`, `/sellers/:username`; implementation confirmed; responsive review passed; gallery failure and live R2 acceptance remain outstanding                                                                                       |
 | WEB-04 | Account profile, capabilities and settings                     | P0       | In progress | `/account`, `/account/settings`, `/account/mobile-verification`; phone flow centralized; profile/capability mutations and broader validation outstanding                                                                                     |
 | WEB-05 | Saved listings and saved searches/alerts                       | MVP      | In progress | `/saved-listings`, `/saved-searches`; saved searches now use a compact create prompt and responsive card grid; complete authenticated/runtime validation and digest delivery                                                                 |
 | WEB-06 | Consented listing enquiry and contact reveal                   | P0       | In progress | Listing detail dialog; complete successful reveal, rate-limit and authenticated customer validation                                                                                                                                          |
 | WEB-07 | Seller onboarding, manual phone verification and status        | P0       | In progress | `/seller/onboarding`, `/account/mobile-verification`; phone submission is centralized with links from account and seller setup; browser validation outstanding                                                                               |
-| WEB-08 | Seller listing drafts, property details, photos and authority  | P0       | In progress | `/seller/listings/drafts`, new/edit; icon-led grouped form sections and photo flows; authority upload remains gated                                                                                                                          |
+| WEB-08 | Seller listing drafts, property details, photos and authority  | P0       | In progress | `/seller/listings/drafts`, new/edit; photo management and required owner/permission declaration on submission                                                                                                                                |
 | WEB-09 | Listing submission, moderation feedback and lifecycle          | P0       | In progress | `/seller/listings/...` has property cards, workflow navigation and accessible action confirmations; list API lacks photo previews, references, search and sort                                                                               |
 | WEB-10 | Seller enquiry inbox and response status                       | P0       | In progress | `/seller/enquiries`, `/seller/goods-enquiries` use icon-led contact/status cards and workflow navigation; validate mutations and responsive states                                                                                           |
 | WEB-11 | Viewing request creation, tracking and seller decisions        | MVP      | In progress | `/viewing-requests`, `/seller/viewing-requests`; status/time cards and property-lead navigation; complete keyboard and mutation validation                                                                                                   |
@@ -58,7 +58,7 @@ keyboard, localization or legal-content acceptance.
 | WEB-19 | Admin duplicate candidate and seller-appeal review             | P0       | In progress | `/admin/duplicates/candidates`, `/admin/duplicates/appeals`; complete browser decision validation                                                                                                                                            |
 | WEB-20 | Admin reports and review moderation                            | MVP / P1 | In progress | `/admin/moderation/reports`, `/admin/moderation/reviews`; report workflows follow-on; complete decisions                                                                                                                                     |
 | WEB-21 | Public service discovery, details, enquiries and reviews       | MVP      | In progress | `/services`, `/services/:id`; complete runtime/browser validation                                                                                                                                                                            |
-| WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding`, `/provider/services`, `/provider/service-enquiries`; browser validation outstanding                                                                                                                                  |
+| WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding` explains identity status and links to services; `/provider/services` allows drafts but disables review submission until identity is current; mutation and lead acceptance remain                                      |
 | WEB-23 | Payments, subscriptions, promotions and lead credits           | Post     | Deferred    | Requires approved commercial policy, provider and operational readiness                                                                                                                                                                      |
 | WEB-24 | Responsive header, language switcher and theme control         | P0       | Complete    | Localized Punjabi/English/Hindi switching, light/dark/system theme, mobile menus                                                                                                                                                             |
 | WEB-25 | Cross-route visual design refresh                              | P0       | In progress | Seller listing, form, lead, viewing and goods cards use meaningful icons; shared `SellerSectionNav`; finish full route/theme/accessibility review                                                                                            |
@@ -168,6 +168,44 @@ review verified clearing State, entering and selecting Gujarat, clearing City,
 entering and selecting Surat, and applying `stateCode=GJ&cityName=Surat`.
 Exact city-name matches take priority over longer labels containing that name.
 
+WEB-03 inspection on 2026-12-24 confirmed the existing listing detail and
+public seller profile reuse typed server-only API methods and render only
+contract-approved public fields. The gallery orders cover first and then by
+configured sort order, refreshes short-lived signed URLs before expiry, keeps
+failed individual images contained with a placeholder, and provides an API
+retry control. Backend image lifecycle and access checks already cover cover
+selection, ordering, deletion, revision/audit records, eligible public reads
+and scoped moderator reads. No implementation gap was found in the inspected
+WEB-03 code, so no feature code or API contract was changed.
+
+Public seller inventory remains out of scope: the approved public profile
+response has no listing collection and public listing discovery has no seller
+filter. Adding inventory would require a product/API scope decision or a new
+capability, so the profile continues to show only approved profile, business,
+capability and review information.
+
+WEB-03 local web lint, type-check and formatting checks passed on 2026-12-24.
+The web package has no test script. Browser review on the running local app
+confirmed the synthetic published property detail, successful empty-gallery
+placeholder and Reload photos control, public seller profile, invalid-slug
+not-found page and open/close behavior for the consented enquiry dialog. The
+detail and profile pages had no document/body horizontal overflow at 320, 390,
+768, 1024 and 1440px. No enquiry was submitted. The seeded detail has no photos,
+so multi-photo navigation, failed-photo handling, gallery API failure/retry
+recovery and signed URL refresh were not exercised in the browser. No live R2
+or authenticated moderator gallery validation was performed. WEB-03 remains In
+progress.
+
+WEB-08 authority scope was revised on 2026-12-24: sellers declare that they own
+the property or have the owner's permission to advertise it when submitting a
+listing. The declaration is stored with its notice version and timestamp. The
+portal does not independently verify ownership or advertising authority, and
+customers are told to check details and documents directly with the seller.
+Admin review shows the declaration and any legacy evidence status. The former
+authority document panel was removed from seller drafts. Existing private
+evidence records remain available for legacy review. WEB-08 remains In
+progress pending implementation checks and browser acceptance.
+
 WEB-02 locality guidance update on 2026-12-24 replaced the inline empty-
 locality message with a localized info icon and popover beside the Locality
 label on listing and homepage search forms. The popover explains that search
@@ -182,3 +220,22 @@ selected after clearing the prior values and applied as
 Service listing Category and Locality filters now use the same clear-to-empty,
 typed matching and Enter-selection behavior. This route has no separate State
 or City filters.
+
+WEB-22 provider setup review on 2026-12-24 used the demo dealer with current
+verified identity. The page now links directly to service management, explains
+that a current verified identity is needed to submit services, and hides the
+identity-document unavailable notice when identity is current. Browser review
+confirmed the verified state, service-management handoff, empty provider
+services state, and empty service-enquiries state. The create-service dialog
+was inspected and closed without saving synthetic data. WEB-22 remains In
+progress while service draft mutations, moderation submission, and lead
+management acceptance remain outstanding.
+
+The unverified demo provider review confirmed the no-record identity state and
+unavailable-document notice. Provider setup now offers private identity
+document submission in development/test after phone verification, using the
+existing verification API and an isolated R2 prefix. Provider service
+management keeps draft creation available but disables review submission until
+current verified identity is confirmed, with a direct setup link. WEB-22 remains
+in progress while service draft mutations, moderation submission, and lead
+management acceptance remain outstanding.

@@ -40,6 +40,7 @@ import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialo
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -62,6 +63,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
     | { kind: "lifecycle"; id: string; title: string; action: SellerListingLifecycleAction }
     | null
   >(null);
+  const [authorityAttested, setAuthorityAttested] = useState(false);
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
@@ -84,7 +86,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
     },
   });
   const submitMutation = useMutation({
-    mutationFn: (id: string) => sellerListingsApi.submitListing(id),
+    mutationFn: (id: string) => sellerListingsApi.submitListing(id, { authorityAttested: true }),
     onSuccess: async () => {
       setConfirmTarget(null);
       await refreshListings();
@@ -249,6 +251,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
             }
 
             function submitListing() {
+              setAuthorityAttested(false);
               setConfirmTarget({ kind: "submit", id: listing.id, title: listing.title || t("untitled") });
             }
 
@@ -482,7 +485,10 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
       <AlertDialog
         open={confirmTarget !== null}
         onOpenChange={(open) => {
-          if (!open && !submitMutation.isPending && !lifecycleMutation.isPending) setConfirmTarget(null);
+          if (!open && !submitMutation.isPending && !lifecycleMutation.isPending) {
+            setConfirmTarget(null);
+            setAuthorityAttested(false);
+          }
         }}
       >
         <AlertDialogContent>
@@ -499,13 +505,30 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                   : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {confirmTarget?.kind === "submit" && (
+            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+              <Checkbox
+                id="listing-authority-attestation"
+                checked={authorityAttested}
+                onCheckedChange={(checked) => setAuthorityAttested(checked === true)}
+                disabled={submitMutation.isPending}
+              />
+              <label htmlFor="listing-authority-attestation" className="cursor-pointer text-sm leading-6">
+                {t("authorityDeclaration")}
+              </label>
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={submitMutation.isPending || lifecycleMutation.isPending}>
               {t("cancel")}
             </AlertDialogCancel>
             <Button
               type="button"
-              disabled={submitMutation.isPending || lifecycleMutation.isPending}
+              disabled={
+                submitMutation.isPending ||
+                lifecycleMutation.isPending ||
+                (confirmTarget?.kind === "submit" && !authorityAttested)
+              }
               onClick={() => {
                 if (confirmTarget?.kind === "submit") submitMutation.mutate(confirmTarget.id);
                 if (confirmTarget?.kind === "lifecycle") {

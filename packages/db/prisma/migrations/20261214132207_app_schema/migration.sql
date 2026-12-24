@@ -421,6 +421,8 @@ CREATE TABLE "listings" (
     "bathrooms" INTEGER,
     "furnishing" "furnishing",
     "status" "listing_status" NOT NULL DEFAULT 'DRAFT',
+    "authority_attested_at" TIMESTAMPTZ(6),
+    "authority_attestation_version" VARCHAR(80),
     "published_at" TIMESTAMPTZ(6),
     "expires_at" TIMESTAMPTZ(6),
     "last_confirmed_available_at" TIMESTAMPTZ(6),

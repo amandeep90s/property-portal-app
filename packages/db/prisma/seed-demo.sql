@@ -254,8 +254,8 @@ ON CONFLICT (id) DO UPDATE SET
     expires_at = NULL,
     updated_at = CURRENT_TIMESTAMP;
 
--- Listings are staged in a temp table so authority rows and property details can
--- be derived from the same definitions.
+-- Listings are staged in a temp table so property details can be derived from
+-- the same definitions.
 CREATE TEMP TABLE seed_demo_listings (
     id uuid PRIMARY KEY,
     seller_user_id uuid NOT NULL,
@@ -280,12 +280,12 @@ CREATE TEMP TABLE seed_demo_listings (
 
 -- One listing per seller in each workflow state, so the seller drafts,
 -- in-review, active and appeals pages all have content. The DRAFT rows hold
--- complete details and an approved authority but no photo: upload a photo and
--- the submit-for-review gate passes.
+-- complete details but no photo: upload a photo and make the owner/permission
+-- declaration before submitting for review.
 INSERT INTO seed_demo_listings VALUES
     ('ad000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000001',
      'demo-owner-draft', 'Demo owner draft house for sale',
-     'Synthetic owner draft with complete details and approved authority. Upload a photo to submit it for review.',
+     'Synthetic owner draft with complete details. Upload a photo and declare ownership or owner permission to submit it for review.',
      'SALE', 'house', 'model-town', 4500000, 'TOTAL', true, 1200, 'BUILT_UP', 3, 2,
      'SEMI_FURNISHED', 'DRAFT', 'OWNER', 0),
     ('ad000000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000001',
@@ -305,7 +305,7 @@ INSERT INTO seed_demo_listings VALUES
      'SEMI_FURNISHED', 'REJECTED', 'OWNER', 0),
     ('ad000000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000002',
      'demo-dealer-draft', 'Demo dealer draft shop for lease',
-     'Synthetic dealer draft with complete details and approved authority. Upload a photo to submit it for review.',
+     'Synthetic dealer draft with complete details. Upload a photo and declare owner permission to submit it for review.',
      'LEASE', 'shop-showroom', 'jammu-road', 240000, 'YEARLY', true, 650, 'BUILT_UP', NULL, NULL,
      'NOT_APPLICABLE', 'DRAFT', 'AUTHORIZED_DEALER', 0),
     ('ad000000-0000-4000-8000-000000000006', 'aa000000-0000-4000-8000-000000000002',
@@ -442,6 +442,7 @@ INSERT INTO listings (
     state_name, city_name, locality_id, price, price_type,
     negotiable, area_value, area_unit, area_basis, area_sqm_normalized,
     bedrooms, bathrooms, furnishing, status, published_at,
+    authority_attested_at, authority_attestation_version,
     expires_at, last_confirmed_available_at, created_at, updated_at
 )
 SELECT
@@ -468,6 +469,8 @@ SELECT
     CASE WHEN seeded.status = 'PUBLISHED'
         THEN CURRENT_TIMESTAMP - seeded.published_age_days * INTERVAL '1 day'
     END,
+    CASE WHEN seeded.status <> 'DRAFT' THEN CURRENT_TIMESTAMP END,
+    CASE WHEN seeded.status <> 'DRAFT' THEN '2026-12-24-v1' END,
     CASE WHEN seeded.status = 'PUBLISHED'
         THEN CURRENT_TIMESTAMP + INTERVAL '90 days'
     END,
@@ -505,6 +508,8 @@ ON CONFLICT (id) DO UPDATE SET
     furnishing = EXCLUDED.furnishing,
     status = EXCLUDED.status,
     published_at = EXCLUDED.published_at,
+    authority_attested_at = EXCLUDED.authority_attested_at,
+    authority_attestation_version = EXCLUDED.authority_attestation_version,
     expires_at = EXCLUDED.expires_at,
     last_confirmed_available_at = EXCLUDED.last_confirmed_available_at,
     deleted_at = NULL,
@@ -538,37 +543,11 @@ ON CONFLICT (listing_id) DO UPDATE SET
     brokerage_disclosure = EXCLUDED.brokerage_disclosure,
     possession_status = EXCLUDED.possession_status;
 
--- Approved authority for every seeded listing. Publication requires an approved,
--- unexpired authority row for the submitting seller, so drafts can be submitted
--- and published listings can be edited and resubmitted without a blocked gate.
-INSERT INTO listing_authorizations (
-    id, listing_id, submitter_user_id, authority_type, status,
-    reviewed_at, expires_at, owner_confirmation_at, consent_at,
-    consent_notice_version, created_at, updated_at
-)
-SELECT
-    md5('demo-listing-authority:' || seeded.id::text)::uuid,
-    seeded.id,
-    seeded.seller_user_id,
-    seeded.authority_type,
-    'APPROVED'::listing_authorization_status,
-    CURRENT_TIMESTAMP,
-    NULL,
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP,
-    'listing-authority-consent-v1',
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP
-FROM seed_demo_listings AS seeded
-ON CONFLICT (id) DO UPDATE SET
-    listing_id = EXCLUDED.listing_id,
-    submitter_user_id = EXCLUDED.submitter_user_id,
-    authority_type = EXCLUDED.authority_type,
-    status = 'APPROVED',
-    reviewed_at = CURRENT_TIMESTAMP,
-    rejection_reason = NULL,
-    expires_at = NULL,
-    updated_at = CURRENT_TIMESTAMP;
+-- Demo listings use the current owner/permission declaration. Remove authority
+-- evidence records created by older seed versions so admin review does not
+-- present synthetic legacy evidence as a review of these listings.
+DELETE FROM listing_authorizations
+WHERE listing_id IN (SELECT id FROM seed_demo_listings);
 
 -- Customer-side activity against the two published seller listings, so the
 -- saved items, enquiry and viewing-request pages have real data on both sides.

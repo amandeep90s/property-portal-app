@@ -8,6 +8,7 @@ import {
   propertyTypeQuerySchema,
   sellerListingLifecycleActionSchema,
   sellerListingListQuerySchema,
+  listingAuthorityAttestationSchema,
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
 import {
@@ -31,8 +32,10 @@ export async function listSellerListingsAction(input: unknown) {
   return runApiAction(() => listSellerListings(sellerListingListQuerySchema.parse(input)));
 }
 
-export async function submitSellerListingAction(input: unknown) {
-  return runApiAction(() => submitSellerListing(listingDraftIdSchema.parse({ id: input }).id));
+export async function submitSellerListingAction(id: unknown, input: unknown) {
+  return runApiAction(() =>
+    submitSellerListing(listingDraftIdSchema.parse({ id }).id, listingAuthorityAttestationSchema.parse(input)),
+  );
 }
 
 export async function updateSellerListingLifecycleAction(id: unknown, action: unknown) {

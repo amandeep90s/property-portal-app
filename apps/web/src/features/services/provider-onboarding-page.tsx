@@ -6,7 +6,7 @@ import { WorkspacePage } from "@/components/layout/workspace-page";
 import { ApiClientError } from "@repo/api-client";
 import type { VerificationListResponse } from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, BriefcaseBusiness, TriangleAlert } from "lucide-react";
+import { AlertCircle, BriefcaseBusiness } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -15,8 +15,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
+import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
+import { ProviderIdentityDocumentPanel } from "./components/provider-identity-document-panel";
+import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
 
 type Verification = VerificationListResponse["items"][number];
 
@@ -38,6 +41,12 @@ export function ProviderOnboardingPage() {
   const verificationQuery = useQuery({
     queryKey: ["provider-onboarding-verifications"],
     queryFn: sellerOnboardingApi.getMyVerifications,
+    enabled: Boolean(sessionQuery.data && hasProviderCapability),
+    retry: false,
+  });
+  const phoneVerificationQuery = useQuery({
+    queryKey: ["phone-verification-status"],
+    queryFn: phoneVerificationApi.getStatus,
     enabled: Boolean(sessionQuery.data && hasProviderCapability),
     retry: false,
   });
@@ -140,15 +149,44 @@ export function ProviderOnboardingPage() {
       ) : verificationQuery.isError ? (
         <RequestError onRetry={() => void verificationQuery.refetch()} message={t("requestFailed")} />
       ) : (
-        <IdentityVerificationCard items={verificationQuery.data.items} locale={locale} />
+        <>
+          <IdentityVerificationCard items={verificationQuery.data.items} locale={locale} />
+          {phoneVerificationQuery.isPending ? (
+            <div role="status" aria-label={t("loading")} className="space-y-4">
+              <Skeleton className="h-40 w-full rounded-xl" />
+            </div>
+          ) : phoneVerificationQuery.isError ? (
+            <RequestError onRetry={() => void phoneVerificationQuery.refetch()} message={t("requestFailed")} />
+          ) : (
+            <ProviderIdentityDocumentPanel
+              items={verificationQuery.data.items}
+              phoneVerified={phoneVerificationQuery.data.status === "VERIFIED"}
+            />
+          )}
+          <ProviderNextStep identityReady={hasCurrentVerifiedIdentity(verificationQuery.data.items)} />
+        </>
       )}
-
-      <Alert>
-        <TriangleAlert aria-hidden="true" />
-        <AlertTitle>{t("evidenceUnavailableTitle")}</AlertTitle>
-        <AlertDescription>{t("evidenceUnavailableDescription")}</AlertDescription>
-      </Alert>
     </ProviderOnboardingFrame>
+  );
+}
+
+function ProviderNextStep({ identityReady }: { identityReady: boolean }) {
+  const t = useTranslations("ProviderOnboarding");
+
+  return (
+    <Card className="border-border shadow-none">
+      <CardHeader>
+        <h2 className="text-lg font-semibold tracking-tight">{t("nextStepTitle")}</h2>
+        <CardDescription>
+          {t(identityReady ? "identityReadyDescription" : "identityRequiredDescription")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href="/provider/services" className={buttonVariants({ size: "lg" })}>
+          {t("manageServices")}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 

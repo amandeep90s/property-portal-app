@@ -18,8 +18,8 @@ with larger portals.
 
 1. Build useful, fresh local property inventory.
 2. Make mobile-first discovery straightforward.
-3. Improve trust through separate seller checks, listing-authority review and
-   human moderation.
+3. Improve trust through separate seller checks, clear seller authority
+   declarations and human moderation.
 4. Generate measurable leads for owners and dealers.
 5. Support local goods and services discovery alongside property search.
 6. Add monetization only after local demand is validated.
@@ -41,7 +41,8 @@ with larger portals.
 ### P0 — Initial pilot
 
 Accounts and owner/dealer profiles; email and manual phone verification;
-identity, dealer-business and listing-authority review; property drafts,
+identity and dealer-business review; per-listing owner/permission declaration;
+property drafts,
 photos, moderation and duplicate review; public property search/detail pages;
 consented contact reveal and enquiry management; listing expiry and freshness;
 Pathankot locality data; saved listings/searches and opt-in alerts; customer

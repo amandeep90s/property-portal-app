@@ -44,9 +44,12 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
 - Exclude unpublished, deleted, expired, unavailable and inactive-seller
   listings from active public results.
 - Keep listing history, moderation reasons and decisions auditable.
-- Drafts may be incomplete but must validate field types/ranges. Real
-  listing-authority evidence remains gated; admin approval cannot bypass
-  seller, phone, identity, authority or image prerequisites.
+- Drafts may be incomplete but must validate field types/ranges. Submission
+  requires the seller to declare that they own the property or have the
+  owner's permission to advertise it. This declaration is recorded with a
+  version and timestamp; it is not independent verification of ownership or
+  authority. Admin approval cannot bypass seller, phone, identity, declaration,
+  image or moderation prerequisites.
 
 ## Duplicate review
 
@@ -77,8 +80,10 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
 - When no locality options are configured for the selected city, show a
   localized info popover beside the locality label explaining that city-wide
   search is still available.
-- Do not conflate identity, dealer-business and listing-authority checks in
-  trust labels. Expose only public contract fields; exact addresses,
+- Do not conflate identity, dealer-business and seller authority declarations
+  in trust labels. PunjabAcres connects customers with sellers and does not
+  verify ownership or authority to advertise. Customers should check property
+  details and documents directly with the seller. Expose only public contract fields; exact addresses,
   coordinates, contact details, verification statuses and evidence remain
   private.
 - Public listing detail includes only approved public seller/profile and
@@ -101,7 +106,8 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
 ## Acceptance outcomes
 
 - Invalid/incomplete submissions stay private drafts with actionable errors.
-- Only eligible, authorized and moderated listings become public.
+- Only eligible, declaring and moderated listings become public; a declaration
+  does not establish ownership or legal authority.
 - Confirmed duplicates leave active results without destroying history;
   authorized co-listings remain distinct.
 - Public results obey lifecycle, privacy and location-precision rules.

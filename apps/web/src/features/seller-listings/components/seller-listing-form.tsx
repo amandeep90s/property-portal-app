@@ -495,9 +495,6 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
           <AlertDescription>{t("saveDraftForPhotos")}</AlertDescription>
         </Alert>
       )}
-      <Alert>
-        <AlertDescription>{t("authorityEvidenceUnavailable")}</AlertDescription>
-      </Alert>
       <p className="text-xs text-muted-foreground">
         {t("updatedAt", {
           date: draft ? new Date(draft.updatedAt).toLocaleDateString(locale) : t("notSavedYet"),

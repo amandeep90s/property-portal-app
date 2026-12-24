@@ -162,7 +162,9 @@ sessions; unrelated capabilities/activity are preserved. Never use demo
 accounts, synthetic Indian mobile numbers or synthetic checks outside local testing.
 The public demo property sellers cannot sign in and have no verified phones, so
 listing-seller contact reveal remains unavailable for them. Identity/business
-verification never bypasses listing-authority approval, images or moderation.
+verification never bypasses the seller's per-listing declaration, image or
+moderation requirements. The declaration does not verify ownership or legal
+authority.
 
 ## Local development admin seed
 

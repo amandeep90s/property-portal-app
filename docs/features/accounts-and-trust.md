@@ -44,34 +44,42 @@ reset. Server-side authorization is always authoritative.
 
 ## Verification and evidence policy
 
-Identity, dealer-business, ownership, listing-authority and professional
-credential checks remain separate dimensions; account capabilities do not imply
-all checks. Dealer-business approval does not authorize every listing.
+Identity, dealer-business, seller declarations and professional credential
+checks remain separate dimensions; account capabilities do not imply all
+checks. Dealer-business approval does not authorize every listing. For each
+listing, the owner or dealer must declare ownership or permission from the
+owner to advertise. PunjabAcres does not independently verify that declaration
+or take responsibility for a sale; customers should check property details and
+documents directly with the seller.
 
 - Do not accept Aadhaar. Accept only configured document types approved by
   applicable policy.
-- Accept only exact labels: **Identity Verified**, **Dealer Business Checked**,
-  **Listing Authority Reviewed**. Never imply verification proves title,
-  ownership or legality.
+- Accept only exact labels: **Identity Verified** and
+  **Dealer Business Checked**. Never imply verification proves title,
+  ownership or legality. Do not label a seller declaration as verified
+  authority.
 - Keep evidence private. Restrict reviewer access, use short-lived access links,
   audit views/downloads and never expose documents publicly.
 - Record check type, evidence type, reviewer, result, decision date, expiry and
   rejection reason. Rejections require a reason and resubmission path.
-- Re-review listing authority when advertiser or property details materially
-  change. Permit evidence redaction where appropriate.
+- Require a fresh seller declaration on every listing submission. Preserve any
+  legacy authority evidence privately for existing records and review history.
 - Define consent, retention, deletion and grievance handling before processing
-  real verification documents. The current document/authority flows are
-  synthetic-data-only and disabled by default. Identity approval remains
-  disabled until release gates are met.
+  real verification documents. Local identity document uploads use private R2
+  storage when explicitly enabled; production processing remains gated.
+  Identity approval remains disabled until release gates are met.
 
 ## Seller onboarding
 
 1. Register, verify email, create a profile and add seller capability.
 2. Verify a phone number and, where required, submit permitted identity/business
    evidence.
-3. For each listing, submit evidence supporting authority to advertise it.
+3. For each listing, declare ownership or permission from the owner to
+   advertise it.
 4. Complete listing details/photos and submit for moderation.
-5. Publish only after all seller, authority, content and moderation checks pass.
+5. Publish only after seller eligibility, declaration, content and moderation
+   checks pass. The declaration is not independent proof of ownership or
+   authority.
 
 Provider onboarding follows the equivalent service rules in
 [Services and growth](./services-and-growth.md). Local demo accounts in

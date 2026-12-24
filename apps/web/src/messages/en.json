@@ -566,7 +566,11 @@
     "requestFailedTitle": "Enquiry unavailable",
     "enquirySuccessTitle": "Enquiry sent",
     "enquirySuccess": "Your enquiry was sent to the provider.",
-    "rateLimited": "Too many enquiries. Please wait before trying again."
+    "rateLimited": "Too many enquiries. Please wait before trying again.",
+    "providerIdentityRequired": "You can save service drafts now. A current verified identity is required before submitting a service for moderator review.",
+    "providerIdentityCheckPending": "Checking identity status. Service submission is unavailable until the current status is confirmed.",
+    "providerIdentityCheckFailed": "Identity status could not be checked, so service submission is unavailable.",
+    "providerIdentitySetupLink": "Review provider setup"
   },
   "AdminServices": {
     "title": "Service moderation",
@@ -749,7 +753,7 @@
     "sellerUnavailable": "No public seller profile is available.",
     "contactPrivacy": "Seller contact details are not public. Contact sharing requires a separate consented enquiry.",
     "myViewingRequests": "My viewing requests",
-    "trustNotice": "Publication is not proof of ownership or legal title. Verification information is not available on this page.",
+    "trustNotice": "PunjabAcres connects customers with sellers but does not verify ownership or authority to advertise. Check property details and documents directly with the seller.",
     "photos": "Property photos",
     "refreshPhotos": "Reload photos",
     "loadingPhotos": "Loading property photos",
@@ -1186,7 +1190,7 @@
     "sellerCapabilityRequiredTitle": "Enable a seller capability first",
     "sellerCapabilityRequiredDescription": "Create your profile and enable the owner or dealer capability before starting seller setup.",
     "phoneTitle": "Verify your phone",
-    "phoneDescription": "Submit your mobile number and review its verification status on the account verification page.",
+    "phoneDescription": "Submit your Indian mobile number for manual verification by our support team.",
     "phoneAction": "Open mobile verification",
     "verificationTitle": "Verification status",
     "verificationDescription": "These are the current private verification records returned for your account.",
@@ -1208,13 +1212,12 @@
     "rejectionReason": "Reason: {reason}",
     "evidenceUnavailable": "Document submission is not available here. Real verification evidence processing remains gated; do not upload real identity or business documents.",
     "sellerOnboarding": "Continue seller setup",
-    "manageListings": "Manage listing drafts",
-    "phoneDescription": "Submit your Indian mobile number for manual verification by our support team."
+    "manageListings": "Manage listing drafts"
   },
   "ProviderOnboarding": {
     "eyebrow": "Service provider",
     "title": "Provider setup",
-    "description": "Review your service-provider capability and identity-verification status. Publishing a service requires current verified identity; enabling a capability does not verify identity.",
+    "description": "Review your service-provider capability and identity status. You can prepare service drafts at any time; current verified identity is required to submit services for review.",
     "loading": "Loading provider setup...",
     "signInTitle": "Sign in to view provider setup",
     "signInDescription": "Sign in to view your provider capability and identity-verification status.",
@@ -1243,8 +1246,32 @@
     },
     "submittedOn": "Submitted {date}",
     "rejectionReason": "Reason: {reason}",
-    "evidenceUnavailableTitle": "Identity-document submission is unavailable",
-    "evidenceUnavailableDescription": "Identity evidence submission and review are gated pending legal and privacy approval. Do not upload real identity documents here."
+    "nextStepTitle": "Your next step",
+    "identityReadyDescription": "Your identity meets the current service-publishing requirement. Create a service draft and submit it for moderator review when it is ready.",
+    "identityRequiredDescription": "You can create service drafts now. A current verified identity is required before you can submit a service for moderator review.",
+    "identityDocumentsTitle": "Identity document",
+    "identityDocumentsDescription": "Submit one identity document for review. It is stored privately and available only to authorized verification reviewers.",
+    "identityAlreadyVerified": "Your identity is currently verified. No additional document is needed for provider setup.",
+    "identityReviewPending": "Your identity document is awaiting review. You can continue preparing service drafts while review is in progress.",
+    "identityPhoneRequiredTitle": "Verify your phone before submitting identity documents",
+    "identityPhoneRequiredDescription": "The verification request requires a verified phone number. You can update or verify your number in account settings.",
+    "verifyPhone": "Verify phone",
+    "identityDocumentType": "Document type",
+    "identityDocumentTypes": {
+      "PAN": "PAN card",
+      "VOTER_ID": "Voter ID",
+      "DRIVING_LICENCE": "Driving licence",
+      "PASSPORT": "Passport"
+    },
+    "identityDocumentFile": "Document file",
+    "identityDocumentHint": "PDF, JPEG, or PNG up to 5 MiB. Aadhaar documents are not accepted.",
+    "identityDocumentConsent": "I confirm this document is mine and consent to private storage and review by authorized identity-verification staff.",
+    "identityDocumentUploadedNeedsPhone": "Your document is stored privately as a draft. Verify your phone number to submit it for review.",
+    "identityDocumentUpload": "Upload identity document",
+    "identityDocumentSubmit": "Upload and submit for review",
+    "identityDocumentSubmitting": "Uploading document...",
+    "identityUploadFailedTitle": "Document could not be submitted",
+    "identityUploadFailedDescription": "Check the file type and size, then try again. If the issue continues, contact support."
   },
   "SellerListings": {
     "eyebrow": "Seller workspace",
@@ -1308,11 +1335,12 @@
     "deleting": "Deleting...",
     "confirmDelete": "Delete “{title}”? This draft will no longer be available.",
     "confirmSubmission": "Submit “{title}” for moderator review?",
+    "authorityDeclaration": "I confirm I own this property or have the owner's permission to advertise it. I understand PunjabAcres does not verify ownership or advertising authority. Buyers should check property details and documents directly with the seller.",
     "confirmLifecycle": "Are you sure you want to {action} for “{title}”?",
     "confirmActionTitle": "Confirm listing action",
     "confirmAction": "Confirm",
     "confirming": "Applying...",
-    "submissionRequirements": "Submission requires complete listing details, a photo, verified phone and identity, and approved listing authority. A moderator controls publication.",
+    "submissionRequirements": "Submission requires complete listing details, a photo, verified phone and identity, and your declaration that you own the property or have the owner's permission to advertise it. A moderator controls publication.",
     "submissionFailed": "The listing could not be submitted. Check that the submission requirements are met, then try again.",
     "submissionConflict": "The listing could not be submitted because a duplicate review or appeal is still in progress. Try again after it is resolved.",
     "lifecycleFailed": "The listing could not be updated. Its status may have changed; refresh and try again.",
@@ -1419,7 +1447,6 @@
     "cancel": "Cancel",
     "saving": "Saving...",
     "saveChanges": "Save changes",
-    "authorityEvidenceUnavailable": "Listing-authority evidence upload is unavailable. Real evidence processing remains gated by privacy, legal, and operational safeguards; do not upload real documents.",
     "notSavedYet": "Not saved yet",
     "photosTitle": "Property photos",
     "photosDescription": "Add up to 20 JPEG, PNG, or WebP images. The first upload becomes the cover image.",
@@ -1954,6 +1981,10 @@
     "verified": "Verified",
     "notVerified": "Not verified",
     "authorityCheck": "Listing authority",
+    "authorityDeclarationCheck": "Seller authority declaration",
+    "authorityDeclaredAt": "Declared {date}",
+    "notDeclared": "Not recorded",
+    "legacyAuthorityEvidenceStatus": "Existing evidence record: {status}. Evidence review does not guarantee ownership or legal title.",
     "authorityStatuses": {
       "PENDING": "Pending",
       "UNDER_REVIEW": "Under review",
@@ -1962,7 +1993,7 @@
       "REVOKED": "Revoked",
       "EXPIRED": "Expired"
     },
-    "approvalNote": "Approval publishes the listing only if all seller, authority, image, and listing requirements still pass. Publication is not proof of ownership or title.",
+    "approvalNote": "Approval also checks seller eligibility, identity, photos, listing details, and moderation. The seller's declaration is not independent verification of ownership or authority to advertise.",
     "startReview": "Start review",
     "startingReview": "Starting review...",
     "approve": "Approve and publish",
@@ -2279,7 +2310,7 @@
       },
       "verification": {
         "question": "What does seller or listing verification mean?",
-        "answer": "Phone verification, identity review, dealer-business checks and listing-authority review are separate checks. They do not mean every listing detail is independently confirmed or guarantee that a property is suitable for you."
+        "answer": "Phone verification, identity review and dealer-business checks are separate from the seller declaration required for each listing. None independently confirms ownership or every listing detail, and none guarantees that a property is suitable for you."
       },
       "privacy": {
         "question": "Are exact addresses and seller phone numbers public?",

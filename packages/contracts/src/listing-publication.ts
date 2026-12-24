@@ -22,6 +22,12 @@ const sellerListingStatusSchema = z.enum([
   "ARCHIVED",
 ]);
 
+export const listingAuthorityAttestationSchema = z.strictObject({
+  authorityAttested: z.literal(true),
+});
+
+export const listingAuthorityAttestationNoticeVersion = "2026-12-24-v1";
+
 export const submitListingResponseSchema = z.strictObject({
   id: z.uuid(),
   status: z.literal("PENDING_REVIEW"),
@@ -126,6 +132,7 @@ export const adminListingReviewResponseSchema = z.strictObject({
   furnishing: z.enum(["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", "NOT_APPLICABLE"]).nullable(),
   photoCount: z.number().int().min(0),
   identityVerified: z.boolean(),
+  authorityAttestedAt: z.iso.datetime().nullable(),
   authorityStatus: z.enum(["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "REVOKED", "EXPIRED"]).nullable(),
   submittedAt: z.iso.datetime(),
 });
@@ -259,6 +266,7 @@ export const publicListingResponseSchema = publicListingSummarySchema.extend({
 });
 
 export type SubmitListingResponse = z.infer<typeof submitListingResponseSchema>;
+export type ListingAuthorityAttestation = z.infer<typeof listingAuthorityAttestationSchema>;
 export type ListingLifecycleResponse = z.infer<typeof listingLifecycleResponseSchema>;
 export type SellerListingListQuery = z.infer<typeof sellerListingListQuerySchema>;
 export type SellerListingGroup = z.infer<typeof sellerListingGroupSchema>;

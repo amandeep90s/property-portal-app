@@ -9,9 +9,10 @@ import { PrismaVerificationDocumentsRepository } from "@/verifications/repositor
 import { VerificationDocumentsController } from "@/verifications/verification-documents.controller.js";
 import { VerificationDocumentsService } from "@/verifications/verification-documents.service.js";
 import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
+import { S3ObjectStorageModule } from "@/infrastructure/storage/s3-object-storage.module.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, RateLimitModule],
+  imports: [AuthModule, DatabaseModule, RateLimitModule, S3ObjectStorageModule],
   controllers: [VerificationsController, VerificationDocumentsController],
   providers: [
     VerificationsService,

@@ -18,6 +18,7 @@ type ProviderServicesTableProps = {
   hasMore: boolean;
   page: number;
   submitPending: boolean;
+  submitDisabled: boolean;
   submitError: boolean;
   onRetry: () => void;
   onPageChange: (page: number) => void;
@@ -37,6 +38,7 @@ export function ProviderServicesTable({
   hasMore,
   page,
   submitPending,
+  submitDisabled,
   submitError,
   onRetry,
   onPageChange,
@@ -144,7 +146,12 @@ export function ProviderServicesTable({
                           </Button>
                         )}
                         {canEdit && (
-                          <Button type="button" size="sm" disabled={submitPending} onClick={() => onSubmit(service)}>
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={submitPending || submitDisabled}
+                            onClick={() => onSubmit(service)}
+                          >
                             {t("providerSubmit")}
                           </Button>
                         )}
