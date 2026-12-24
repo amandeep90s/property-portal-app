@@ -172,7 +172,9 @@ export function PhoneVerificationCard({ showHeading = true }: { showHeading?: bo
   return (
     <Card className="rounded-lg border-border/80 shadow-none">
       <CardHeader
-        className={showHeading ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" : "flex justify-end pb-0"}
+        className={
+          showHeading ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" : "flex justify-end pb-0"
+        }
       >
         {showHeading && (
           <div className="space-y-1">

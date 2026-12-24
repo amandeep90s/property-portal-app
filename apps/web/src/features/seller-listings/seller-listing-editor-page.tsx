@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import { TriangleAlert } from "lucide-react";
+import { BadgeCheck, CircleAlert, Clock3, FileText, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,9 +17,11 @@ import { useAccountProfileQuery } from "@/features/account/lib/use-account-profi
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerListingsApi } from "./lib/seller-listings-api";
 import { SellerListingForm } from "./components/seller-listing-form";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 
 export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
   const t = useTranslations("SellerListings");
+  const workspaceT = useTranslations("SellerWorkspace");
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
@@ -107,6 +109,26 @@ export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
         title={draftId ? t("editTitle") : t("createTitle")}
         description={t("editorDescription")}
         eyebrow={t("eyebrow")}
+      />
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="DRAFTS"
+        items={[
+          { key: "DRAFTS", href: "/seller/listings/drafts", label: workspaceT("propertyDrafts"), icon: FileText },
+          {
+            key: "IN_REVIEW",
+            href: "/seller/listings/in-review",
+            label: workspaceT("propertyReview"),
+            icon: Clock3,
+          },
+          { key: "ACTIVE", href: "/seller/listings", label: workspaceT("properties"), icon: BadgeCheck },
+          {
+            key: "APPEALS",
+            href: "/seller/listings/appeals",
+            label: workspaceT("propertyAppeals"),
+            icon: CircleAlert,
+          },
+        ]}
       />
       <SellerListingForm draft={draftId ? (draftQuery.data ?? null) : null} />
     </EditorFrame>

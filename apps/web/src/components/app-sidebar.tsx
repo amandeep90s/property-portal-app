@@ -5,12 +5,18 @@ import type { ComponentProps } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  BadgeCheck,
   BookmarkIcon,
   Building2Icon,
+  CalendarCheck,
   CalendarClockIcon,
+  CircleX,
   ClipboardListIcon,
+  FilePenLine,
   LayoutDashboardIcon,
+  MessageSquareText,
   PackageIcon,
+  PackageCheck,
   PhoneIcon,
   SearchIcon,
   SettingsIcon,
@@ -47,16 +53,16 @@ const activityLinks = [
 
 const sellerLinks = [
   { href: "/seller/onboarding", key: "sellerOnboarding", icon: ClipboardListIcon },
-  { href: "/seller/listings/drafts", key: "sellerListingDrafts", icon: ClipboardListIcon },
+  { href: "/seller/listings/drafts", key: "sellerListingDrafts", icon: FilePenLine },
   { href: "/seller/listings/in-review", key: "sellerListingReview", icon: CalendarClockIcon },
-  { href: "/seller/listings", key: "sellerActiveListings", icon: Building2Icon },
-  { href: "/seller/listings/appeals", key: "sellerListingAppeals", icon: SearchIcon },
+  { href: "/seller/listings", key: "sellerActiveListings", icon: BadgeCheck },
+  { href: "/seller/listings/appeals", key: "sellerListingAppeals", icon: CircleX },
   { href: "/seller/goods", key: "sellerGoods", icon: PackageIcon },
   { href: "/seller/goods/reviews", key: "sellerGoodsReviews", icon: CalendarClockIcon },
-  { href: "/seller/goods/listings", key: "sellerGoodsListings", icon: PackageIcon },
-  { href: "/seller/goods-enquiries", key: "sellerGoodsEnquiries", icon: SearchIcon },
-  { href: "/seller/enquiries", key: "sellerEnquiries", icon: SearchIcon },
-  { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarClockIcon },
+  { href: "/seller/goods/listings", key: "sellerGoodsListings", icon: PackageCheck },
+  { href: "/seller/goods-enquiries", key: "sellerGoodsEnquiries", icon: MessageSquareText },
+  { href: "/seller/enquiries", key: "sellerEnquiries", icon: MessageSquareText },
+  { href: "/seller/viewing-requests", key: "sellerViewingRequests", icon: CalendarCheck },
 ] as const;
 
 function isSellerLinkActive(pathname: string, href: string) {

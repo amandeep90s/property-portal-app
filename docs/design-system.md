@@ -89,6 +89,10 @@ surface follows the active theme.
   lifecycle or response controls grouped below the details. Let appeal forms
   use the card's full inner width and keep lead contact information inside its
   authorized seller card.
+- Seller property, goods and property-lead routes may use the shared
+  `SellerSectionNav` for their related workflows. Keep it below the page header,
+  show the active route with both text and state styling, allow links to wrap
+  on mobile, and keep each navigation item keyboard-focusable.
 - Shared component radius is 0.75rem. Prefer compact radii for dense controls
   and cards; reserve larger shapes for a specific usability purpose.
 - Use thin borders and subtle elevation when they distinguish an interactive

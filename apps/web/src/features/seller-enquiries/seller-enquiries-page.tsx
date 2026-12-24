@@ -9,7 +9,19 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { SellerEnquiryStatusInput } from "@repo/contracts";
-import { Inbox, TriangleAlert } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarDays,
+  CircleCheck,
+  CircleDot,
+  Inbox,
+  Mail,
+  MessageSquareText,
+  Phone,
+  ShieldAlert,
+  TriangleAlert,
+  UserRound,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -20,6 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { sellerEnquiriesApi } from "./lib/seller-enquiries-api";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 
 const responseStatuses = ["CONTACTED", "VIEWING_ARRANGED", "CLOSED", "SPAM"] as const;
 
@@ -29,6 +42,7 @@ function isResponseStatus(value: string): value is SellerEnquiryStatusInput["sta
 
 export function SellerEnquiriesPage() {
   const t = useTranslations("SellerEnquiries");
+  const workspaceT = useTranslations("SellerWorkspace");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const sessionQuery = useAuthSessionQuery();
@@ -108,6 +122,24 @@ export function SellerEnquiriesPage() {
   return (
     <SellerEnquiriesFrame>
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="propertyEnquiries"
+        items={[
+          {
+            key: "propertyEnquiries",
+            href: "/seller/enquiries",
+            label: workspaceT("propertyEnquiries"),
+            icon: MessageSquareText,
+          },
+          {
+            key: "viewingRequests",
+            href: "/seller/viewing-requests",
+            label: workspaceT("viewingRequests"),
+            icon: CalendarCheck,
+          },
+        ]}
+      />
 
       {enquiriesQuery.isPending && <LoadingState label={t("loading")} />}
       {enquiriesQuery.isError && (
@@ -126,21 +158,34 @@ export function SellerEnquiriesPage() {
       {enquiries.length > 0 && (
         <div className="grid gap-3 lg:grid-cols-2">
           {enquiries.map((enquiry) => (
-            <Card key={enquiry.id} className="rounded-xl border-border bg-card shadow-none">
-              <CardContent className="grid content-start gap-3 p-4">
+            <Card key={enquiry.id} className="rounded-xl border-border/80 bg-card shadow-none">
+              <CardContent className="grid content-start gap-4 p-5">
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={enquiry.status === "NEW" ? "secondary" : "outline"}>
+                    <Badge variant={enquiry.status === "NEW" ? "secondary" : "outline"} className="gap-1.5">
+                      {enquiry.status === "NEW" ? (
+                        <CircleDot className="size-3.5" aria-hidden="true" />
+                      ) : enquiry.status === "VIEWING_ARRANGED" ? (
+                        <CalendarCheck className="size-3.5" aria-hidden="true" />
+                      ) : enquiry.status === "SPAM" ? (
+                        <ShieldAlert className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <CircleCheck className="size-3.5" aria-hidden="true" />
+                      )}
                       {t(`status.${enquiry.status}`)}
                     </Badge>
-                    <span className="text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <CalendarDays className="size-3.5" aria-hidden="true" />
                       {t("receivedAt", {
                         date: new Date(enquiry.createdAt).toLocaleString(locale),
                       })}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-base font-semibold tracking-tight">{enquiry.customerName}</h2>
+                    <h2 className="flex items-center gap-1.5 text-base font-semibold tracking-tight">
+                      <UserRound className="size-4 text-muted-foreground" aria-hidden="true" />
+                      {enquiry.customerName}
+                    </h2>
                     <Link
                       href={`/listings/${encodeURIComponent(enquiry.listing.slug)}`}
                       className="text-sm font-medium text-primary underline-offset-4 hover:underline"
@@ -150,7 +195,10 @@ export function SellerEnquiriesPage() {
                   </div>
                   {enquiry.message && (
                     <div className="space-y-1">
-                      <h3 className="text-sm font-medium">{t("message")}</h3>
+                      <h3 className="flex items-center gap-1.5 text-sm font-medium">
+                        <MessageSquareText className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                        {t("message")}
+                      </h3>
                       <p className="text-sm leading-5 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
                         {enquiry.message}
                       </p>
@@ -164,20 +212,30 @@ export function SellerEnquiriesPage() {
                     </p>
                   )}
                 </div>
-                <div className="grid gap-3 border-t border-border pt-3">
+                <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
                   <div className="grid gap-2 text-sm">
-                    <a className="font-medium underline underline-offset-4" href={`tel:${enquiry.customerPhone}`}>
-                      {enquiry.customerPhone}
+                    <a
+                      className="flex items-center gap-2 font-medium underline underline-offset-4"
+                      href={`tel:${enquiry.customerPhone}`}
+                    >
+                      <Phone className="size-4 text-muted-foreground" aria-hidden="true" />
+                      <span>{enquiry.customerPhone}</span>
                     </a>
                     {enquiry.customerEmail ? (
                       <a
                         className="break-all text-muted-foreground underline underline-offset-4"
                         href={`mailto:${enquiry.customerEmail}`}
                       >
-                        {enquiry.customerEmail}
+                        <span className="flex items-center gap-2">
+                          <Mail className="size-4 shrink-0" aria-hidden="true" />
+                          {enquiry.customerEmail}
+                        </span>
                       </a>
                     ) : (
-                      <span className="text-muted-foreground">{t("noEmail")}</span>
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        <Mail className="size-4" aria-hidden="true" />
+                        {t("noEmail")}
+                      </span>
                     )}
                   </div>
                   <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center sm:gap-3">

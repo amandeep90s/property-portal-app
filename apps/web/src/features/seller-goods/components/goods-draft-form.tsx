@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { City, Country, State } from "country-state-city";
 import { useTranslations } from "next-intl";
+import { CircleDollarSign, MapPin, Package, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
 import {
@@ -145,6 +146,7 @@ export function GoodsDraftForm({
         <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-7">
           <fieldset disabled={save.isPending} className="space-y-7">
             <FieldGroup>
+              <GoodsSectionHeading icon={Package} title={t("basics")} />
               <FormInput
                 control={form.control}
                 name="title"
@@ -188,8 +190,8 @@ export function GoodsDraftForm({
             </FieldGroup>
 
             <div className="space-y-4 border-t border-border pt-6">
-              <div>
-                <h3 className="font-semibold">{t("itemDetails")}</h3>
+              <div className="space-y-2">
+                <GoodsSectionHeading icon={SlidersHorizontal} title={t("itemDetails")} />
                 <p className="mt-1 text-sm text-muted-foreground">{t("attributesHint")}</p>
               </div>
               <FieldGroup>
@@ -232,7 +234,7 @@ export function GoodsDraftForm({
             </div>
 
             <div className="space-y-4 border-t border-border pt-6">
-              <h3 className="font-semibold">{t("offerDetails")}</h3>
+              <GoodsSectionHeading icon={CircleDollarSign} title={t("offerDetails")} />
               <FieldGroup>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormSelect
@@ -291,8 +293,8 @@ export function GoodsDraftForm({
             </div>
 
             <div className="space-y-4 border-t border-border pt-6">
-              <div>
-                <h3 className="font-semibold">{t("location")}</h3>
+              <div className="space-y-2">
+                <GoodsSectionHeading icon={MapPin} title={t("location")} />
                 <p className="mt-1 text-sm text-muted-foreground">{t("locationHint")}</p>
               </div>
               <div className="grid gap-5 sm:grid-cols-3">
@@ -365,5 +367,16 @@ export function GoodsDraftForm({
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+function GoodsSectionHeading({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
+  return (
+    <h3 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      {title}
+    </h3>
   );
 }

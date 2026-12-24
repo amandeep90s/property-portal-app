@@ -7,7 +7,16 @@ import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "@repo/api-client";
 import type { ViewingRequestStatusInput } from "@repo/contracts";
-import { CalendarClock, TriangleAlert } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CircleCheck,
+  CircleX,
+  House,
+  MessageSquareText,
+  TriangleAlert,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,9 +29,11 @@ import { useAccountProfileQuery } from "@/features/account/lib/use-account-profi
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { ViewingRequestTimeWindows } from "./components/viewing-request-time-windows";
 import { viewingRequestsApi } from "./lib/viewing-requests-api";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 
 export function SellerViewingRequestsPage() {
   const t = useTranslations("ViewingRequests");
+  const workspaceT = useTranslations("SellerWorkspace");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const sessionQuery = useAuthSessionQuery();
@@ -102,6 +113,24 @@ export function SellerViewingRequestsPage() {
   return (
     <SellerViewingRequestsFrame>
       <WorkspacePageHeader title={t("sellerTitle")} description={t("sellerDescription")} eyebrow={t("eyebrow")} />
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="viewingRequests"
+        items={[
+          {
+            key: "propertyEnquiries",
+            href: "/seller/enquiries",
+            label: workspaceT("propertyEnquiries"),
+            icon: MessageSquareText,
+          },
+          {
+            key: "viewingRequests",
+            href: "/seller/viewing-requests",
+            label: workspaceT("viewingRequests"),
+            icon: CalendarCheck,
+          },
+        ]}
+      />
 
       {requestsQuery.isPending && <LoadingState label={t("loading")} />}
       {requestsQuery.isError && (
@@ -120,11 +149,12 @@ export function SellerViewingRequestsPage() {
       {requests.length > 0 && (
         <div className="grid gap-3 lg:grid-cols-2">
           {requests.map((request) => (
-            <Card key={request.id} className="rounded-xl border-border bg-card shadow-none">
-              <CardContent className="grid content-start gap-3 p-4">
+            <Card key={request.id} className="rounded-xl border-border/80 bg-card shadow-none">
+              <CardContent className="grid content-start gap-4 p-5">
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
+                      className="gap-1.5"
                       variant={
                         request.status === "REQUESTED"
                           ? "secondary"
@@ -135,18 +165,31 @@ export function SellerViewingRequestsPage() {
                               : "outline"
                       }
                     >
+                      {request.status === "REQUESTED" ? (
+                        <CalendarClock className="size-3.5" aria-hidden="true" />
+                      ) : request.status === "CONFIRMED" ? (
+                        <CircleCheck className="size-3.5" aria-hidden="true" />
+                      ) : request.status === "DECLINED" ? (
+                        <CircleX className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <CalendarCheck className="size-3.5" aria-hidden="true" />
+                      )}
                       {t(`status.${request.status}`)}
                     </Badge>
-                    <span className="text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <CalendarDays className="size-3.5" aria-hidden="true" />
                       {t("createdAt", { date: new Date(request.createdAt).toLocaleString(locale) })}
                     </span>
                   </div>
-                  <Link
-                    href={`/listings/${encodeURIComponent(request.listing.slug)}`}
-                    className="line-clamp-2 text-base font-semibold tracking-tight underline-offset-4 hover:underline"
-                  >
-                    {request.listing.title}
-                  </Link>
+                  <div className="flex items-start gap-2">
+                    <House className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <Link
+                      href={`/listings/${encodeURIComponent(request.listing.slug)}`}
+                      className="line-clamp-2 text-base font-semibold tracking-tight underline-offset-4 hover:underline"
+                    >
+                      {request.listing.title}
+                    </Link>
+                  </div>
                   <ViewingRequestTimeWindows windows={request.requestedTimeWindows} />
                 </div>
                 {request.status === "REQUESTED" && (
@@ -158,6 +201,7 @@ export function SellerViewingRequestsPage() {
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: request.id, status: "DECLINED" })}
                     >
+                      <CircleX aria-hidden="true" />
                       {statusMutation.isPending &&
                       statusMutation.variables?.id === request.id &&
                       statusMutation.variables?.status === "DECLINED"
@@ -170,6 +214,7 @@ export function SellerViewingRequestsPage() {
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: request.id, status: "CONFIRMED" })}
                     >
+                      <CircleCheck aria-hidden="true" />
                       {statusMutation.isPending &&
                       statusMutation.variables?.id === request.id &&
                       statusMutation.variables?.status === "CONFIRMED"
