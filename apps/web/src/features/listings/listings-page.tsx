@@ -215,6 +215,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           filterErrors={filterErrors}
           propertyTypesLoading={propertyTypesQuery.isPending}
           localitiesLoading={localitiesQuery.isPending}
+          isRetryingFilterOptions={propertyTypesQuery.isFetching || localitiesQuery.isFetching}
           hasNoLocalities={localitiesQuery.isSuccess && localitiesQuery.data.length === 0}
           filterOptionsError={
             propertyTypesQuery.isError || (Boolean(catalogState && catalogCity) && localitiesQuery.isError)
@@ -231,6 +232,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
           isError={listingsQuery.isError}
           hasNextPage={parsedQuery.success && Boolean(listingsQuery.hasNextPage)}
           isLoadingNextPage={listingsQuery.isFetchingNextPage}
+          isRetrying={listingsQuery.isFetching}
           invalidFilters={!parsedQuery.success}
           onRetry={() => void listingsQuery.refetch()}
           onLoadMore={() => void listingsQuery.fetchNextPage()}

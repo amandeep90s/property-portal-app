@@ -40,6 +40,7 @@ export function HomeSearchForm() {
         cityName: defaultFilters.cityName,
       }),
   });
+  const isRetryingFilterOptions = types.isFetching || localities.isFetching;
 
   function submit(values: QuickSearch) {
     if (isNavigating) return;
@@ -127,13 +128,13 @@ export function HomeSearchForm() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={types.isFetching || localities.isFetching}
+              disabled={isRetryingFilterOptions}
               onClick={() => {
                 if (types.isError) void types.refetch();
                 if (localities.isError) void localities.refetch();
               }}
             >
-              {listingsT("retry")}
+              {isRetryingFilterOptions ? listingsT("loading") : listingsT("retry")}
             </Button>
           </AlertDescription>
         </Alert>
