@@ -65,7 +65,7 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
           <Link href="/services" className={linkClassName}>
             {servicesT("browse")}
           </Link>
-          <Link href="/agents-dealers" className={linkClassName}>
+          <Link href="/dealers" className={linkClassName}>
             {t("agentsDealers")}
           </Link>
         </nav>

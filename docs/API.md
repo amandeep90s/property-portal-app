@@ -91,13 +91,16 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 ## Profiles and phone verification
 
 - Profiles: `GET /profiles?page=&pageSize=` lists active public dealer profiles;
+  `GET /profiles/:username/listings?page=&pageSize=` lists only that profile's
+  currently eligible public properties and returns an exact `totalCount`;
   `GET /profiles/me`, `GET /profiles/:username`, `PUT`/`PATCH
 /profiles/me`, `POST`/`DELETE /profiles/me/capabilities`. Public profile
   responses expose only public profile fields, not contact details, storage
-  keys or verification evidence. Dealer directory entries include a
-  `fullyVerified` boolean only when the account's phone is currently verified
-  and an identity verification is verified and unexpired; no phone or document
-  details are returned.
+  keys or verification evidence. Profile and dealer directory responses
+  include `fullyVerified` only for active accounts with a currently verified
+  phone and a current, unexpired identity check; no phone or document details
+  are returned. Seller inventory uses the same published, undeleted,
+  unexpired listing and active-seller eligibility as public listing discovery.
 - Capabilities are `OWNER`, `DEALER` and `SERVICE_PROVIDER`. Removal is audited
   and rejected while it would strand active or in-review seller/provider
   content (pending/under-review/published/paused listings, or pending/published

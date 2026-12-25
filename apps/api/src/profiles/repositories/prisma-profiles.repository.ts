@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "@repo/db";
 import type {
   CapabilityInput,
   CreateProfileInput,
@@ -24,6 +25,19 @@ const publicProfileSelect = {
   user: {
     select: {
       roles: { select: { role: true } },
+      status: true,
+      deletedAt: true,
+      phoneVerificationStatus: true,
+      phoneVerifiedAt: true,
+      verifications: {
+        where: {
+          verificationType: "IDENTITY",
+          status: "VERIFIED",
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] as Prisma.UserVerificationWhereInput[],
+        },
+        select: { id: true },
+        take: 1,
+      },
     },
   },
 } as const;
@@ -70,6 +84,8 @@ export class PrismaProfilesRepository {
         businessType: true,
         user: {
           select: {
+            status: true,
+            deletedAt: true,
             phoneVerificationStatus: true,
             phoneVerifiedAt: true,
             verifications: {
@@ -89,7 +105,11 @@ export class PrismaProfilesRepository {
       rows: rows.slice(0, query.pageSize).map(({ user, ...profile }) => ({
         ...profile,
         fullyVerified:
-          user.phoneVerificationStatus === "VERIFIED" && user.phoneVerifiedAt !== null && user.verifications.length > 0,
+          user.status === "ACTIVE" &&
+          user.deletedAt === null &&
+          user.phoneVerificationStatus === "VERIFIED" &&
+          user.phoneVerifiedAt !== null &&
+          user.verifications.length > 0,
       })),
       hasMore: rows.length > query.pageSize,
     };

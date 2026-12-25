@@ -83,6 +83,7 @@ export const profileResponseSchema = z.object({
   businessType: z.string().nullable(),
   preferredLanguage: languageSchema,
   capabilities: z.array(z.enum(["OWNER", "DEALER", "SERVICE_PROVIDER"])),
+  fullyVerified: z.boolean(),
 });
 
 export const capabilitiesResponseSchema = z.object({

@@ -14,10 +14,13 @@ import {
   profileResponseSchema,
   publicDealerDirectoryQuerySchema,
   publicDealerDirectoryResponseSchema,
+  publicSellerListingQuerySchema,
+  publicSellerListingListResponseSchema,
   removeCapabilitySchema,
   updateProfileSchema,
   type CapabilityInput,
   type CreateProfileInput,
+  type PublicSellerListingQuery,
   type PublicDealerDirectoryQuery,
   type UpdateProfileInput,
 } from "@repo/contracts";
@@ -31,11 +34,15 @@ import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
+import { ListingPublicationService } from "@/listings/listing-publication.service.js";
 
 @Controller("profiles")
 @ApiTags("Profiles")
 export class ProfilesController {
-  constructor(private readonly profilesService: ProfilesService) {}
+  constructor(
+    private readonly profilesService: ProfilesService,
+    private readonly listings: ListingPublicationService,
+  ) {}
 
   @Get("me")
   @UseGuards(AccessTokenGuard)
@@ -54,6 +61,18 @@ export class ProfilesController {
   @ApiNotFoundResponse({ description: "Profile not found." })
   getByUsername(@Param("username") username: string) {
     return this.profilesService.getByUsername(username);
+  }
+
+  @Get(":username/listings")
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "List currently public properties for a seller profile" })
+  @ApiParam({ name: "username", description: "Profile username." })
+  @ApiZodResponse(publicSellerListingListResponseSchema)
+  listPublicListings(
+    @Param("username") username: string,
+    @ApiValidatedQuery(publicSellerListingQuerySchema) query: PublicSellerListingQuery,
+  ) {
+    return this.listings.listPublicForSeller(username, query);
   }
 
   @Get()

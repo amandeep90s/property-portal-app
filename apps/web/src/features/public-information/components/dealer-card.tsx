@@ -47,11 +47,13 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
               variant="secondary"
               className="gap-1.5 border border-border/70 bg-card/90 px-2.5 py-1.5 shadow-xs backdrop-blur-sm"
             >
-              <CircleCheck
-                aria-hidden="true"
-                className="size-4 rounded-full bg-verified text-white drop-shadow-sm"
-                strokeWidth={2.5}
-              />
+              <span className="flex size-4 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
+                <BadgeCheck
+                  aria-hidden="true"
+                  className="size-3 rounded-full border border-verified bg-verified text-white drop-shadow-sm"
+                  strokeWidth={2.5}
+                />
+              </span>
               {copy.verifiedLabel}
             </Badge>
           )}
@@ -59,14 +61,16 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
       </div>
 
       <CardHeader className="gap-1 px-5 pt-5 sm:px-6 sm:pt-6">
-        <CardTitle className="font-heading text-2xl leading-tight tracking-tight wrap-anywhere flex items-center gap-1.5 relative">
+        <CardTitle className="font-heading text-2xl leading-tight tracking-tight wrap-anywhere flex items-center gap-1 relative">
           {displayName}
 
-          <BadgeCheck
-            aria-hidden="true"
-            className="size-4 rounded-full mb-2 border border-verified bg-verified text-white drop-shadow-sm"
-            strokeWidth={2.5}
-          />
+          <span className="flex size-6 mb-2.5 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
+            <BadgeCheck
+              aria-hidden="true"
+              className="size-5 rounded-full border border-verified bg-verified text-white drop-shadow-sm"
+              strokeWidth={2.5}
+            />
+          </span>
         </CardTitle>
         {dealer.businessName && <CardDescription className="wrap-anywhere">{dealer.fullName}</CardDescription>}
         <p className="pt-1 text-xs text-muted-foreground">@{dealer.username}</p>
@@ -85,7 +89,7 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
       </CardContent>
       <CardFooter className="mt-5 flex-col items-stretch gap-3 border-t border-border/60 bg-transparent px-5 py-4 sm:px-6">
         <Link
-          href={`/sellers/${encodeURIComponent(dealer.username)}`}
+          href={`/dealers/${encodeURIComponent(dealer.username)}`}
           aria-label={copy.viewProfileFor}
           className={buttonVariants({ className: "w-full justify-between" })}
         >

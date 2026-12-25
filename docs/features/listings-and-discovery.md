@@ -88,6 +88,9 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
   private.
 - Public listing detail includes only approved public seller/profile and
   rental/PG fields. Unknown optional values are omitted, not rendered as zero.
+- Public seller profile inventory is scoped by the viewed profile username and
+  includes only that active seller's published, undeleted, unexpired listings.
+  It uses the homepage property card and paginates the eligible results.
 - Saved listings are idempotent, owner-scoped and omit listings that are no
   longer publicly eligible.
 - Saved searches reuse public listing filters, require at least one non-sort

@@ -10,6 +10,8 @@ import type {
   ListingLifecycleResponse,
   PublicListingListResponse,
   PublicListingQuery,
+  PublicSellerListingQuery,
+  PublicSellerListingListResponse,
   PublicListingResponse,
   PublicListingSummary,
   SubmitListingResponse,
@@ -102,6 +104,20 @@ export class ListingPublicationService {
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
+    };
+  }
+
+  async listPublicForSeller(
+    username: string,
+    query: PublicSellerListingQuery,
+  ): Promise<PublicSellerListingListResponse> {
+    const { rows, totalCount } = await this.repository.listPublicForSeller(username.toLowerCase(), query);
+    return {
+      items: rows.slice(0, query.pageSize).map(toPublicListingSummary),
+      page: query.page,
+      pageSize: query.pageSize,
+      hasMore: rows.length > query.pageSize,
+      totalCount,
     };
   }
 

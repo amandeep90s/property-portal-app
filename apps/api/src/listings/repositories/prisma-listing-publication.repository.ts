@@ -975,6 +975,25 @@ export class PrismaListingPublicationRepository {
     });
   }
 
+  async listPublicForSeller(username: string, query: Pick<PublicListingQuery, "page" | "pageSize">) {
+    const now = new Date();
+    const where: Prisma.ListingWhereInput = {
+      ...publicListingWhere(now),
+      seller: { is: { status: "ACTIVE", deletedAt: null, profile: { is: { username } } } },
+    };
+    const [rows, totalCount] = await this.prisma.client.$transaction([
+      this.prisma.client.listing.findMany({
+        where,
+        select: publicListingSelect,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize + 1,
+      }),
+      this.prisma.client.listing.count({ where }),
+    ]);
+    return { rows, totalCount };
+  }
+
   async findPublic(slug: string) {
     const row = await this.prisma.client.listing.findFirst({
       where: {

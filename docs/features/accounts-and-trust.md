@@ -20,11 +20,11 @@ behavior is in [API](../API.md); web status is in the
   only in the interface. City grants never authorize global-only operations.
 - **ACC-05 — Profiles:** Seller profiles have unique public usernames. Collect
   only information needed to display and operate a profile. Public users can
-  browse active `DEALER` profiles at `/agents-dealers`; the directory exposes
-  public business and location details only, with no contact information or
-  verification evidence. It shows **Identity Verified** only when the account
-  has a currently verified phone and a current, unexpired verified identity
-  document. This does not imply dealer-business verification or listing
+  browse active `DEALER` profiles at `/dealers`; public profiles expose
+  business and location details only, with no contact information or
+  verification evidence. They show **Identity Verified** only when the account
+  is active, has a currently verified phone and a current, unexpired verified
+  identity document. This does not imply dealer-business verification or listing
   authority.
 - **ACC-06 — Sessions:** Use secure HTTP-only cookies, short-lived access
   credentials, refresh rotation and revocation. Admin access requires password

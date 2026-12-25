@@ -127,6 +127,12 @@ export class ProfilesService {
       businessType: profile.businessType,
       preferredLanguage: profile.preferredLanguage,
       capabilities: profile.user.roles.map(({ role }) => role).filter((role) => role !== "ADMIN"),
+      fullyVerified:
+        profile.user.status === "ACTIVE" &&
+        profile.user.deletedAt === null &&
+        profile.user.phoneVerificationStatus === "VERIFIED" &&
+        profile.user.phoneVerifiedAt !== null &&
+        profile.user.verifications.length > 0,
     };
   }
 }

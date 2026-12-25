@@ -249,7 +249,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
                 <>
                   <p className="font-medium wrap-anywhere">{listing.seller.fullName}</p>
                   <Link
-                    href={`/sellers/${encodeURIComponent(listing.seller.username)}`}
+                    href={`/dealers/${encodeURIComponent(listing.seller.username)}`}
                     className={buttonVariants({ variant: "secondary", className: "w-full" })}
                   >
                     {t("viewSeller")}
