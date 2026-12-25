@@ -65,20 +65,20 @@ copy, and never commit it. Set:
 
 ```dotenv
 LISTING_IMAGES_ENABLED=true
-LISTING_IMAGES_BUCKET=property-portal-listing-images-dev
-LISTING_IMAGES_REGION=auto
-LISTING_IMAGES_ENDPOINT=https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
-LISTING_IMAGES_ACCESS_KEY_ID=<SCOPED_R2_ACCESS_KEY_ID>
-LISTING_IMAGES_SECRET_ACCESS_KEY=<SCOPED_R2_SECRET_ACCESS_KEY>
+OBJECT_STORAGE_BUCKET=property-portal-private-dev
+OBJECT_STORAGE_REGION=auto
+OBJECT_STORAGE_ENDPOINT=https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
+OBJECT_STORAGE_ACCESS_KEY_ID=<SCOPED_R2_ACCESS_KEY_ID>
+OBJECT_STORAGE_SECRET_ACCESS_KEY=<SCOPED_R2_SECRET_ACCESS_KEY>
 VERIFICATION_DOCUMENTS_ENABLED=true
 ```
 
-Verification-document storage uses the same bucket, endpoint and credentials
-when the corresponding `VERIFICATION_DOCUMENTS_*` values are blank. It writes
-only to `verification-documents/<server-generated-id>`. Set explicit
-verification-document values when a separate R2 bucket or token is preferred.
-Keep the bucket private with `r2.dev` and public custom domains disabled; the
-API does not rely on unsupported R2 public-access-block checks.
+Both listing images and verification documents use these shared object-storage
+settings. Listing images are stored under `listing-images/`; verification
+documents are stored under `verification-documents/`. Feature-specific
+`LISTING_IMAGES_ENABLED` and `VERIFICATION_DOCUMENTS_ENABLED` gates remain
+independent. Keep the bucket private with `r2.dev` and public custom domains
+disabled; the API does not rely on unsupported R2 public-access-block checks.
 
 Keep the existing API values in that file such as `DATABASE_URL`,
 `JWT_ACCESS_SECRET` and `AUTH_PROXY_SECRET`; `.env.example` is the reference for
@@ -90,8 +90,8 @@ Validation rules:
   otherwise they fail safely with service unavailable.
 - All bucket, credential, region and endpoint values are required when enabled.
   When disabled, storage credentials are not required.
-- `LISTING_IMAGES_REGION` must be `auto`.
-- `LISTING_IMAGES_ENDPOINT` must be HTTPS with no path, query, fragment or
+- `OBJECT_STORAGE_REGION` must be `auto`.
+- `OBJECT_STORAGE_ENDPOINT` must be HTTPS with no path, query, fragment or
   embedded credentials; use the R2 endpoint
   `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com`.
 - The endpoint is normalized to HTTPS origin; requests are signed with the

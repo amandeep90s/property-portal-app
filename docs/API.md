@@ -136,8 +136,9 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   whose access was requested by the reviewer, verified phone, active account
   and an under-review submission. Approvals have no automatic expiry.
   Requesting access is not proof that the reviewer inspected the document.
-  Production approval remains disabled. R2 bucket privacy and scoped object access are required; see
-  `VERIFICATION_DOCUMENTS_*` in `.env.example` and the R2 setup guide.
+  Production approval remains disabled. R2 bucket privacy and scoped object
+  access are required; see the shared `OBJECT_STORAGE_*` settings in
+  `.env.example` and the R2 setup guide.
 - Privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`,
   `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`.
   Request types are `ACCESS`, `CORRECTION`, `DELETION`, `CONSENT_WITHDRAWAL`
@@ -167,16 +168,18 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   stripped and bounded to 2048 px per side, then stored under a server-generated
   `listing-images/` key in a private Cloudflare R2 bucket using its
   S3-compatible API. Requires `LISTING_IMAGES_ENABLED=true`,
-  `LISTING_IMAGES_BUCKET`, `LISTING_IMAGES_REGION=auto`,
-  `LISTING_IMAGES_ENDPOINT`, `LISTING_IMAGES_ACCESS_KEY_ID` and
-  `LISTING_IMAGES_SECRET_ACCESS_KEY` in the local API environment (`apps/.env`
+  `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_REGION=auto`,
+  `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_ACCESS_KEY_ID` and
+  `OBJECT_STORAGE_SECRET_ACCESS_KEY` in the local API environment (`apps/.env`
   or the root `.env`) or the process environment.
   The R2 bucket must be private; disable public access, `r2.dev` and public
-  custom domains in Cloudflare. R2 does not support public-access-block status
-  checks, so the API fails safely when storage is unavailable or misconfigured
+  custom domains in Cloudflare. Verification documents use their own object
+  prefix and feature gate with the same shared storage settings. R2 does not
+  support public-access-block status checks, so the API fails safely when
+  storage is unavailable or misconfigured
   instead of falling back to public storage. Gallery URLs are 60-second signed
-  GET URLs for eligible published listings only; verification-document storage
-  remains separate.
+  GET URLs for eligible published listings only; verification documents use a
+  separate object prefix and availability gate.
 - **Legacy listing authority evidence:** `POST /listings/drafts/:id/authority`,
   `GET /seller/listing-authorizations`; admin queue/review under
   `/admin/listing-authorizations`. Synthetic-data-only; requires

@@ -27,8 +27,8 @@ endpoints are not proof that a user-facing workflow is complete.
 - [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md) —
   private listing-image bucket, scoped token, local API environment and smoke
   checklist.
-- [Design system](./design-system.md) — visual, responsive and accessibility
-  standards for `apps/web`.
+- [Web design guidance](./design-system.md) — points to the authoritative
+  redesign instructions in `.github/copilot-instructions.md`.
 
 ## Ownership
 

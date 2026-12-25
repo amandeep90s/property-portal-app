@@ -28,11 +28,11 @@ const r2Location = {
 };
 const values = {
   LISTING_IMAGES_ENABLED: "true",
-  LISTING_IMAGES_BUCKET: r2Location.bucket,
-  LISTING_IMAGES_REGION: r2Location.region,
-  LISTING_IMAGES_ENDPOINT: r2Location.endpoint,
-  LISTING_IMAGES_ACCESS_KEY_ID: r2Location.accessKeyId,
-  LISTING_IMAGES_SECRET_ACCESS_KEY: r2Location.secretAccessKey,
+  OBJECT_STORAGE_BUCKET: r2Location.bucket,
+  OBJECT_STORAGE_REGION: r2Location.region,
+  OBJECT_STORAGE_ENDPOINT: r2Location.endpoint,
+  OBJECT_STORAGE_ACCESS_KEY_ID: r2Location.accessKeyId,
+  OBJECT_STORAGE_SECRET_ACCESS_KEY: r2Location.secretAccessKey,
 };
 const config = { get: (name) => values[name] };
 
@@ -138,16 +138,16 @@ test("requires valid R2 storage configuration only when listing images are enabl
   ).rejects.toBeInstanceOf(ServiceUnavailableException);
 
   for (const overrides of [
-    { LISTING_IMAGES_ENDPOINT: "" },
-    { LISTING_IMAGES_ACCESS_KEY_ID: "" },
-    { LISTING_IMAGES_SECRET_ACCESS_KEY: "  " },
-    { LISTING_IMAGES_BUCKET: "" },
-    { LISTING_IMAGES_REGION: "" },
-    { LISTING_IMAGES_REGION: "us-east-1" },
-    { LISTING_IMAGES_ENDPOINT: "http://account123.r2.cloudflarestorage.com" },
-    { LISTING_IMAGES_ENDPOINT: "not-a-url" },
-    { LISTING_IMAGES_ENDPOINT: "https://account123.r2.cloudflarestorage.com/path" },
-    { LISTING_IMAGES_ENDPOINT: "https://user:pass@account123.r2.cloudflarestorage.com" },
+    { OBJECT_STORAGE_ENDPOINT: "" },
+    { OBJECT_STORAGE_ACCESS_KEY_ID: "" },
+    { OBJECT_STORAGE_SECRET_ACCESS_KEY: "  " },
+    { OBJECT_STORAGE_BUCKET: "" },
+    { OBJECT_STORAGE_REGION: "" },
+    { OBJECT_STORAGE_REGION: "us-east-1" },
+    { OBJECT_STORAGE_ENDPOINT: "http://account123.r2.cloudflarestorage.com" },
+    { OBJECT_STORAGE_ENDPOINT: "not-a-url" },
+    { OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com/path" },
+    { OBJECT_STORAGE_ENDPOINT: "https://user:pass@account123.r2.cloudflarestorage.com" },
   ]) {
     const service = new ListingImagesService(repository, storage, {
       get: (name) => ({ ...values, ...overrides })[name],
@@ -315,14 +315,14 @@ const liveR2Test = process.env.LISTING_IMAGES_R2_SMOKE_TEST === "true" ? test : 
 
 liveR2Test("smoke uploads, reads and deletes an object in a dedicated development R2 bucket", async () => {
   const location = validateS3StorageLocation({
-    bucket: process.env.LISTING_IMAGES_BUCKET ?? "",
-    region: process.env.LISTING_IMAGES_REGION ?? "",
-    endpoint: process.env.LISTING_IMAGES_ENDPOINT ?? "",
-    accessKeyId: process.env.LISTING_IMAGES_ACCESS_KEY_ID ?? "",
-    secretAccessKey: process.env.LISTING_IMAGES_SECRET_ACCESS_KEY ?? "",
+    bucket: process.env.OBJECT_STORAGE_BUCKET ?? "",
+    region: process.env.OBJECT_STORAGE_REGION ?? "",
+    endpoint: process.env.OBJECT_STORAGE_ENDPOINT ?? "",
+    accessKeyId: process.env.OBJECT_STORAGE_ACCESS_KEY_ID ?? "",
+    secretAccessKey: process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY ?? "",
   });
   if (!/dev/i.test(location.bucket)) {
-    throw new Error("LISTING_IMAGES_BUCKET must be a dedicated development bucket for live R2 smoke tests");
+    throw new Error("OBJECT_STORAGE_BUCKET must be a dedicated development bucket for live R2 smoke tests");
   }
   const storage = new S3ObjectStorageService();
   const key = `listing-images/smoke-${randomUUID()}.jpg`;

@@ -17,16 +17,9 @@ Keep the block committed with your work to avoid an uncommitted change on the ne
 - Before changing a feature, read `docs/ARCHITECTURE.md` and its relevant
   `docs/features/*.md` file. Treat implementation and current-state docs as
   authoritative; keep `docs/PRD.md` as the scope index.
-- For web UI, follow [`docs/design-system.md`](docs/design-system.md), reuse
-  existing components and semantic tokens, keep routes thin under `src/app`,
-  and put domain behavior under `src/features`. Track UI scope in
-  `docs/web-ui-plan.md` and update relevant docs with feature changes.
-- Use Geist Sans for interface typography and Geist Mono only for tabular or
-  technical values. Keep light and dark themes defined by semantic CSS
-  variables in `apps/web/src/app/globals.css`; theme preference is managed by
-  the existing `next-themes` provider. Keep component, responsive and
-  accessibility standards consolidated in `docs/design-system.md` rather than
-  creating parallel design-system documents.
+- For web UI, follow [`.github/copilot-instructions.md`](.github/copilot-instructions.md)
+  for redesign direction. Keep routes thin under `src/app`, put domain
+  behavior under `src/features`, and track UI scope in `docs/web-ui-plan.md`.
 - Keep API access server-side: client components use feature-owned server
   actions; server components use server-only feature methods. Reuse shared
   contracts and `@repo/api-client`, validate action inputs, and return typed
