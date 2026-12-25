@@ -33,7 +33,7 @@ async function AccessDenied() {
   const t = await getTranslations("AdminListings");
 
   return (
-    <Card className="max-w-2xl shadow-none" role="alert">
+    <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
       <CardHeader>
         <CardTitle>{t("accessDeniedTitle")}</CardTitle>
         <CardDescription>{t("accessDeniedDescription")}</CardDescription>
@@ -51,14 +51,14 @@ export async function AdminListingsPage() {
 
   if (grants.length === 0) {
     return (
-      <section className="flex w-full flex-1 flex-col gap-6">
+      <section className="flex w-full flex-1 flex-col gap-7">
         <AccessDenied />
       </section>
     );
   }
 
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("queueTitle")} description={t("queueDescription")} eyebrow={t("eyebrow")}>
         <ul className="flex flex-wrap gap-2 pt-1" aria-label={t("scopeLabel")}>
           {scopes.map((scope) => (
@@ -82,14 +82,14 @@ export async function AdminListingReviewPage({ id }: { id: string }) {
 
   if (grants.length === 0) {
     return (
-      <section className="flex w-full flex-1 flex-col gap-6">
+      <section className="flex w-full flex-1 flex-col gap-7">
         <AccessDenied />
       </section>
     );
   }
 
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("eyebrow")}>
         <ul className="flex flex-wrap gap-2" aria-label={t("scopeLabel")}>
           {scopes.map((scope) => (

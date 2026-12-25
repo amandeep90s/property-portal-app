@@ -35,7 +35,7 @@ export function AdminProfilePage() {
           </AlertDescription>
         </Alert>
       ) : (
-        <div className="w-full min-w-0">
+        <div className="w-full min-w-0 max-w-4xl">
           <ProfileEditor profile={profileQuery.data} />
         </div>
       )}

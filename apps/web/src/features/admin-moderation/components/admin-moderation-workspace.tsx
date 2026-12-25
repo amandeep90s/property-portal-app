@@ -61,10 +61,10 @@ function ReportsQueue() {
     ...reportStatuses.map((value) => ({ value, label: t(`statuses.${value}`) })),
   ];
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <CardTitle>{t("reportsTitle")}</CardTitle>
+          <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("reportsTitle")}</CardTitle>
           <CardDescription>{t("reportsDescription")}</CardDescription>
         </div>
         <div className="grid gap-1 text-sm font-medium">
@@ -97,7 +97,7 @@ function ReportsQueue() {
           </Combobox>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {success && (
           <Alert role="status">
             <AlertDescription>{t("reportSuccess")}</AlertDescription>
@@ -112,55 +112,57 @@ function ReportsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <Table aria-label={t("reportsTitle")}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("reportId")}</TableHead>
-                    <TableHead>{t("targetType")}</TableHead>
-                    <TableHead>{t("reportReason")}</TableHead>
-                    <TableHead>{t("reportDescription")}</TableHead>
-                    <TableHead>{t("statusLabel")}</TableHead>
-                    <TableHead>{t("decision")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {query.data.items.map((report) => (
-                    <TableRow key={`${report.id}-${report.status}`}>
-                      <TableCell className="max-w-56 whitespace-normal">
-                        <div className="space-y-1">
-                          <p className="break-all font-medium">{report.id}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {t("createdAt", { date: new Date(report.createdAt).toLocaleString(locale) })}
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-64 whitespace-normal">
-                        <p>{t(`targets.${report.targetType}`)}</p>
-                        <p className="break-all text-xs text-muted-foreground">{report.targetId}</p>
-                      </TableCell>
-                      <TableCell className="max-w-48 whitespace-normal">{t(`reasons.${report.reason}`)}</TableCell>
-                      <TableCell className="max-w-72 whitespace-normal">
-                        <p className="wrap-break-word">{report.description || "—"}</p>
-                        {report.reporterUserId && (
-                          <p className="mt-1 break-all text-xs text-muted-foreground">
-                            {t("reporterId")}: {report.reporterUserId}
-                          </p>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{t(`statuses.${report.status}`)}</Badge>
-                      </TableCell>
-                      <TableCell className="min-w-72 whitespace-normal">
-                        <ReportDecision
-                          report={report}
-                          onStart={() => setSuccess(false)}
-                          onSuccess={() => setSuccess(true)}
-                        />
-                      </TableCell>
+              <div className="overflow-hidden rounded-lg border border-border/70">
+                <Table aria-label={t("reportsTitle")}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("reportId")}</TableHead>
+                      <TableHead>{t("targetType")}</TableHead>
+                      <TableHead>{t("reportReason")}</TableHead>
+                      <TableHead>{t("reportDescription")}</TableHead>
+                      <TableHead>{t("statusLabel")}</TableHead>
+                      <TableHead>{t("decision")}</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {query.data.items.map((report) => (
+                      <TableRow key={`${report.id}-${report.status}`}>
+                        <TableCell className="max-w-56 whitespace-normal">
+                          <div className="space-y-1">
+                            <p className="break-all font-medium">{report.id}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {t("createdAt", { date: new Date(report.createdAt).toLocaleString(locale) })}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-64 whitespace-normal">
+                          <p>{t(`targets.${report.targetType}`)}</p>
+                          <p className="break-all text-xs text-muted-foreground">{report.targetId}</p>
+                        </TableCell>
+                        <TableCell className="max-w-48 whitespace-normal">{t(`reasons.${report.reason}`)}</TableCell>
+                        <TableCell className="max-w-72 whitespace-normal">
+                          <p className="wrap-break-word">{report.description || "—"}</p>
+                          {report.reporterUserId && (
+                            <p className="mt-1 break-all text-xs text-muted-foreground">
+                              {t("reporterId")}: {report.reporterUserId}
+                            </p>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{t(`statuses.${report.status}`)}</Badge>
+                        </TableCell>
+                        <TableCell className="min-w-72 whitespace-normal">
+                          <ReportDecision
+                            report={report}
+                            onStart={() => setSuccess(false)}
+                            onSuccess={() => setSuccess(true)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
             <Pagination
               label={t("reportsPagination")}
@@ -197,10 +199,10 @@ function ReviewsQueue() {
     ...reviewStatuses.map((value) => ({ value, label: t(`statuses.${value}`) })),
   ];
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <CardTitle>{t("reviewsTitle")}</CardTitle>
+          <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("reviewsTitle")}</CardTitle>
           <CardDescription>{t("reviewsDescription")}</CardDescription>
         </div>
         <div className="grid gap-1 text-sm font-medium">
@@ -233,7 +235,7 @@ function ReviewsQueue() {
           </Combobox>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {success && (
           <Alert role="status">
             <AlertDescription>{t("reviewSuccess")}</AlertDescription>
@@ -248,55 +250,57 @@ function ReviewsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <Table aria-label={t("reviewsTitle")}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("reviewId")}</TableHead>
-                    <TableHead>{t("targetType")}</TableHead>
-                    <TableHead>{t("reviewerId")}</TableHead>
-                    <TableHead>{t("rating")}</TableHead>
-                    <TableHead>{t("reviewText")}</TableHead>
-                    <TableHead>{t("statusLabel")}</TableHead>
-                    <TableHead>{t("decision")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {query.data.items.map((review) => (
-                    <TableRow key={`${review.id}-${review.status}`}>
-                      <TableCell className="max-w-56 whitespace-normal">
-                        <div className="space-y-1">
-                          <p className="break-all font-medium">{review.id}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {t("createdAt", { date: new Date(review.createdAt).toLocaleString(locale) })}
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-64 whitespace-normal">
-                        <p>{t(`targets.${review.contextType}`)}</p>
-                        <p className="break-all text-xs text-muted-foreground">{review.contextId}</p>
-                        <p className="mt-1 break-all text-xs text-muted-foreground">
-                          {t("reviewedId")}: {review.reviewedUserId}
-                        </p>
-                      </TableCell>
-                      <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
-                      <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
-                      <TableCell className="max-w-80 whitespace-normal wrap-break-word">
-                        {review.review || "—"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
-                      </TableCell>
-                      <TableCell className="min-w-72 whitespace-normal">
-                        <ReviewDecision
-                          review={review}
-                          onStart={() => setSuccess(false)}
-                          onSuccess={() => setSuccess(true)}
-                        />
-                      </TableCell>
+              <div className="overflow-hidden rounded-lg border border-border/70">
+                <Table aria-label={t("reviewsTitle")}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("reviewId")}</TableHead>
+                      <TableHead>{t("targetType")}</TableHead>
+                      <TableHead>{t("reviewerId")}</TableHead>
+                      <TableHead>{t("rating")}</TableHead>
+                      <TableHead>{t("reviewText")}</TableHead>
+                      <TableHead>{t("statusLabel")}</TableHead>
+                      <TableHead>{t("decision")}</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {query.data.items.map((review) => (
+                      <TableRow key={`${review.id}-${review.status}`}>
+                        <TableCell className="max-w-56 whitespace-normal">
+                          <div className="space-y-1">
+                            <p className="break-all font-medium">{review.id}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {t("createdAt", { date: new Date(review.createdAt).toLocaleString(locale) })}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-64 whitespace-normal">
+                          <p>{t(`targets.${review.contextType}`)}</p>
+                          <p className="break-all text-xs text-muted-foreground">{review.contextId}</p>
+                          <p className="mt-1 break-all text-xs text-muted-foreground">
+                            {t("reviewedId")}: {review.reviewedUserId}
+                          </p>
+                        </TableCell>
+                        <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
+                        <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
+                        <TableCell className="max-w-80 whitespace-normal wrap-break-word">
+                          {review.review || "—"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
+                        </TableCell>
+                        <TableCell className="min-w-72 whitespace-normal">
+                          <ReviewDecision
+                            review={review}
+                            onStart={() => setSuccess(false)}
+                            onSuccess={() => setSuccess(true)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
             <Pagination
               label={t("reviewsPagination")}

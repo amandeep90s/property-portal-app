@@ -12,7 +12,7 @@ export async function AdminGoodsDuplicatesPage() {
   ]);
   if (!access.grants.some((grant) => grant.permission === "LISTING_MODERATION")) {
     return (
-      <Card className="max-w-2xl shadow-none" role="alert">
+      <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
         <CardHeader>
           <CardTitle>{goodsT("accessDenied")}</CardTitle>
           <CardDescription>{goodsT("permissionRequired")}</CardDescription>
@@ -21,7 +21,7 @@ export async function AdminGoodsDuplicatesPage() {
     );
   }
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} />
       <AdminGoodsDuplicatesWorkspace />
     </section>

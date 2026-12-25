@@ -44,12 +44,12 @@ export function AdminServicesWorkspace() {
   });
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader>
-        <CardTitle>{t("queueTitle")}</CardTitle>
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="border-b border-border/70 bg-muted/20">
+        <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("queueTitle")}</CardTitle>
         <CardDescription>{t("queueDescription")}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {success && (
           <Alert role="status">
             <AlertDescription>{t("decisionSuccess")}</AlertDescription>
@@ -76,57 +76,59 @@ export function AdminServicesWorkspace() {
           </Alert>
         )}
         {query.data?.items.length === 0 && (
-          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">
             {t(page === 1 ? "empty" : "pageEmpty")}
           </p>
         )}
         {query.data && query.data.items.length > 0 && (
-          <Table aria-label={t("queueTitle")}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("serviceTitle")}</TableHead>
-                <TableHead>{t("providerLabel")}</TableHead>
-                <TableHead>{t("serviceAreaLabel")}</TableHead>
-                <TableHead>{t("statusLabel")}</TableHead>
-                <TableHead>{t("updatedLabel")}</TableHead>
-                <TableHead>{t("reviewService")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.items.map((service) => (
-                <TableRow key={service.id}>
-                  <TableCell className="max-w-72 whitespace-normal">
-                    <p className="wrap-break-word font-medium">{service.title}</p>
-                    <p className="text-sm text-muted-foreground">{service.category.name}</p>
-                  </TableCell>
-                  <TableCell className="max-w-56 whitespace-normal">
-                    <p>{service.provider.businessName || service.provider.fullName}</p>
-                    <p className="text-sm text-muted-foreground">{service.provider.cityName}</p>
-                  </TableCell>
-                  <TableCell>{t("localityCount", { count: service.serviceArea.localityIds.length })}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{t(`statuses.${service.status}`)}</Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {new Date(service.updatedAt).toLocaleString(locale)}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        decide.reset();
-                        setSuccess(false);
-                        setSelectedService(service);
-                      }}
-                    >
-                      {t("reviewService")}
-                    </Button>
-                  </TableCell>
+          <div className="overflow-hidden rounded-lg border border-border/70">
+            <Table aria-label={t("queueTitle")}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("serviceTitle")}</TableHead>
+                  <TableHead>{t("providerLabel")}</TableHead>
+                  <TableHead>{t("serviceAreaLabel")}</TableHead>
+                  <TableHead>{t("statusLabel")}</TableHead>
+                  <TableHead>{t("updatedLabel")}</TableHead>
+                  <TableHead>{t("reviewService")}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((service) => (
+                  <TableRow key={service.id}>
+                    <TableCell className="max-w-72 whitespace-normal">
+                      <p className="wrap-break-word font-medium">{service.title}</p>
+                      <p className="text-sm text-muted-foreground">{service.category.name}</p>
+                    </TableCell>
+                    <TableCell className="max-w-56 whitespace-normal">
+                      <p>{service.provider.businessName || service.provider.fullName}</p>
+                      <p className="text-sm text-muted-foreground">{service.provider.cityName}</p>
+                    </TableCell>
+                    <TableCell>{t("localityCount", { count: service.serviceArea.localityIds.length })}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{t(`statuses.${service.status}`)}</Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      {new Date(service.updatedAt).toLocaleString(locale)}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          decide.reset();
+                          setSuccess(false);
+                          setSelectedService(service);
+                        }}
+                      >
+                        {t("reviewService")}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
         {query.data && (
           <nav aria-label={t("paginationLabel")} className="flex flex-wrap items-center justify-between gap-3">

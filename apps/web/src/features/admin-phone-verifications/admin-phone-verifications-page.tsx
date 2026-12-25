@@ -6,9 +6,9 @@ export function AdminPhoneVerificationsPage() {
   const t = useTranslations("AdminPhoneVerifications");
 
   return (
-    <div className="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <AdminPhoneVerificationsWorkspace />
-    </div>
+    </section>
   );
 }

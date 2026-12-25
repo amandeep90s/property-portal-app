@@ -8,7 +8,7 @@ export async function AdminVerificationsPage({ documentError }: { documentError:
   const [t, access] = await Promise.all([getTranslations("AdminVerifications"), getCurrentAdminAccess()]);
   const allowed = access.grants.some((grant) => grant.permission === "SELLER_VERIFICATION");
   return (
-    <section className="flex w-full flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} />
       {allowed && (
         <Alert>

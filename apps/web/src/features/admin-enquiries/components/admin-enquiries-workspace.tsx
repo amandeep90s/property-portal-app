@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { unwrapApiAction } from "@/lib/api-action-result";
 import { getAdminEnquiriesAction } from "../lib/admin-enquiries-actions";
 
@@ -19,7 +20,14 @@ export function AdminEnquiriesWorkspace() {
     retry: false,
   });
 
-  if (query.isPending) return <p role="status">{t("loading")}</p>;
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label={t("loading")} className="space-y-4">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
   if (query.isError) {
     return (
       <Alert variant="destructive" role="alert">
@@ -34,62 +42,64 @@ export function AdminEnquiriesWorkspace() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {query.data.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <ul className="divide-y divide-border/70 border-y border-border/70">
           {query.data.items.map((item) => (
-            <Card key={item.id} className="border-border shadow-none">
-              <CardContent className="space-y-3 p-5">
-                <h2 className="font-semibold">{item.listing.title}</h2>
-                <dl className="grid gap-2 text-sm">
-                  <div>
-                    <dt className="text-muted-foreground">{t("customer")}</dt>
-                    <dd className="break-words">{item.customerName}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("customerAccount")}</dt>
-                    <dd className="break-all font-mono">{item.customerUserId ?? t("guest")}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("seller")}</dt>
-                    <dd className="break-words">
-                      {item.seller.name || item.seller.username || item.seller.id}
-                      {item.seller.username && item.seller.name ? ` (@${item.seller.username})` : ""}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("sellerAccount")}</dt>
-                    <dd className="break-all font-mono">{item.seller.id}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("sellerCapabilities")}</dt>
-                    <dd>
-                      {item.seller.capabilities.length
-                        ? item.seller.capabilities.map((role) => t(`capabilities.${role}`)).join(", ")
-                        : t("sellerCapabilityUnavailable")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("status")}</dt>
-                    <dd>{t(`statuses.${item.status}`)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">{t("createdAt")}</dt>
-                    <dd>
-                      {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
-                        new Date(item.createdAt),
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </CardContent>
-            </Card>
+            <li key={item.id} className="space-y-4 py-5 first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h2 className="min-w-0 font-heading text-xl font-medium tracking-tight">{item.listing.title}</h2>
+                <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
+              </div>
+              <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
+                <div>
+                  <dt className="text-muted-foreground">{t("customer")}</dt>
+                  <dd className="mt-1 break-words font-medium">{item.customerName}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">{t("customerAccount")}</dt>
+                  <dd className="mt-1 break-all font-mono text-xs">{item.customerUserId ?? t("guest")}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">{t("seller")}</dt>
+                  <dd className="mt-1 break-words font-medium">
+                    {item.seller.name || item.seller.username || item.seller.id}
+                    {item.seller.username && item.seller.name ? ` (@${item.seller.username})` : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">{t("sellerAccount")}</dt>
+                  <dd className="mt-1 break-all font-mono text-xs">{item.seller.id}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">{t("sellerCapabilities")}</dt>
+                  <dd className="mt-1">
+                    {item.seller.capabilities.length
+                      ? item.seller.capabilities.map((role) => t(`capabilities.${role}`)).join(", ")
+                      : t("sellerCapabilityUnavailable")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">{t("createdAt")}</dt>
+                  <dd className="mt-1">
+                    {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+                      new Date(item.createdAt),
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      <nav className="flex flex-wrap items-center gap-3" aria-label={t("pagination")}>
+      <nav
+        className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4"
+        aria-label={t("pagination")}
+      >
         <Button type="button" variant="outline" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>
           {t("previous")}
         </Button>

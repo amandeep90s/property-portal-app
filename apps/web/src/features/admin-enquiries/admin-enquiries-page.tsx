@@ -9,7 +9,7 @@ export async function AdminEnquiriesPage() {
   const allowed = access.grants.some((grant) => grant.permission === "USER_SUPPORT" && grant.scopeType === "GLOBAL");
 
   return (
-    <section className="flex w-full flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} />
       {allowed ? (
         <AdminEnquiriesWorkspace />

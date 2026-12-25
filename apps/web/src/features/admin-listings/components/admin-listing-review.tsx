@@ -91,16 +91,18 @@ function ReviewContent({
   });
 
   return (
-    <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0 space-y-6">
-        <Card className="shadow-none">
+        <Card className="min-w-0 border-border/70 bg-card shadow-none">
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-2">
                 <Badge variant={listing.status === "PENDING_REVIEW" ? "secondary" : "outline"}>
                   {t(`statuses.${listing.status}`)}
                 </Badge>
-                <CardTitle className="text-xl sm:text-2xl">{listing.title}</CardTitle>
+                <CardTitle className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">
+                  {listing.title}
+                </CardTitle>
                 <CardDescription>
                   {[listing.locality, listing.cityName, listing.stateCode, listing.countryCode]
                     .filter(Boolean)
@@ -176,7 +178,7 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
   );
 
   return (
-    <Card className="shadow-none">
+    <Card className="border-border/70 bg-card shadow-none">
       <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <CardTitle>{t("photosTitle")}</CardTitle>
@@ -307,13 +309,13 @@ function ReviewDecisionPanel({
   };
 
   return (
-    <Card className="h-fit shadow-none">
+    <Card className="h-fit border-border/70 bg-card shadow-none xl:sticky xl:top-20">
       <CardHeader>
         <CardTitle>{t("decisionTitle")}</CardTitle>
         <CardDescription>{t("decisionDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="space-y-2 rounded-lg border border-border p-3 text-sm">
+        <ul className="space-y-3 border-y border-border/70 py-4 text-sm">
           <CheckRow
             label={t("identityCheck")}
             value={listing.identityVerified ? t("verified") : t("notVerified")}

@@ -17,8 +17,8 @@ export async function AdminSupportPage({ section = "users" }: { section?: "users
 
   if (!hasGlobalUserSupportGrant(access.grants)) {
     return (
-      <section className="flex w-full flex-1 flex-col gap-6">
-        <Card className="max-w-2xl shadow-none" role="alert">
+      <section className="flex w-full flex-1 flex-col gap-7">
+        <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
           <CardHeader>
             <CardTitle>{t("accessDeniedTitle")}</CardTitle>
             <CardDescription>{t("accessDeniedDescription")}</CardDescription>
@@ -34,7 +34,7 @@ export async function AdminSupportPage({ section = "users" }: { section?: "users
   }
 
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader
         title={section === "users" ? t("usersTitle") : t("privacyRequestsTitle")}
         description={section === "users" ? t("usersDescription") : t("privacyRequestsDescription")}

@@ -123,9 +123,9 @@ export function DuplicateDecision({
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4 border-t border-border pt-4">
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5 border-t border-border/70 pt-5">
       <div className="space-y-1">
-        <h4 className="text-sm font-semibold">
+        <h4 className="font-heading text-lg font-medium tracking-tight">
           {t(decision.kind === "candidate" ? "candidateDecisionTitle" : "appealDecisionTitle")}
         </h4>
         <p className="text-sm text-muted-foreground">
