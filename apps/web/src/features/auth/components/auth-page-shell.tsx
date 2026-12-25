@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, House } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 type AuthPageShellProps = {
@@ -23,14 +24,12 @@ export function AuthPageShell({ title, description, children, footer }: AuthPage
         <div className="space-y-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded-md text-sm font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            aria-label={t("brand")}
+            className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
-              <House className="size-[1.125rem]" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            {t("brand")}
+            <BrandLogo className="h-12 w-24" />
           </Link>
-          <p className="pl-12 text-sm text-muted-foreground">{publicT("heroVisualDescription")}</p>
+          <p className="pl-1 text-sm text-muted-foreground">{publicT("heroVisualDescription")}</p>
         </div>
         <Card className="gap-0 overflow-hidden rounded-2xl border border-border/70 bg-card py-0 shadow-sm ring-0">
           <CardHeader className="gap-3 px-6 pt-7 sm:px-8 sm:pt-8">

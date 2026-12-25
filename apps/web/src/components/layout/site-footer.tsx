@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { House } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/lib/utils";
 
 export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: boolean }>) {
@@ -25,12 +25,10 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded-md text-sm font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            aria-label={authT("brand")}
+            className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
-              <House className="size-[1.125rem]" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            <span>{authT("brand")}</span>
+            <BrandLogo className="h-12 w-24" />
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">{publicT("heroVisualDescription")}</p>
         </div>

@@ -28,6 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Property Portal",
     description: t("description"),
+    icons: {
+      icon: [
+        { url: "/brand/favicon.ico", type: "image/x-icon", sizes: "any" },
+        { url: "/brand/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+        { url: "/brand/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+        { url: "/brand/android-chrome-192x192.png", type: "image/png", sizes: "192x192" },
+        { url: "/brand/android-chrome-512x512.png", type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: "/brand/favicon.ico",
+      apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+    },
   };
 }
 
