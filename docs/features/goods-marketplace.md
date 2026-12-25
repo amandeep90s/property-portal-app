@@ -54,9 +54,9 @@ occurred.
   misleading content, spam, suspicious pricing, contact bypasses and duplicates.
   Show only claims backed by goods-specific checks and trusted server data.
   Advisory duplicate suggestions never block publication or change status.
-- **GDS-12 — Localized accessible experience:** Follow the shared design system
-  and provide Punjabi, English and Hindi copy, accessible mobile search/forms/
-  contact actions, and loading, empty, error and success states.
+- **GDS-12 — Localized accessible experience:** Provide Punjabi, English and
+  Hindi copy, accessible mobile search/forms/contact actions, and loading,
+  empty, error and success states.
 
 ## Contact decisions
 

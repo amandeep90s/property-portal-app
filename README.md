@@ -114,4 +114,4 @@ database when integration URLs are not supplied. See
 - [Cloudflare R2 local setup](docs/development/cloudflare-r2-local-setup.md)
 - [Web UI plan](docs/web-ui-plan.md)
 - [Launch readiness](docs/launch-readiness.md)
-- [Design system](docs/design-system.md)
+- [Web design guidance](docs/design-system.md)

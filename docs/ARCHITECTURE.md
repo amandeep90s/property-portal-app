@@ -35,10 +35,10 @@ saved-search alerts.
 - `apps/web/src/app` contains thin route entrypoints in `(site)` and
   `(protected)` route groups. Domain behavior lives in
   `apps/web/src/features`.
-- Tailwind CSS v4, installed shadcn/ui `base-nova`/Base UI primitives and
-  semantic theme tokens implement the [design system](./design-system.md).
-  `next-themes` manages light/dark/system themes; `next-intl` manages Punjabi,
-  English and Hindi copy.
+- The web app uses Tailwind CSS v4 and installed shadcn/ui `base-nova`/Base UI
+  primitives. `next-themes` manages light/dark/system themes; `next-intl`
+  manages Punjabi, English and Hindi copy. Visual redesign direction is in
+  [Copilot instructions](../.github/copilot-instructions.md).
 - Public discovery and detail pages read the API on the server through
   `@repo/api-client`. Client mutations use feature-owned server actions.
   Server Actions return typed data/errors, never raw API responses or tokens.

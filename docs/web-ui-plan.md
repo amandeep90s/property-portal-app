@@ -98,23 +98,18 @@ remain gated by [launch readiness](./launch-readiness.md).
 
 ## Implementation rules
 
+- Follow the visual redesign direction in
+  [Copilot instructions](../.github/copilot-instructions.md); do not maintain
+  separate visual design rules in this status tracker.
 - Keep route files thin under `apps/web/src/app`; domain behavior belongs in
-  `apps/web/src/features`. Reuse shared components, semantic tokens, Geist Sans
-  (and Geist Mono only for tabular/technical values), and `next-intl` copy in
-  Punjabi, English and Hindi.
+  `apps/web/src/features`. Keep user-facing copy in Punjabi, English and Hindi.
 - Use feature-owned server actions or server-only feature methods with
   `@repo/api-client` and `@repo/contracts`. Never expose API URLs, cookies,
   tokens, private contact details or evidence to browser state.
-- Use the shared `WorkspacePage` canvas for authenticated workspace content so
-  seller, provider and account routes keep consistent gutters and vertical
-  rhythm. Build page-specific content from the installed shadcn/ui components.
-- Preserve accessible responsive layouts, keyboard controls, loading, empty,
-  validation, failure, disabled and permission states. Do not invent listings,
-  photos, activity or trust claims.
+- Preserve loading, empty, validation, failure, disabled and permission states.
+  Do not invent listings, photos, activity or trust claims.
 - Reuse React Query, nuqs, React Hook Form and Zod patterns. Use shared
-  `WorkspaceHeader`/`WorkspacePageHeader` for protected areas and the shared
-  Combobox for choice fields. Dialogs do not close on outside click or Escape;
-  destructive actions require confirmation.
+  components and feature patterns where already established.
 - Update this table and relevant feature/architecture/API docs when behavior or
   implementation status changes.
 

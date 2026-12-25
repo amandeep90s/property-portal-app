@@ -26,9 +26,6 @@ with larger portals.
 
 ## Experience principles
 
-- Use the shared warm ivory and forest-green visual system, Geist Sans for
-  interface text and Geist Mono for tabular or technical values. Follow the
-  [design system](./design-system.md).
 - Keep core journeys mobile-first, accessible and easy to scan. Show accurate
   data-backed trust labels, never unsupported claims.
 - Keep discovery filters, sorting and pagination shareable through URL state.

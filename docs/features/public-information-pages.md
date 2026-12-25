@@ -60,4 +60,4 @@ where not approved for launch; current web status is in the
   never imply real photos, endorsements or credentials.
 - Contact validation, failure retention, unavailable recheck and provider
   acceptance work without claiming confirmed inbox delivery.
-- Pages follow the shared design system and responsive/accessibility standards.
+- Pages remain responsive, accessible and localized in Punjabi, English and Hindi.
