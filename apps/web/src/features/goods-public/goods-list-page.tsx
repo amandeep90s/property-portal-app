@@ -11,6 +11,7 @@ import { goodsFilterKeys, goodsSearchInput } from "./lib/goods-search";
 import { goodsDisplayDetails } from "./lib/goods-display-details";
 import { listPublicGoods } from "./lib/server-goods-api";
 import { GoodsSearchFilters } from "./goods-search-filters";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 export async function GoodsListPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const parsed = goodsPublicListQuerySchema.safeParse(goodsSearchInput(searchParams));
@@ -34,10 +35,10 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
   const page = parsed.success ? parsed.data.page : 1;
 
   return (
-    <main className="mx-auto flex w-full container flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <header className="space-y-3 border-b border-border pb-7">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
+    <PublicPageLayout>
+      <header className="space-y-4 border-b border-border pb-8">
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("title")}</h1>
+        <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{t("description")}</p>
       </header>
       <GoodsSearchFilters />
       {!parsed.success && (
@@ -47,11 +48,13 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
       )}
       {results &&
         (results.items.length === 0 ? (
-          <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
+          <p className="rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm leading-7 text-muted-foreground">
+            {t("empty")}
+          </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {results.items.map((item) => (
-              <Card key={item.id} className="gap-0 rounded-xl py-0 shadow-none">
+              <Card key={item.id} className="gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0">
                 <MarketplacePlaceholderImage kind="goods" className="aspect-video" />
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap gap-2">
@@ -62,7 +65,7 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
                       {t(item.offer.type === "SALE" ? "forSale" : "forRent")}
                     </Badge>
                   </div>
-                  <h2 className="text-lg font-semibold wrap-anywhere">
+                  <h2 className="text-xl font-medium wrap-anywhere">
                     <Link className="underline-offset-4 hover:underline" href={`/goods/${item.id}`}>
                       {item.title}
                     </Link>
@@ -74,7 +77,7 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
                     <p className="text-sm text-muted-foreground">
                       {t(item.offer.type === "SALE" ? "askingPrice" : "rentalRate")}
                     </p>
-                    <p className="font-medium">
+                    <p className="font-semibold tabular-nums">
                       {formatInrAmount(
                         item.offer.type === "SALE" ? item.offer.askingPriceInr : item.offer.priceInr,
                         locale,
@@ -119,6 +122,6 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
           )}
         </nav>
       )}
-    </main>
+    </PublicPageLayout>
   );
 }

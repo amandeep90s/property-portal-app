@@ -126,7 +126,7 @@ function GoodsSearchForm({
       noValidate
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}
-      className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4"
     >
       <div className="sm:col-span-2 lg:col-span-4">
         <FormInput
@@ -223,7 +223,7 @@ function GoodsSearchForm({
           {form.formState.errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
+      <div className="flex flex-wrap gap-2 border-t border-border pt-5 sm:col-span-2 lg:col-span-4">
         <Button
           type="button"
           variant="outline"

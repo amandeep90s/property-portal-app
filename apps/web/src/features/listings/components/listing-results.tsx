@@ -50,7 +50,7 @@ export function ListingResults({
     <section aria-labelledby="listing-results-title" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
         <div className="space-y-1">
-          <h2 id="listing-results-title" className="text-2xl font-semibold tracking-tight">
+          <h2 id="listing-results-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
             {t("resultsTitle")}
           </h2>
           <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -73,7 +73,7 @@ export function ListingResults({
       {isLoading && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <Card key={index} className="gap-0 rounded-xl py-0 shadow-none">
+            <Card key={index} className="gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0">
               <Skeleton className="aspect-16/11 w-full rounded-none" />
               <CardContent className="flex flex-col gap-5 p-5">
                 <div className="flex-1 space-y-3">

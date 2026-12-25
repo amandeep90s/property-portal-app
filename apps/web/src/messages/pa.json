@@ -2438,7 +2438,10 @@
   },
   "Footer": {
     "label": "ਫੁੱਟਰ",
-    "copyright": "© {year} ਜਾਇਦਾਦ ਪੋਰਟਲ",
+    "copyright": "© {year} PunjabAcres",
+    "discover": "ਖੋਜੋ",
+    "company": "PunjabAcres ਬਾਰੇ",
+    "legal": "ਜਾਣਕਾਰੀ",
     "browse": "ਜਾਇਦਾਦਾਂ ਵੇਖੋ",
     "about": "ਸਾਡੇ ਬਾਰੇ",
     "faq": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਂਦੇ ਸਵਾਲ",

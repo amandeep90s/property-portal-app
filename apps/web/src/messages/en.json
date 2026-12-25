@@ -2439,6 +2439,9 @@
   "Footer": {
     "label": "Footer",
     "copyright": "© {year} PunjabAcres",
+    "discover": "Discover",
+    "company": "About PunjabAcres",
+    "legal": "Information",
     "browse": "Browse properties",
     "about": "About us",
     "faq": "FAQ",

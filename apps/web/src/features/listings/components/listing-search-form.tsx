@@ -188,10 +188,10 @@ export function ListingSearchForm({
   );
 
   return (
-    <Card className="mb-10 gap-0 overflow-hidden rounded-lg border-border/80 bg-card py-0 shadow-none">
-      <CardHeader className="border-b border-border/80 bg-muted/40 px-5 py-5 sm:px-7">
+    <Card className="gap-0 overflow-hidden rounded-2xl border border-border/70 bg-card py-0 shadow-none ring-0">
+      <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
         <CardTitle className="flex items-center gap-2.5 text-base">
-          <span className="flex size-9 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary">
             <Search className="size-4" aria-hidden="true" />
           </span>
           {t("filtersTitle")}

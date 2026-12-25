@@ -131,7 +131,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
   return (
     <PublicPageLayout>
       <PublicStructuredData data={structuredData} />
-      <header className="space-y-5 border-b border-border pb-8">
+      <header className="space-y-6 border-b border-border pb-8">
         <Link href="/listings" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />
           {t("browse")}
@@ -141,7 +141,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
             <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
             <Badge variant="outline">{listing.propertyType}</Badge>
           </div>
-          <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl lg:text-5xl">
+          <h1 className="max-w-4xl text-4xl leading-tight font-medium tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
             {listing.title}
           </h1>
           <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">
@@ -161,13 +161,13 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
 
       <section
         aria-labelledby="listing-price-title"
-        className="flex flex-col gap-5 rounded-lg border border-border/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="flex flex-col gap-5 rounded-2xl border border-border/70 bg-muted/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="space-y-2">
           <h2 id="listing-price-title" className="text-sm font-medium text-muted-foreground">
             {t("askingPrice")}
           </h2>
-          <p className="text-2xl font-semibold tracking-tight text-primary wrap-anywhere">
+          <p className="text-2xl font-medium tracking-tight text-primary wrap-anywhere sm:text-3xl">
             {formatListingPrice(listing.price, locale, listingsT("priceOnRequest"))}
           </p>
           {listing.price !== null && (
@@ -185,7 +185,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
         <div className="flex min-w-0 flex-col gap-7">
           <ListingGallery slug={listing.slug} title={listing.title} />
           <section aria-labelledby="listing-overview-title" className="border-y border-border py-6">
-            <h2 id="listing-overview-title" className="mb-5 text-lg font-semibold">
+            <h2 id="listing-overview-title" className="mb-5 text-xl font-medium">
               {t("overview")}
             </h2>
             <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -199,7 +199,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
           </section>
           {rentalDetails.length > 0 && (
             <section aria-labelledby="listing-rental-details-title" className="space-y-4">
-              <h2 id="listing-rental-details-title" className="text-lg font-semibold">
+              <h2 id="listing-rental-details-title" className="text-xl font-medium">
                 {t("rentalDetails")}
               </h2>
               <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -214,7 +214,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
           )}
           {pgDetails.length > 0 && (
             <section aria-labelledby="listing-pg-details-title" className="space-y-4 border-t border-border pt-5">
-              <h2 id="listing-pg-details-title" className="text-lg font-semibold">
+              <h2 id="listing-pg-details-title" className="text-xl font-medium">
                 {t("pgDetails")}
               </h2>
               <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -228,7 +228,7 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
             </section>
           )}
           <section aria-labelledby="listing-description-title" className="space-y-4">
-            <h2 id="listing-description-title" className="text-lg font-semibold">
+            <h2 id="listing-description-title" className="text-xl font-medium">
               {t("description")}
             </h2>
             <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">
@@ -239,9 +239,9 @@ export async function ListingDetailPage({ slug }: { slug: string }) {
           <ListingReviewForm listingId={listing.id} />
         </div>
         <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
-          <Card className="overflow-hidden rounded-lg border-border/80 shadow-none">
-            <CardHeader className="border-b border-border bg-muted/40">
-              <h2 className="text-lg font-semibold">{t("seller")}</h2>
+          <Card className="overflow-hidden rounded-2xl border border-border/70 shadow-none ring-0">
+            <CardHeader className="border-b border-border bg-muted/20">
+              <h2 className="text-lg font-medium">{t("seller")}</h2>
               <CardDescription>{t("contactPrivacy")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

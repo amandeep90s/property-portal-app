@@ -11,6 +11,7 @@ import { useQueryStates } from "nuqs";
 import { useMemo, useState, type FormEvent } from "react";
 import { ListingResults } from "./components/listing-results";
 import { ListingSearchForm } from "./components/listing-search-form";
+import { PublicPageLayout } from "./components/public-page-layout";
 import { savedSearchHref, searchFilterErrors, toListingQueryInput, updateSearchFilter } from "./lib/discovery-search";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/listing-api";
 import {
@@ -141,103 +142,93 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
         : t("allStates"));
 
   return (
-    <main className="min-h-[calc(100svh-4.5rem)] bg-background">
-      <div className="mx-auto container px-4 py-7 sm:px-6 sm:py-11 lg:px-8">
-        <section className="relative mb-8 grid gap-8 overflow-hidden border-y border-border/80 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.58fr)] lg:items-end lg:gap-12 lg:py-12">
-          <div
-            className="pointer-events-none absolute -right-16 -top-28 hidden size-80 rounded-full border border-primary/10 lg:block"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -right-4 -top-16 hidden size-56 rounded-full border border-primary/10 lg:block"
-            aria-hidden="true"
-          />
-          <div className="relative space-y-4">
-            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{t("eyebrow")}</p>
-            <h1 className="max-w-3xl text-4xl leading-[1.04] font-semibold tracking-tight sm:text-5xl lg:text-[3.75rem]">
-              {t("title")}
-            </h1>
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              {t("description")}
+    <PublicPageLayout>
+      <section className="grid gap-8 border-b border-border pb-8 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.58fr)] lg:items-end lg:gap-12">
+        <div className="space-y-4">
+          <p className="editorial-kicker text-primary">{t("eyebrow")}</p>
+          <h1 className="max-w-3xl text-4xl leading-[1.04] font-medium tracking-tight sm:text-5xl lg:text-6xl">
+            {t("title")}
+          </h1>
+          <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            {t("description")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <div className="space-y-1">
+            <p className="editorial-kicker text-muted-foreground">{t("cityLabel")}</p>
+            <p className="flex items-center gap-2 text-lg font-medium tracking-tight text-foreground">
+              <MapPin className="size-4 text-primary" aria-hidden="true" />
+              <span>{locationLabel}</span>
             </p>
           </div>
-          <div className="relative flex flex-col gap-4 border-l-2 border-primary/30 pl-5 lg:pb-1">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">{t("cityLabel")}</p>
-              <p className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
-                <MapPin className="size-4 text-primary" aria-hidden="true" />
-                <span>{locationLabel}</span>
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/saved-listings"
-                className={buttonVariants({
-                  variant: "link",
-                  size: "sm",
-                  className: "h-auto min-h-9 px-1 font-semibold underline decoration-primary/50 underline-offset-4",
-                })}
-              >
-                <Bookmark aria-hidden="true" />
-                {t("savedListingsLink")}
-              </Link>
-              <Link
-                href="/saved-searches"
-                className={buttonVariants({
-                  variant: "link",
-                  size: "sm",
-                  className: "h-auto min-h-9 px-1 font-semibold underline decoration-primary/50 underline-offset-4",
-                })}
-              >
-                <Search aria-hidden="true" />
-                {t("savedSearchesLink")}
-              </Link>
-              <Link href={saveSearchLink} className={buttonVariants({ size: "sm" })}>
-                {t("saveSearch")}
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/saved-listings"
+              className={buttonVariants({
+                variant: "link",
+                size: "sm",
+                className: "h-auto min-h-9 px-1 font-medium",
+              })}
+            >
+              <Bookmark aria-hidden="true" />
+              {t("savedListingsLink")}
+            </Link>
+            <Link
+              href="/saved-searches"
+              className={buttonVariants({
+                variant: "link",
+                size: "sm",
+                className: "h-auto min-h-9 px-1 font-medium",
+              })}
+            >
+              <Search aria-hidden="true" />
+              {t("savedSearchesLink")}
+            </Link>
+            <Link href={saveSearchLink} className={buttonVariants({ size: "sm" })}>
+              {t("saveSearch")}
+            </Link>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <ListingSearchForm
-          filters={filters}
-          onChange={updateFilter}
-          onSubmit={submitSearch}
-          onClear={clearSearch}
-          onRetryFilterOptions={() => {
-            void propertyTypesQuery.refetch();
-            if (catalogState && catalogCity) {
-              void localitiesQuery.refetch();
-            }
-          }}
-          propertyTypes={propertyTypesQuery.data}
-          localities={localitiesQuery.data}
-          filterErrors={filterErrors}
-          propertyTypesLoading={propertyTypesQuery.isPending}
-          localitiesLoading={localitiesQuery.isPending}
-          isRetryingFilterOptions={propertyTypesQuery.isFetching || localitiesQuery.isFetching}
-          hasNoLocalities={localitiesQuery.isSuccess && localitiesQuery.data.length === 0}
-          filterOptionsError={
-            propertyTypesQuery.isError || (Boolean(catalogState && catalogCity) && localitiesQuery.isError)
+      <ListingSearchForm
+        filters={filters}
+        onChange={updateFilter}
+        onSubmit={submitSearch}
+        onClear={clearSearch}
+        onRetryFilterOptions={() => {
+          void propertyTypesQuery.refetch();
+          if (catalogState && catalogCity) {
+            void localitiesQuery.refetch();
           }
-          validationError={validationError}
-          isSearching={listingsQuery.isFetching && !listingsQuery.isFetchingNextPage}
-        />
+        }}
+        propertyTypes={propertyTypesQuery.data}
+        localities={localitiesQuery.data}
+        filterErrors={filterErrors}
+        propertyTypesLoading={propertyTypesQuery.isPending}
+        localitiesLoading={localitiesQuery.isPending}
+        isRetryingFilterOptions={propertyTypesQuery.isFetching || localitiesQuery.isFetching}
+        hasNoLocalities={localitiesQuery.isSuccess && localitiesQuery.data.length === 0}
+        filterOptionsError={
+          propertyTypesQuery.isError || (Boolean(catalogState && catalogCity) && localitiesQuery.isError)
+        }
+        validationError={validationError}
+        isSearching={listingsQuery.isFetching && !listingsQuery.isFetchingNextPage}
+      />
 
-        <ListingResults
-          items={listings}
-          sort={parsedQuery.success ? parsedQuery.data.sort : urlFilters.sort}
-          isLoading={parsedQuery.success && listingsQuery.isPending}
-          isSuccess={parsedQuery.success && listingsQuery.isSuccess}
-          isError={listingsQuery.isError}
-          hasNextPage={parsedQuery.success && Boolean(listingsQuery.hasNextPage)}
-          isLoadingNextPage={listingsQuery.isFetchingNextPage}
-          isRetrying={listingsQuery.isFetching}
-          invalidFilters={!parsedQuery.success}
-          onRetry={() => void listingsQuery.refetch()}
-          onLoadMore={() => void listingsQuery.fetchNextPage()}
-        />
-      </div>
-    </main>
+      <ListingResults
+        items={listings}
+        sort={parsedQuery.success ? parsedQuery.data.sort : urlFilters.sort}
+        isLoading={parsedQuery.success && listingsQuery.isPending}
+        isSuccess={parsedQuery.success && listingsQuery.isSuccess}
+        isError={listingsQuery.isError}
+        hasNextPage={parsedQuery.success && Boolean(listingsQuery.hasNextPage)}
+        isLoadingNextPage={listingsQuery.isFetchingNextPage}
+        isRetrying={listingsQuery.isFetching}
+        invalidFilters={!parsedQuery.success}
+        onRetry={() => void listingsQuery.refetch()}
+        onLoadMore={() => void listingsQuery.fetchNextPage()}
+      />
+    </PublicPageLayout>
   );
 }

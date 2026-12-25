@@ -59,10 +59,12 @@ export function HomeSearchForm() {
       noValidate
       onSubmit={form.handleSubmit(submit)}
       aria-label={t("searchTitle")}
-      className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-lg shadow-foreground/5 sm:p-7"
+      className="space-y-5 rounded-2xl border border-border bg-card p-5 ring-0 sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{t("searchTitle")}</h2>
+        <h2 id="home-search-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
+          {t("searchTitle")}
+        </h2>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <MapPin className="size-4 shrink-0" aria-hidden="true" />
           {t("location")}

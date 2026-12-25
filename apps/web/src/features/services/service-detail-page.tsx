@@ -11,6 +11,7 @@ import { getPublicService } from "./lib/server-services-api";
 import { ServiceEnquiryDialog } from "./components/service-enquiry-dialog";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { ServiceReviewForm } from "@/features/reviews/components/service-review-form";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 export async function ServiceDetailPage({ id }: { id: string }) {
   if (!serviceIdSchema.safeParse({ id }).success) notFound();
@@ -23,17 +24,17 @@ export async function ServiceDetailPage({ id }: { id: string }) {
   }
   const [t, locale] = await Promise.all([getTranslations("Services"), getLocale()]);
   return (
-    <main className="mx-auto flex w-full container flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <PublicPageLayout>
       <Link href="/services" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
         {t("browse")}
       </Link>
-      <header className="space-y-4 border-b border-border pb-7">
+      <header className="space-y-5 border-b border-border pb-8">
         <Badge variant="outline">{service.category.name}</Badge>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{service.title}</h1>
+        <h1 className="max-w-4xl text-4xl font-medium tracking-tight wrap-anywhere sm:text-5xl">{service.title}</h1>
         <p className="text-sm text-muted-foreground wrap-anywhere">
           {service.provider.businessName || service.provider.fullName} · {service.provider.cityName}
         </p>
-        <p className="font-medium">
+        <p className="text-xl font-medium">
           {service.startingPrice === null
             ? t("priceOnRequest")
             : t(`priceTypes.${service.priceType}`, {
@@ -42,18 +43,20 @@ export async function ServiceDetailPage({ id }: { id: string }) {
         </p>
         <ServiceEnquiryDialog serviceId={service.id} />
       </header>
-      <MarketplacePlaceholderImage
-        kind="service"
-        className="aspect-[16/10] w-full max-w-3xl rounded-xl border border-border"
-      />
-      <section className="max-w-3xl space-y-3">
-        <h2 className="text-lg font-semibold">{t("about")}</h2>
-        <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{service.description}</p>
-      </section>
-      <div className="max-w-3xl space-y-7">
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+        <MarketplacePlaceholderImage
+          kind="service"
+          className="aspect-[16/10] w-full rounded-2xl border border-border/70"
+        />
+        <section className="space-y-4">
+          <h2 className="text-xl font-medium">{t("about")}</h2>
+          <p className="text-base leading-7 whitespace-pre-wrap wrap-anywhere">{service.description}</p>
+        </section>
+      </div>
+      <div className="space-y-8">
         <PublicReviewList target={{ type: "service", serviceId: service.id }} />
         <ServiceReviewForm serviceId={service.id} />
       </div>
-    </main>
+    </PublicPageLayout>
   );
 }

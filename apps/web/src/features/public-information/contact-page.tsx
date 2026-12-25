@@ -21,15 +21,15 @@ export async function ContactPage() {
   return (
     <PublicPageLayout>
       <header className="space-y-4 border-b border-border pb-8">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("title")}</h1>
         <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
       </header>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-12">
-        <aside className="space-y-8">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(16rem,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
+        <aside className="space-y-8 lg:sticky lg:top-28">
           <section className="space-y-3">
             <MessageSquare className="size-6 text-primary" aria-hidden="true" />
-            <h2 className="text-xl font-semibold">{t("helpTitle")}</h2>
+            <h2 className="text-xl font-medium">{t("helpTitle")}</h2>
             <p className="text-sm leading-7 text-muted-foreground">{t("helpDescription")}</p>
             <Link href="/faq" className={buttonVariants({ variant: "outline" })}>
               {t("faqLink")}
@@ -37,11 +37,11 @@ export async function ContactPage() {
           </section>
           <section className="space-y-3 border-t border-border pt-7">
             <Shield className="size-6 text-primary" aria-hidden="true" />
-            <h2 className="text-xl font-semibold">{t("safeTitle")}</h2>
+            <h2 className="text-xl font-medium">{t("safeTitle")}</h2>
             <p className="text-sm leading-7 text-muted-foreground">{t("safeDescription")}</p>
           </section>
         </aside>
-        <Card className="shadow-none">
+        <Card className="rounded-2xl border border-border/70 shadow-none ring-0">
           <CardHeader>
             <CardTitle>
               <h2>{t("formTitle")}</h2>

@@ -10,19 +10,19 @@ export async function SiteHeader() {
   const t = await getTranslations("Auth");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90">
-      <div className="mx-auto flex min-h-[4.5rem] container flex-nowrap items-center justify-between gap-x-1 px-3 py-2 sm:gap-x-5 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
+      <div className="mx-auto grid min-h-16 w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 py-2 sm:min-h-[4.5rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:gap-3 sm:text-base lg:justify-self-start"
+          className="inline-flex min-w-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:gap-3 sm:text-base lg:justify-self-start"
         >
-          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground sm:size-9">
-            <House className="size-[1.125rem]" aria-hidden="true" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary sm:size-10">
+            <House className="size-[1.125rem]" strokeWidth={1.8} aria-hidden="true" />
           </span>
-          <span className="font-semibold tracking-tight">{t("brand")}</span>
+          <span className="truncate font-semibold tracking-[-0.02em]">{t("brand")}</span>
         </Link>
         <PublicNavigation />
-        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2 lg:justify-self-end">
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-1.5 lg:justify-self-end">
           <LanguageSwitcher />
           <ThemeToggle />
           <SessionControls />

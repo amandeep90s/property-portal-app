@@ -10,7 +10,8 @@ import { Card } from "@/components/ui/card";
 import { ListingCard } from "@/features/listings/components/listing-card";
 import { formatInrAmount } from "@/lib/format-inr";
 
-const cardClassName = "h-full gap-0 border border-border py-0 shadow-none transition-colors hover:border-primary/40";
+const cardClassName =
+  "h-full gap-0 border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40";
 const linkClassName =
   "group flex h-full flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
@@ -47,9 +48,6 @@ export function HomeGoodsCard({ item }: { item: GoodsPublicResponse }) {
                 {item.cityName}, {item.stateName}
               </span>
             </p>
-            <p className="text-sm text-muted-foreground wrap-anywhere">
-              {t("condition")}: {item.condition}
-            </p>
           </div>
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
             <div className="min-w-0 space-y-1">
@@ -70,6 +68,9 @@ export function HomeGoodsCard({ item }: { item: GoodsPublicResponse }) {
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </div>
+          <p className="border-t border-border pt-3 text-sm text-muted-foreground wrap-anywhere">
+            {t("condition")}: {item.condition}
+          </p>
         </div>
       </Link>
     </Card>

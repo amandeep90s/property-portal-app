@@ -25,7 +25,7 @@ export function ListingCard({
   const titleId = useId();
 
   return (
-    <Card className="h-full gap-0 border border-border py-0 shadow-none transition-colors hover:border-primary/40">
+    <Card className="h-full gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
       <Link
         href={`/listings/${encodeURIComponent(listing.slug)}`}
         className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -49,26 +49,6 @@ export function ListingCard({
               <span className="wrap-anywhere">{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-            {listing.bedrooms !== null && (
-              <span className="inline-flex items-center gap-1.5">
-                <BedDouble className="size-4" aria-hidden="true" />
-                {t("bedrooms", { count: listing.bedrooms })}
-              </span>
-            )}
-            {listing.bathrooms !== null && (
-              <span className="inline-flex items-center gap-1.5">
-                <Bath className="size-4" aria-hidden="true" />
-                {t("bathrooms", { count: listing.bathrooms })}
-              </span>
-            )}
-            {listing.areaValue !== null && listing.areaUnit && (
-              <span className="inline-flex items-center gap-1.5">
-                <Ruler className="size-4" aria-hidden="true" />
-                {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
-              </span>
-            )}
-          </div>
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
             <div className="min-w-0 space-y-1">
               <p className="text-xl font-semibold tracking-tight tabular-nums wrap-anywhere">
@@ -82,6 +62,26 @@ export function ListingCard({
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+          {listing.bedrooms !== null && (
+            <span className="inline-flex items-center gap-1.5">
+              <BedDouble className="size-4" aria-hidden="true" />
+              {t("bedrooms", { count: listing.bedrooms })}
+            </span>
+          )}
+          {listing.bathrooms !== null && (
+            <span className="inline-flex items-center gap-1.5">
+              <Bath className="size-4" aria-hidden="true" />
+              {t("bathrooms", { count: listing.bathrooms })}
+            </span>
+          )}
+          {listing.areaValue !== null && listing.areaUnit && (
+            <span className="inline-flex items-center gap-1.5">
+              <Ruler className="size-4" aria-hidden="true" />
+              {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
+            </span>
+          )}
         </div>
       </Link>
       {actions && <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-4">{actions}</div>}

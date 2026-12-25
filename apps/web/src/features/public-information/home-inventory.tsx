@@ -51,8 +51,8 @@ export function HomeInventory() {
       <section id="home-properties" aria-labelledby="home-properties-title" className="min-w-0 space-y-7 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium text-primary">{t("propertyEyebrow")}</p>
-            <h2 id="home-properties-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <p className="editorial-kicker text-primary">{t("propertyEyebrow")}</p>
+            <h2 id="home-properties-title" className="text-3xl font-medium tracking-tight sm:text-4xl">
               {t("featuredListings")}
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">{t("listingsDescription")}</p>
@@ -85,12 +85,12 @@ export function HomeInventory() {
       <section
         id="home-goods"
         aria-labelledby="home-goods-title"
-        className="min-w-0 space-y-7 scroll-mt-24 rounded-xl border border-border bg-secondary/40 p-4 sm:p-7 lg:p-9"
+        className="min-w-0 space-y-7 scroll-mt-24 border-y border-border py-8 sm:py-10"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium text-primary">{t("goodsEyebrow")}</p>
-            <h2 id="home-goods-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <p className="editorial-kicker text-primary">{t("goodsEyebrow")}</p>
+            <h2 id="home-goods-title" className="text-3xl font-medium tracking-tight sm:text-4xl">
               {t("featuredGoods")}
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">{t("goodsDescription")}</p>
@@ -123,8 +123,8 @@ export function HomeInventory() {
       <section aria-labelledby="home-services-title" className="min-w-0 space-y-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium text-primary">{t("serviceEyebrow")}</p>
-            <h2 id="home-services-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <p className="editorial-kicker text-primary">{t("serviceEyebrow")}</p>
+            <h2 id="home-services-title" className="text-3xl font-medium tracking-tight sm:text-4xl">
               {t("featuredServices")}
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">{t("servicesDescription")}</p>
@@ -147,7 +147,7 @@ export function HomeInventory() {
                   className="basis-[90%] md:basis-1/2 xl:basis-1/3"
                   aria-roledescription={t("slide")}
                 >
-                  <Card className="h-full border border-border py-0 shadow-none">
+                  <Card className="h-full border border-border/70 py-0 shadow-none ring-0">
                     <MarketplacePlaceholderImage kind="service" className="aspect-[16/11]" />
                     <CardContent className="flex flex-col items-start gap-5 p-6">
                       <div className="flex w-full items-start justify-between gap-3">
@@ -213,7 +213,7 @@ function InventoryLoading({ label }: { label: string }) {
 
 function InventoryEmpty({ label }: { label: string }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card p-8 text-center sm:p-12">
+    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-8 text-center sm:p-12">
       <PackageOpen className="size-8 text-muted-foreground" aria-hidden="true" />
       <p className="max-w-md text-sm leading-7 text-muted-foreground">{label}</p>
     </div>

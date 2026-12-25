@@ -68,7 +68,7 @@ function ServiceFilterForm({
     <form
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}
-      className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto]"
+      className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:p-6"
     >
       <FormCombobox
         control={form.control}
@@ -105,7 +105,7 @@ function ServiceFilterForm({
           {form.formState.errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-wrap items-end gap-2 sm:border-l sm:border-border sm:pl-5">
         <Button
           type="button"
           variant="outline"

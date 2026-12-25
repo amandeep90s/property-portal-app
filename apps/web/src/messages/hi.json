@@ -2438,7 +2438,10 @@
   },
   "Footer": {
     "label": "फ़ुटर",
-    "copyright": "© {year} प्रॉपर्टी पोर्टल",
+    "copyright": "© {year} PunjabAcres",
+    "discover": "खोजें",
+    "company": "PunjabAcres के बारे में",
+    "legal": "जानकारी",
     "browse": "प्रॉपर्टी देखें",
     "about": "हमारे बारे में",
     "faq": "सामान्य प्रश्न",
