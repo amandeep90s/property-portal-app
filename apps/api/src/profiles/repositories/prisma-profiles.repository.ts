@@ -1,5 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import type { CapabilityInput, CreateProfileInput, UpdateProfileInput } from "@repo/contracts";
+import type {
+  CapabilityInput,
+  CreateProfileInput,
+  PublicDealerDirectoryQuery,
+  UpdateProfileInput,
+} from "@repo/contracts";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
@@ -39,6 +44,33 @@ export class PrismaProfilesRepository {
       where: { userId },
       select: publicProfileSelect,
     });
+  }
+
+  async listPublicDealers(query: PublicDealerDirectoryQuery) {
+    const rows = await this.prisma.client.userProfile.findMany({
+      where: {
+        user: {
+          is: {
+            status: "ACTIVE",
+            deletedAt: null,
+            roles: { some: { role: "DEALER" } },
+          },
+        },
+      },
+      orderBy: [{ fullName: "asc" }, { username: "asc" }],
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize + 1,
+      select: {
+        username: true,
+        fullName: true,
+        bio: true,
+        cityName: true,
+        stateName: true,
+        businessName: true,
+        businessType: true,
+      },
+    });
+    return { rows: rows.slice(0, query.pageSize), hasMore: rows.length > query.pageSize };
   }
 
   async createOrReplace(userId: string, input: CreateProfileInput) {

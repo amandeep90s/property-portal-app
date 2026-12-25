@@ -39,6 +39,10 @@ where not approved for launch; current web status is in the
   is disabled unless explicitly enabled after privacy/legal approval and inbox
   configuration. Missing/unavailable configuration returns an unavailable state,
   never success-shaped feedback.
+- The configured local environment has contact delivery enabled, and a
+  successful Resend delivery was confirmed on 2026-12-25. New environments
+  retain the disabled-by-default setting until their approval and inbox
+  configuration are complete.
 - Preserve recoverable values on failure and allow checking availability again
   without clearing them. Explain that details are sent to support and warn
   against sensitive information.
@@ -50,6 +54,15 @@ where not approved for launch; current web status is in the
 - Provide one public team page. Until approved real details exist, present
   clearly labeled example profiles with generic placeholders. Do not present
   sample names, roles, photos or credentials as facts.
+
+## Agent and dealer directory
+
+- Public `/agents-dealers` lists active public profiles with the `DEALER`
+  capability, using a paginated API read. Each entry links to the existing
+  public seller profile and shows only profile name, optional business details,
+  city/state and optional bio.
+- Do not expose contact details or describe a dealer capability as identity,
+  business or listing verification.
 
 ## Acceptance outcomes
 

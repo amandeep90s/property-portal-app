@@ -7,6 +7,30 @@ export const profileUsernameSchema = z
   .max(80)
   .regex(/^[a-zA-Z0-9._-]+$/);
 const languageSchema = z.enum(["EN", "HI", "PA"]);
+const profileDirectoryPagination = {
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+};
+
+export const publicDealerDirectoryQuerySchema = z.strictObject(profileDirectoryPagination);
+export const publicDealerDirectoryItemSchema = z.strictObject({
+  username: z.string(),
+  fullName: z.string(),
+  bio: z.string().nullable(),
+  cityName: z.string(),
+  stateName: z.string(),
+  businessName: z.string().nullable(),
+  businessType: z.string().nullable(),
+});
+export const publicDealerDirectoryResponseSchema = z.strictObject({
+  items: z.array(publicDealerDirectoryItemSchema),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+  hasMore: z.boolean(),
+});
+export type PublicDealerDirectoryQuery = z.infer<typeof publicDealerDirectoryQuerySchema>;
+export type PublicDealerDirectoryItem = z.infer<typeof publicDealerDirectoryItemSchema>;
+export type PublicDealerDirectoryResponse = z.infer<typeof publicDealerDirectoryResponseSchema>;
 
 export const createProfileSchema = z.object({
   username: profileUsernameSchema,

@@ -38,6 +38,7 @@ with larger portals.
 ### P0 — Initial pilot
 
 Accounts and owner/dealer profiles; email and manual phone verification;
+public browsing of dealer profiles;
 identity and dealer-business review; per-listing owner/permission declaration;
 property drafts,
 photos, moderation and duplicate review; public property search/detail pages;

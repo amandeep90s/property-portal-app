@@ -60,7 +60,11 @@
     "next": "अगला",
     "page": "पृष्ठ {page}",
     "capabilities": { "OWNER": "मालिक", "DEALER": "डीलर", "SERVICE_PROVIDER": "सेवा प्रदाता" },
-    "types": { "IDENTITY": "पहचान", "DEALER_BUSINESS": "डीलर व्यवसाय", "RERA_AGENT_REGISTRATION": "रेरा एजेंट पंजीकरण" },
+    "types": {
+      "IDENTITY": "पहचान",
+      "DEALER_BUSINESS": "डीलर व्यवसाय",
+      "RERA_AGENT_REGISTRATION": "रेरा एजेंट पंजीकरण"
+    },
     "statuses": { "PENDING": "लंबित", "UNDER_REVIEW": "समीक्षा में" }
   },
   "PublicPages": {
@@ -2445,7 +2449,10 @@
   },
   "Footer": {
     "label": "फ़ुटर",
-    "copyright": "© {year} Grihzo",
+    "copyright": "© {year} <brand>Grihzo</brand>। सर्वाधिकार सुरक्षित।",
+    "dummySupportEmail": "support@example.com",
+    "dummyContactNumber": "+91 00000 00000",
+    "agentsDealers": "एजेंट और डीलर",
     "discover": "खोजें",
     "company": "Grihzo के बारे में",
     "legal": "जानकारी",
@@ -2638,5 +2645,15 @@
     "rejecting": "अस्वीकार हो रहा है...",
     "cancelAction": "रद्द करें",
     "actionFailed": "फ़ोन सत्यापन अनुरोध अपडेट नहीं हो सका।"
+  },
+  "DealerDirectory": {
+    "eyebrow": "सार्वजनिक प्रोफ़ाइलें",
+    "title": "एजेंट और डीलर खोजें",
+    "description": "प्रॉपर्टी डीलरों की सार्वजनिक प्रोफ़ाइलें देखें और उनके व्यवसाय व स्थान के बारे में जानें।",
+    "viewProfile": "प्रोफ़ाइल देखें",
+    "empty": "अभी कोई सार्वजनिक डीलर प्रोफ़ाइल उपलब्ध नहीं है।",
+    "paginationLabel": "डीलर निर्देशिका के पृष्ठ",
+    "previousPage": "पिछला",
+    "nextPage": "अगला"
   }
 }

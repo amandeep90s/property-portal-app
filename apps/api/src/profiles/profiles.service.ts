@@ -4,6 +4,7 @@ import type {
   CapabilityInput,
   CreateProfileInput,
   ProfileResponse,
+  PublicDealerDirectoryQuery,
   UpdateProfileInput,
 } from "@repo/contracts";
 import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
@@ -30,6 +31,11 @@ export class ProfilesService {
     }
 
     return this.toPublicProfile(profile);
+  }
+
+  async listPublicDealers(query: PublicDealerDirectoryQuery) {
+    const { rows, hasMore } = await this.profiles.listPublicDealers(query);
+    return { items: rows, page: query.page, pageSize: query.pageSize, hasMore };
   }
 
   async createOrReplace(userId: string, input: CreateProfileInput) {

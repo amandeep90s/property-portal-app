@@ -2449,7 +2449,10 @@
   },
   "Footer": {
     "label": "Footer",
-    "copyright": "© {year} Grihzo",
+    "copyright": "© {year} <brand>Grihzo</brand>. All rights reserved.",
+    "dummySupportEmail": "support@example.com",
+    "dummyContactNumber": "+91 00000 00000",
+    "agentsDealers": "Agents & dealers",
     "discover": "Discover",
     "company": "About Grihzo",
     "legal": "Information",
@@ -2642,5 +2645,15 @@
     "rejecting": "Rejecting...",
     "cancelAction": "Cancel",
     "actionFailed": "Could not update phone verification request."
+  },
+  "DealerDirectory": {
+    "eyebrow": "Public profiles",
+    "title": "Find agents and dealers",
+    "description": "Browse public profiles of property dealers and learn about their business and location.",
+    "viewProfile": "View profile",
+    "empty": "No public dealer profiles are available yet.",
+    "paginationLabel": "Dealer directory pages",
+    "previousPage": "Previous",
+    "nextPage": "Next"
   }
 }
