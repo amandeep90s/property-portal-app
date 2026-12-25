@@ -214,10 +214,10 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
     (saveMutation.error.status === 400 || saveMutation.error.status === 422);
 
   return (
-    <div className="grid items-start gap-6">
-      <Card className="overflow-hidden rounded-xl border-border shadow-none">
+    <div className="mx-auto grid w-full max-w-7xl items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,0.8fr)]">
+      <Card className="overflow-hidden rounded-xl border-border/80 bg-card shadow-none">
         <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
-          <h2 className="text-lg font-semibold tracking-tight">{t("propertyInformation")}</h2>
+          <h2 className="font-heading text-2xl font-medium tracking-tight">{t("propertyInformation")}</h2>
           <CardDescription>{t("privateDraftNotice")}</CardDescription>
         </CardHeader>
         <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
@@ -488,18 +488,20 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
           </form>
         </CardContent>
       </Card>
-      {draft ? (
-        <SellerDraftPhotos draftId={draft.id} title={draft.title} />
-      ) : (
-        <Alert>
-          <AlertDescription>{t("saveDraftForPhotos")}</AlertDescription>
-        </Alert>
-      )}
-      <p className="text-xs text-muted-foreground">
-        {t("updatedAt", {
-          date: draft ? new Date(draft.updatedAt).toLocaleDateString(locale) : t("notSavedYet"),
-        })}
-      </p>
+      <aside className="space-y-3" aria-label={t("photosTitle")}>
+        {draft ? (
+          <SellerDraftPhotos draftId={draft.id} title={draft.title} />
+        ) : (
+          <Alert>
+            <AlertDescription>{t("saveDraftForPhotos")}</AlertDescription>
+          </Alert>
+        )}
+        <p className="px-1 text-xs text-muted-foreground">
+          {t("updatedAt", {
+            date: draft ? new Date(draft.updatedAt).toLocaleDateString(locale) : t("notSavedYet"),
+          })}
+        </p>
+      </aside>
     </div>
   );
 }

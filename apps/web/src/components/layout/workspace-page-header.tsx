@@ -12,15 +12,19 @@ export function WorkspacePageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="w-full min-w-0 space-y-5 border-b border-border pb-7">
-      <div className="min-w-0 space-y-3">
+    <header className="flex w-full min-w-0 flex-col gap-5 border-b border-border/80 pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 space-y-2.5">
         {eyebrow && (
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">{eyebrow}</p>
         )}
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{title}</h1>
+        <h1 className="wrap-anywhere font-heading text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
+          {title}
+        </h1>
         {description && <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p>}
       </div>
-      {children}
+      {children && (
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">{children}</div>
+      )}
     </header>
   );
 }

@@ -144,7 +144,7 @@ export function SellerGoodsPage() {
         <ErrorState message={errorMessage(profile.error, t("requestFailed"))} retry={() => void profile.refetch()} />
       )}
       {userId && profile.isSuccess && !canManage && (
-        <Card className="border-border shadow-none">
+        <Card className="rounded-xl border-border/80 bg-card shadow-none">
           <CardContent className="space-y-4 p-6">
             <h2 className="text-lg font-semibold">{t("capabilityTitle")}</h2>
             <p className="text-sm text-muted-foreground">{t("capabilityDescription")}</p>
@@ -160,20 +160,20 @@ export function SellerGoodsPage() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Package className="size-4" aria-hidden="true" />
             </span>
-            <h2 className="text-xl font-semibold tracking-tight">{t("drafts")}</h2>
+            <h2 className="font-heading text-2xl font-medium tracking-tight">{t("drafts")}</h2>
           </div>
           {drafts.isPending && <Loading label={t("loading")} />}
           {drafts.isError && (
             <ErrorState message={errorMessage(drafts.error, t("requestFailed"))} retry={() => void drafts.refetch()} />
           )}
           {drafts.isSuccess && drafts.data.pages.every((page) => page.items.length === 0) && (
-            <Card className="overflow-hidden rounded-xl border-dashed border-border/80 bg-muted/10 shadow-none">
-              <CardContent className="flex min-h-72 flex-col items-center justify-center gap-4 px-6 py-10 text-center sm:px-10">
-                <span className="flex size-16 items-center justify-center rounded-2xl border border-border/70 bg-card text-primary shadow-sm">
-                  <PackagePlus className="size-7" aria-hidden="true" />
+            <Card className="overflow-hidden rounded-xl border-dashed border-border/80 bg-card shadow-none">
+              <CardContent className="flex min-h-56 flex-col items-center justify-center gap-4 px-6 py-9 text-center sm:px-10">
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-muted text-primary">
+                  <PackagePlus className="size-6" aria-hidden="true" />
                 </span>
                 <div className="max-w-lg space-y-2">
-                  <h3 className="text-lg font-semibold tracking-tight">{t("emptyTitle")}</h3>
+                  <h3 className="font-heading text-xl font-medium tracking-tight">{t("emptyTitle")}</h3>
                   <p className="text-sm leading-6 text-muted-foreground">{t("empty")}</p>
                 </div>
                 <Link href="/seller/goods/new" className={buttonVariants({ className: "mt-1" })}>
@@ -189,8 +189,8 @@ export function SellerGoodsPage() {
               {drafts.data.pages
                 .flatMap((page) => page.items)
                 .map((item) => (
-                  <Card key={item.id} className="rounded-xl border-border/80 shadow-none">
-                    <CardContent className="grid content-start gap-4 p-5">
+                  <Card key={item.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
+                    <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
                       <div className="flex min-w-0 items-start gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                           <Package className="size-5" aria-hidden="true" />

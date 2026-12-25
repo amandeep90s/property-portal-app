@@ -2250,6 +2250,7 @@
   },
   "ProtectedNav": {
     "brand": "PunjabAcres",
+    "sellerWorkspace": "Seller workspace",
     "groupOverview": "Home",
     "groupAccount": "Account",
     "groupActivity": "Your activity",

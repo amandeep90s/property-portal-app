@@ -62,26 +62,26 @@ export function ListingCard({
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-          {listing.bedrooms !== null && (
-            <span className="inline-flex items-center gap-1.5">
-              <BedDouble className="size-4" aria-hidden="true" />
-              {t("bedrooms", { count: listing.bedrooms })}
-            </span>
-          )}
-          {listing.bathrooms !== null && (
-            <span className="inline-flex items-center gap-1.5">
-              <Bath className="size-4" aria-hidden="true" />
-              {t("bathrooms", { count: listing.bathrooms })}
-            </span>
-          )}
-          {listing.areaValue !== null && listing.areaUnit && (
-            <span className="inline-flex items-center gap-1.5">
-              <Ruler className="size-4" aria-hidden="true" />
-              {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
-            </span>
-          )}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            {listing.bedrooms !== null && (
+              <span className="inline-flex items-center gap-1.5">
+                <BedDouble className="size-4" aria-hidden="true" />
+                {t("bedrooms", { count: listing.bedrooms })}
+              </span>
+            )}
+            {listing.bathrooms !== null && (
+              <span className="inline-flex items-center gap-1.5">
+                <Bath className="size-4" aria-hidden="true" />
+                {t("bathrooms", { count: listing.bathrooms })}
+              </span>
+            )}
+            {listing.areaValue !== null && listing.areaUnit && (
+              <span className="inline-flex items-center gap-1.5">
+                <Ruler className="size-4" aria-hidden="true" />
+                {listing.areaValue} {t(`areaUnits.${listing.areaUnit}`)}
+              </span>
+            )}
+          </div>
         </div>
       </Link>
       {actions && <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-4">{actions}</div>}

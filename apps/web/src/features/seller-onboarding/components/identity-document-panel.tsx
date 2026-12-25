@@ -66,9 +66,9 @@ export function IdentityDocumentPanel({ items, phoneVerified }: { items: Verific
   }
 
   return (
-    <Card className="border-border shadow-none">
+    <Card className="rounded-xl border-border/80 bg-card shadow-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2 font-heading text-xl font-medium">
           <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
           {t("identityDocumentsTitle")}
         </CardTitle>

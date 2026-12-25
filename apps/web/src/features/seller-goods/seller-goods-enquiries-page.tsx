@@ -85,7 +85,7 @@ export function SellerGoodsEnquiriesPage() {
         <ErrorState message={errorMessage(profile.error)} retry={() => void profile.refetch()} />
       )}
       {userId && profile.isSuccess && !canManage && (
-        <Card className="shadow-none">
+        <Card className="rounded-xl border-border/80 bg-card shadow-none">
           <CardContent className="space-y-4 p-6">
             <h2 className="font-semibold">{goodsT("capabilityTitle")}</h2>
             <p className="text-sm text-muted-foreground">{goodsT("capabilityDescription")}</p>
@@ -107,15 +107,15 @@ export function SellerGoodsEnquiriesPage() {
           )}
           {update.isError && <ErrorState message={t("updateFailed")} />}
           {enquiries.isSuccess && enquiries.data.pages.every((page) => page.items.length === 0) && (
-            <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{pageT("empty")}</p>
+            <p className="border-t border-border py-5 text-sm text-muted-foreground">{pageT("empty")}</p>
           )}
           {enquiries.data?.pages && (
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid gap-4 xl:grid-cols-2">
               {enquiries.data.pages
                 .flatMap((page) => page.items)
                 .map((item) => (
-                  <Card key={item.id} className="min-w-0 rounded-xl border-border/80 shadow-none">
-                    <CardContent className="grid content-start gap-4 p-5">
+                  <Card key={item.id} className="h-full min-w-0 rounded-xl border-border/80 bg-card shadow-none">
+                    <CardContent className="grid content-start gap-5 p-5 sm:p-6">
                       <div className="min-w-0 space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant={item.status === "NEW" ? "secondary" : "outline"} className="gap-1.5">
@@ -148,7 +148,7 @@ export function SellerGoodsEnquiriesPage() {
                           </div>
                         )}
                       </div>
-                      <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
+                      <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.8fr)]">
                         <div className="grid gap-2 text-sm">
                           <a
                             className="flex items-center gap-2 break-all font-medium underline underline-offset-4"

@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import { BadgeCheck, CircleAlert, Clock3, FileText, TriangleAlert } from "lucide-react";
+import { BadgeCheck, CircleAlert, ClipboardList, Clock3, FileText, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,6 +22,7 @@ import { SellerSectionNav } from "@/features/seller-workspace/components/seller-
 export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
   const t = useTranslations("SellerListings");
   const workspaceT = useTranslations("SellerWorkspace");
+  const navT = useTranslations("ProtectedNav");
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
@@ -114,6 +115,12 @@ export function SellerListingEditorPage({ draftId }: { draftId?: string }) {
         label={workspaceT("navigationLabel")}
         activeKey="DRAFTS"
         items={[
+          {
+            key: "ONBOARDING",
+            href: "/seller/onboarding",
+            label: navT("sellerOnboarding"),
+            icon: ClipboardList,
+          },
           { key: "DRAFTS", href: "/seller/listings/drafts", label: workspaceT("propertyDrafts"), icon: FileText },
           {
             key: "IN_REVIEW",
@@ -141,9 +148,9 @@ function EditorFrame({ children }: { children: ReactNode }) {
 
 function AccessState({ title, description, action }: { title: string; description: string; action: ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-xl border-border shadow-none">
+    <Card className="mx-auto w-full max-w-xl rounded-xl border-border/80 bg-card shadow-none">
       <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center sm:px-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-3xl font-medium tracking-tight">{title}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{description}</p>
         {action}
       </CardContent>

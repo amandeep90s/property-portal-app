@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function WorkspacePage({ children, className, ...props }: ComponentProps<"main">) {
   return (
     <main
-      className={cn("flex w-full min-w-0 flex-1 flex-col gap-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8", className)}
+      className={cn("flex w-full min-w-0 flex-1 flex-col gap-8 px-4 py-7 sm:px-6 sm:py-9 lg:px-8 xl:px-10", className)}
       {...props}
     >
       {children}

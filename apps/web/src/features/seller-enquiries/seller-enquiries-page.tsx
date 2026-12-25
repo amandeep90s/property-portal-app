@@ -146,7 +146,7 @@ export function SellerEnquiriesPage() {
         <RequestError message={t("requestFailed")} onRetry={() => void enquiriesQuery.refetch()} />
       )}
       {enquiriesQuery.isSuccess && enquiries.length === 0 && (
-        <Empty className="border border-border bg-card">
+        <Empty className="rounded-xl border border-border/80 bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Inbox aria-hidden="true" />
@@ -156,10 +156,10 @@ export function SellerEnquiriesPage() {
         </Empty>
       )}
       {enquiries.length > 0 && (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-2">
           {enquiries.map((enquiry) => (
-            <Card key={enquiry.id} className="rounded-xl border-border/80 bg-card shadow-none">
-              <CardContent className="grid content-start gap-4 p-5">
+            <Card key={enquiry.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
+              <CardContent className="grid content-start gap-5 p-5 sm:p-6">
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={enquiry.status === "NEW" ? "secondary" : "outline"} className="gap-1.5">
@@ -212,7 +212,7 @@ export function SellerEnquiriesPage() {
                     </p>
                   )}
                 </div>
-                <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
+                <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.8fr)]">
                   <div className="grid gap-2 text-sm">
                     <a
                       className="flex items-center gap-2 font-medium underline underline-offset-4"
@@ -302,9 +302,9 @@ function SellerEnquiriesFrame({ children }: { children: ReactNode }) {
 
 function AccessState({ title, description, action }: { title: string; description: string; action: ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-xl border-border shadow-none">
+    <Card className="mx-auto w-full max-w-xl rounded-xl border-border/80 bg-card shadow-none">
       <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center sm:px-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-3xl font-medium tracking-tight">{title}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{description}</p>
         {action}
       </CardContent>

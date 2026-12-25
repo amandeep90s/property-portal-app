@@ -64,9 +64,9 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
   }
 
   return (
-    <Card className="overflow-hidden rounded-xl border-border shadow-none">
+    <Card className="overflow-hidden rounded-xl border-border/80 bg-card shadow-none">
       <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
-        <h2 className="text-lg font-semibold tracking-tight">{t("photosTitle")}</h2>
+        <h2 className="font-heading text-xl font-medium tracking-tight">{t("photosTitle")}</h2>
         <CardDescription>{t("photosDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
@@ -82,7 +82,7 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
         </label>
         <p className="text-xs leading-5 text-muted-foreground">{t("photoUploadLimit")}</p>
         {imagesQuery.isPending && (
-          <div role="status" aria-label={t("loadingPhotos")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div role="status" aria-label={t("loadingPhotos")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             {Array.from({ length: 3 }, (_, index) => (
               <Skeleton key={index} className="aspect-4/3 w-full rounded-lg" />
             ))}
@@ -106,7 +106,7 @@ export function SellerDraftPhotos({ draftId, title }: { draftId: string; title: 
           </div>
         )}
         {images.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             {images.map((image, index) => (
               <DraftPhoto
                 key={`${image.id}-${imagesQuery.dataUpdatedAt}`}
@@ -182,7 +182,7 @@ function DraftPhoto({
   const t = useTranslations("SellerListings");
   const alt = t("photoAlt", { title: title || t("untitled"), index: index + 1, count });
   return (
-    <article className="overflow-hidden rounded-lg border border-border">
+    <article className="overflow-hidden rounded-xl border border-border/80 bg-card">
       <div className="relative aspect-4/3 bg-muted">
         {failed ? (
           <div role="status" className="flex h-full items-center justify-center px-4 text-sm text-muted-foreground">

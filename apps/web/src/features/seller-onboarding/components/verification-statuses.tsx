@@ -29,9 +29,9 @@ export function VerificationStatuses({ items }: { items: Verification[] }) {
   const orderedTypes: Verification["verificationType"][] = ["IDENTITY", "DEALER_BUSINESS", "RERA_AGENT_REGISTRATION"];
 
   return (
-    <Card className="overflow-hidden rounded-xl border-border shadow-none">
+    <Card className="overflow-hidden rounded-xl border-border/80 bg-card shadow-none">
       <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
-        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <h2 className="flex items-center gap-2 font-heading text-xl font-medium tracking-tight">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <FileBadge2 className="size-4" aria-hidden="true" />
           </span>

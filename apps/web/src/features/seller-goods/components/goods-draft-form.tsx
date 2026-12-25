@@ -137,14 +137,14 @@ export function GoodsDraftForm({
 
   const isVehicle = ["CARS", "MOTORCYCLES_SCOOTERS", "TRACTORS"].includes(category);
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader className="border-b border-border">
-        <h2 className="text-lg font-semibold">{t(draft ? "edit" : "create")}</h2>
+    <Card className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border-border/80 bg-card shadow-none">
+      <CardHeader className="border-b border-border px-5 py-5 sm:px-7">
+        <h2 className="font-heading text-2xl font-medium tracking-tight">{t(draft ? "edit" : "create")}</h2>
         <CardDescription>{t("formDescription")}</CardDescription>
       </CardHeader>
-      <CardContent className="p-5 sm:p-6">
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-7">
-          <fieldset disabled={save.isPending} className="space-y-7">
+      <CardContent className="p-5 sm:p-7">
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-8">
+          <fieldset disabled={save.isPending} className="space-y-8">
             <FieldGroup>
               <GoodsSectionHeading icon={Package} title={t("basics")} />
               <FormInput

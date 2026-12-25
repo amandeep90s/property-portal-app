@@ -14,6 +14,7 @@ import {
   CalendarDays,
   CircleAlert,
   CircleX,
+  ClipboardList,
   Clock3,
   ExternalLink,
   FileText,
@@ -53,6 +54,7 @@ import { sellerListingsApi } from "./lib/seller-listings-api";
 export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
   const t = useTranslations("SellerListings");
   const workspaceT = useTranslations("SellerWorkspace");
+  const navT = useTranslations("ProtectedNav");
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -181,6 +183,12 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         label={workspaceT("navigationLabel")}
         activeKey={group}
         items={[
+          {
+            key: "ONBOARDING",
+            href: "/seller/onboarding",
+            label: navT("sellerOnboarding"),
+            icon: ClipboardList,
+          },
           { key: "DRAFTS", href: "/seller/listings/drafts", label: workspaceT("propertyDrafts"), icon: FileText },
           {
             key: "IN_REVIEW",
@@ -209,7 +217,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         <RequestError message={t("requestFailed")} onRetry={() => void listingsQuery.refetch()} />
       )}
       {listingsQuery.isSuccess && listings.length === 0 && (
-        <Empty className="border border-border bg-card">
+        <Empty className="rounded-xl border border-border/80 bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FileText aria-hidden="true" />
@@ -225,7 +233,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         </Empty>
       )}
       {listings.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid items-stretch gap-4 xl:grid-cols-2">
           {listings.map((listing) => {
             const isWorking =
               (lifecycleMutation.isPending && lifecycleMutation.variables?.id === listing.id) ||
@@ -267,8 +275,8 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
             }
 
             return (
-              <Card key={listing.id} className="rounded-lg border-border/80 bg-card shadow-none">
-                <CardContent className="grid content-start gap-4 p-5">
+              <Card key={listing.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
+                <CardContent className="flex h-full flex-col gap-5 p-5 sm:p-6">
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
                       <House className="size-5" aria-hidden="true" />
@@ -341,7 +349,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
                     {group === "DRAFTS" && listing.status === "DRAFT" && (
                       <>
                         <Link
@@ -574,9 +582,9 @@ function SellerListingsFrame({ children }: { children: ReactNode }) {
 
 function AccessState({ title, description, action }: { title: string; description: string; action: ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-xl border-border shadow-none">
+    <Card className="mx-auto w-full max-w-xl rounded-xl border-border/80 bg-card shadow-none">
       <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center sm:px-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-3xl font-medium tracking-tight">{title}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{description}</p>
         {action}
       </CardContent>

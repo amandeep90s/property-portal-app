@@ -93,7 +93,7 @@ export function SellerGoodsReviewsPage() {
         <ErrorState message={message(profile.error, t("loadFailed"))} retry={() => void profile.refetch()} />
       )}
       {userId && profile.isSuccess && !canManage && (
-        <Card className="border-border shadow-none">
+        <Card className="rounded-xl border-border/80 bg-card shadow-none">
           <CardContent className="space-y-4 p-6">
             <h2 className="text-lg font-semibold">{goodsT("capabilityTitle")}</h2>
             <p className="text-sm text-muted-foreground">{goodsT("capabilityDescription")}</p>
@@ -115,8 +115,8 @@ export function SellerGoodsReviewsPage() {
           )}
           {returnToDraft.isError && <ErrorState message={message(returnToDraft.error, t("returnFailed"))} />}
           {reviews.isSuccess && reviews.data.pages.every((page) => page.items.length === 0) && (
-            <Card className="border-dashed shadow-none">
-              <CardContent className="space-y-4 p-6">
+            <Card className="rounded-xl border-dashed border-border/80 bg-card shadow-none">
+              <CardContent className="space-y-4 p-6 sm:p-8">
                 <p className="text-sm text-muted-foreground">{t("empty")}</p>
                 <Link href="/seller/goods" className={buttonVariants({ variant: "outline" })}>
                   {t("viewDrafts")}
@@ -125,10 +125,10 @@ export function SellerGoodsReviewsPage() {
             </Card>
           )}
           {reviewItems.length > 0 && (
-            <div className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid items-stretch gap-4 xl:grid-cols-2">
               {reviewItems.map((item) => (
-                <Card key={item.id} className="rounded-xl border-border/80 shadow-none">
-                  <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
+                <Card key={item.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
+                  <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
                     <div className="flex min-w-0 items-start gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
                         <Package className="size-[18px]" aria-hidden="true" />

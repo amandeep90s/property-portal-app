@@ -164,7 +164,7 @@ export default function DashboardPage() {
           <section aria-labelledby="seller-actions-heading" className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="space-y-1">
-                <h2 id="seller-actions-heading" className="text-xl font-semibold tracking-tight">
+                <h2 id="seller-actions-heading" className="font-heading text-2xl font-medium tracking-tight">
                   {t("sellerWorkspace")}
                 </h2>
                 <p className="text-sm leading-6 text-muted-foreground">{t("sellerWorkspaceDescription")}</p>
@@ -191,7 +191,7 @@ export default function DashboardPage() {
           <section aria-labelledby="seller-overview-heading" className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
               <div className="space-y-1">
-                <h2 id="seller-overview-heading" className="text-xl font-semibold tracking-tight">
+                <h2 id="seller-overview-heading" className="font-heading text-2xl font-medium tracking-tight">
                   {t("sellerOverview")}
                 </h2>
                 <p className="text-sm leading-6 text-muted-foreground">{t("sellerOverviewDescription")}</p>
@@ -278,7 +278,7 @@ export default function DashboardPage() {
           </section>
 
           <section aria-labelledby="seller-tools-heading" className="space-y-4">
-            <h2 id="seller-tools-heading" className="text-xl font-semibold tracking-tight">
+            <h2 id="seller-tools-heading" className="font-heading text-2xl font-medium tracking-tight">
               {t("sellerTools")}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -288,9 +288,9 @@ export default function DashboardPage() {
                   href={href}
                   className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Card className="h-full rounded-xl border-border/80 shadow-none transition-colors group-hover:border-primary/40 group-hover:bg-accent/40">
+                  <Card className="h-full rounded-xl border-border/80 bg-card shadow-none transition-colors group-hover:border-primary/40 group-hover:bg-muted/30">
                     <CardContent className="flex h-full items-start gap-3 p-4">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1 space-y-1">
@@ -359,9 +359,9 @@ function QuickActionCard({
       href={href}
       className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <Card className="h-full rounded-xl border-primary/20 bg-primary/[0.035] shadow-none transition-colors group-hover:border-primary/40 group-hover:bg-primary/[0.07]">
+      <Card className="h-full rounded-xl border-border/80 bg-card shadow-none transition-colors group-hover:border-primary/35 group-hover:bg-muted/30">
         <CardContent className="flex min-h-36 items-center gap-4 p-5 sm:p-6">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Icon className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1 space-y-1.5">
@@ -405,7 +405,7 @@ function SellerDataPanel({
 }) {
   const t = useTranslations("Dashboard");
   return (
-    <Card className="rounded-xl border-border/80 shadow-none">
+    <Card className="rounded-xl border-border/80 bg-card shadow-none">
       <CardHeader className="flex flex-row items-start gap-3 space-y-0 p-5 pb-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
           <Icon className="size-4" aria-hidden="true" />
@@ -432,16 +432,14 @@ function SellerDataPanel({
             </AlertDescription>
           </Alert>
         ) : empty ? (
-          <p className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-4 py-5 text-sm leading-5 text-muted-foreground">
-            {emptyText}
-          </p>
+          <p className="border-t border-border/70 py-5 text-sm leading-5 text-muted-foreground">{emptyText}</p>
         ) : (
-          <div className="divide-y divide-border/70 rounded-lg border border-border/70">
+          <div className="divide-y divide-border/70">
             {items.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className="group flex min-w-0 items-center gap-3 p-3 outline-none first:rounded-t-lg last:rounded-b-lg hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className="group flex min-w-0 items-center gap-3 py-3 outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="block truncate text-sm font-medium group-hover:text-primary">{item.title}</span>
