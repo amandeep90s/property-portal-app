@@ -94,6 +94,9 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
           <Link href="/terms-and-conditions" className={linkClassName}>
             {t("termsAndConditions")}
           </Link>
+          <Link href="/grievance-redressal" className={linkClassName}>
+            {t("grievanceRedressal")}
+          </Link>
         </nav>
       </div>
       <div className="border-t border-border/60">

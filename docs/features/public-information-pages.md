@@ -67,6 +67,15 @@ where not approved for launch; current web status is in the
   capability as identity, business or listing verification. The identity badge
   does not indicate dealer-business verification or listing authority.
 
+## Legal information and grievance redressal
+
+- `/privacy-policy`, `/terms-and-conditions` and `/grievance-redressal` use a
+  shared, localized legal page structure. Placeholder copy must remain clearly
+  marked until reviewed and approved content is ready.
+- Grievance redressal content must not invent the legal entity, officer,
+  contact details or complaint timelines. Publish those details only after
+  legal and operational review.
+
 ## Acceptance outcomes
 
 - Public pages link from shared navigation/footer where applicable and render

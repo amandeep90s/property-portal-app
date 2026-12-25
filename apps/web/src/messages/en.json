@@ -2475,13 +2475,14 @@
     "contact": "Contact us",
     "team": "Our team",
     "privacyPolicy": "Privacy Policy",
-    "termsAndConditions": "Terms and Conditions"
+    "termsAndConditions": "Terms and Conditions",
+    "grievanceRedressal": "Grievance Redressal"
   },
   "Legal": {
-    "placeholderLabel": "Policy placeholder",
+    "placeholderLabel": "Legal information placeholder",
     "backToMarketplace": "Back to marketplace",
-    "pendingTitle": "Policy content is pending",
-    "pendingDescription": "This page is a placeholder and does not describe the platform’s final privacy practices or terms. The approved document will be published after legal and privacy review.",
+    "pendingTitle": "Legal content is pending",
+    "pendingDescription": "This page is a placeholder and does not describe the platform’s final policies or complaint-handling process. Approved content will be published after legal and privacy review.",
     "privacyPolicy": {
       "title": "Privacy Policy",
       "description": "Information about how Grihzo handles personal information will be published here after review."
@@ -2489,6 +2490,10 @@
     "termsAndConditions": {
       "title": "Terms and Conditions",
       "description": "The terms for using Grihzo will be published here after review."
+    },
+    "grievanceRedressal": {
+      "title": "Grievance Redressal",
+      "description": "Grihzo’s complaint process and grievance contact details will be published here after legal review."
     }
   },
   "NavUser": {
