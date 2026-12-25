@@ -14,6 +14,7 @@ export function PublicNavigation() {
     { href: "/listings", label: t("properties") },
     { href: "/goods", label: t("goods") },
     { href: "/services", label: t("services") },
+    { href: "/agents-dealers", label: t("dealers") },
   ] as const;
 
   return (

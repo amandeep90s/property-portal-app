@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Mail, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,27 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
           >
             <BrandLogo className="h-12 w-24" />
           </Link>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">{publicT("heroVisualDescription")}</p>
+          <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">{publicT("heroVisualDescription")}</p>
+          <address className="mt-2 flex flex-col gap-2 text-sm not-italic text-muted-foreground">
+            <p className="flex items-center gap-2">
+              <Mail className="size-4 shrink-0" aria-hidden="true" />
+              <a
+                href={`mailto:${t("dummySupportEmail")}`}
+                className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("dummySupportEmail")}
+              </a>
+            </p>
+            <p className="flex items-center gap-2">
+              <Phone className="size-4 shrink-0" aria-hidden="true" />
+              <a
+                href={`tel:${t("dummyContactNumber").replace(/\s/g, "")}`}
+                className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("dummyContactNumber")}
+              </a>
+            </p>
+          </address>
         </div>
 
         <nav aria-label={t("discover")} className="flex flex-col items-start gap-3">
@@ -43,6 +64,9 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
           </Link>
           <Link href="/services" className={linkClassName}>
             {servicesT("browse")}
+          </Link>
+          <Link href="/agents-dealers" className={linkClassName}>
+            {t("agentsDealers")}
           </Link>
         </nav>
 
@@ -75,11 +99,21 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
       <div className="border-t border-border/60">
         <p
           className={cn(
-            "mx-auto w-full py-4 text-xs text-muted-foreground",
+            "mx-auto w-full py-4 text-center text-xs text-muted-foreground",
             fullWidth ? "px-4 sm:px-6 lg:px-8" : "max-w-7xl px-4 sm:px-6 lg:px-8",
           )}
         >
-          {t("copyright", { year })}
+          {t.rich("copyright", {
+            year,
+            brand: (chunks) => (
+              <Link
+                href="/"
+                className="rounded-sm font-medium text-primary hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </footer>

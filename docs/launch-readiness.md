@@ -116,16 +116,17 @@ backup/restore, WAF and legal/privacy approval.
 | P0       | Target migrations/deployment not validated        | Deploy migrations, regenerate client and run configured-environment validation                                                                                                  |
 | P0       | Pilot operational evidence missing                | Document SLIs/alerts, backup/restore result, rollback and incident owner                                                                                                        |
 | MVP      | Redis/trusted ingress not configured              | Configure shared rate-limit storage and one-IP ingress forwarding policy                                                                                                        |
-| MVP      | Email and storage providers not validated         | Validate Resend delivery/retries and private R2/verification storage in configured environments                                                                                 |
+| MVP      | Resend validated; storage checks remain           | Verify email retry/timeout handling and private R2/verification storage in configured environments                                                                              |
 | MVP      | Browser/authenticated acceptance incomplete       | Validate responsive, keyboard, locale, empty/error and role mutation journeys                                                                                                   |
 
 Founder/product confirmations still needed: catalog/inventory owner and fresh
 supply, launch date after gates close, incident/support ownership, formal scope
 change-control record, and approved real team/company/policy content. External
-confirmations needed: Resend/domain, Cloudflare R2 bucket/API token, separate
+confirmations needed: Cloudflare R2 bucket/API token, separate
 verification-document storage, Redis, PostgreSQL topology and restore process,
 ingress/TLS/trusted-proxy setup, and whether the public contact form may be
-enabled and which inbox owns it. Content still using placeholders:
+enabled for launch. Its configured inbox is set in the local API environment.
+Content still using placeholders:
 privacy/terms, team profiles, testimonials and draft about/company copy.
 
 Deferred/excluded: automated OTP providers, customer safety/content report

@@ -90,10 +90,14 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 
 ## Profiles and phone verification
 
-- Profiles: `GET /profiles/me`, `GET /profiles/:username`, `PUT`/`PATCH
+- Profiles: `GET /profiles?page=&pageSize=` lists active public dealer profiles;
+  `GET /profiles/me`, `GET /profiles/:username`, `PUT`/`PATCH
 /profiles/me`, `POST`/`DELETE /profiles/me/capabilities`. Public profile
   responses expose only public profile fields, not contact details, storage
-  keys or verification evidence.
+  keys or verification evidence. Dealer directory entries include a
+  `fullyVerified` boolean only when the account's phone is currently verified
+  and an identity verification is verified and unexpired; no phone or document
+  details are returned.
 - Capabilities are `OWNER`, `DEALER` and `SERVICE_PROVIDER`. Removal is audited
   and rejected while it would strand active or in-review seller/provider
   content (pending/under-review/published/paused listings, or pending/published
@@ -372,8 +376,10 @@ Goods use separate persistence and contracts from property listings.
 message }`, returns success only after Resend accepts the message and is
   limited to 5 requests per IP/minute. Configure `RESEND_API_KEY`,
   `EMAIL_FROM`, `CONTACT_ADMIN_EMAIL` and `CONTACT_FORM_ENABLED=true` only after
-  privacy/legal approval. Messages are not persisted or retried; timeout
-  outcomes can be uncertain.
+  privacy/legal approval. Contact delivery is enabled in the configured local
+  environment; successful Resend acceptance was confirmed on 2026-12-25. Fresh
+  environments keep the feature disabled by default. Messages are not
+  persisted or retried; timeout outcomes can be uncertain.
 - **Payments:** Schema models exist, but payment/subscription APIs and customer
   workflows are not implemented (post-pilot).
 

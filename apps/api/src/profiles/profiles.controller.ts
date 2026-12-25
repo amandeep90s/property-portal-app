@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, Header, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
 import {
   ApiConflictResponse,
   ApiNotFoundResponse,
@@ -12,13 +12,21 @@ import {
   capabilitiesResponseSchema,
   createProfileSchema,
   profileResponseSchema,
+  publicDealerDirectoryQuerySchema,
+  publicDealerDirectoryResponseSchema,
   removeCapabilitySchema,
   updateProfileSchema,
   type CapabilityInput,
   type CreateProfileInput,
+  type PublicDealerDirectoryQuery,
   type UpdateProfileInput,
 } from "@repo/contracts";
-import { ApiAccessAuth, ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
+import {
+  ApiAccessAuth,
+  ApiValidatedBody,
+  ApiValidatedQuery,
+  ApiZodResponse,
+} from "@/common/swagger/schema-decorators.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
@@ -46,6 +54,14 @@ export class ProfilesController {
   @ApiNotFoundResponse({ description: "Profile not found." })
   getByUsername(@Param("username") username: string) {
     return this.profilesService.getByUsername(username);
+  }
+
+  @Get()
+  @Header("Cache-Control", "no-store")
+  @ApiOperation({ summary: "Browse active public dealer profiles" })
+  @ApiZodResponse(publicDealerDirectoryResponseSchema)
+  listPublicDealers(@ApiValidatedQuery(publicDealerDirectoryQuerySchema) query: PublicDealerDirectoryQuery) {
+    return this.profilesService.listPublicDealers(query);
   }
 
   @Put("me")
