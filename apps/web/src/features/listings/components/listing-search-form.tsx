@@ -5,9 +5,11 @@ import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
 import { Search, TriangleAlert } from "lucide-react";
 import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contracts";
+import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useIsCompactViewport } from "@/hooks/use-mobile";
 import {
   Combobox,
   ComboboxContent,
@@ -141,9 +143,10 @@ function NumericFilterInput({ label, value, min, step, inputMode, error, max, on
 
 type ListingSearchFormProps = {
   filters: SearchFilters;
+  appliedFilters: SearchFilters;
   filterErrors: SearchFilterErrors;
   onChange: (key: keyof SearchFilters, value: string) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => boolean;
   onClear: () => void;
   onRetryFilterOptions: () => void;
   propertyTypes: PropertyTypeListResponse["items"] | undefined;
@@ -157,7 +160,71 @@ type ListingSearchFormProps = {
   isSearching: boolean;
 };
 
-export function ListingSearchForm({
+export function ListingSearchForm(props: ListingSearchFormProps) {
+  const t = useTranslations("Listings");
+  const isCompact = useIsCompactViewport();
+  const activeFilterCount = countActiveListingFilters(props.appliedFilters);
+
+  if (isCompact) {
+    return (
+      <div className="lg:hidden">
+        <FilterDrawer
+          title={t("filtersTitle")}
+          description={t("filtersDescription")}
+          triggerLabel={t("filtersTrigger")}
+          closeLabel={t("closeFilters")}
+          activeCount={activeFilterCount}
+          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+        >
+          {(close) => <ListingSearchFields {...props} onAfterSubmit={close} onAfterClear={close} />}
+        </FilterDrawer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="hidden lg:block">
+      <Card className="gap-0 overflow-hidden rounded-2xl border border-border/70 bg-card py-0 shadow-none ring-0">
+        <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
+          <CardTitle className="flex items-center gap-2.5 text-base">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary">
+              <Search className="size-4" aria-hidden="true" />
+            </span>
+            {t("filtersTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
+          <ListingSearchFields {...props} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function countActiveListingFilters(filters: SearchFilters) {
+  const nonSortFilters: Array<keyof SearchFilters> = [
+    "purpose",
+    "propertyTypeId",
+    "localityId",
+    "minPrice",
+    "maxPrice",
+    "minAreaSqm",
+    "maxAreaSqm",
+    "bedrooms",
+  ];
+  const changedFields = nonSortFilters.filter((key) => filters[key] !== defaultFilters[key]).length;
+  const locationChanged =
+    filters.stateCode !== defaultFilters.stateCode || filters.cityName !== defaultFilters.cityName;
+
+  return changedFields + (locationChanged ? 1 : 0);
+}
+
+type ListingSearchFieldsProps = ListingSearchFormProps & {
+  onAfterSubmit?: () => void;
+  onAfterClear?: () => void;
+};
+
+function ListingSearchFields({
   filters,
   filterErrors,
   onChange,
@@ -173,7 +240,9 @@ export function ListingSearchForm({
   filterOptionsError,
   validationError,
   isSearching,
-}: ListingSearchFormProps) {
+  onAfterSubmit,
+  onAfterClear,
+}: ListingSearchFieldsProps) {
   const t = useTranslations("Listings");
   const hasCity = filters.cityName.trim().length > 0;
   const states = useMemo(() => State.getStatesOfCountry("IN"), []);
@@ -188,169 +257,171 @@ export function ListingSearchForm({
   );
 
   return (
-    <Card className="gap-0 overflow-hidden rounded-2xl border border-border/70 bg-card py-0 shadow-none ring-0">
-      <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
-        <CardTitle className="flex items-center gap-2.5 text-base">
-          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary">
-            <Search className="size-4" aria-hidden="true" />
-          </span>
-          {t("filtersTitle")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
-        <form noValidate onSubmit={onSubmit} aria-busy={isSearching} className="space-y-6">
-          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            <FilterCombobox
-              label={t("stateLabel")}
-              value={filters.stateCode}
-              onValueChange={(value) => onChange("stateCode", value)}
-              options={[{ value: "", label: t("allStates") }, ...stateOptions]}
-            />
+    <form
+      noValidate
+      onSubmit={(event) => {
+        if (onSubmit(event)) onAfterSubmit?.();
+      }}
+      aria-busy={isSearching}
+      className="space-y-6"
+    >
+      <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        <FilterCombobox
+          label={t("stateLabel")}
+          value={filters.stateCode}
+          onValueChange={(value) => onChange("stateCode", value)}
+          options={[{ value: "", label: t("allStates") }, ...stateOptions]}
+        />
 
-            <FilterCombobox
-              label={t("cityLabel")}
-              value={filters.cityName}
-              onValueChange={(value) => onChange("cityName", value)}
-              disabled={!filters.stateCode}
-              options={[{ value: "", label: t("allCities") }, ...cityOptions]}
-            />
+        <FilterCombobox
+          label={t("cityLabel")}
+          value={filters.cityName}
+          onValueChange={(value) => onChange("cityName", value)}
+          disabled={!filters.stateCode}
+          options={[{ value: "", label: t("allCities") }, ...cityOptions]}
+        />
 
-            <FilterCombobox
-              label={t("localityLabel")}
-              description={hasNoLocalities ? t("noLocalitiesAvailable") : undefined}
-              value={filters.localityId}
-              onValueChange={(value) => onChange("localityId", value)}
-              filter={matchesLocality}
-              disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
-              options={[
-                { value: "", label: t("anyLocality") },
-                ...(localities?.map((locality) => ({
-                  value: locality.id,
-                  label: locality.name,
-                  aliases: locality.aliases,
-                })) ?? []),
-              ]}
-            />
+        <FilterCombobox
+          label={t("localityLabel")}
+          description={hasNoLocalities ? t("noLocalitiesAvailable") : undefined}
+          value={filters.localityId}
+          onValueChange={(value) => onChange("localityId", value)}
+          filter={matchesLocality}
+          disabled={!hasCity || localitiesLoading || (localities?.length ?? 0) === 0}
+          options={[
+            { value: "", label: t("anyLocality") },
+            ...(localities?.map((locality) => ({
+              value: locality.id,
+              label: locality.name,
+              aliases: locality.aliases,
+            })) ?? []),
+          ]}
+        />
 
-            <FilterCombobox
-              label={t("purposeLabel")}
-              value={filters.purpose}
-              onValueChange={(value) => onChange("purpose", value)}
-              options={[
-                { value: "", label: t("anyPurpose") },
-                ...purposes.map((purpose) => ({ value: purpose, label: t(`purposes.${purpose}`) })),
-              ]}
-            />
+        <FilterCombobox
+          label={t("purposeLabel")}
+          value={filters.purpose}
+          onValueChange={(value) => onChange("purpose", value)}
+          options={[
+            { value: "", label: t("anyPurpose") },
+            ...purposes.map((purpose) => ({ value: purpose, label: t(`purposes.${purpose}`) })),
+          ]}
+        />
 
-            <FilterCombobox
-              label={t("propertyTypeLabel")}
-              value={filters.propertyTypeId}
-              onValueChange={(value) => onChange("propertyTypeId", value)}
-              disabled={propertyTypesLoading}
-              options={[
-                { value: "", label: t("anyPropertyType") },
-                ...(propertyTypes?.map((propertyType) => ({
-                  value: propertyType.id,
-                  label: propertyType.name,
-                })) ?? []),
-              ]}
-            />
+        <FilterCombobox
+          label={t("propertyTypeLabel")}
+          value={filters.propertyTypeId}
+          onValueChange={(value) => onChange("propertyTypeId", value)}
+          disabled={propertyTypesLoading}
+          options={[
+            { value: "", label: t("anyPropertyType") },
+            ...(propertyTypes?.map((propertyType) => ({
+              value: propertyType.id,
+              label: propertyType.name,
+            })) ?? []),
+          ]}
+        />
 
-            <NumericFilterInput
-              label={t("minPriceLabel")}
-              value={filters.minPrice}
-              min="0"
-              step="1"
-              inputMode="numeric"
-              error={filterErrors.minPrice ? t(filterErrors.minPrice) : undefined}
-              onChange={(value) => onChange("minPrice", value)}
-            />
+        <NumericFilterInput
+          label={t("minPriceLabel")}
+          value={filters.minPrice}
+          min="0"
+          step="1"
+          inputMode="numeric"
+          error={filterErrors.minPrice ? t(filterErrors.minPrice) : undefined}
+          onChange={(value) => onChange("minPrice", value)}
+        />
 
-            <NumericFilterInput
-              label={t("maxPriceLabel")}
-              value={filters.maxPrice}
-              min="0"
-              step="1"
-              inputMode="numeric"
-              error={filterErrors.maxPrice ? t(filterErrors.maxPrice) : undefined}
-              onChange={(value) => onChange("maxPrice", value)}
-            />
+        <NumericFilterInput
+          label={t("maxPriceLabel")}
+          value={filters.maxPrice}
+          min="0"
+          step="1"
+          inputMode="numeric"
+          error={filterErrors.maxPrice ? t(filterErrors.maxPrice) : undefined}
+          onChange={(value) => onChange("maxPrice", value)}
+        />
 
-            <NumericFilterInput
-              label={t("minAreaLabel")}
-              value={filters.minAreaSqm}
-              min="0.01"
-              step="0.01"
-              inputMode="decimal"
-              error={filterErrors.minAreaSqm ? t(filterErrors.minAreaSqm) : undefined}
-              onChange={(value) => onChange("minAreaSqm", value)}
-            />
+        <NumericFilterInput
+          label={t("minAreaLabel")}
+          value={filters.minAreaSqm}
+          min="0.01"
+          step="0.01"
+          inputMode="decimal"
+          error={filterErrors.minAreaSqm ? t(filterErrors.minAreaSqm) : undefined}
+          onChange={(value) => onChange("minAreaSqm", value)}
+        />
 
-            <NumericFilterInput
-              label={t("maxAreaLabel")}
-              value={filters.maxAreaSqm}
-              min="0.01"
-              step="0.01"
-              inputMode="decimal"
-              error={filterErrors.maxAreaSqm ? t(filterErrors.maxAreaSqm) : undefined}
-              onChange={(value) => onChange("maxAreaSqm", value)}
-            />
+        <NumericFilterInput
+          label={t("maxAreaLabel")}
+          value={filters.maxAreaSqm}
+          min="0.01"
+          step="0.01"
+          inputMode="decimal"
+          error={filterErrors.maxAreaSqm ? t(filterErrors.maxAreaSqm) : undefined}
+          onChange={(value) => onChange("maxAreaSqm", value)}
+        />
 
-            <NumericFilterInput
-              label={t("bedroomsLabel")}
-              value={filters.bedrooms}
-              min="0"
-              max="50"
-              step="1"
-              inputMode="numeric"
-              error={filterErrors.bedrooms ? t(filterErrors.bedrooms) : undefined}
-              onChange={(value) => onChange("bedrooms", value)}
-            />
+        <NumericFilterInput
+          label={t("bedroomsLabel")}
+          value={filters.bedrooms}
+          min="0"
+          max="50"
+          step="1"
+          inputMode="numeric"
+          error={filterErrors.bedrooms ? t(filterErrors.bedrooms) : undefined}
+          onChange={(value) => onChange("bedrooms", value)}
+        />
 
-            <FilterCombobox
-              label={t("sortLabel")}
-              value={filters.sort}
-              onValueChange={(value) => onChange("sort", value || defaultFilters.sort)}
-              options={sortOptions.map((sort) => ({ value: sort, label: t(`sort.${sort}`) }))}
-            />
-          </div>
+        <FilterCombobox
+          label={t("sortLabel")}
+          value={filters.sort}
+          onValueChange={(value) => onChange("sort", value || defaultFilters.sort)}
+          options={sortOptions.map((sort) => ({ value: sort, label: t(`sort.${sort}`) }))}
+        />
+      </div>
 
-          {validationError && (
-            <Alert variant="destructive">
-              <TriangleAlert aria-hidden="true" />
-              <AlertDescription>{t("invalidFilters")}</AlertDescription>
-            </Alert>
-          )}
+      {validationError && (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription>{t("invalidFilters")}</AlertDescription>
+        </Alert>
+      )}
 
-          {filterOptionsError && (
-            <Alert variant="destructive">
-              <TriangleAlert aria-hidden="true" />
-              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-                <span>{t("filterOptionsFailed")}</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isRetryingFilterOptions}
-                  onClick={onRetryFilterOptions}
-                >
-                  {isRetryingFilterOptions ? t("loading") : t("retry")}
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" onClick={onClear}>
-              {t("clear")}
+      {filterOptionsError && (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t("filterOptionsFailed")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isRetryingFilterOptions}
+              onClick={onRetryFilterOptions}
+            >
+              {isRetryingFilterOptions ? t("loading") : t("retry")}
             </Button>
-            <Button type="submit" disabled={isSearching}>
-              <Search aria-hidden="true" />
-              {isSearching ? t("loading") : t("search")}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onClear();
+            onAfterClear?.();
+          }}
+        >
+          {t("clear")}
+        </Button>
+        <Button type="submit" disabled={isSearching}>
+          <Search aria-hidden="true" />
+          {isSearching ? t("loading") : t("search")}
+        </Button>
+      </div>
+    </form>
   );
 }

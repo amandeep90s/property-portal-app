@@ -8,9 +8,13 @@ import { useMemo, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { FormInput } from "@/components/form/form-input";
+import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Button } from "@/components/ui/button";
+import { useIsCompactViewport } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import {
   defaultGoodsSearchValues,
+  goodsFilterKeys,
   goodsSearchInput,
   goodsSearchValues,
   type GoodsSearchValues,
@@ -39,19 +43,67 @@ const clearedFilters: GoodsSearchValues = { ...defaultGoodsSearchValues, stateCo
 const rentalPeriods = ["DAY", "WEEK", "MONTH"] as const;
 
 export function GoodsSearchFilters() {
+  const t = useTranslations("GoodsPublic");
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
   const values = goodsSearchValues(query);
+  const isCompact = useIsCompactViewport();
+  const activeFilterCount = countActiveGoodsFilters(values);
+
+  if (isCompact) {
+    return (
+      <div className="lg:hidden">
+        <FilterDrawer
+          title={t("filtersTitle")}
+          description={t("filtersDescription")}
+          triggerLabel={t("filtersTrigger")}
+          closeLabel={t("closeFilters")}
+          activeCount={activeFilterCount}
+          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+        >
+          {(close) => (
+            <GoodsSearchForm
+              key={JSON.stringify(query)}
+              values={values}
+              pending={pending}
+              inDrawer
+              onApply={(next) => {
+                void setQuery({ ...next, page: null });
+                close();
+              }}
+              onClear={() => {
+                void setQuery({ ...clearedFilters, page: null });
+                close();
+              }}
+            />
+          )}
+        </FilterDrawer>
+      </div>
+    );
+  }
 
   return (
-    <GoodsSearchForm
-      key={JSON.stringify(query)}
-      values={values}
-      pending={pending}
-      onApply={(next) => void setQuery({ ...next, page: null })}
-      onClear={() => void setQuery({ ...clearedFilters, page: null })}
-    />
+    <div className="hidden lg:block">
+      <GoodsSearchForm
+        key={JSON.stringify(query)}
+        values={values}
+        pending={pending}
+        onApply={(next) => void setQuery({ ...next, page: null })}
+        onClear={() => void setQuery({ ...clearedFilters, page: null })}
+      />
+    </div>
   );
+}
+
+function countActiveGoodsFilters(values: GoodsSearchValues) {
+  const changedFields = goodsFilterKeys.filter((key) => {
+    if (key === "sort" || key === "stateCode" || key === "cityName") return false;
+    return values[key] !== defaultGoodsSearchValues[key];
+  }).length;
+  const locationChanged =
+    values.stateCode !== defaultGoodsSearchValues.stateCode || values.cityName !== defaultGoodsSearchValues.cityName;
+
+  return changedFields + (locationChanged ? 1 : 0);
 }
 
 function GoodsSearchForm({
@@ -59,11 +111,13 @@ function GoodsSearchForm({
   pending,
   onApply,
   onClear,
+  inDrawer = false,
 }: {
   values: GoodsSearchValues;
   pending: boolean;
   onApply: (values: GoodsSearchValues) => void;
   onClear: () => void;
+  inDrawer?: boolean;
 }) {
   const t = useTranslations("GoodsPublic");
   const optionsT = useTranslations("Combobox");
@@ -126,7 +180,12 @@ function GoodsSearchForm({
       noValidate
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}
-      className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4"
+      className={cn(
+        "grid gap-5",
+        inDrawer
+          ? "sm:grid-cols-2"
+          : "rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4",
+      )}
     >
       <div className="sm:col-span-2 lg:col-span-4">
         <FormInput

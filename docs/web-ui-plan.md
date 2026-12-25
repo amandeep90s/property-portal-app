@@ -256,3 +256,12 @@ management keeps draft creation available but disables review submission until
 current verified identity is confirmed, with a direct setup link. WEB-22 remains
 in progress while service draft mutations, moderation submission, and lead
 management acceptance remain outstanding.
+
+Responsive discovery filters on 2026-12-25 moved the property, goods and
+services search forms below the desktop breakpoint into a shared shadcn/Base UI
+bottom drawer with a filter trigger and active-filter count. Applying or
+clearing filters closes the drawer; validation errors remain visible inside it.
+Copy is localized in Punjabi, English and Hindi. Targeted web lint, type-check
+and formatting passed; full web lint still reports the pre-existing unused
+`CircleCheck` import in `dealer-card.tsx`. Browser validation at mobile and
+tablet widths remains outstanding.

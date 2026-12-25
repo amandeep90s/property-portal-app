@@ -6,7 +6,10 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { FormCombobox } from "@/components/form/form-combobox";
+import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Button } from "@/components/ui/button";
+import { useIsCompactViewport } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 type Filters = { categoryId: string; localityId: string };
 type Catalogs = {
@@ -22,19 +25,57 @@ const parsers = {
 const clearedFilters: Filters = { categoryId: "", localityId: "" };
 
 export function ServiceListFilters(catalogs: Catalogs) {
+  const t = useTranslations("Services");
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
   const values = { categoryId: query.categoryId, localityId: query.localityId };
+  const isCompact = useIsCompactViewport();
+  const activeFilterCount = Number(Boolean(values.categoryId)) + Number(Boolean(values.localityId));
+
+  if (isCompact) {
+    return (
+      <div className="lg:hidden">
+        <FilterDrawer
+          title={t("filtersTitle")}
+          description={t("filtersDescription")}
+          triggerLabel={t("filtersTrigger")}
+          closeLabel={t("closeFilters")}
+          activeCount={activeFilterCount}
+          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+        >
+          {(close) => (
+            <ServiceFilterForm
+              key={JSON.stringify(query)}
+              {...catalogs}
+              values={values}
+              pending={pending}
+              inDrawer
+              onApply={(next) => {
+                void setQuery({ ...next, page: null });
+                close();
+              }}
+              onClear={() => {
+                void setQuery({ ...clearedFilters, page: null });
+                close();
+              }}
+            />
+          )}
+        </FilterDrawer>
+      </div>
+    );
+  }
 
   return (
-    <ServiceFilterForm
-      key={JSON.stringify(query)}
-      {...catalogs}
-      values={values}
-      pending={pending}
-      onApply={(next) => void setQuery({ ...next, page: null })}
-      onClear={() => void setQuery({ ...clearedFilters, page: null })}
-    />
+    <div className="hidden lg:block">
+      <ServiceFilterForm
+        key={JSON.stringify(query)}
+        {...catalogs}
+        values={values}
+        pending={pending}
+        onApply={(next) => void setQuery({ ...next, page: null })}
+        onClear={() => void setQuery({ ...clearedFilters, page: null })}
+      />
+    </div>
   );
 }
 
@@ -45,11 +86,13 @@ function ServiceFilterForm({
   pending,
   onApply,
   onClear,
+  inDrawer = false,
 }: Catalogs & {
   values: Filters;
   pending: boolean;
   onApply: (values: Filters) => void;
   onClear: () => void;
+  inDrawer?: boolean;
 }) {
   const t = useTranslations("Services");
   const form = useForm<Filters>({ defaultValues: values });
@@ -68,7 +111,10 @@ function ServiceFilterForm({
     <form
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}
-      className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:p-6"
+      className={cn(
+        "grid gap-5",
+        inDrawer ? "sm:grid-cols-2" : "rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:p-6",
+      )}
     >
       <FormCombobox
         control={form.control}
@@ -101,11 +147,18 @@ function ServiceFilterForm({
         ]}
       />
       {form.formState.errors.root && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
+        <p role="alert" className={cn("text-sm text-destructive", inDrawer ? "sm:col-span-2" : "sm:col-span-3")}>
           {form.formState.errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap items-end gap-2 sm:border-l sm:border-border sm:pl-5">
+      <div
+        className={cn(
+          "flex gap-2",
+          inDrawer
+            ? "flex-col-reverse border-t border-border pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end"
+            : "flex-wrap items-end sm:border-l sm:border-border sm:pl-5",
+        )}
+      >
         <Button
           type="button"
           variant="outline"
