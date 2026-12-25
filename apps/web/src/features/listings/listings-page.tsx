@@ -95,7 +95,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     setValidationError(false);
   }
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
+  function submitSearch(event: FormEvent<HTMLFormElement>): boolean {
     event.preventDefault();
     const candidate = publicListingQuerySchema.safeParse(toListingQueryInput(filters, 1));
 
@@ -103,7 +103,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
       const errors = searchFilterErrors(candidate.error.issues);
       setFilterErrors(errors);
       setValidationError(Object.keys(errors).length === 0);
-      return;
+      return false;
     }
 
     setValidationError(false);
@@ -121,6 +121,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
       bedrooms: filters.bedrooms,
       sort: filters.sort,
     });
+    return true;
   }
 
   function clearSearch() {
@@ -193,6 +194,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
 
       <ListingSearchForm
         filters={filters}
+        appliedFilters={urlFilters}
         onChange={updateFilter}
         onSubmit={submitSearch}
         onClear={clearSearch}
