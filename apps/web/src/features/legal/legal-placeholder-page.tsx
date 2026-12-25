@@ -5,7 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
-type LegalPageKind = "privacyPolicy" | "termsAndConditions";
+type LegalPageKind = "privacyPolicy" | "termsAndConditions" | "grievanceRedressal";
 
 export function LegalPlaceholderPage({ kind }: { kind: LegalPageKind }) {
   const t = useTranslations("Legal");
