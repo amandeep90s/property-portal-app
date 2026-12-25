@@ -16,6 +16,8 @@ endpoints are not proof that a user-facing workflow is complete.
 - [Payments and subscriptions](./features/payments-and-subscriptions.md)
 - [Launch readiness](./launch-readiness.md) — gates, decided scope, blockers
   and deployment baseline.
+- [Development plan](./development-plan.md) — pending cross-feature
+  implementation tasks and acceptance criteria.
 - [Web UI plan](./web-ui-plan.md) — role-based routes, status and delivery
   sequence.
 

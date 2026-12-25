@@ -96,6 +96,14 @@ closed synthetic-data pilot; move to the managed topology before real personal
 data or eKYC. Splitting `apps/web` onto Vercel with a public API adds
 cross-cloud latency and exposes `apps/api` publicly, so it is not recommended.
 
+## Planned development work
+
+Direct public media delivery and separation of listing uploads from verification
+evidence are tracked as pending task DEV-01 in the
+[development plan](./development-plan.md). The current private-bucket,
+signed-URL flow remains the baseline until that work is implemented and
+validated; this follow-on is not a current launch blocker.
+
 Prepare eKYC without re-architecting: keep data/logs/backups in Indian regions;
 allowlist a static egress IP and route eKYC callbacks through a dedicated signed
 webhook path; validate R2 encryption, key controls, private access and
