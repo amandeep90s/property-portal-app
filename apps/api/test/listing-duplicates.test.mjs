@@ -211,11 +211,11 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     const storage = { signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
     const values = {
       LISTING_IMAGES_ENABLED: "true",
-      LISTING_IMAGES_BUCKET: "test-bucket",
-      LISTING_IMAGES_REGION: "auto",
-      LISTING_IMAGES_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      LISTING_IMAGES_ACCESS_KEY_ID: "test-access-key",
-      LISTING_IMAGES_SECRET_ACCESS_KEY: "test-secret-key",
+      OBJECT_STORAGE_BUCKET: "test-bucket",
+      OBJECT_STORAGE_REGION: "auto",
+      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
+      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
     };
     const signer = new ListingImagesService({}, storage, { get: (name) => values[name] });
     const service = new ListingDuplicatesService(repository, signer);

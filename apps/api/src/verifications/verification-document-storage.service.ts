@@ -46,26 +46,11 @@ export class VerificationDocumentStorageService {
     }
 
     return validateS3StorageLocation({
-      bucket:
-        this.config.get<string>("VERIFICATION_DOCUMENTS_BUCKET") ||
-        this.config.get<string>("LISTING_IMAGES_BUCKET") ||
-        "",
-      region:
-        this.config.get<string>("VERIFICATION_DOCUMENTS_REGION") ||
-        this.config.get<string>("LISTING_IMAGES_REGION") ||
-        "",
-      endpoint:
-        this.config.get<string>("VERIFICATION_DOCUMENTS_ENDPOINT") ||
-        this.config.get<string>("LISTING_IMAGES_ENDPOINT") ||
-        "",
-      accessKeyId:
-        this.config.get<string>("VERIFICATION_DOCUMENTS_ACCESS_KEY_ID") ||
-        this.config.get<string>("LISTING_IMAGES_ACCESS_KEY_ID") ||
-        "",
-      secretAccessKey:
-        this.config.get<string>("VERIFICATION_DOCUMENTS_SECRET_ACCESS_KEY") ||
-        this.config.get<string>("LISTING_IMAGES_SECRET_ACCESS_KEY") ||
-        "",
+      bucket: this.config.get<string>("OBJECT_STORAGE_BUCKET") ?? "",
+      region: this.config.get<string>("OBJECT_STORAGE_REGION") ?? "",
+      endpoint: this.config.get<string>("OBJECT_STORAGE_ENDPOINT") ?? "",
+      accessKeyId: this.config.get<string>("OBJECT_STORAGE_ACCESS_KEY_ID") ?? "",
+      secretAccessKey: this.config.get<string>("OBJECT_STORAGE_SECRET_ACCESS_KEY") ?? "",
     });
   }
 }
