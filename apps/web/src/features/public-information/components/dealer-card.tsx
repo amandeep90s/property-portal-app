@@ -59,12 +59,12 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
       </div>
 
       <CardHeader className="gap-1 px-5 pt-5 sm:px-6 sm:pt-6">
-        <CardTitle className="font-heading text-2xl leading-tight tracking-tight wrap-anywhere flex items-center gap-2 relative">
+        <CardTitle className="font-heading text-2xl leading-tight tracking-tight wrap-anywhere flex items-center gap-1.5 relative">
           {displayName}
 
           <BadgeCheck
             aria-hidden="true"
-            className="size-4 rounded-full border border-verified bg-verified text-white drop-shadow-sm"
+            className="size-4 rounded-full mb-2 border border-verified bg-verified text-white drop-shadow-sm"
             strokeWidth={2.5}
           />
         </CardTitle>
