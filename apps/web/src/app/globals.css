@@ -1,5 +1,5 @@
 /*
- * PunjabAcres design foundation
+ * Grihzo design foundation
  *
  * Typography pairs a utilitarian sans for product UI with a refined editorial
  * serif for page titles and key headings. The visual language is quiet,
@@ -199,7 +199,9 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01" on, "cv11" on;
+    font-feature-settings:
+      "ss01" on,
+      "cv11" on;
     text-rendering: optimizeLegibility;
   }
 

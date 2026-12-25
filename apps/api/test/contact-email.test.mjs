@@ -53,11 +53,13 @@ test("contact delivery uses the configured recipient and reply-to and reports pr
   const service = new EmailService({ get: (name) => settings[name] });
   const input = { name: "Visitor", email: "visitor@example.test", message: "Hello" };
   await service.sendContactMessage("admin@example.test", input);
-  expect(send).toHaveBeenCalledWith(expect.objectContaining({
-    to: "admin@example.test",
-    replyTo: input.email,
-    subject: "New PunjabAcres contact message",
-  }));
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({
+      to: "admin@example.test",
+      replyTo: input.email,
+      subject: "New Grihzo contact message",
+    }),
+  );
   await expect(service.sendContactMessage("admin@example.test", input)).rejects.toThrow("Email could not be sent");
 });
 

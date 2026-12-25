@@ -81,7 +81,7 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
   localized info popover beside the locality label explaining that city-wide
   search is still available.
 - Do not conflate identity, dealer-business and seller authority declarations
-  in trust labels. PunjabAcres connects customers with sellers and does not
+  in trust labels. Grihzo connects customers with sellers and does not
   verify ownership or authority to advertise. Customers should check property
   details and documents directly with the seller. Expose only public contract fields; exact addresses,
   coordinates, contact details, verification statuses and evidence remain
