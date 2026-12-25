@@ -78,7 +78,7 @@ export async function DealerDirectoryPage({ searchParams }: DealerDirectoryPageP
           className="flex items-center justify-between border-t border-border/70 pt-5"
         >
           {query.page > 1 ? (
-            <Link href={`/agents-dealers?page=${query.page - 1}`} className={buttonVariants({ variant: "outline" })}>
+            <Link href={`/dealers?page=${query.page - 1}`} className={buttonVariants({ variant: "outline" })}>
               <ArrowLeft aria-hidden="true" />
               {t("previousPage")}
             </Link>
@@ -86,7 +86,7 @@ export async function DealerDirectoryPage({ searchParams }: DealerDirectoryPageP
             <span />
           )}
           {directory.hasMore && (
-            <Link href={`/agents-dealers?page=${query.page + 1}`} className={buttonVariants({ variant: "outline" })}>
+            <Link href={`/dealers?page=${query.page + 1}`} className={buttonVariants({ variant: "outline" })}>
               {t("nextPage")}
               <ArrowRight aria-hidden="true" />
             </Link>

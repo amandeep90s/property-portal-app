@@ -4,7 +4,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { ApiClientError } from "@repo/api-client";
 import { profileUsernameSchema, publicListingSlugSchema } from "@repo/contracts";
-import { getPublicListing, getPublicSellerProfile } from "./server-listing-api";
+import { getPublicListing, getPublicSellerListings, getPublicSellerProfile } from "./server-listing-api";
 
 async function requirePublicResource<T>(load: () => Promise<T>): Promise<T> {
   try {
@@ -23,4 +23,9 @@ export const loadPublicListing = cache(async (slug: string) => {
 export const loadPublicSellerProfile = cache(async (username: string) => {
   if (!profileUsernameSchema.safeParse(username).success) notFound();
   return requirePublicResource(() => getPublicSellerProfile(username));
+});
+
+export const loadPublicSellerListings = cache(async (username: string, page: number) => {
+  if (!profileUsernameSchema.safeParse(username).success) notFound();
+  return requirePublicResource(() => getPublicSellerListings(username, { page, pageSize: 9 }));
 });

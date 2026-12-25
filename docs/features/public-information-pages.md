@@ -57,7 +57,7 @@ where not approved for launch; current web status is in the
 
 ## Agent and dealer directory
 
-- Public `/agents-dealers` lists active public profiles with the `DEALER`
+- Public `/dealers` lists active public profiles with the `DEALER`
   capability, using a paginated API read. Each entry links to the existing
   public seller profile and shows only profile name, optional business details,
   city/state and optional bio. It displays **Identity Verified** only when the
