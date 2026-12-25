@@ -65,10 +65,10 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
   ];
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <CardTitle>{t("candidatesTitle")}</CardTitle>
+          <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("candidatesTitle")}</CardTitle>
           <CardDescription>{t("candidatesDescription")}</CardDescription>
         </div>
         <div className="grid gap-1 text-sm font-medium">
@@ -100,7 +100,7 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
           </Combobox>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {query.isPending ? (
           <LoadingRows />
         ) : query.isError ? (
@@ -112,23 +112,25 @@ function CandidateQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) 
                 {t("emptyCandidates")}
               </p>
             ) : (
-              <Table aria-label={t("candidatesTitle")}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("candidateId")}</TableHead>
-                    <TableHead>{t("firstListing")}</TableHead>
-                    <TableHead>{t("secondListing")}</TableHead>
-                    <TableHead>{t("candidateFilter")}</TableHead>
-                    <TableHead>{t("signalsTitle")}</TableHead>
-                    <TableHead>{t("openComparison")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {query.data.items.map((candidate) => (
-                    <CandidateRow key={candidate.id} candidate={candidate} onSuccess={onSuccess} />
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="overflow-hidden rounded-lg border border-border/70">
+                <Table aria-label={t("candidatesTitle")}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("candidateId")}</TableHead>
+                      <TableHead>{t("firstListing")}</TableHead>
+                      <TableHead>{t("secondListing")}</TableHead>
+                      <TableHead>{t("candidateFilter")}</TableHead>
+                      <TableHead>{t("signalsTitle")}</TableHead>
+                      <TableHead>{t("openComparison")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {query.data.items.map((candidate) => (
+                      <CandidateRow key={candidate.id} candidate={candidate} onSuccess={onSuccess} />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
             <Pagination
               page={page}
@@ -258,10 +260,10 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
   ];
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <CardTitle>{t("appealsTitle")}</CardTitle>
+          <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("appealsTitle")}</CardTitle>
           <CardDescription>{t("appealsDescription")}</CardDescription>
         </div>
         <div className="grid gap-1 text-sm font-medium">
@@ -293,7 +295,7 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
           </Combobox>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {query.isPending ? (
           <LoadingRows />
         ) : query.isError ? (
@@ -303,23 +305,25 @@ function AppealQueue({ onSuccess }: { onSuccess: (message: DuplicateSuccess) => 
             {query.data.items.length === 0 ? (
               <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("emptyAppeals")}</p>
             ) : (
-              <Table aria-label={t("appealsTitle")}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("appealId")}</TableHead>
-                    <TableHead>{t("candidateId")}</TableHead>
-                    <TableHead>{t("appealedListing")}</TableHead>
-                    <TableHead>{t("appealFilter")}</TableHead>
-                    <TableHead>{t("sellerReason")}</TableHead>
-                    <TableHead>{t("openComparison")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {query.data.items.map((appeal) => (
-                    <AppealRow key={appeal.id} appeal={appeal} onSuccess={onSuccess} />
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="overflow-hidden rounded-lg border border-border/70">
+                <Table aria-label={t("appealsTitle")}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("appealId")}</TableHead>
+                      <TableHead>{t("candidateId")}</TableHead>
+                      <TableHead>{t("appealedListing")}</TableHead>
+                      <TableHead>{t("appealFilter")}</TableHead>
+                      <TableHead>{t("sellerReason")}</TableHead>
+                      <TableHead>{t("openComparison")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {query.data.items.map((appeal) => (
+                      <AppealRow key={appeal.id} appeal={appeal} onSuccess={onSuccess} />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
             <Pagination
               page={page}

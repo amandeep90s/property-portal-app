@@ -42,12 +42,12 @@ export function AdminGoodsWorkspace() {
   });
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader>
-        <CardTitle>{t("queueTitle")}</CardTitle>
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="border-b border-border/70 bg-muted/20">
+        <CardTitle className="font-heading text-xl font-medium tracking-tight">{t("queueTitle")}</CardTitle>
         <CardDescription>{t("queueDescription")}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {success && (
           <Alert role="status">
             <AlertDescription>{t("decisionSuccess")}</AlertDescription>
@@ -74,53 +74,59 @@ export function AdminGoodsWorkspace() {
           </Alert>
         )}
         {query.data?.items.length === 0 && (
-          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("empty")}</p>
+          <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">
+            {t("empty")}
+          </p>
         )}
         {query.data && query.data.items.length > 0 && (
-          <Table aria-label={t("queueTitle")}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("item")}</TableHead>
-                <TableHead>{t("seller")}</TableHead>
-                <TableHead>{t("location")}</TableHead>
-                <TableHead>{t("status")}</TableHead>
-                <TableHead>{t("review")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="max-w-72 whitespace-normal">
-                    <p className="wrap-break-word font-medium">{item.title}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {goodsT(`categories.${item.categoryDetails.category}`)}
-                    </p>
-                    <p className="break-all font-mono text-xs text-muted-foreground">{t("itemId", { id: item.id })}</p>
-                  </TableCell>
-                  <TableCell className="whitespace-normal">{item.seller.fullName}</TableCell>
-                  <TableCell className="whitespace-normal">
-                    {item.cityName}, {item.stateName}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{t(`statuses.${item.status}`)}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        decide.reset();
-                        setSuccess(false);
-                        setSelected(item);
-                      }}
-                    >
-                      {t("review")}
-                    </Button>
-                  </TableCell>
+          <div className="overflow-hidden rounded-lg border border-border/70">
+            <Table aria-label={t("queueTitle")}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("item")}</TableHead>
+                  <TableHead>{t("seller")}</TableHead>
+                  <TableHead>{t("location")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead>{t("review")}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="max-w-72 whitespace-normal">
+                      <p className="wrap-break-word font-medium">{item.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {goodsT(`categories.${item.categoryDetails.category}`)}
+                      </p>
+                      <p className="break-all font-mono text-xs text-muted-foreground">
+                        {t("itemId", { id: item.id })}
+                      </p>
+                    </TableCell>
+                    <TableCell className="whitespace-normal">{item.seller.fullName}</TableCell>
+                    <TableCell className="whitespace-normal">
+                      {item.cityName}, {item.stateName}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{t(`statuses.${item.status}`)}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          decide.reset();
+                          setSuccess(false);
+                          setSelected(item);
+                        }}
+                      >
+                        {t("review")}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
         {query.data && (
           <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-3">

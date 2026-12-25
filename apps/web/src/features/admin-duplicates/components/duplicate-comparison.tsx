@@ -71,8 +71,8 @@ function ComparisonContent({
     retry: false,
   });
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4">
-      <p className="text-sm text-muted-foreground">{t("comparisonNotice")}</p>
+    <div className="space-y-5">
+      <p className="border-l-2 border-border pl-4 text-sm leading-6 text-muted-foreground">{t("comparisonNotice")}</p>
       {!photos.isPending && !photos.isError && (
         <Button
           type="button"
@@ -129,12 +129,12 @@ function ListingDetails({
   const statuses = useTranslations("SellerListings");
   const locale = useLocale();
   return (
-    <section className="min-w-0 space-y-4 rounded-lg border border-border p-4">
-      <header className="space-y-2">
+    <section className="min-w-0 space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <header className="space-y-3 border-b border-border/70 pb-4">
         <p className="text-xs text-muted-foreground wrap-anywhere">
           {label}: {listing.id}
         </p>
-        <h3 className="text-base font-semibold wrap-anywhere">{listing.title}</h3>
+        <h3 className="font-heading text-xl font-medium tracking-tight wrap-anywhere">{listing.title}</h3>
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline">{statuses(`status.${listing.status}`)}</Badge>
           {listing.isDeleted && <Badge variant="outline">{t("deletedListing")}</Badge>}

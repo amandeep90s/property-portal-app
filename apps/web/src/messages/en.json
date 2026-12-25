@@ -21,7 +21,13 @@
     "next": "Next",
     "page": "Page {page}",
     "capabilities": { "OWNER": "Owner", "DEALER": "Dealer" },
-    "statuses": { "NEW": "New", "CONTACTED": "Contacted", "VIEWING_ARRANGED": "Viewing arranged", "CLOSED": "Closed", "SPAM": "Spam" }
+    "statuses": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "VIEWING_ARRANGED": "Viewing arranged",
+      "CLOSED": "Closed",
+      "SPAM": "Spam"
+    }
   },
   "AdminVerifications": {
     "title": "Identity reviews",
@@ -54,11 +60,15 @@
     "next": "Next",
     "page": "Page {page}",
     "capabilities": { "OWNER": "Owner", "DEALER": "Dealer", "SERVICE_PROVIDER": "Service provider" },
-    "types": { "IDENTITY": "Identity", "DEALER_BUSINESS": "Dealer business", "RERA_AGENT_REGISTRATION": "RERA agent registration" },
+    "types": {
+      "IDENTITY": "Identity",
+      "DEALER_BUSINESS": "Dealer business",
+      "RERA_AGENT_REGISTRATION": "RERA agent registration"
+    },
     "statuses": { "PENDING": "Pending", "UNDER_REVIEW": "Under review" }
   },
   "PublicPages": {
-    "eyebrow": "PunjabAcres · Starting in Pathankot",
+    "eyebrow": "Grihzo · Starting in Pathankot",
     "heroTitle": "Find your place.",
     "heroHighlight": "Make it your own.",
     "heroDescription": "A new home, something for your space, or a helping hand. Explore properties, goods and services, starting in Pathankot.",
@@ -76,7 +86,7 @@
     "goodsDescription": "The newest public goods offers in Pathankot, with asking prices or rental rates supplied by sellers. Not paid placements or endorsements.",
     "serviceAction": "Explore service",
     "imageryNotice": "Images labeled “Illustration only” are placeholders, not actual property or item photos.",
-    "aboutLink": "Get to know PunjabAcres",
+    "aboutLink": "Get to know Grihzo",
     "searchTitle": "What are you looking for?",
     "location": "Pathankot, Punjab",
     "searchHelp": "Start with a few essentials. Add budget, area and more location filters on the results page.",
@@ -146,7 +156,7 @@
     "description": "A simpler starting point for finding property and services in Punjab.",
     "sampleLabel": "Draft company content",
     "sampleNotice": "This is illustrative company copy for design review, not a confirmed company history or statement of achievements. Final details need owner approval.",
-    "storyTitle": "About PunjabAcres",
+    "storyTitle": "About Grihzo",
     "storyFirst": "Our draft vision is to bring property discovery and local services into one considered experience, starting with Pathankot.",
     "storySecond": "We want the experience to focus on useful information and clear next steps, while helping people make their own decisions about a property or provider.",
     "vision": {
@@ -683,7 +693,7 @@
     "description": "Property search and discovery starts here."
   },
   "Home": {
-    "title": "PunjabAcres",
+    "title": "Grihzo",
     "description": "Your property search starts here.",
     "browse": "Browse properties"
   },
@@ -811,7 +821,7 @@
     "sellerUnavailable": "No public seller profile is available.",
     "contactPrivacy": "Seller contact details are not public. Contact sharing requires a separate consented enquiry.",
     "myViewingRequests": "My viewing requests",
-    "trustNotice": "PunjabAcres connects customers with sellers but does not verify ownership or authority to advertise. Check property details and documents directly with the seller.",
+    "trustNotice": "Grihzo connects customers with sellers but does not verify ownership or authority to advertise. Check property details and documents directly with the seller.",
     "photos": "Property photos",
     "refreshPhotos": "Reload photos",
     "loadingPhotos": "Loading property photos",
@@ -1155,7 +1165,7 @@
   "Account": {
     "eyebrow": "Your account",
     "title": "Account and preferences",
-    "description": "Manage your public profile and choose how you want to use PunjabAcres.",
+    "description": "Manage your public profile and choose how you want to use Grihzo.",
     "loading": "Loading your account...",
     "signInTitle": "Sign in to manage your account",
     "signInDescription": "Your profile and account capabilities are available after you sign in.",
@@ -1393,7 +1403,7 @@
     "deleting": "Deleting...",
     "confirmDelete": "Delete “{title}”? This draft will no longer be available.",
     "confirmSubmission": "Submit “{title}” for moderator review?",
-    "authorityDeclaration": "I confirm I own this property or have the owner's permission to advertise it. I understand PunjabAcres does not verify ownership or advertising authority. Buyers should check property details and documents directly with the seller.",
+    "authorityDeclaration": "I confirm I own this property or have the owner's permission to advertise it. I understand Grihzo does not verify ownership or advertising authority. Buyers should check property details and documents directly with the seller.",
     "confirmLifecycle": "Are you sure you want to {action} for “{title}”?",
     "confirmActionTitle": "Confirm listing action",
     "confirmAction": "Confirm",
@@ -1524,7 +1534,7 @@
     "photoFailed": "This photo could not be displayed."
   },
   "Auth": {
-    "brand": "PunjabAcres",
+    "brand": "Grihzo",
     "eyebrow": "Property, made personal",
     "panelTitle": "Find a place for what comes next.",
     "panelDescription": "Bring your property search, saved homes, and important conversations together in one account.",
@@ -1598,7 +1608,7 @@
       "logout": "Sign out"
     },
     "footer": {
-      "newHere": "New to PunjabAcres?",
+      "newHere": "New to Grihzo?",
       "haveAccount": "Already have an account?"
     },
     "accountMenu": "Account menu"
@@ -1685,7 +1695,7 @@
     "pageLimit": "The maximum page has been reached."
   },
   "AdminAuth": {
-    "brand": "PunjabAcres Admin",
+    "brand": "Grihzo Admin",
     "workspace": "Administration",
     "overviewGroup": "Home",
     "supportGroup": "User support",
@@ -2249,7 +2259,8 @@
     }
   },
   "ProtectedNav": {
-    "brand": "PunjabAcres",
+    "brand": "Grihzo",
+    "sellerWorkspace": "Seller workspace",
     "groupOverview": "Home",
     "groupAccount": "Account",
     "groupActivity": "Your activity",
@@ -2382,7 +2393,7 @@
   },
   "Contact": {
     "title": "Contact us",
-    "description": "Use the form below to get in touch with the PunjabAcres team.",
+    "description": "Use the form below to get in touch with the Grihzo team.",
     "formTitle": "Contact form",
     "helpTitle": "A good place to start",
     "helpDescription": "Ask about the platform, report a technical issue or share a suggestion. Our FAQ explains search, enquiries and account workflows.",
@@ -2413,7 +2424,7 @@
   },
   "Team": {
     "title": "Our team",
-    "description": "Meet the people behind PunjabAcres.",
+    "description": "Meet the people behind Grihzo.",
     "sampleLabel": "Example profiles",
     "sampleNotice": "These three profiles are fictional layout examples, not actual team members. Names, roles and biographies will be replaced with approved details.",
     "contactTitle": "Have a question for the team?",
@@ -2438,7 +2449,10 @@
   },
   "Footer": {
     "label": "Footer",
-    "copyright": "© {year} PunjabAcres",
+    "copyright": "© {year} Grihzo",
+    "discover": "Discover",
+    "company": "About Grihzo",
+    "legal": "Information",
     "browse": "Browse properties",
     "about": "About us",
     "faq": "FAQ",
@@ -2454,11 +2468,11 @@
     "pendingDescription": "This page is a placeholder and does not describe the platform’s final privacy practices or terms. The approved document will be published after legal and privacy review.",
     "privacyPolicy": {
       "title": "Privacy Policy",
-      "description": "Information about how PunjabAcres handles personal information will be published here after review."
+      "description": "Information about how Grihzo handles personal information will be published here after review."
     },
     "termsAndConditions": {
       "title": "Terms and Conditions",
-      "description": "The terms for using PunjabAcres will be published here after review."
+      "description": "The terms for using Grihzo will be published here after review."
     }
   },
   "NavUser": {
@@ -2485,7 +2499,7 @@
     "signIn": "Sign in",
     "retry": "Retry",
     "preferencesTitle": "Preferences",
-    "preferencesDescription": "Choose how PunjabAcres looks and which language it uses.",
+    "preferencesDescription": "Choose how Grihzo looks and which language it uses.",
     "languageTitle": "Language",
     "languageDescription": "Change the language used across the site.",
     "appearanceTitle": "Appearance",

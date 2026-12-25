@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
 import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
+import type { LucideIcon } from "lucide-react";
 import {
   ClipboardCheckIcon,
   CopyCheckIcon,
@@ -41,6 +42,34 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
 
 type AdminGrant = AdminAccessResponse["grants"][number];
+
+function AdminSidebarLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  pathname,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  pathname: string;
+}) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip={label}
+        isActive={active}
+        render={<Link href={href} aria-current={pathname === href ? "page" : active ? "location" : undefined} />}
+        className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-colors hover:text-sidebar-foreground data-active:bg-primary/10 data-active:font-medium data-active:text-primary"
+      >
+        <Icon aria-hidden="true" />
+        <span>{label}</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
 
 export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]; children: ReactNode }>) {
   const t = useTranslations("AdminAuth");
@@ -127,240 +156,233 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
     <SidebarProvider
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 64)",
-          "--header-height": "calc(var(--spacing) * 14)",
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--header-height": "calc(var(--spacing) * 16)",
         } as CSSProperties
       }
     >
       <Sidebar collapsible="offcanvas">
-        <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+        <SidebarHeader className="border-b border-sidebar-border/80 px-5 py-5">
           <Link
             href="/admin"
-            className="flex items-center gap-3 rounded-md text-sm font-semibold text-sidebar-foreground"
+            className="flex items-center gap-3 rounded-lg text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
               <ShieldCheckIcon className="size-4" aria-hidden="true" />
             </span>
-            <span>{t("brand")}</span>
+            <span className="min-w-0">
+              <span className="block truncate font-heading text-lg font-medium tracking-tight">{t("brand")}</span>
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t("workspace")}</span>
+            </span>
           </Link>
         </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>{t("overviewGroup")}</SidebarGroupLabel>
+        <SidebarContent className="gap-1 py-3">
+          <SidebarGroup className="px-3 py-1.5">
+            <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+              {t("overviewGroup")}
+            </SidebarGroupLabel>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton isActive={pathname === "/admin"} render={<Link href="/admin" />}>
-                  <LayoutDashboardIcon aria-hidden="true" />
-                  <span>{t("dashboard")}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <AdminSidebarLink
+                href="/admin"
+                label={t("dashboard")}
+                icon={LayoutDashboardIcon}
+                active={pathname === "/admin"}
+                pathname={pathname}
+              />
             </SidebarMenu>
           </SidebarGroup>
           {canAccessSupport && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("supportGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("supportGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/support")}
-                    render={<Link href="/admin/support" />}
-                  >
-                    <UsersIcon aria-hidden="true" />
-                    <span>{t("support")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/privacy-requests")}
-                    render={<Link href="/admin/privacy-requests" />}
-                  >
-                    <LockKeyholeIcon aria-hidden="true" />
-                    <span>{t("privacyRequests")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/phone-verifications")}
-                    render={<Link href="/admin/phone-verifications" />}
-                  >
-                    <PhoneIcon aria-hidden="true" />
-                    <span>{t("phoneVerifications")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/enquiries")}
-                    render={<Link href="/admin/enquiries" />}
-                  >
-                    <ClipboardCheckIcon aria-hidden="true" />
-                    <span>{enquiriesT("title")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/support"
+                  label={t("support")}
+                  icon={UsersIcon}
+                  active={pathname.startsWith("/admin/support")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/privacy-requests"
+                  label={t("privacyRequests")}
+                  icon={LockKeyholeIcon}
+                  active={pathname.startsWith("/admin/privacy-requests")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/phone-verifications"
+                  label={t("phoneVerifications")}
+                  icon={PhoneIcon}
+                  active={pathname.startsWith("/admin/phone-verifications")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/enquiries"
+                  label={enquiriesT("title")}
+                  icon={ClipboardCheckIcon}
+                  active={pathname.startsWith("/admin/enquiries")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canVerifySellers && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{verificationsT("title")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {verificationsT("title")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/verifications")}
-                    render={<Link href="/admin/verifications" />}
-                  >
-                    <ShieldCheckIcon aria-hidden="true" />
-                    <span>{verificationsT("title")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/verifications"
+                  label={verificationsT("title")}
+                  icon={ShieldCheckIcon}
+                  active={pathname.startsWith("/admin/verifications")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canModerateListings && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("propertyModerationGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("propertyModerationGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/listings")}
-                    render={<Link href="/admin/listings" />}
-                  >
-                    <ClipboardCheckIcon aria-hidden="true" />
-                    <span>{t("listingModeration")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/duplicates/candidates")}
-                    render={<Link href="/admin/duplicates/candidates" />}
-                  >
-                    <CopyCheckIcon aria-hidden="true" />
-                    <span>{duplicatesT("candidatesTitle")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/duplicates/appeals")}
-                    render={<Link href="/admin/duplicates/appeals" />}
-                  >
-                    <CopyCheckIcon aria-hidden="true" />
-                    <span>{duplicatesT("appealsTitle")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/listings"
+                  label={t("listingModeration")}
+                  icon={ClipboardCheckIcon}
+                  active={pathname.startsWith("/admin/listings")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/duplicates/candidates"
+                  label={duplicatesT("candidatesTitle")}
+                  icon={CopyCheckIcon}
+                  active={pathname.startsWith("/admin/duplicates/candidates")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/duplicates/appeals"
+                  label={duplicatesT("appealsTitle")}
+                  icon={CopyCheckIcon}
+                  active={pathname.startsWith("/admin/duplicates/appeals")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canModerateListings && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("contentModerationGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("contentModerationGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/moderation/reports")}
-                    render={<Link href="/admin/moderation/reports" />}
-                  >
-                    <FlagIcon aria-hidden="true" />
-                    <span>{moderationT("reportsTitle")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/moderation/reviews")}
-                    render={<Link href="/admin/moderation/reviews" />}
-                  >
-                    <ClipboardCheckIcon aria-hidden="true" />
-                    <span>{moderationT("reviewsTitle")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/moderation/reports"
+                  label={moderationT("reportsTitle")}
+                  icon={FlagIcon}
+                  active={pathname.startsWith("/admin/moderation/reports")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/moderation/reviews"
+                  label={moderationT("reviewsTitle")}
+                  icon={ClipboardCheckIcon}
+                  active={pathname.startsWith("/admin/moderation/reviews")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canModerateListings && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("goodsModerationGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("goodsModerationGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname === "/admin/goods" || pathname.startsWith("/admin/goods/")}
-                    render={<Link href="/admin/goods" />}
-                  >
-                    <PackageIcon aria-hidden="true" />
-                    <span>{t("goodsModeration")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/goods-duplicates")}
-                    render={<Link href="/admin/goods-duplicates" />}
-                  >
-                    <CopyCheckIcon aria-hidden="true" />
-                    <span>{t("goodsDuplicateReview")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/goods"
+                  label={t("goodsModeration")}
+                  icon={PackageIcon}
+                  active={pathname === "/admin/goods" || pathname.startsWith("/admin/goods/")}
+                  pathname={pathname}
+                />
+                <AdminSidebarLink
+                  href="/admin/goods-duplicates"
+                  label={t("goodsDuplicateReview")}
+                  icon={CopyCheckIcon}
+                  active={pathname.startsWith("/admin/goods-duplicates")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canModerateListings && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("serviceModerationGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("serviceModerationGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/services")}
-                    render={<Link href="/admin/services" />}
-                  >
-                    <WrenchIcon aria-hidden="true" />
-                    <span>{t("serviceModeration")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/services"
+                  label={t("serviceModeration")}
+                  icon={WrenchIcon}
+                  active={pathname.startsWith("/admin/services")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}
           {canConfigureCatalog && (
-            <SidebarGroup>
-              <SidebarGroupLabel>{t("configurationGroup")}</SidebarGroupLabel>
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {t("configurationGroup")}
+              </SidebarGroupLabel>
               <SidebarMenu>
                 {canManageGlobalCatalog && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={pathname.startsWith("/admin/configuration/property-types")}
-                      render={<Link href="/admin/configuration/property-types" />}
-                    >
-                      <Settings2Icon aria-hidden="true" />
-                      <span>{configurationT("propertyTypesTitle")}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  <AdminSidebarLink
+                    href="/admin/configuration/property-types"
+                    label={configurationT("propertyTypesTitle")}
+                    icon={Settings2Icon}
+                    active={pathname.startsWith("/admin/configuration/property-types")}
+                    pathname={pathname}
+                  />
                 )}
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/admin/configuration/localities")}
-                    render={<Link href="/admin/configuration/localities" />}
-                  >
-                    <Settings2Icon aria-hidden="true" />
-                    <span>{configurationT("localitiesTitle")}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <AdminSidebarLink
+                  href="/admin/configuration/localities"
+                  label={configurationT("localitiesTitle")}
+                  icon={Settings2Icon}
+                  active={pathname.startsWith("/admin/configuration/localities")}
+                  pathname={pathname}
+                />
                 {canManageGlobalCatalog && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={pathname.startsWith("/admin/configuration/service-categories")}
-                      render={<Link href="/admin/configuration/service-categories" />}
-                    >
-                      <WrenchIcon aria-hidden="true" />
-                      <span>{configurationT("serviceCategoriesTitle")}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  <AdminSidebarLink
+                    href="/admin/configuration/service-categories"
+                    label={configurationT("serviceCategoriesTitle")}
+                    icon={WrenchIcon}
+                    active={pathname.startsWith("/admin/configuration/service-categories")}
+                    pathname={pathname}
+                  />
                 )}
               </SidebarMenu>
             </SidebarGroup>
           )}
-          <SidebarGroup>
-            <SidebarGroupLabel>{t("accessTitle")}</SidebarGroupLabel>
-            <ul className="space-y-2 px-2 text-sm" aria-label={t("accessTitle")}>
+          <SidebarGroup className="px-3 py-1.5">
+            <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+              {t("accessTitle")}
+            </SidebarGroupLabel>
+            <ul className="space-y-3 px-2 text-sm" aria-label={t("accessTitle")}>
               {grants.map((grant) => {
                 const scopeKey =
                   grant.scopeType === "CITY" ? `${grant.countryCode}-${grant.stateCode}-${grant.cityName}` : "global";
                 return (
-                  <li key={`${grant.permission}-${scopeKey}`}>
+                  <li
+                    key={`${grant.permission}-${scopeKey}`}
+                    className="border-t border-sidebar-border/70 pt-3 first:border-0 first:pt-0"
+                  >
                     <p className="font-medium text-sidebar-foreground">{t(`permissions.${grant.permission}`)}</p>
                     <p className="text-xs leading-5 text-muted-foreground">
                       {grant.scopeType === "GLOBAL"
@@ -377,7 +399,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
             </ul>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t border-sidebar-border">
+        <SidebarFooter className="border-t border-sidebar-border/80 px-3 py-3">
           <AdminUserMenu
             user={user}
             sidebar
@@ -386,13 +408,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
           />
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="flex min-h-dvh min-w-0 flex-col">
+      <SidebarInset className="flex min-h-dvh min-w-0 flex-col bg-background">
         <WorkspaceHeader title={t("workspace")}>
           <LanguageSwitcher />
           <ThemeToggle />
           <AdminUserMenu user={user} signingOut={logoutMutation.isPending} onSignOut={() => logoutMutation.mutate()} />
         </WorkspaceHeader>
-        <main className="flex w-full min-w-0 flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <main className="flex w-full min-w-0 flex-1 flex-col bg-background px-4 py-7 sm:px-6 sm:py-9 lg:px-8 xl:px-10">
           {(logoutMutation.isError || sessionError) && (
             <Alert variant="destructive" className="mb-6">
               <AlertDescription>

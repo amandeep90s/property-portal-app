@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { unwrapApiAction } from "@/lib/api-action-result";
 import {
@@ -29,7 +30,14 @@ export function AdminVerificationsWorkspace({ documentError }: { documentError: 
     retry: false,
   });
 
-  if (query.isPending) return <p role="status">{t("loading")}</p>;
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label={t("loading")} className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-80 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    );
+  }
   if (query.isError) {
     return (
       <Alert variant="destructive" role="alert">
@@ -50,7 +58,9 @@ export function AdminVerificationsWorkspace({ documentError }: { documentError: 
         </Alert>
       )}
       {query.data.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {query.data.items.map((item) => (
@@ -101,40 +111,42 @@ function VerificationCard({ item }: { item: Verification }) {
   });
 
   return (
-    <Card className="border-border shadow-none">
-      <CardContent className="space-y-4 p-5">
-        <div>
-          <h2 className="font-semibold">{item.userName || item.username || item.userId}</h2>
+    <Card className="min-w-0 border-border/70 bg-card shadow-none">
+      <CardContent className="space-y-5 p-5 sm:p-6">
+        <div className="space-y-2">
+          <h2 className="wrap-break-word font-heading text-xl font-medium tracking-tight">
+            {item.userName || item.username || item.userId}
+          </h2>
           {item.username && item.userName && <p className="text-sm text-muted-foreground">@{item.username}</p>}
         </div>
-        <dl className="grid gap-2 text-sm">
+        <dl className="grid gap-x-5 gap-y-4 border-y border-border/70 py-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground">{t("accountTypes")}</dt>
-            <dd>
+            <dt className="text-xs text-muted-foreground">{t("accountTypes")}</dt>
+            <dd className="mt-1">
               {item.capabilities.length
                 ? item.capabilities.map((role) => t(`capabilities.${role}`)).join(", ")
                 : t("notAvailable")}
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("type")}</dt>
-            <dd>{t(`types.${item.verificationType}`)}</dd>
+            <dt className="text-xs text-muted-foreground">{t("type")}</dt>
+            <dd className="mt-1">{t(`types.${item.verificationType}`)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("status")}</dt>
-            <dd>{t(`statuses.${item.status}`)}</dd>
+            <dt className="text-xs text-muted-foreground">{t("status")}</dt>
+            <dd className="mt-1">{t(`statuses.${item.status}`)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("location")}</dt>
-            <dd>
+            <dt className="text-xs text-muted-foreground">{t("location")}</dt>
+            <dd className="mt-1">
               {item.location
                 ? `${item.location.cityName}, ${item.location.stateCode}, ${item.location.countryCode}`
                 : t("notAvailable")}
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t("submitted")}</dt>
-            <dd>
+            <dt className="text-xs text-muted-foreground">{t("submitted")}</dt>
+            <dd className="mt-1">
               {item.submittedAt
                 ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
                     new Date(item.submittedAt),
@@ -157,7 +169,7 @@ function VerificationCard({ item }: { item: Verification }) {
             {mutation.isPending ? t("working") : t("startReview")}
           </Button>
         ) : (
-          <div className="space-y-4 border-t pt-4">
+          <div className="space-y-4 border-t border-border/70 pt-4">
             <form action={openReviewDocumentAction}>
               <input type="hidden" name="id" value={item.id} />
               <OpenDocumentButton />

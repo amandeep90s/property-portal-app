@@ -17,7 +17,7 @@ export function PublicNavigation() {
   ] as const;
 
   return (
-    <nav aria-label={t("label")} className="hidden items-center justify-center gap-1 lg:flex">
+    <nav aria-label={t("label")} className="hidden h-full items-center justify-center gap-1 lg:flex">
       {links.map(({ href, label }) => {
         const active = isPublicNavigationActive(pathname, href);
         return (
@@ -26,8 +26,8 @@ export function PublicNavigation() {
             href={href}
             aria-current={active ? (pathname === href ? "page" : "location") : undefined}
             className={cn(
-              "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:px-3",
-              active ? "bg-accent text-primary" : "text-muted-foreground",
+              "whitespace-nowrap rounded-md border-b-2 border-transparent px-3 py-2.5 text-sm font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              active ? "border-primary text-foreground" : "text-muted-foreground",
             )}
           >
             {label}

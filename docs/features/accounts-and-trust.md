@@ -48,7 +48,7 @@ Identity, dealer-business, seller declarations and professional credential
 checks remain separate dimensions; account capabilities do not imply all
 checks. Dealer-business approval does not authorize every listing. For each
 listing, the owner or dealer must declare ownership or permission from the
-owner to advertise. PunjabAcres does not independently verify that declaration
+owner to advertise. Grihzo does not independently verify that declaration
 or take responsibility for a sale; customers should check property details and
 documents directly with the seller.
 

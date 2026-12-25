@@ -105,30 +105,32 @@ export function LocalitiesPanel() {
         </Button>
       </div>
       {query.data?.items.length ? (
-        <Table aria-label={t("localitiesTitle")}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("name")}</TableHead>
-              <TableHead>{t("cityName")}</TableHead>
-              <TableHead>{t("slug")}</TableHead>
-              <TableHead>{t("postalCode")}</TableHead>
-              <TableHead>{t("statusLabel")}</TableHead>
-              <TableHead>{t("edit")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {query.data.items.map((item) => (
-              <LocalityRow
-                key={item.id}
-                item={item}
-                onEdit={() => {
-                  setSelectedItem(item);
-                  setDialogOpen(true);
-                }}
-              />
-            ))}
-          </TableBody>
-        </Table>
+        <div className="overflow-hidden rounded-lg border border-border/70">
+          <Table aria-label={t("localitiesTitle")}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("name")}</TableHead>
+                <TableHead>{t("cityName")}</TableHead>
+                <TableHead>{t("slug")}</TableHead>
+                <TableHead>{t("postalCode")}</TableHead>
+                <TableHead>{t("statusLabel")}</TableHead>
+                <TableHead>{t("edit")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {query.data.items.map((item) => (
+                <LocalityRow
+                  key={item.id}
+                  item={item}
+                  onEdit={() => {
+                    setSelectedItem(item);
+                    setDialogOpen(true);
+                  }}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       ) : null}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto sm:max-w-4xl">

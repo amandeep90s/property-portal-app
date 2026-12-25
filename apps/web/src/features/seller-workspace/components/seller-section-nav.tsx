@@ -17,8 +17,11 @@ export function SellerSectionNav({
   activeKey: string;
 }) {
   return (
-    <nav aria-label={label} className="w-full min-w-0 pb-1">
-      <ul className="flex flex-wrap gap-2">
+    <nav
+      aria-label={label}
+      className="w-full min-w-0 overflow-x-auto border-b border-border/80 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <ul className="flex w-max min-w-full gap-1.5">
         {items.map(({ href, icon: Icon, key, label: itemLabel }) => {
           const active = key === activeKey;
           return (
@@ -28,8 +31,8 @@ export function SellerSectionNav({
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    : "inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:border-primary/40 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    ? "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-t-md border-b-2 border-primary px-3 text-sm font-medium text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-t-md border-b-2 border-transparent px-3 text-sm text-muted-foreground outline-none transition-colors hover:border-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 }
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />

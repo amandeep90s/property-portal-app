@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatInrAmount } from "@/lib/format-inr";
 import { listPublicServiceCategories, listPublicServices } from "./lib/server-services-api";
 import { getLocalities } from "@/features/listings/lib/server-listing-api";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { ServiceListFilters } from "./components/service-list-filters";
 
 export async function ServiceListPage({
@@ -30,24 +31,26 @@ export async function ServiceListPage({
   if (localityId) filterSearch.set("localityId", localityId);
   const filterSuffix = filterSearch.toString();
   return (
-    <main className="mx-auto flex w-full container flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <header className="space-y-3 border-b border-border pb-7">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("description")}</p>
+    <PublicPageLayout>
+      <header className="space-y-4 border-b border-border pb-8">
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("title")}</h1>
+        <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{t("description")}</p>
       </header>
       <ServiceListFilters categories={categories} localities={localities} />
       {results.items.length === 0 ? (
-        <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm leading-7 text-muted-foreground">
+          {t("empty")}
+        </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {results.items.map((service) => (
-            <Card key={service.id} className="gap-0 rounded-xl py-0 shadow-none">
+            <Card key={service.id} className="gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0">
               <MarketplacePlaceholderImage kind="service" className="aspect-video" />
               <CardContent className="space-y-3 p-5">
                 <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
                   {service.category.name}
                 </Badge>
-                <h2 className="text-lg font-semibold wrap-anywhere">
+                <h2 className="text-xl font-medium wrap-anywhere">
                   <Link className="underline-offset-4 hover:underline" href={`/services/${service.id}`}>
                     {service.title}
                   </Link>
@@ -55,7 +58,7 @@ export async function ServiceListPage({
                 <p className="text-sm text-muted-foreground wrap-anywhere">
                   {service.provider.businessName || service.provider.fullName} · {service.provider.cityName}
                 </p>
-                <p className="text-sm font-medium">
+                <p className="border-t border-border pt-4 text-sm font-medium">
                   {service.startingPrice === null
                     ? t("priceOnRequest")
                     : t(`priceTypes.${service.priceType}`, {
@@ -85,6 +88,6 @@ export async function ServiceListPage({
           </Link>
         )}
       </nav>
-    </main>
+    </PublicPageLayout>
   );
 }

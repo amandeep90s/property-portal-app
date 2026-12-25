@@ -41,27 +41,29 @@ export async function FaqPage() {
 
   return (
     <PublicPageLayout>
-      <header className="w-full space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="text-base leading-7 text-muted-foreground">{t("description")}</p>
-      </header>
+      <div className="w-full max-w-4xl space-y-10">
+        <header className="space-y-4 border-b border-border pb-8">
+          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("title")}</h1>
+          <p className="max-w-3xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
+        </header>
 
-      <div className="w-full divide-y divide-border border-y border-border">
-        {questions.map(({ id, question, answer }) => (
-          <section key={id} aria-labelledby={`faq-${id}`} className="space-y-2 py-5">
-            <h2 id={`faq-${id}`} className="text-lg font-semibold">
-              {t(question)}
-            </h2>
-            <p className="text-sm leading-7 text-muted-foreground">{t(answer)}</p>
-          </section>
-        ))}
-      </div>
+        <div className="divide-y divide-border border-y border-border">
+          {questions.map(({ id, question, answer }) => (
+            <section key={id} aria-labelledby={`faq-${id}`} className="space-y-3 py-6 sm:py-7">
+              <h2 id={`faq-${id}`} className="text-xl font-medium">
+                {t(question)}
+              </h2>
+              <p className="text-sm leading-7 text-muted-foreground sm:text-base">{t(answer)}</p>
+            </section>
+          ))}
+        </div>
 
-      <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-muted-foreground">{t("supportPrompt")}</p>
-        <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
-          {t("contactLink")}
-        </Link>
+        <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <p className="text-sm text-muted-foreground">{t("supportPrompt")}</p>
+          <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
+            {t("contactLink")}
+          </Link>
+        </div>
       </div>
     </PublicPageLayout>
   );

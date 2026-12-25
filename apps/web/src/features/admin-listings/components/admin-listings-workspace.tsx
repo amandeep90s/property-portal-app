@@ -45,8 +45,8 @@ export function AdminListingsWorkspace() {
   });
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="gap-4 border-b border-border/70 bg-muted/20 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <CardTitle>{t("queuePanelTitle")}</CardTitle>
           <CardDescription>{t("queuePanelDescription")}</CardDescription>
@@ -59,34 +59,36 @@ export function AdminListingsWorkspace() {
           }}
         />
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {query.isPending && <LoadingRows />}
         {query.isError && (
           <LoadError message={t(errorTranslationKey(query.error))} onRetry={() => void query.refetch()} />
         )}
         {query.data && query.data.items.length === 0 && (
-          <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">
             {t(page === 1 ? "queueEmpty" : "queuePageEmpty")}
           </p>
         )}
         {query.data && query.data.items.length > 0 && (
-          <Table aria-label={t("queuePanelTitle")}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("listingTitle")}</TableHead>
-                <TableHead>{t("propertyDetails")}</TableHead>
-                <TableHead>{t("location")}</TableHead>
-                <TableHead>{t("submittedAtLabel")}</TableHead>
-                <TableHead>{t("statusLabel")}</TableHead>
-                <TableHead>{t("openReview")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.items.map((item) => (
-                <ListingQueueRow key={item.id} item={item} />
-              ))}
-            </TableBody>
-          </Table>
+          <div className="overflow-hidden rounded-lg border border-border/70">
+            <Table aria-label={t("queuePanelTitle")}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("listingTitle")}</TableHead>
+                  <TableHead>{t("propertyDetails")}</TableHead>
+                  <TableHead>{t("location")}</TableHead>
+                  <TableHead>{t("submittedAtLabel")}</TableHead>
+                  <TableHead>{t("statusLabel")}</TableHead>
+                  <TableHead>{t("openReview")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((item) => (
+                  <ListingQueueRow key={item.id} item={item} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
         {query.data && (
           <Pagination page={page} hasMore={query.data.hasMore} isPending={query.isFetching} onPageChange={setPage} />

@@ -40,12 +40,12 @@ export function CatalogPanel<T extends PaginatedResponse>({
   const t = useTranslations("AdminConfiguration");
 
   return (
-    <Card className="min-w-0 shadow-none">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+    <Card className="min-w-0 rounded-xl border-border/70 bg-card shadow-none">
+      <CardHeader className="border-b border-border/70 bg-muted/20">
+        <CardTitle className="font-heading text-xl font-medium tracking-tight">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         {children}
         {query.isPending && <LoadingRows label={loadingMessage} />}
         {query.isError && (

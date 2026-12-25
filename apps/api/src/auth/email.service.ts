@@ -44,7 +44,7 @@ export class EmailService {
 
   async sendContactMessage(to: string, input: ContactMessage): Promise<void> {
     const { text, html } = contactEmail(input);
-    await this.send(to, "New PunjabAcres contact message", text, html, input.email);
+    await this.send(to, "New Grihzo contact message", text, html, input.email);
   }
 
   private configuredValues(): { apiKey: string; from: string } | undefined {

@@ -7,12 +7,23 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CircleUserRound, Phone, TriangleAlert } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CircleAlert,
+  CircleUserRound,
+  ClipboardList,
+  Clock3,
+  FileText,
+  Phone,
+  TriangleAlert,
+} from "lucide-react";
 import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
@@ -22,6 +33,8 @@ import { sellerOnboardingApi } from "./lib/seller-onboarding-api";
 
 export function SellerOnboardingPage() {
   const t = useTranslations("SellerOnboarding");
+  const navT = useTranslations("ProtectedNav");
+  const workspaceT = useTranslations("SellerWorkspace");
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const hasSellerCapability = profileQuery.data?.capabilities.some(
@@ -56,11 +69,11 @@ export function SellerOnboardingPage() {
     const needsSignIn = sessionQuery.error instanceof ApiClientError && sessionQuery.error.status === 401;
     return (
       <SellerOnboardingFrame>
-        <Card className="mx-auto max-w-xl border-border shadow-none">
+        <Card className="mx-auto max-w-xl rounded-xl border-border/80 bg-card shadow-none">
           <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center sm:px-10">
             <CircleUserRound className="size-6 text-muted-foreground" aria-hidden="true" />
             <div className="space-y-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <h1 className="font-heading text-3xl font-medium tracking-tight">
                 {t(needsSignIn ? "signInTitle" : "loadFailedTitle")}
               </h1>
               <p className="text-sm leading-6 text-muted-foreground">
@@ -93,9 +106,9 @@ export function SellerOnboardingPage() {
   if (!hasSellerCapability) {
     return (
       <SellerOnboardingFrame>
-        <Card className="mx-auto max-w-2xl border-border shadow-none">
+        <Card className="mx-auto max-w-2xl rounded-xl border-border/80 bg-card shadow-none">
           <CardContent className="space-y-4 p-6 sm:p-8">
-            <h1 className="text-2xl font-semibold tracking-tight">{t("sellerCapabilityRequiredTitle")}</h1>
+            <h1 className="font-heading text-3xl font-medium tracking-tight">{t("sellerCapabilityRequiredTitle")}</h1>
             <p className="text-sm leading-6 text-muted-foreground">{t("sellerCapabilityRequiredDescription")}</p>
             <Link href="/account" className={buttonVariants({ size: "lg" })}>
               {t("manageAccount")}
@@ -109,14 +122,25 @@ export function SellerOnboardingPage() {
   return (
     <SellerOnboardingFrame>
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
-        <Card className="border-border shadow-none">
-          <CardContent className="flex h-full flex-col items-start gap-5 p-6">
+      <SellerSectionNav
+        label={workspaceT("navigationLabel")}
+        activeKey="ONBOARDING"
+        items={[
+          { key: "ONBOARDING", href: "/seller/onboarding", label: navT("sellerOnboarding"), icon: ClipboardList },
+          { key: "DRAFTS", href: "/seller/listings/drafts", label: workspaceT("propertyDrafts"), icon: FileText },
+          { key: "IN_REVIEW", href: "/seller/listings/in-review", label: workspaceT("propertyReview"), icon: Clock3 },
+          { key: "ACTIVE", href: "/seller/listings", label: workspaceT("properties"), icon: BadgeCheck },
+          { key: "APPEALS", href: "/seller/listings/appeals", label: workspaceT("propertyAppeals"), icon: CircleAlert },
+        ]}
+      />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
+        <Card className="rounded-xl border-border/80 bg-card shadow-none">
+          <CardContent className="flex h-full flex-col items-start gap-5 p-6 sm:p-7">
             <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Phone className="size-4" aria-hidden="true" />
             </span>
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold">{t("phoneTitle")}</h2>
+              <h2 className="font-heading text-2xl font-medium tracking-tight">{t("phoneTitle")}</h2>
               <p className="text-sm leading-6 text-muted-foreground">{t("phoneDescription")}</p>
             </div>
             <Link

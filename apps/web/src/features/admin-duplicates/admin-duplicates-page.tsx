@@ -11,7 +11,7 @@ export async function AdminDuplicatesPage({ queue }: { queue: "candidates" | "ap
 
   if (!allowed) {
     return (
-      <Card className="max-w-2xl shadow-none" role="alert">
+      <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
         <CardHeader>
           <CardTitle>{t("accessDeniedTitle")}</CardTitle>
           <CardDescription>{t("accessDeniedDescription")}</CardDescription>
@@ -21,7 +21,7 @@ export async function AdminDuplicatesPage({ queue }: { queue: "candidates" | "ap
   }
 
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       <Alert>
         <AlertDescription>{t("reviewNotice")}</AlertDescription>

@@ -16,29 +16,31 @@ export function PublicPageError({ reset }: { reset: () => void }) {
 
   return (
     <PublicPageLayout>
-      <Alert variant="destructive">
-        <TriangleAlert aria-hidden="true" />
-        <AlertTitle>
-          <h1>{t("errorTitle")}</h1>
-        </AlertTitle>
-        <AlertDescription>{t("errorDescription")}</AlertDescription>
-      </Alert>
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          disabled={isPending}
-          onClick={() =>
-            startTransition(() => {
-              router.refresh();
-              reset();
-            })
-          }
-        >
-          {t("retry")}
-        </Button>
-        <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
-          {t("browse")}
-        </Link>
+      <div className="w-full max-w-2xl space-y-6">
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>
+            <h1>{t("errorTitle")}</h1>
+          </AlertTitle>
+          <AlertDescription>{t("errorDescription")}</AlertDescription>
+        </Alert>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            type="button"
+            disabled={isPending}
+            onClick={() =>
+              startTransition(() => {
+                router.refresh();
+                reset();
+              })
+            }
+          >
+            {t("retry")}
+          </Button>
+          <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
+            {t("browse")}
+          </Link>
+        </div>
       </div>
     </PublicPageLayout>
   );

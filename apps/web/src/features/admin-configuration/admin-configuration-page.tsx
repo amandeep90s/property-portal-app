@@ -24,17 +24,17 @@ export async function AdminConfigurationPage({ section }: { section: AdminConfig
   const canManageGlobalCatalog = hasGlobalConfigurationGrant(access.grants);
 
   return (
-    <section className="flex w-full flex-1 flex-col gap-6">
+    <section className="flex w-full flex-1 flex-col gap-7">
       <WorkspacePageHeader title={t("title")} description={t("description")} eyebrow={t("eyebrow")} />
       {!hasConfigurationGrant(access.grants) ? (
-        <Card className="max-w-2xl shadow-none" role="alert">
+        <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
           <CardHeader>
             <CardTitle>{t("accessDeniedTitle")}</CardTitle>
             <CardDescription>{t("accessDeniedDescription")}</CardDescription>
           </CardHeader>
         </Card>
       ) : (section === "property-types" || section === "service-categories") && !canManageGlobalCatalog ? (
-        <Card className="max-w-2xl shadow-none" role="alert">
+        <Card className="max-w-2xl rounded-xl border-border/70 bg-card shadow-none" role="alert">
           <CardHeader>
             <CardTitle>{t("globalAccessRequiredTitle")}</CardTitle>
             <CardDescription>{t("globalAccessRequiredDescription")}</CardDescription>

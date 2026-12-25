@@ -157,8 +157,8 @@ export function AdminPhoneVerificationsWorkspace() {
 
   return (
     <div className="space-y-4">
-      <Card className="rounded-lg border-border/80 shadow-none">
-        <CardContent className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <Card className="rounded-xl border-border/70 bg-card shadow-none">
+        <CardContent className="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("statusFilterLabel")}>
             {STATUS_FILTERS.map((filter) => (
               <Button
@@ -211,7 +211,7 @@ export function AdminPhoneVerificationsWorkspace() {
       </Card>
 
       {listQuery.isPending ? (
-        <Card className="rounded-lg border-border/80 shadow-none">
+        <Card className="rounded-xl border-border/70 bg-card shadow-none">
           <CardContent className="space-y-3 p-4">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -230,7 +230,7 @@ export function AdminPhoneVerificationsWorkspace() {
           </AlertDescription>
         </Alert>
       ) : listQuery.data.items.length === 0 ? (
-        <Card className="rounded-lg border-border/80 shadow-none">
+        <Card className="rounded-xl border-border/70 bg-card shadow-none">
           <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
             <Phone className="size-8 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-medium">{t("emptyTitle")}</p>
@@ -238,7 +238,7 @@ export function AdminPhoneVerificationsWorkspace() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="rounded-lg border-border/80 shadow-none">
+        <Card className="rounded-xl border-border/70 bg-card shadow-none">
           <CardContent className="p-0">
             <Table>
               <TableHeader>

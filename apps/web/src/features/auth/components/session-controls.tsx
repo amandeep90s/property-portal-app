@@ -103,7 +103,10 @@ export function SessionControls() {
             </Avatar>
             <span className="sr-only">{t("accountMenu")}</span>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60 space-y-2">
+          <DropdownMenuContent
+            align="end"
+            className="w-60 space-y-2 rounded-xl border-border/70 bg-popover p-2 shadow-lg"
+          >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="truncate px-2 py-1.5 font-medium">{displayName}</DropdownMenuLabel>
             </DropdownMenuGroup>
@@ -198,7 +201,7 @@ export function SessionControls() {
             <Menu className="size-5" aria-hidden="true" />
             <span className="sr-only">{t("openMenu")}</span>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="w-56 rounded-xl border-border/70 bg-popover p-2 shadow-lg">
             <DropdownMenuItem
               className={homeActive ? "bg-accent text-accent-foreground underline" : ""}
               render={<Link href="/" aria-current={homeActive ? "page" : undefined} />}

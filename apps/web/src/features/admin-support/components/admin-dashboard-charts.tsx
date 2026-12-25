@@ -15,7 +15,7 @@ export function AdminDashboardCharts({ dashboard }: { dashboard: AdminDashboardR
 
   if (!groups.length) return null;
   return (
-    <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+    <div className="grid min-w-0 gap-5 xl:grid-cols-2">
       {groups.map((group) => (
         <MetricChart
           key={group.title}
@@ -31,15 +31,15 @@ function MetricChart({ title, items }: { title: string; items: ChartItem[] }) {
   const t = useTranslations("AdminSupport");
   const locale = useLocale();
   return (
-    <Card className="min-w-0 shadow-none">
+    <Card className="min-w-0 border-border/70 bg-card shadow-none">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="font-heading text-xl font-medium tracking-tight">{title}</CardTitle>
         <CardDescription>{t("chartDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ChartContainer
           config={{ value: { label: t("chartCount"), color: "var(--chart-1)" } }}
-          className="h-48 w-full"
+          className="h-52 w-full"
           aria-hidden="true"
         >
           <BarChart data={items} accessibilityLayer={false}>

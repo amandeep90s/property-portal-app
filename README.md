@@ -1,6 +1,6 @@
-# PunjabAcres
+# Grihzo
 
-A pnpm/Turborepo monorepo for the PunjabAcres property marketplace, with a
+A pnpm/Turborepo monorepo for the Grihzo property marketplace, with a
 Next.js web app, NestJS API, Prisma/PostgreSQL + PostGIS and a pg-boss worker.
 
 ## Workspace

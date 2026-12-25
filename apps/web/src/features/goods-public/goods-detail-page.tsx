@@ -9,6 +9,7 @@ import { formatInrAmount } from "@/lib/format-inr";
 import { loadPublicGoods } from "./lib/public-goods-data";
 import { goodsDisplayDetails } from "./lib/goods-display-details";
 import { GoodsEnquiryDialog } from "./components/goods-enquiry-dialog";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 export async function GoodsDetailPage({ id }: { id: string }) {
   const [item, t, fields, locale] = await Promise.all([
@@ -19,7 +20,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
   ]);
   const attributes = goodsDisplayDetails(item.categoryDetails, locale);
   return (
-    <main className="container mx-auto flex w-full flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <PublicPageLayout>
       <header className="space-y-6 border-b border-border pb-8">
         <Link href="/goods" className={buttonVariants({ variant: "ghost", className: "-ml-2 w-fit px-2" })}>
           <ArrowLeft aria-hidden="true" />
@@ -30,7 +31,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
             <Badge variant="secondary">{t(item.offer.type === "SALE" ? "forSale" : "forRent")}</Badge>
             <Badge variant="outline">{t(`categories.${item.categoryDetails.category}`)}</Badge>
           </div>
-          <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl lg:text-5xl">
+          <h1 className="max-w-4xl text-4xl leading-tight font-medium tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
             {item.title}
           </h1>
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -44,7 +45,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
 
       <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)] lg:gap-12">
         <aside aria-labelledby="goods-offer-title" className="min-w-0 lg:order-2 lg:sticky lg:top-6">
-          <Card className="gap-0 rounded-xl border-t-4 border-t-primary py-0 shadow-sm">
+          <Card className="gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0">
             <CardContent className="space-y-6 p-5 sm:p-6">
               <div className="space-y-2">
                 <h2 id="goods-offer-title" className="text-sm font-medium text-muted-foreground">
@@ -69,7 +70,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
                 )}
               </div>
               <div className="space-y-3 border-t border-border pt-5">
-                <h3 className="font-semibold">{t("locationAndSeller")}</h3>
+                <h3 className="font-medium">{t("locationAndSeller")}</h3>
                 <p className="text-sm wrap-anywhere">
                   {item.seller.fullName} · {t(item.seller.role === "DEALER" ? "dealer" : "owner")}
                 </p>
@@ -83,7 +84,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
         </aside>
 
         <div className="min-w-0 space-y-8 lg:order-1">
-          <MarketplacePlaceholderImage kind="goods" className="aspect-[16/10] rounded-xl border border-border" />
+          <MarketplacePlaceholderImage kind="goods" className="aspect-[16/10] rounded-2xl border border-border/70" />
           <section aria-labelledby="goods-details-title" className="space-y-5">
             <h2 id="goods-details-title" className="text-xl font-semibold tracking-tight">
               {t("details")}
@@ -121,6 +122,6 @@ export async function GoodsDetailPage({ id }: { id: string }) {
           )}
         </div>
       </div>
-    </main>
+    </PublicPageLayout>
   );
 }

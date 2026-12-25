@@ -1,4 +1,4 @@
-# PunjabAcres — Product Requirements
+# Grihzo — Product Requirements
 
 - **Version:** 2.2
 - **Status:** MVP scope approved; launch gates pending

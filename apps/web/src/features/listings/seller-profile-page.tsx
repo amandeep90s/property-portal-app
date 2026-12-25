@@ -47,9 +47,9 @@ export async function SellerProfilePage({ username }: { username: string }) {
         <ArrowLeft aria-hidden="true" />
         {listingT("browse")}
       </Link>
-      <header className="space-y-4 rounded-xl border border-border bg-card px-5 py-6 sm:px-8 sm:py-8">
-        <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{t("eyebrow")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.fullName}</h1>
+      <header className="space-y-5 border-b border-border pb-8">
+        <p className="editorial-kicker text-muted-foreground">{t("eyebrow")}</p>
+        <h1 className="text-4xl font-medium tracking-tight wrap-anywhere sm:text-5xl">{profile.fullName}</h1>
         <p className="text-sm text-muted-foreground wrap-anywhere">@{profile.username}</p>
         <p className="flex items-start gap-2 text-sm text-muted-foreground wrap-anywhere">
           <MapPin className="size-4 shrink-0" aria-hidden="true" />
@@ -66,12 +66,12 @@ export async function SellerProfilePage({ username }: { username: string }) {
       </header>
       <div className="grid items-start gap-7 lg:grid-cols-2">
         <section className="space-y-4 border-t border-border pt-5">
-          <h2 className="text-lg font-semibold">{t("about")}</h2>
+          <h2 className="text-xl font-medium">{t("about")}</h2>
           <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{profile.bio || t("noBio")}</p>
         </section>
         {(profile.businessName || profile.businessType) && (
           <section className="space-y-4 border-t border-border pt-5">
-            <h2 className="text-lg font-semibold">{t("business")}</h2>
+            <h2 className="text-xl font-medium">{t("business")}</h2>
             <dl className="space-y-4">
               {profile.businessName && (
                 <div className="space-y-1">

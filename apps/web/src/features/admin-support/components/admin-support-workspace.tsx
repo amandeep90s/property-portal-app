@@ -108,7 +108,7 @@ function UserAccountsPanel({
   const locale = useLocale();
 
   return (
-    <Card className="min-w-0 shadow-none">
+    <Card className="min-w-0 border-border/70 bg-card shadow-none">
       <CardHeader>
         <CardTitle>{t("usersTitle")}</CardTitle>
         <CardDescription>{t("usersDescription")}</CardDescription>
@@ -127,7 +127,7 @@ function UserAccountsPanel({
         {query.data && (
           <>
             {query.data.items.length > 0 && (
-              <div className="rounded-lg border border-border">
+              <div className="overflow-hidden rounded-lg border border-border/70">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -319,7 +319,7 @@ function PrivacyRequestsPanel({
   ];
 
   return (
-    <Card className="min-w-0 shadow-none">
+    <Card className="min-w-0 border-border/70 bg-card shadow-none">
       <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <CardTitle>{t("privacyRequestsTitle")}</CardTitle>
@@ -363,7 +363,7 @@ function PrivacyRequestsPanel({
         )}
         {query.data && query.data.items.length > 0 && (
           <>
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border/70 border-y border-border/70">
               {query.data.items.map((request) => (
                 <PrivacyRequestRow
                   key={`${request.id}-${request.status}`}
@@ -436,24 +436,24 @@ function PrivacyRequestRow({
   }
 
   return (
-    <li className="min-w-0 rounded-lg border border-border p-4">
+    <li className="min-w-0 py-5 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h3 className="font-semibold">{requestTypeLabel}</h3>
-          <p className="text-xs text-muted-foreground">
+        <div className="min-w-0 space-y-1">
+          <h3 className="font-heading text-lg font-medium tracking-tight">{requestTypeLabel}</h3>
+          <p className="break-all text-xs text-muted-foreground">
             {t("userReference", { id: request.userId ?? t("unknownUser") })}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t("requestCreatedAt", { date: new Date(request.createdAt).toLocaleString(locale) })}
           </p>
         </div>
         <Badge variant={terminalStatuses.has(request.status) ? "outline" : "secondary"}>{statusLabel}</Badge>
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {t("requestCreatedAt", { date: new Date(request.createdAt).toLocaleString(locale) })}
+      </p>
       {request.details && (
-        <p className="mt-3 whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
-          <span className="mb-1 block font-medium text-foreground">{t("requestDetails")}</span>
-          {request.details}
-        </p>
+        <div className="mt-4 border-l-2 border-border pl-4 text-sm leading-6">
+          <p className="mb-1 font-medium text-foreground">{t("requestDetails")}</p>
+          <p className="whitespace-pre-wrap text-muted-foreground">{request.details}</p>
+        </div>
       )}
       {allowedStatuses.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
@@ -462,7 +462,7 @@ function PrivacyRequestRow({
           })}
         </p>
       ) : (
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="mt-4 space-y-3 border-t border-border pt-4">
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="mt-5 space-y-3 border-t border-border/70 pt-4">
           <FormCombobox
             control={form.control}
             name="status"

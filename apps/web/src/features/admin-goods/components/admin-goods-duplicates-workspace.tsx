@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -105,39 +104,48 @@ export function AdminGoodsDuplicatesWorkspace() {
         </Alert>
       )}
       {query.data?.items.length === 0 && (
-        <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          {t("empty")}
+        </p>
       )}
-      {query.data?.items.map((pair) => (
-        <Card key={`${pair.source.id}-${pair.candidate.id}`} className="min-w-0 shadow-none">
-          <CardContent className="space-y-4 p-5">
-            <p className="text-sm text-muted-foreground">{pair.sameSeller ? t("sameSeller") : t("differentSellers")}</p>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <GoodsComparisonItem label={t("submittedItem")} item={pair.source} />
-              <GoodsComparisonItem label={t("potentialMatch")} item={pair.candidate} />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={resolve.isPending}
-                onClick={() => select(pair, "SAME_ITEM")}
-              >
-                {t("sameItem")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={resolve.isPending}
-                onClick={() => select(pair, "DIFFERENT_ITEMS")}
-              >
-                {t("differentItems")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+      {query.data && query.data.items.length > 0 && (
+        <ul className="divide-y divide-border/70 border-y border-border/70">
+          {query.data.items.map((pair) => (
+            <li key={`${pair.source.id}-${pair.candidate.id}`} className="min-w-0 space-y-5 py-6 first:pt-0 last:pb-0">
+              <p className="text-sm font-medium text-muted-foreground">
+                {pair.sameSeller ? t("sameSeller") : t("differentSellers")}
+              </p>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <GoodsComparisonItem label={t("submittedItem")} item={pair.source} />
+                <GoodsComparisonItem label={t("potentialMatch")} item={pair.candidate} />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={resolve.isPending}
+                  onClick={() => select(pair, "SAME_ITEM")}
+                >
+                  {t("sameItem")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={resolve.isPending}
+                  onClick={() => select(pair, "DIFFERENT_ITEMS")}
+                >
+                  {t("differentItems")}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       {query.data && (
-        <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-3">
+        <nav
+          aria-label={t("pagination")}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4"
+        >
           <Button
             type="button"
             variant="outline"
@@ -232,8 +240,8 @@ function GoodsComparisonItem({ label, item }: { label: string; item: Pair["sourc
   const locale = useLocale();
   const attributes = goodsDisplayDetails(item.categoryDetails, locale);
   return (
-    <section className="min-w-0 space-y-3 rounded-lg border border-border p-4">
-      <h2 className="text-sm font-semibold">{label}</h2>
+    <section className="min-w-0 space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <h2 className="font-heading text-lg font-medium tracking-tight">{label}</h2>
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">{t(`statuses.${item.status}`)}</Badge>
         <Badge variant="secondary">{goodsT(`categories.${item.categoryDetails.category}`)}</Badge>
