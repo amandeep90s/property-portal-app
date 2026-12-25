@@ -143,7 +143,8 @@
     "home": "Home",
     "properties": "Browse Properties",
     "goods": "Browse Goods",
-    "services": "Browse Services"
+    "services": "Browse Services",
+    "dealers": "Browse Dealers"
   },
   "MarketplaceImages": {
     "label": "Illustration only",
@@ -2452,7 +2453,7 @@
     "copyright": "© {year} <brand>Grihzo</brand>. All rights reserved.",
     "dummySupportEmail": "support@example.com",
     "dummyContactNumber": "+91 00000 00000",
-    "agentsDealers": "Agents & dealers",
+    "agentsDealers": "Browse Dealers",
     "discover": "Discover",
     "company": "About Grihzo",
     "legal": "Information",
@@ -2648,12 +2649,23 @@
   },
   "DealerDirectory": {
     "eyebrow": "Public profiles",
-    "title": "Find agents and dealers",
-    "description": "Browse public profiles of property dealers and learn about their business and location.",
+    "title": "Find a local property professional",
+    "description": "Meet property dealers working in your area. Explore their public profiles, business details and background to decide who to contact.",
+    "directoryLabel": "Explore the directory",
+    "directoryHeading": "Property dealers",
+    "alphabeticalOrder": "Profiles listed by name",
+    "profileType": "Property dealer",
+    "identityVerified": "Identity Verified",
     "viewProfile": "View profile",
+    "viewProfileFor": "View {name}'s public profile",
     "empty": "No public dealer profiles are available yet.",
     "paginationLabel": "Dealer directory pages",
     "previousPage": "Previous",
-    "nextPage": "Next"
+    "nextPage": "Next",
+    "loading": "Loading dealer profiles",
+    "errorTitle": "Dealer profiles are unavailable",
+    "errorDescription": "We could not load the directory right now. Try again in a moment.",
+    "retry": "Retry",
+    "retrying": "Retrying…"
   }
 }

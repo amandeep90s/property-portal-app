@@ -21,6 +21,7 @@ export const publicDealerDirectoryItemSchema = z.strictObject({
   stateName: z.string(),
   businessName: z.string().nullable(),
   businessType: z.string().nullable(),
+  fullyVerified: z.boolean(),
 });
 export const publicDealerDirectoryResponseSchema = z.strictObject({
   items: z.array(publicDealerDirectoryItemSchema),

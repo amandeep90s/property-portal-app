@@ -143,7 +143,8 @@
     "home": "ਮੁੱਖ ਪੰਨਾ",
     "properties": "ਜਾਇਦਾਦਾਂ ਵੇਖੋ",
     "goods": "ਸਮਾਨ ਵੇਖੋ",
-    "services": "ਸੇਵਾਵਾਂ ਵੇਖੋ"
+    "services": "ਸੇਵਾਵਾਂ ਵੇਖੋ",
+    "dealers": "ਡੀਲਰ ਵੇਖੋ"
   },
   "MarketplaceImages": {
     "label": "ਕੇਵਲ ਚਿੱਤਰਣ",
@@ -2452,7 +2453,7 @@
     "copyright": "© {year} <brand>Grihzo</brand>। ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।",
     "dummySupportEmail": "support@example.com",
     "dummyContactNumber": "+91 00000 00000",
-    "agentsDealers": "ਏਜੰਟ ਅਤੇ ਡੀਲਰ",
+    "agentsDealers": "ਡੀਲਰ ਵੇਖੋ",
     "discover": "ਖੋਜੋ",
     "company": "Grihzo ਬਾਰੇ",
     "legal": "ਜਾਣਕਾਰੀ",
@@ -2648,12 +2649,23 @@
   },
   "DealerDirectory": {
     "eyebrow": "ਜਨਤਕ ਪ੍ਰੋਫ਼ਾਈਲਾਂ",
-    "title": "ਏਜੰਟ ਅਤੇ ਡੀਲਰ ਲੱਭੋ",
-    "description": "ਜਾਇਦਾਦ ਡੀਲਰਾਂ ਦੀਆਂ ਜਨਤਕ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਵੇਖੋ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਕਾਰੋਬਾਰ ਤੇ ਥਾਂ ਬਾਰੇ ਜਾਣੋ।",
+    "title": "ਆਪਣੇ ਇਲਾਕੇ ਦਾ ਜਾਇਦਾਦ ਮਾਹਰ ਲੱਭੋ",
+    "description": "ਆਪਣੇ ਇਲਾਕੇ ਵਿੱਚ ਕੰਮ ਕਰਨ ਵਾਲੇ ਜਾਇਦਾਦ ਡੀਲਰਾਂ ਨੂੰ ਜਾਣੋ। ਉਨ੍ਹਾਂ ਦੀਆਂ ਜਨਤਕ ਪ੍ਰੋਫ਼ਾਈਲਾਂ, ਕਾਰੋਬਾਰੀ ਵੇਰਵੇ ਅਤੇ ਜਾਣ-ਪਛਾਣ ਵੇਖ ਕੇ ਸੰਪਰਕ ਕਰਨ ਬਾਰੇ ਫ਼ੈਸਲਾ ਕਰੋ।",
+    "directoryLabel": "ਡਾਇਰੈਕਟਰੀ ਵੇਖੋ",
+    "directoryHeading": "ਜਾਇਦਾਦ ਡੀਲਰ",
+    "alphabeticalOrder": "ਨਾਮ ਅਨੁਸਾਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ",
+    "profileType": "ਜਾਇਦਾਦ ਡੀਲਰ",
+    "identityVerified": "ਪਛਾਣ ਤਸਦੀਕਸ਼ੁਦਾ",
     "viewProfile": "ਪ੍ਰੋਫ਼ਾਈਲ ਵੇਖੋ",
+    "viewProfileFor": "{name} ਦੀ ਜਨਤਕ ਪ੍ਰੋਫ਼ਾਈਲ ਵੇਖੋ",
     "empty": "ਹਾਲੇ ਕੋਈ ਜਨਤਕ ਡੀਲਰ ਪ੍ਰੋਫ਼ਾਈਲ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
     "paginationLabel": "ਡੀਲਰ ਡਾਇਰੈਕਟਰੀ ਦੇ ਸਫ਼ੇ",
     "previousPage": "ਪਿਛਲਾ",
-    "nextPage": "ਅਗਲਾ"
+    "nextPage": "ਅਗਲਾ",
+    "loading": "ਡੀਲਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ",
+    "errorTitle": "ਡੀਲਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ",
+    "errorDescription": "ਹਾਲੇ ਡਾਇਰੈਕਟਰੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "retrying": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਜਾਰੀ ਹੈ…"
   }
 }

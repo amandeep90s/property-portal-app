@@ -60,9 +60,12 @@ where not approved for launch; current web status is in the
 - Public `/agents-dealers` lists active public profiles with the `DEALER`
   capability, using a paginated API read. Each entry links to the existing
   public seller profile and shows only profile name, optional business details,
-  city/state and optional bio.
-- Do not expose contact details or describe a dealer capability as identity,
-  business or listing verification.
+  city/state and optional bio. It displays **Identity Verified** only when the
+  account's phone is verified and current identity verification is verified
+  and unexpired.
+- Do not expose contact details or verification evidence, or describe a dealer
+  capability as identity, business or listing verification. The identity badge
+  does not indicate dealer-business verification or listing authority.
 
 ## Acceptance outcomes
 

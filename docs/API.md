@@ -94,7 +94,10 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   `GET /profiles/me`, `GET /profiles/:username`, `PUT`/`PATCH
 /profiles/me`, `POST`/`DELETE /profiles/me/capabilities`. Public profile
   responses expose only public profile fields, not contact details, storage
-  keys or verification evidence.
+  keys or verification evidence. Dealer directory entries include a
+  `fullyVerified` boolean only when the account's phone is currently verified
+  and an identity verification is verified and unexpired; no phone or document
+  details are returned.
 - Capabilities are `OWNER`, `DEALER` and `SERVICE_PROVIDER`. Removal is audited
   and rejected while it would strand active or in-review seller/provider
   content (pending/under-review/published/paused listings, or pending/published

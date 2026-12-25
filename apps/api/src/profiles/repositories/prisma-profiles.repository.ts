@@ -68,9 +68,31 @@ export class PrismaProfilesRepository {
         stateName: true,
         businessName: true,
         businessType: true,
+        user: {
+          select: {
+            phoneVerificationStatus: true,
+            phoneVerifiedAt: true,
+            verifications: {
+              where: {
+                verificationType: "IDENTITY",
+                status: "VERIFIED",
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        },
       },
     });
-    return { rows: rows.slice(0, query.pageSize), hasMore: rows.length > query.pageSize };
+    return {
+      rows: rows.slice(0, query.pageSize).map(({ user, ...profile }) => ({
+        ...profile,
+        fullyVerified:
+          user.phoneVerificationStatus === "VERIFIED" && user.phoneVerifiedAt !== null && user.verifications.length > 0,
+      })),
+      hasMore: rows.length > query.pageSize,
+    };
   }
 
   async createOrReplace(userId: string, input: CreateProfileInput) {
