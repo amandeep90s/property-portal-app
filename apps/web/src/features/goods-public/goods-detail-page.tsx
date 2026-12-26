@@ -1,15 +1,17 @@
+import { ArrowLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, MapPin } from "lucide-react";
+
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatInrAmount } from "@/lib/format-inr";
-import { loadPublicGoods } from "./lib/public-goods-data";
-import { goodsDisplayDetails } from "./lib/goods-display-details";
-import { GoodsEnquiryDialog } from "./components/goods-enquiry-dialog";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
+import { formatInrAmount } from "@/lib/format-inr";
+
+import { GoodsEnquiryDialog } from "./components/goods-enquiry-dialog";
+import { goodsDisplayDetails } from "./lib/goods-display-details";
+import { loadPublicGoods } from "./lib/public-goods-data";
 
 export async function GoodsDetailPage({ id }: { id: string }) {
   const [item, t, fields, locale] = await Promise.all([

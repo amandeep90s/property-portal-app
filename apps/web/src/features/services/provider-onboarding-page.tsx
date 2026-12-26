@@ -1,24 +1,25 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, BriefcaseBusiness } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { ApiClientError } from "@repo/api-client";
 import type { VerificationListResponse } from "@repo/contracts";
-import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, BriefcaseBusiness } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
 import { IdentityDocumentPanel } from "@/features/seller-onboarding/components/identity-document-panel";
+import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
+
 import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
 
 type Verification = VerificationListResponse["items"][number];

@@ -2,11 +2,12 @@
 
 import { Eye, EyeOff, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 import type { FieldPathByValue, FieldValues } from "react-hook-form";
+
 import { FormField, type FormFieldProps } from "@/components/form/form-field";
-import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 type InputProps = Omit<
   ComponentProps<typeof Input>,

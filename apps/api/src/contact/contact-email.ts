@@ -1,4 +1,5 @@
 import type { ContactMessage } from "@repo/contracts";
+
 import { escapeHtml } from "../common/escape-html.js";
 
 export function contactEmail(input: ContactMessage): { text: string; html: string } {

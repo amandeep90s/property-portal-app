@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import {
   ADMIN_VISIBLE_LISTING_CONSENT_VERSION,
   type EnquiryCreateInput,

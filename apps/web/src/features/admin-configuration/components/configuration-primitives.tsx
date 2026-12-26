@@ -1,9 +1,10 @@
 "use client";
 
-import { ApiClientError } from "@repo/api-client";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import type { UseQueryResult } from "@tanstack/react-query";
+
+import { ApiClientError } from "@repo/api-client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

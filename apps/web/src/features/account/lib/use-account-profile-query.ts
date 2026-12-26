@@ -1,7 +1,9 @@
 "use client";
 
-import { ApiClientError } from "@repo/api-client";
 import { useQuery } from "@tanstack/react-query";
+
+import { ApiClientError } from "@repo/api-client";
+
 import { accountApi } from "./account-api";
 
 export const accountProfileQueryKey = ["account-profile"] as const;

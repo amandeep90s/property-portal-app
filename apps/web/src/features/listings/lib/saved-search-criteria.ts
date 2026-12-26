@@ -1,4 +1,5 @@
 import type { PublicListingCriteria } from "@repo/contracts";
+
 import type { SearchFilters } from "./search-state";
 
 export type SavedSearchFormValues = {

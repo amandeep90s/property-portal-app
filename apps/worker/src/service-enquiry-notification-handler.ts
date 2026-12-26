@@ -54,20 +54,14 @@ export function createServiceEnquiryNotificationHandler(
 
     try {
       if (notification.channel !== "EMAIL") {
-        throw new Error(
-          "Service enquiry notification must use the EMAIL channel",
-        );
+        throw new Error("Service enquiry notification must use the EMAIL channel");
       }
       const serviceEnquiryId = getServiceEnquiryId(notification.payload);
       if (!notification.user.email || !notification.user.emailVerifiedAt) {
-        throw new Error(
-          "Service provider has no verified email address for notifications",
-        );
+        throw new Error("Service provider has no verified email address for notifications");
       }
 
-      const enquiries = await prisma.$queryRaw<
-        { providerUserId: string; serviceTitle: string }[]
-      >`
+      const enquiries = await prisma.$queryRaw<{ providerUserId: string; serviceTitle: string }[]>`
         SELECT enquiry."provider_user_id" AS "providerUserId",
           service."title" AS "serviceTitle"
         FROM "service_enquiries" enquiry
@@ -76,9 +70,7 @@ export function createServiceEnquiryNotificationHandler(
       `;
       const enquiry = enquiries[0];
       if (!enquiry || enquiry.providerUserId !== notification.userId) {
-        throw new Error(
-          "Service enquiry notification does not match its provider",
-        );
+        throw new Error("Service enquiry notification does not match its provider");
       }
 
       await sendEmail({

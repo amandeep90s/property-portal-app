@@ -1,7 +1,9 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { Prisma, type ListingAuthorityType, type VerificationDocumentType } from "@repo/db";
 import { randomUUID } from "node:crypto";
+
+import { Injectable, Logger } from "@nestjs/common";
+
 import type { ListingAuthorityDocumentType } from "@repo/contracts";
+import { type ListingAuthorityType, Prisma, type VerificationDocumentType } from "@repo/db";
 import { adminPermissionPredicate } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";

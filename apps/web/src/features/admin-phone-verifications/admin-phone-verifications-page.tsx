@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
+
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import { AdminPhoneVerificationsWorkspace } from "./components/admin-phone-verifications-workspace";
 
 export function AdminPhoneVerificationsPage() {

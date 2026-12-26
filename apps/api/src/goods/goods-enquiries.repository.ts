@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import {
-  sellerGoodsEnquiryListResponseSchema,
   type GoodsEnquiryCreateInput,
+  sellerGoodsEnquiryListResponseSchema,
   type SellerGoodsEnquiryQuery,
   type SellerGoodsEnquiryStatusInput,
 } from "@repo/contracts";

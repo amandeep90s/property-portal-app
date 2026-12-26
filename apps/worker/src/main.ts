@@ -1,12 +1,14 @@
-import { config } from "dotenv";
 import { resolve } from "node:path";
-import { PgBoss, type Job } from "pg-boss";
+
+import { config } from "dotenv";
+import { type Job, PgBoss } from "pg-boss";
 import pino from "pino";
+
 import { createPrismaClient } from "@repo/db";
+
+import { expireGoods } from "./goods-expiry.ts";
 import { createOutboxEventHandlers } from "./handlers.ts";
 import { expireListings } from "./listing-expiry.ts";
-import { expireGoods } from "./goods-expiry.ts";
-import { dispatchDueSavedSearchAlerts } from "./saved-search-alerts.ts";
 import {
   dispatchPendingOutboxEvents,
   getOutboxJobEventId,
@@ -15,12 +17,10 @@ import {
   OUTBOX_QUEUE_NAME,
   processOutboxEvent,
 } from "./outbox.ts";
+import { dispatchDueSavedSearchAlerts } from "./saved-search-alerts.ts";
 
 config({
-  path: [
-    resolve(process.cwd(), "../../.env"),
-    resolve(process.cwd(), "../../apps/.env"),
-  ],
+  path: [resolve(process.cwd(), "../../.env"), resolve(process.cwd(), "../../apps/.env")],
 });
 
 const logger = pino({ level: process.env.LOG_LEVEL ?? "info" });
@@ -28,17 +28,10 @@ const pollIntervalMs = Number(process.env.OUTBOX_POLL_INTERVAL_MS ?? 1000);
 if (!Number.isInteger(pollIntervalMs) || pollIntervalMs < 100) {
   throw new Error("OUTBOX_POLL_INTERVAL_MS must be an integer of at least 100");
 }
-const listingExpiryPollIntervalMs = Number(
-  process.env.LISTING_EXPIRY_POLL_INTERVAL_MS ?? 60_000,
-);
+const listingExpiryPollIntervalMs = Number(process.env.LISTING_EXPIRY_POLL_INTERVAL_MS ?? 60_000);
 const savedSearchAlertPollIntervalMs = 60_000;
-if (
-  !Number.isInteger(listingExpiryPollIntervalMs) ||
-  listingExpiryPollIntervalMs < 1_000
-) {
-  throw new Error(
-    "LISTING_EXPIRY_POLL_INTERVAL_MS must be an integer of at least 1000",
-  );
+if (!Number.isInteger(listingExpiryPollIntervalMs) || listingExpiryPollIntervalMs < 1_000) {
+  throw new Error("LISTING_EXPIRY_POLL_INTERVAL_MS must be an integer of at least 1000");
 }
 
 const connectionString = process.env.DATABASE_URL;
@@ -64,13 +57,8 @@ boss.on("warning", (warning) => logger.warn({ warning }, "pg-boss warning"));
 async function runDispatcher(): Promise<void> {
   while (!abortController.signal.aborted) {
     try {
-      const dispatched = await dispatchPendingOutboxEvents(
-        prisma,
-        boss,
-        logger,
-      );
-      if (dispatched > 0)
-        logger.debug({ dispatched }, "Dispatched pending outbox events");
+      const dispatched = await dispatchPendingOutboxEvents(prisma, boss, logger);
+      if (dispatched > 0) logger.debug({ dispatched }, "Dispatched pending outbox events");
     } catch (error) {
       logger.error({ err: error }, "Outbox dispatch cycle failed");
     }
@@ -95,20 +83,13 @@ async function runDispatcher(): Promise<void> {
       }
     }
 
-    if (
-      Date.now() - lastSavedSearchAlertRunAt >=
-      savedSearchAlertPollIntervalMs
-    ) {
+    if (Date.now() - lastSavedSearchAlertRunAt >= savedSearchAlertPollIntervalMs) {
       lastSavedSearchAlertRunAt = Date.now();
       try {
         const queued = await dispatchDueSavedSearchAlerts(prisma);
-        if (queued > 0)
-          logger.info({ queued }, "Queued saved-search alert digests");
+        if (queued > 0) logger.info({ queued }, "Queued saved-search alert digests");
       } catch (error) {
-        logger.error(
-          { err: error },
-          "Saved-search alert dispatch cycle failed",
-        );
+        logger.error({ err: error }, "Saved-search alert dispatch cycle failed");
       }
     }
 
@@ -149,10 +130,7 @@ async function startWorker(): Promise<void> {
     },
   );
 
-  logger.info(
-    { registeredEventHandlers: Object.keys(outboxEventHandlers).length },
-    "Background worker started",
-  );
+  logger.info({ registeredEventHandlers: Object.keys(outboxEventHandlers).length }, "Background worker started");
   void runDispatcher();
 }
 

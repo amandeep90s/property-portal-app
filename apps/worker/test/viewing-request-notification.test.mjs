@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { createViewingRequestNotificationHandler } from "../src/viewing-request-notification-handler.ts";
 
 const notificationId = "018f0000-0000-7000-8000-000000000001";
@@ -7,11 +8,7 @@ const viewingRequestId = "018f0000-0000-7000-8000-000000000002";
 const sellerId = "018f0000-0000-7000-8000-000000000003";
 const customerId = "018f0000-0000-7000-8000-000000000004";
 
-function createPrisma({
-  status = "REQUESTED",
-  notificationStatus = "PENDING",
-  userId = sellerId,
-} = {}) {
+function createPrisma({ status = "REQUESTED", notificationStatus = "PENDING", userId = sellerId } = {}) {
   const notification = {
     id: notificationId,
     userId,
@@ -56,12 +53,14 @@ test("sends a minimal seller email when a viewing is requested", async () => {
 
   await handler({ payload: { notificationId } }, prisma);
 
-  assert.deepEqual(sentEmails, [{
-    to: "seller@example.com",
-    subject: "New viewing request",
-    text: 'A customer requested a viewing for "Test listing". Sign in to review the request. A viewing request is not a reservation.',
-    idempotencyKey: notificationId,
-  }]);
+  assert.deepEqual(sentEmails, [
+    {
+      to: "seller@example.com",
+      subject: "New viewing request",
+      text: 'A customer requested a viewing for "Test listing". Sign in to review the request. A viewing request is not a reservation.',
+      idempotencyKey: notificationId,
+    },
+  ]);
   assert.equal(updates[0].data.status, "SENT");
   assert.ok(updates[0].data.sentAt instanceof Date);
 });
@@ -92,8 +91,10 @@ test("does not resend sent notifications and rejects a mismatched recipient", as
 
   const mismatched = createPrisma({ userId: customerId });
   await assert.rejects(handler({ payload: { notificationId } }, mismatched.prisma), /recipient/);
-  assert.deepEqual(mismatched.updates, [{
-    where: { id: notificationId },
-    data: { status: "FAILED" },
-  }]);
+  assert.deepEqual(mismatched.updates, [
+    {
+      where: { id: notificationId },
+      data: { status: "FAILED" },
+    },
+  ]);
 });

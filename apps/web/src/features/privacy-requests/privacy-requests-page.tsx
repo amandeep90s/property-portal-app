@@ -1,23 +1,24 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiClientError } from "@repo/api-client";
-import { privacyRequestCreateSchema, privacyRequestTypeSchema, type PrivacyRequestCreate } from "@repo/contracts";
 import { CalendarClock, CircleCheck, CircleX, FileText, ShieldCheck, TriangleAlert } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
+
+import { ApiClientError } from "@repo/api-client";
+import { type PrivacyRequestCreate, privacyRequestCreateSchema, privacyRequestTypeSchema } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
+import { FormTextarea } from "@/components/form/form-textarea";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FormTextarea } from "@/components/form/form-textarea";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+
 import { privacyRequestsApi } from "./lib/privacy-requests-api";
 
 type RequestForm = { requestType: string; details: string };

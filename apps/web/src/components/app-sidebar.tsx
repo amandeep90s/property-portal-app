@@ -1,9 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import type { ComponentProps } from "react";
-import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
   BadgeCheck,
@@ -15,8 +11,8 @@ import {
   FilePenLine,
   LayoutDashboardIcon,
   MessageSquareText,
-  PackageIcon,
   PackageCheck,
+  PackageIcon,
   PhoneIcon,
   SearchIcon,
   SettingsIcon,
@@ -24,9 +20,13 @@ import {
   UserRoundIcon,
   WrenchIcon,
 } from "lucide-react";
-import { NavUser } from "@/components/nav-user";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
+
 import { BrandLogo } from "@/components/layout/brand-logo";
-import { useAccountCapabilities } from "@/features/account/lib/use-account-capabilities";
+import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -38,6 +38,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useAccountCapabilities } from "@/features/account/lib/use-account-capabilities";
 
 const accountLinks = [
   { href: "/account", key: "account", icon: UserRoundIcon },

@@ -1,9 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
+
 import { Prisma, type VerificationDocumentType, type VerificationType } from "@repo/db";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
-import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
+import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const verificationCity = {
   countryCode: Prisma.sql`verification."country_code"`,

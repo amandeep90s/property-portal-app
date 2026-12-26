@@ -1,9 +1,10 @@
 "use client";
 
-import type { ListingImageListResponse } from "@repo/contracts";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+
+import type { ListingImageListResponse } from "@repo/contracts";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { cn } from "@/lib/utils";
 

@@ -1,19 +1,21 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   savedSearchCreateSchema,
   savedSearchListResponseSchema,
   savedSearchResponseSchema,
   savedSearchUpdateSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { PrismaSavedSearchesRepository } from "@/listings/repositories/prisma-saved-searches.repository.js";
 import { SavedSearchesController } from "@/listings/saved-searches.controller.js";
 import { SavedSearchesService } from "@/listings/saved-searches.service.js";
-import { PrismaSavedSearchesRepository } from "@/listings/repositories/prisma-saved-searches.repository.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const userId = "018f0000-0000-7000-8000-000000000001";
@@ -39,10 +41,12 @@ test("validates saved-search filters, price ranges, and strict input", () => {
   expect(savedSearchCreateSchema.safeParse(createInput).success).toBe(true);
   expect(savedSearchCreateSchema.safeParse({ criteria: {} }).success).toBe(false);
   expect(savedSearchCreateSchema.safeParse({ ...createInput, alertFrequency: "ONCE" }).success).toBe(false);
-  expect(savedSearchUpdateSchema.safeParse({
-    criteria: { purpose: "SALE" },
-    alertFrequency: "WEEKLY",
-  }).success).toBe(true);
+  expect(
+    savedSearchUpdateSchema.safeParse({
+      criteria: { purpose: "SALE" },
+      alertFrequency: "WEEKLY",
+    }).success,
+  ).toBe(true);
   expect(savedSearchUpdateSchema.safeParse({ alertFrequency: "DAILY" }).success).toBe(true);
   expect(savedSearchUpdateSchema.safeParse({}).success).toBe(false);
   expect(savedSearchCreateSchema.safeParse({ criteria: { sort: "newest" } }).success).toBe(false);
@@ -157,8 +161,7 @@ describe("saved-search repository", () => {
     );
 
     transaction.$queryRaw.mockResolvedValueOnce([{ id: savedSearchId, alertFrequency: "OFF" }]);
-    await expect(repository.update(userId, savedSearchId, { criteria }))
-      .resolves.toEqual(row);
+    await expect(repository.update(userId, savedSearchId, { criteria })).resolves.toEqual(row);
     expect(transaction.savedSearch.update).toHaveBeenLastCalledWith(
       expect.objectContaining({
         data: {
@@ -177,8 +180,7 @@ describe("saved-search repository", () => {
     );
 
     transaction.$queryRaw.mockResolvedValueOnce([{ id: savedSearchId, alertFrequency: "OFF" }]);
-    await expect(repository.update(userId, savedSearchId, { alertFrequency: "WEEKLY" }))
-      .resolves.toEqual(row);
+    await expect(repository.update(userId, savedSearchId, { alertFrequency: "WEEKLY" })).resolves.toEqual(row);
     expect(transaction.savedSearch.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: savedSearchId },
@@ -197,8 +199,7 @@ describe("saved-search repository", () => {
     );
 
     transaction.$queryRaw.mockResolvedValueOnce([]);
-    await expect(repository.update(userId, savedSearchId, { criteria }))
-      .rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(repository.update(userId, savedSearchId, { criteria })).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(transaction.savedSearch.update).toHaveBeenCalledTimes(2);
   });
 

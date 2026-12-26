@@ -13,24 +13,25 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiNoContentResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
+  type ListingDraftId,
   listingDraftIdSchema,
   listingImageListResponseSchema,
-  listingImageUploadResponseSchema,
-  listingImageParamsSchema,
-  publicListingSlugSchema,
-  type ListingDraftId,
   type ListingImageParams,
+  listingImageParamsSchema,
+  listingImageUploadResponseSchema,
+  publicListingSlugSchema,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import { ApiAccessAuth, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import {
+  type ListingImageFile,
   ListingImagesService,
   MAX_LISTING_IMAGE_BYTES,
-  type ListingImageFile,
 } from "@/listings/listing-images.service.js";
 
 @Controller("listings")

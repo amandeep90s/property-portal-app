@@ -1,10 +1,12 @@
 "use client";
 
-import { ApiClientError } from "@repo/api-client";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+
+import { ApiClientError } from "@repo/api-client";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { cn } from "@/lib/utils";
+
 import { orderedListingImages, useListingImages } from "../lib/use-listing-images";
 import { ListingPhoto } from "./listing-photo";
 

@@ -16,9 +16,14 @@
     "db:seed:demo": "pnpm --filter @repo/db db:seed:demo",
     "db:seed:admin": "pnpm --filter @repo/db db:seed:admin",
     "db:reset": "pnpm --filter @repo/db db:reset",
-    "db:studio": "turbo run db:studio"
+    "db:studio": "turbo run db:studio",
+    "prepare": "husky",
+    "lint:staged": "lint-staged --concurrent false",
+    "sort:imports": "node scripts/sort-imports.mjs"
   },
   "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
     "prettier": "3.9.6",
     "turbo": "^2.11.17",
     "typescript": "6.0.3"

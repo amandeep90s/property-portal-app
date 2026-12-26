@@ -4,8 +4,8 @@ import {
   loginAction,
   logoutAction,
   registerAction,
-  resendVerificationEmailAction,
   requestPasswordResetAction,
+  resendVerificationEmailAction,
   resetPasswordAction,
   verifyEmailAction,
 } from "@/features/auth/lib/auth-actions";

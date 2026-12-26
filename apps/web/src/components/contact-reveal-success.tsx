@@ -2,6 +2,7 @@
 
 import { ExternalLink, Phone, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
+
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 

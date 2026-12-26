@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { MAX_AVATAR_BYTES } from "@repo/contracts";
 import { CircleUserRound, ImagePlus, Trash2, TriangleAlert } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useTranslations } from "next-intl";
+import { type ChangeEvent, useRef, useState } from "react";
+
+import { MAX_AVATAR_BYTES } from "@repo/contracts";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { profileAvatarQueryKey, useProfileAvatarQuery } from "../lib/use-profile-avatar-query";
 import { unwrapApiAction } from "@/lib/api-action-result";
+
 import { removeProfileAvatarAction, uploadProfileAvatarAction } from "../lib/profile-avatar-actions";
+import { profileAvatarQueryKey, useProfileAvatarQuery } from "../lib/use-profile-avatar-query";
 
 export function ProfileAvatarEditor({ userId }: { userId: string }) {
   const t = useTranslations("Account.avatar");

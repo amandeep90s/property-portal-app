@@ -1,5 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+
 import { documentProblemResponses } from "@/common/swagger/schema-decorators.js";
 
 export function setupApiDocs(app: INestApplication): void {

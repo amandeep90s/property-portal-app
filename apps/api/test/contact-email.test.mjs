@@ -1,8 +1,10 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
+
 import { contactMessageSchema } from "@repo/contracts";
-import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
 import { adminLoginEmail } from "@/auth/admin-login-email.js";
+import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
 import { contactEmail } from "@/contact/contact-email.js";
 
 const send = jest.fn();

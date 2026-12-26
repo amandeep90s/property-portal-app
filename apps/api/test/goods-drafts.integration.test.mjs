@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { createPrismaClient } from "@repo/db";
 import { GoodsDraftsRepository } from "@/goods/goods-drafts.repository.js";
 
@@ -42,16 +44,18 @@ databaseTest("keeps goods drafts private, validated and auditable", async () => 
       `;
       const repository = new GoodsDraftsRepository({ client: { $transaction: (callback) => callback(tx) } });
       await expect(repository.create(customerId, input)).rejects.toMatchObject({ code: "CAPABILITY_REQUIRED" });
-      await expect(repository.create(ownerId, { ...input, cityName: "Amritsar" }))
-        .rejects.toMatchObject({ code: "INVALID_INPUT" });
+      await expect(repository.create(ownerId, { ...input, cityName: "Amritsar" })).rejects.toMatchObject({
+        code: "INVALID_INPUT",
+      });
       const created = await repository.create(ownerId, input);
       expect(created).toMatchObject({ status: "DRAFT", categoryDetails: input.categoryDetails, offer: input.offer });
       expect(created).not.toHaveProperty("sellerUserId");
       expect((await repository.list(ownerId, 1, 20)).items.map((item) => item.id)).toContain(created.id);
       expect((await repository.list(dealerId, 1, 20)).items).toHaveLength(0);
       await expect(repository.find(dealerId, created.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-      await expect(repository.update(dealerId, created.id, { title: "Not mine" }))
-        .rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.update(dealerId, created.id, { title: "Not mine" })).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
       await expect(repository.remove(dealerId, created.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
       const updated = await repository.update(ownerId, created.id, {
         offer: { type: "RENT", priceInr: "1000", period: "WEEK", depositInr: "2000" },
@@ -59,15 +63,18 @@ databaseTest("keeps goods drafts private, validated and auditable", async () => 
       expect(updated.offer).toEqual({ type: "RENT", priceInr: "1000", period: "WEEK", depositInr: "2000" });
       await tx.goodsListing.update({
         where: { id: created.id },
-        data: { categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { registrationNumber: "private" } } },
+        data: {
+          categoryDetails: { category: "CARS", schemaVersion: 1, attributes: { registrationNumber: "private" } },
+        },
       });
       await expect(repository.find(ownerId, created.id)).rejects.toThrow();
       await tx.goodsListing.update({ where: { id: created.id }, data: { categoryDetails: input.categoryDetails } });
       const submitted = await repository.submit(ownerId, created.id);
       expect(submitted.status).toBe("PENDING_REVIEW");
       expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: created.id } })).duplicateMatchRevision).toBe(1);
-      await expect(repository.update(ownerId, created.id, { title: "Submitted title" }))
-        .rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(repository.update(ownerId, created.id, { title: "Submitted title" })).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
       expect((await repository.listReviews(ownerId, 1, 20)).items).toMatchObject([
         { id: created.id, status: "PENDING_REVIEW", moderationReason: null },
       ]);
@@ -78,14 +85,16 @@ databaseTest("keeps goods drafts private, validated and auditable", async () => 
         data: { status: "REJECTED", moderationReason: "Please clarify the item description." },
       });
       expect((await repository.listReviews(ownerId, 1, 20)).items[0]).toMatchObject({
-        status: "REJECTED", moderationReason: "Please clarify the item description.",
+        status: "REJECTED",
+        moderationReason: "Please clarify the item description.",
       });
       await expect(repository.returnRejectedToDraft(dealerId, created.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect((await repository.returnRejectedToDraft(ownerId, created.id)).status).toBe("DRAFT");
       await expect(repository.returnRejectedToDraft(ownerId, created.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect((await repository.find(ownerId, created.id)).id).toBe(created.id);
-      expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: created.id } })).moderationReason)
-        .toBe("Please clarify the item description.");
+      expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: created.id } })).moderationReason).toBe(
+        "Please clarify the item description.",
+      );
       await repository.submit(ownerId, created.id);
       expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: created.id } })).duplicateMatchRevision).toBe(2);
       expect((await tx.goodsListing.findUniqueOrThrow({ where: { id: created.id } })).moderationReason).toBeNull();
@@ -94,8 +103,12 @@ databaseTest("keeps goods drafts private, validated and auditable", async () => 
       await expect(repository.find(ownerId, created.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
       const audit = await tx.auditLog.findMany({ where: { entityType: "GOODS_LISTING", entityId: created.id } });
       expect(audit.map((item) => item.action).sort()).toEqual([
-        "GOODS_DRAFT_CREATED", "GOODS_DRAFT_DELETED", "GOODS_DRAFT_SUBMITTED", "GOODS_DRAFT_SUBMITTED",
-        "GOODS_DRAFT_UPDATED", "GOODS_REJECTED_RETURNED_TO_DRAFT",
+        "GOODS_DRAFT_CREATED",
+        "GOODS_DRAFT_DELETED",
+        "GOODS_DRAFT_SUBMITTED",
+        "GOODS_DRAFT_SUBMITTED",
+        "GOODS_DRAFT_UPDATED",
+        "GOODS_REJECTED_RETURNED_TO_DRAFT",
       ]);
       throw rollback;
     });

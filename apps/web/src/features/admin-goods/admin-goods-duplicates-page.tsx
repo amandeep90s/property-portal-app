@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
+
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
+
 import { AdminGoodsDuplicatesWorkspace } from "./components/admin-goods-duplicates-workspace";
 
 export async function AdminGoodsDuplicatesPage() {

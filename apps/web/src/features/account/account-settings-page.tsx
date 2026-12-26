@@ -1,9 +1,10 @@
 "use client";
 
+import { ArrowUpRight, CircleUserRound, Languages, LockKeyhole, ShieldCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+
 import { ApiClientError } from "@repo/api-client";
-import { ArrowUpRight, CircleUserRound, Languages, LockKeyhole, ShieldCheck, TriangleAlert } from "lucide-react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";

@@ -1,8 +1,7 @@
 import type { NotificationEmailSender } from "./enquiry-notification-email.ts";
 import type { OutboxEventHandlers } from "./outbox.ts";
 
-type ViewingRequestNotificationStatus =
-  "REQUESTED" | "CONFIRMED" | "DECLINED" | "CANCELLED" | "COMPLETED";
+type ViewingRequestNotificationStatus = "REQUESTED" | "CONFIRMED" | "DECLINED" | "CANCELLED" | "COMPLETED";
 
 interface ViewingRequestNotificationPayload {
   viewingRequestId: string;
@@ -21,9 +20,7 @@ function parseNotificationId(payload: unknown): string {
   return payload.notificationId;
 }
 
-function parseNotificationPayload(
-  payload: unknown,
-): ViewingRequestNotificationPayload {
+function parseNotificationPayload(payload: unknown): ViewingRequestNotificationPayload {
   if (
     typeof payload !== "object" ||
     payload === null ||
@@ -37,9 +34,7 @@ function parseNotificationPayload(
   return { viewingRequestId: payload.viewingRequestId, status: payload.status };
 }
 
-function isViewingRequestNotificationStatus(
-  value: unknown,
-): value is ViewingRequestNotificationStatus {
+function isViewingRequestNotificationStatus(value: unknown): value is ViewingRequestNotificationStatus {
   return (
     value === "REQUESTED" ||
     value === "CONFIRMED" ||
@@ -80,13 +75,8 @@ export function createViewingRequestNotificationHandler(
     if (notification.status === "SENT") return;
 
     try {
-      if (
-        notification.channel !== "EMAIL" ||
-        notification.type !== "VIEWING_REQUEST_STATUS_CHANGED"
-      ) {
-        throw new Error(
-          "Viewing request notification has an invalid channel or type",
-        );
+      if (notification.channel !== "EMAIL" || notification.type !== "VIEWING_REQUEST_STATUS_CHANGED") {
+        throw new Error("Viewing request notification has an invalid channel or type");
       }
 
       const payload = parseNotificationPayload(notification.payload);
@@ -96,9 +86,7 @@ export function createViewingRequestNotificationHandler(
         notification.user.status !== "ACTIVE" ||
         notification.user.deletedAt
       ) {
-        throw new Error(
-          "User is not eligible to receive viewing request notifications",
-        );
+        throw new Error("User is not eligible to receive viewing request notifications");
       }
 
       const viewingRequest = await prisma.viewingRequest.findUnique({
@@ -114,22 +102,13 @@ export function createViewingRequestNotificationHandler(
       }
 
       const sellerNotification =
-        payload.status === "REQUESTED" ||
-        payload.status === "CANCELLED" ||
-        payload.status === "COMPLETED";
-      const recipientUserId = sellerNotification
-        ? viewingRequest.sellerUserId
-        : viewingRequest.customerUserId;
+        payload.status === "REQUESTED" || payload.status === "CANCELLED" || payload.status === "COMPLETED";
+      const recipientUserId = sellerNotification ? viewingRequest.sellerUserId : viewingRequest.customerUserId;
       if (recipientUserId !== notification.userId) {
-        throw new Error(
-          "Viewing request notification does not match its recipient",
-        );
+        throw new Error("Viewing request notification does not match its recipient");
       }
 
-      const emailContent = createEmailContent(
-        payload.status,
-        viewingRequest.listing.title,
-      );
+      const emailContent = createEmailContent(payload.status, viewingRequest.listing.title);
       await sendEmail({
         to: notification.user.email,
         ...emailContent,
@@ -154,10 +133,7 @@ function createEmailContent(
   status: ViewingRequestNotificationStatus,
   listingTitle: string,
 ): { subject: string; text: string } {
-  const contentByStatus: Record<
-    ViewingRequestNotificationStatus,
-    { subject: string; message: string }
-  > = {
+  const contentByStatus: Record<ViewingRequestNotificationStatus, { subject: string; message: string }> = {
     REQUESTED: {
       subject: "New viewing request",
       message: "A customer requested a viewing",

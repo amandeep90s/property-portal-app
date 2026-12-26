@@ -1,38 +1,26 @@
 import "reflect-metadata";
+
+import { GetPublicAccessBlockCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { jest } from "@jest/globals";
-import {
-  GetPublicAccessBlockCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import {
-  BadRequestException,
-  ForbiddenException,
-  ServiceUnavailableException,
-} from "@nestjs/common";
+import { BadRequestException, ForbiddenException, ServiceUnavailableException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   verificationDocumentAccessResponseSchema,
   verificationDocumentUploadResponseSchema,
   verificationDraftResponseSchema,
   verificationSubmissionResponseSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
-import {
-  MAX_DOCUMENT_BYTES,
-  VerificationDocumentsService,
-} from "@/verifications/verification-documents.service.js";
 import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
+import { MAX_DOCUMENT_BYTES, VerificationDocumentsService } from "@/verifications/verification-documents.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
-const { VerificationDocumentsController } =
-  await import("@/verifications/verification-documents.controller.js");
-const { AdminVerificationDocumentsController } =
-  await import("@/admin/admin-verification-documents.controller.js");
+const { VerificationDocumentsController } = await import("@/verifications/verification-documents.controller.js");
+const { AdminVerificationDocumentsController } = await import("@/admin/admin-verification-documents.controller.js");
 const userId = "018f0000-0000-7000-8000-000000000001";
 const verificationId = "018f0000-0000-7000-8000-000000000002";
 const documentId = "018f0000-0000-7000-8000-000000000003";
@@ -114,9 +102,9 @@ test("refuses storage when bucket public-access blocking cannot be verified", as
       NODE_ENV: "test",
     };
     const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
-    await expect(
-      storage.put("example", Buffer.from("data"), "application/pdf"),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(storage.put("example", Buffer.from("data"), "application/pdf")).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
     expect(send).toHaveBeenCalledTimes(1);
   } finally {
     send.mockRestore();
@@ -151,9 +139,9 @@ test("requires the current encrypted object to exist before submission", async (
     const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
     await storage.assertAvailable("verification-documents/example", 16);
     expect(send.mock.calls[1][0]).toBeInstanceOf(HeadObjectCommand);
-    await expect(
-      storage.assertAvailable("verification-documents/example", 16),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(storage.assertAvailable("verification-documents/example", 16)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   } finally {
     send.mockRestore();
   }
@@ -217,9 +205,7 @@ test("validates file signatures and never stores the supplied filename", async (
 test("review requires an admin session before asking the repository for a document", async () => {
   const repository = { authorizeReview: jest.fn() };
   const service = new VerificationDocumentsService(repository, { assertConfigured: jest.fn() });
-  await expect(service.reviewUrl({ userId }, verificationId, documentId)).rejects.toBeInstanceOf(
-    ForbiddenException,
-  );
+  await expect(service.reviewUrl({ userId }, verificationId, documentId)).rejects.toBeInstanceOf(ForbiddenException);
   expect(repository.authorizeReview).not.toHaveBeenCalled();
 });
 
@@ -227,9 +213,9 @@ test("does not sign a review URL if authorization fails", async () => {
   const repository = { authorizeReview: jest.fn().mockRejectedValue(new Error("not authorized")) };
   const storage = { assertConfigured: jest.fn(), createReviewUrl: jest.fn() };
   const service = new VerificationDocumentsService(repository, storage);
-  await expect(
-    service.reviewUrl({ userId, adminSessionId: sessionId }, verificationId, documentId),
-  ).rejects.toThrow("not authorized");
+  await expect(service.reviewUrl({ userId, adminSessionId: sessionId }, verificationId, documentId)).rejects.toThrow(
+    "not authorized",
+  );
   expect(storage.createReviewUrl).not.toHaveBeenCalled();
 });
 
@@ -241,9 +227,7 @@ test("submission remains behind the synthetic storage gate", async () => {
     }),
   };
   const service = new VerificationDocumentsService(repository, storage);
-  await expect(service.submit(userId, verificationId)).rejects.toBeInstanceOf(
-    ServiceUnavailableException,
-  );
+  await expect(service.submit(userId, verificationId)).rejects.toBeInstanceOf(ServiceUnavailableException);
   expect(repository.submit).not.toHaveBeenCalled();
 });
 
@@ -270,13 +254,11 @@ describe("document HTTP routes", () => {
 
   beforeEach(async () => {
     service = {
-      createDraft: jest
-        .fn()
-        .mockResolvedValue({
-          id: verificationId,
-          verificationType: "IDENTITY",
-          status: "NOT_SUBMITTED",
-        }),
+      createDraft: jest.fn().mockResolvedValue({
+        id: verificationId,
+        verificationType: "IDENTITY",
+        status: "NOT_SUBMITTED",
+      }),
       upload: jest.fn().mockResolvedValue({ id: documentId }),
       submit: jest.fn().mockResolvedValue({
         id: verificationId,
@@ -284,9 +266,7 @@ describe("document HTTP routes", () => {
         submittedAt: "2030-01-01T00:00:00.000Z",
       }),
       listForReview: jest.fn().mockResolvedValue({ items: [] }),
-      reviewUrl: jest
-        .fn()
-        .mockResolvedValue({ url: "https://example.test/signed", expiresInSeconds: 60 }),
+      reviewUrl: jest.fn().mockResolvedValue({ url: "https://example.test/signed", expiresInSeconds: 60 }),
     };
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
@@ -311,10 +291,7 @@ describe("document HTTP routes", () => {
   afterEach(async () => app.close());
 
   test("requires authentication and validates draft types", async () => {
-    await request(app.getHttpServer())
-      .post("/verifications/drafts")
-      .send({ verificationType: "IDENTITY" })
-      .expect(401);
+    await request(app.getHttpServer()).post("/verifications/drafts").send({ verificationType: "IDENTITY" }).expect(401);
     await request(app.getHttpServer())
       .post("/verifications/drafts")
       .set("Cookie", "property_access=valid")
@@ -395,10 +372,6 @@ describe("document HTTP routes", () => {
       .expect("Cache-Control", "no-store")
       .expect(200);
     expect(verificationDocumentAccessResponseSchema.safeParse(response.body).success).toBe(true);
-    expect(service.reviewUrl).toHaveBeenCalledWith(
-      { userId, adminSessionId: sessionId },
-      verificationId,
-      documentId,
-    );
+    expect(service.reviewUrl).toHaveBeenCalledWith({ userId, adminSessionId: sessionId }, verificationId, documentId);
   });
 });

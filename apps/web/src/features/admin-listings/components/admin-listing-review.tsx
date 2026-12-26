@@ -1,17 +1,18 @@
 "use client";
 
+import type { UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeftIcon, ImageOffIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
+
+import { ApiClientError } from "@repo/api-client";
 import type { AdminListingReviewResponse, ListingImageListResponse } from "@repo/contracts";
 import { adminListingRejectSchema } from "@repo/contracts";
-import { ApiClientError } from "@repo/api-client";
-import { ArrowLeftIcon, ImageOffIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import type { SubmitHandler } from "react-hook-form";
-import type { UseQueryResult } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -29,6 +30,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatInrAmount } from "@/lib/format-inr";
+
 import { adminListingsApi } from "../lib/admin-listings-api";
 import {
   canAttemptListingApproval,

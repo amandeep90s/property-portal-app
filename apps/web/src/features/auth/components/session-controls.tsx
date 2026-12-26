@@ -1,11 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { createPortal } from "react-dom";
-import { useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import {
   BriefcaseBusiness,
   House,
@@ -17,8 +12,15 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { AccountAvatar } from "@/features/account/components/account-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
+import { AccountAvatar } from "@/features/account/components/account-avatar";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { cn } from "@/lib/utils";

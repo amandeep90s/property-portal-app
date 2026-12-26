@@ -1,5 +1,6 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+
 import type { AdminEnquiryListResponse, SellerEnquiryQuery } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";

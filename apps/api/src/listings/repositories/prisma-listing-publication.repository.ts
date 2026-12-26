@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@repo/db";
+
 import type { AdminListingQueueQuery, PublicListingQuery, SellerListingListQuery } from "@repo/contracts";
+import { Prisma } from "@repo/db";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
-import { scoreDuplicateCandidate, type DuplicateMatchListing } from "@/listings/duplicate-matching.js";
+import { type DuplicateMatchListing, scoreDuplicateCandidate } from "@/listings/duplicate-matching.js";
 import { needsDuplicateRecheck } from "@/listings/duplicate-recheck.js";
 
 type VersionedMatchListing = DuplicateMatchListing & { duplicateMatchRevision: number };

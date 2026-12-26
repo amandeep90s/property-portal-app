@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, BriefcaseBusiness, Building2, Check, Store, X } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+
 import { ApiClientError } from "@repo/api-client";
 import type { ProfileResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,9 +21,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { accountProfileQueryKey } from "../lib/use-account-profile-query";
-import { accountApi } from "../lib/account-api";
 import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
+
+import { accountApi } from "../lib/account-api";
+import { accountProfileQueryKey } from "../lib/use-account-profile-query";
 
 const capabilityOptions = [
   { capability: "OWNER", title: "ownerTitle", description: "ownerDescription", Icon: Building2 },

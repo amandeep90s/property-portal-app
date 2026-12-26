@@ -7,34 +7,35 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
   activateCapabilitySchema,
   capabilitiesResponseSchema,
-  createProfileSchema,
-  profileResponseSchema,
-  publicDealerDirectoryQuerySchema,
-  publicDealerDirectoryResponseSchema,
-  publicSellerListingQuerySchema,
-  publicSellerListingListResponseSchema,
-  removeCapabilitySchema,
-  updateProfileSchema,
   type CapabilityInput,
   type CreateProfileInput,
-  type PublicSellerListingQuery,
+  createProfileSchema,
+  profileResponseSchema,
   type PublicDealerDirectoryQuery,
+  publicDealerDirectoryQuerySchema,
+  publicDealerDirectoryResponseSchema,
+  publicSellerListingListResponseSchema,
+  type PublicSellerListingQuery,
+  publicSellerListingQuerySchema,
+  removeCapabilitySchema,
   type UpdateProfileInput,
+  updateProfileSchema,
 } from "@repo/contracts";
+import { AccessTokenGuard } from "@/auth/access-token.guard.js";
+import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import {
   ApiAccessAuth,
   ApiValidatedBody,
   ApiValidatedQuery,
   ApiZodResponse,
 } from "@/common/swagger/schema-decorators.js";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
-import type { AuthPrincipal } from "@/auth/auth.types.js";
-import { ProfilesService } from "@/profiles/profiles.service.js";
 import { ListingPublicationService } from "@/listings/listing-publication.service.js";
+import { ProfilesService } from "@/profiles/profiles.service.js";
 
 @Controller("profiles")
 @ApiTags("Profiles")

@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+import { ApiClientError } from "@repo/api-client";
 import type {
   AdminPrivacyRequestListResponse,
   AdminPrivacyRequestPatch,
@@ -10,10 +15,7 @@ import type {
   AdminUserStatusPatch,
 } from "@repo/contracts";
 import { adminPrivacyRequestPatchSchema, adminUserStatusPatchSchema } from "@repo/contracts";
-import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import { ApiClientError } from "@repo/api-client";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,13 +36,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { FormCombobox } from "@/components/form/form-combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+
 import { adminSupportApi } from "../lib/admin-support-api";
-import { userStatusTransition } from "../lib/user-status-transition";
 import { parsePrivacyQueueFilter } from "../lib/privacy-queue-filter";
+import { userStatusTransition } from "../lib/user-status-transition";
 
 const pageSize = 20;
 const maximumPage = 10_000;

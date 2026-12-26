@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { expireGoods } from "../src/goods-expiry.ts";
 
 test("expires goods in batches and audits each transition", async () => {
@@ -10,13 +11,14 @@ test("expires goods in batches and audits each transition", async () => {
   const audits = [];
   const queries = [];
   const prisma = {
-    $transaction: async (callback) => callback({
-      $queryRaw: async (strings) => {
-        queries.push(strings.join("?"));
-        return batches.shift();
-      },
-      auditLog: { createMany: async ({ data }) => audits.push(...data) },
-    }),
+    $transaction: async (callback) =>
+      callback({
+        $queryRaw: async (strings) => {
+          queries.push(strings.join("?"));
+          return batches.shift();
+        },
+        auditLog: { createMany: async ({ data }) => audits.push(...data) },
+      }),
   };
   assert.equal(await expireGoods(prisma), 501);
   assert.equal(queries.length, 2);
@@ -32,5 +34,12 @@ test("expires goods in batches and audits each transition", async () => {
 
 test("propagates expiry transaction errors", async () => {
   const error = new Error("database unavailable");
-  await assert.rejects(expireGoods({ $transaction: async () => { throw error; } }), error);
+  await assert.rejects(
+    expireGoods({
+      $transaction: async () => {
+        throw error;
+      },
+    }),
+    error,
+  );
 });

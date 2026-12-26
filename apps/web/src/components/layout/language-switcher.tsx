@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Languages } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +13,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import { setLocaleAction } from "@/i18n/locale-actions";
 import { localeNames, locales } from "@/i18n/locales";
 

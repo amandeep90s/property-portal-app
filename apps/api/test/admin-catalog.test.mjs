@@ -1,13 +1,15 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   adminLocalityCreateSchema,
   adminLocalityListResponseSchema,
   adminPropertyTypeCreateSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AdminCatalogController } from "@/admin/admin-catalog.controller.js";
 import { AdminCatalogService } from "@/admin/admin-catalog.service.js";
 import { PrismaAdminCatalogRepository } from "@/admin/repositories/prisma-admin-catalog.repository.js";
@@ -39,8 +41,7 @@ const propertyType = {
 
 test("validates catalog inputs without accepting controlled or malformed fields", () => {
   expect(adminPropertyTypeCreateSchema.safeParse(propertyType).success).toBe(true);
-  expect(adminPropertyTypeCreateSchema.safeParse({ ...propertyType, purposes: ["SALE", "SALE"] }).success)
-    .toBe(false);
+  expect(adminPropertyTypeCreateSchema.safeParse({ ...propertyType, purposes: ["SALE", "SALE"] }).success).toBe(false);
   expect(adminPropertyTypeCreateSchema.safeParse({ ...propertyType, purposes: [] }).success).toBe(false);
   expect(adminPropertyTypeCreateSchema.safeParse({ ...propertyType, slug: "../bad" }).success).toBe(false);
   expect(adminLocalityCreateSchema.safeParse({ ...locality, id }).success).toBe(false);
@@ -81,35 +82,51 @@ describe("admin catalog HTTP boundary", () => {
   test("requires an admin session and validates requests", async () => {
     await request(app.getHttpServer()).get("/admin/localities").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: principal.userId });
-    await request(app.getHttpServer()).get("/admin/localities")
-      .set("Cookie", "property_access=valid").expect(403);
-    await request(app.getHttpServer()).post("/admin/property-types")
+    await request(app.getHttpServer()).get("/admin/localities").set("Cookie", "property_access=valid").expect(403);
+    await request(app.getHttpServer())
+      .post("/admin/property-types")
       .set("Cookie", "property_access=valid")
-      .send({ ...propertyType, purposes: ["SALE", "SALE"] }).expect(400);
-    await request(app.getHttpServer()).patch(`/admin/localities/${id}`)
-      .set("Cookie", "property_access=valid").send({ cityName: "Amritsar" }).expect(400);
+      .send({ ...propertyType, purposes: ["SALE", "SALE"] })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/admin/localities/${id}`)
+      .set("Cookie", "property_access=valid")
+      .send({ cityName: "Amritsar" })
+      .expect(400);
     expect(repository.listLocalities).not.toHaveBeenCalled();
     expect(repository.createPropertyType).not.toHaveBeenCalled();
     expect(repository.updateLocality).not.toHaveBeenCalled();
   });
 
   test("canonicalizes locality cities and paginates without leaking extra rows", async () => {
-    const response = await request(app.getHttpServer()).post("/admin/localities")
-      .set("Cookie", "property_access=valid").send(locality)
-      .expect("Cache-Control", "no-store").expect(201);
+    const response = await request(app.getHttpServer())
+      .post("/admin/localities")
+      .set("Cookie", "property_access=valid")
+      .send(locality)
+      .expect("Cache-Control", "no-store")
+      .expect(201);
     expect(response.body.cityName).toBe("Pathankot");
-    expect(repository.createLocality).toHaveBeenCalledWith(principal, expect.objectContaining({
-      countryCode: "IN", stateCode: "PB", cityName: "Pathankot",
-    }));
+    expect(repository.createLocality).toHaveBeenCalledWith(
+      principal,
+      expect.objectContaining({
+        countryCode: "IN",
+        stateCode: "PB",
+        cityName: "Pathankot",
+      }),
+    );
     repository.listLocalities.mockResolvedValueOnce([response.body, { ...response.body, id: principal.userId }]);
-    const list = await request(app.getHttpServer()).get("/admin/localities?pageSize=1")
-      .set("Cookie", "property_access=valid").expect(200);
+    const list = await request(app.getHttpServer())
+      .get("/admin/localities?pageSize=1")
+      .set("Cookie", "property_access=valid")
+      .expect(200);
     expect(adminLocalityListResponseSchema.safeParse(list.body).success).toBe(true);
     expect(list.body.items).toHaveLength(1);
     expect(list.body.hasMore).toBe(true);
-    await request(app.getHttpServer()).post("/admin/localities")
+    await request(app.getHttpServer())
+      .post("/admin/localities")
       .set("Cookie", "property_access=valid")
-      .send({ ...locality, cityName: "No Such City" }).expect(400);
+      .send({ ...locality, cityName: "No Such City" })
+      .expect(400);
   });
 });
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
+
 import { buttonVariants } from "@/components/ui/button";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 const questions = [
   {

@@ -1,12 +1,14 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { listingDuplicateReportResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { ApplicationError } from "@/common/errors/application-error.js";
-import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
+
+import { listingDuplicateReportResponseSchema } from "@repo/contracts";
 import { AuthService } from "@/auth/auth.service.js";
+import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { ListingReportsController } from "@/listings/listing-reports.controller.js";
 import { ListingReportsService } from "@/listings/listing-reports.service.js";
 import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-listing-reports.repository.js";
@@ -56,11 +58,7 @@ describe("listing duplicate report HTTP boundary", () => {
       .expect("Cache-Control", "no-store")
       .expect(201);
     expect(listingDuplicateReportResponseSchema.safeParse(visitorResponse.body).success).toBe(true);
-    expect(reports.create).toHaveBeenLastCalledWith(
-      listingId,
-      { description: "Potential duplicate" },
-      undefined,
-    );
+    expect(reports.create).toHaveBeenLastCalledWith(listingId, { description: "Potential duplicate" }, undefined);
 
     await request(app.getHttpServer())
       .post(`/listings/${listingId}/duplicate-reports`)
@@ -71,10 +69,7 @@ describe("listing duplicate report HTTP boundary", () => {
   });
 
   test("rejects malformed IDs and invalid report bodies before creating a report", async () => {
-    await request(app.getHttpServer())
-      .post("/listings/not-a-uuid/duplicate-reports")
-      .send({})
-      .expect(400);
+    await request(app.getHttpServer()).post("/listings/not-a-uuid/duplicate-reports").send({}).expect(400);
     await request(app.getHttpServer())
       .post(`/listings/${listingId}/duplicate-reports`)
       .send({ description: "  " })
@@ -94,7 +89,9 @@ test("serializes report timestamps and surfaces repository failures", async () =
   const service = new ListingReportsService(repository);
 
   await expect(service.create(listingId, {})).resolves.toEqual({
-    id: reportId, status: "OPEN", createdAt: createdAt.toISOString(),
+    id: reportId,
+    status: "OPEN",
+    createdAt: createdAt.toISOString(),
   });
 
   const error = new ApplicationError("NOT_FOUND", "Listing unavailable");
@@ -149,13 +146,11 @@ describe("listing duplicate report repository", () => {
 
   test("rejects unavailable listings and prevents owners from reporting themselves", async () => {
     const unavailable = makeRepository([]);
-    await expect(unavailable.repository.create(listingId, {}))
-      .rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(unavailable.repository.create(listingId, {})).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(unavailable.transaction.report.create).not.toHaveBeenCalled();
 
     const ownListing = makeRepository([{ id: listingId, sellerUserId: reporterId }]);
-    await expect(ownListing.repository.create(listingId, {}, reporterId))
-      .rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(ownListing.repository.create(listingId, {}, reporterId)).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(ownListing.transaction.report.create).not.toHaveBeenCalled();
   });
 
@@ -164,7 +159,6 @@ describe("listing duplicate report repository", () => {
     const { repository, transaction } = makeRepository([{ id: listingId, sellerUserId: sellerId }]);
     transaction.auditLog.create.mockRejectedValue(auditError);
 
-    await expect(repository.create(listingId, {}))
-      .rejects.toBe(auditError);
+    await expect(repository.create(listingId, {})).rejects.toBe(auditError);
   });
 });

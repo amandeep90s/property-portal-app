@@ -3,6 +3,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { Logger } from "nestjs-pino";
+
 import { AppModule } from "@/app.module.js";
 import { setupApiDocs } from "@/common/swagger/setup-api-docs.js";
 import { parseTrustedProxies } from "@/common/trusted-proxies.js";

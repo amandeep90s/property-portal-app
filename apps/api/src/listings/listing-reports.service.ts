@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+
 import type { ListingDuplicateReportCreate, ListingDuplicateReportResponse } from "@repo/contracts";
 import { PrismaListingReportsRepository } from "@/listings/repositories/prisma-listing-reports.repository.js";
 

@@ -5,3 +5,6 @@
 **/out/
 **/coverage/
 **/*.tsbuildinfo
+**/src/generated/
+.husky/_/
+pnpm-lock.yaml

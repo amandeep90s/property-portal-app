@@ -1,5 +1,5 @@
-import { ServiceListPage } from "@/features/services/service-list-page";
 import { parseServicePage } from "@/features/services/lib/service-pagination";
+import { ServiceListPage } from "@/features/services/service-list-page";
 
 export default async function ServicesPage({
   searchParams,

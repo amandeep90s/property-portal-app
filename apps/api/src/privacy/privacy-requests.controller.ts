@@ -7,25 +7,26 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
   adminPrivacyRequestListResponseSchema,
+  type AdminPrivacyRequestPatch,
   adminPrivacyRequestPatchResponseSchema,
   adminPrivacyRequestPatchSchema,
+  type AdminPrivacyRequestQuery,
   adminPrivacyRequestQuerySchema,
+  type PrivacyRequestCreate,
   privacyRequestCreateSchema,
+  type PrivacyRequestId,
   privacyRequestIdSchema,
+  type PrivacyRequestListQuery,
   privacyRequestListQuerySchema,
   privacyRequestListResponseSchema,
   privacyRequestResponseSchema,
-  type AdminPrivacyRequestPatch,
-  type AdminPrivacyRequestQuery,
-  type PrivacyRequestId,
-  type PrivacyRequestCreate,
-  type PrivacyRequestListQuery,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

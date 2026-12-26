@@ -1,20 +1,21 @@
 import { Controller, Get, Header, Param, Post, UseGuards } from "@nestjs/common";
 import { ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
+  type DuplicateAppealCreate,
   duplicateAppealCreateSchema,
   duplicateAppealResponseSchema,
+  type DuplicateId,
   duplicateIdSchema,
+  type DuplicatePageQuery,
   duplicatePageQuerySchema,
   duplicateSellerAppealListResponseSchema,
   duplicateSellerDecisionListResponseSchema,
-  type DuplicateAppealCreate,
-  type DuplicateId,
-  type DuplicatePageQuery,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

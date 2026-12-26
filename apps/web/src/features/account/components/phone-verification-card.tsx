@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
 import {
   CalendarDays,
   CheckCircle2,
@@ -15,11 +12,15 @@ import {
   TriangleAlert,
   XCircle,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
 import { ApiClientError } from "@repo/api-client";
 import {
   normalizeIndianMobileNumber,
-  submitManualPhoneVerificationSchema,
   type PhoneVerificationStatus,
+  submitManualPhoneVerificationSchema,
 } from "@repo/contracts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { phoneVerificationApi } from "../lib/phone-verification-api";
 
 type PhoneFormValues = {

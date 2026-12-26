@@ -1,9 +1,11 @@
-import { Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
+
+import { Injectable } from "@nestjs/common";
+
 import {
+  type AdminGoodsDuplicateDecision,
   adminGoodsDuplicateDecisionSchema,
   adminGoodsDuplicateListResponseSchema,
-  type AdminGoodsDuplicateDecision,
   type AdminGoodsDuplicateQuery,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";

@@ -1,13 +1,12 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
-import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import {
-  adminVerificationDecisionResponseSchema,
-  adminVerificationQueueResponseSchema,
-} from "@repo/contracts";
+import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { adminVerificationDecisionResponseSchema, adminVerificationQueueResponseSchema } from "@repo/contracts";
 import { AdminVerificationsController } from "@/admin/admin-verifications.controller.js";
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
@@ -84,10 +83,7 @@ describe("admin verification API", () => {
   test("requires an admin session and returns only queue fields", async () => {
     await request(app.getHttpServer()).get("/admin/verifications").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: subjectId });
-    await request(app.getHttpServer())
-      .get("/admin/verifications")
-      .set("Cookie", "property_access=owner")
-      .expect(403);
+    await request(app.getHttpServer()).get("/admin/verifications").set("Cookie", "property_access=owner").expect(403);
     expect(repository.listQueue).not.toHaveBeenCalled();
 
     const response = await request(app.getHttpServer())
@@ -229,7 +225,8 @@ test("a failed audit is surfaced instead of reporting a successful decision", as
 test("a failed audit is surfaced instead of reporting identity approval", async () => {
   const auditError = new Error("audit unavailable");
   const transaction = {
-    $queryRaw: jest.fn()
+    $queryRaw: jest
+      .fn()
       .mockResolvedValueOnce([{ id: verificationId }])
       .mockResolvedValueOnce([{ id: verificationId, status: "VERIFIED", reviewedAt: new Date() }]),
     auditLog: { create: jest.fn().mockRejectedValue(auditError) },

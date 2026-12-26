@@ -1,9 +1,11 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { adminDashboardResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { adminDashboardResponseSchema } from "@repo/contracts";
 import { AdminDashboardController } from "@/admin/admin-dashboard.controller.js";
 import { AdminDashboardService } from "@/admin/admin-dashboard.service.js";
 import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";
@@ -56,10 +58,7 @@ describe("admin dashboard API", () => {
   test("requires an admin session and returns scoped counts without caching", async () => {
     await request(app.getHttpServer()).get("/admin/dashboard").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: principal.userId });
-    await request(app.getHttpServer())
-      .get("/admin/dashboard")
-      .set("Cookie", "property_access=owner")
-      .expect(403);
+    await request(app.getHttpServer()).get("/admin/dashboard").set("Cookie", "property_access=owner").expect(403);
     expect(repository.getDashboard).not.toHaveBeenCalled();
 
     const response = await request(app.getHttpServer())
@@ -93,8 +92,9 @@ describe("admin dashboard API", () => {
       enquirySpam: null,
       enquiryContactRevealed: null,
     });
-    await expect(new AdminDashboardService(repository).getDashboard(principal))
-      .rejects.toThrow("Invalid dashboard count");
+    await expect(new AdminDashboardService(repository).getDashboard(principal)).rejects.toThrow(
+      "Invalid dashboard count",
+    );
     repository.getDashboard.mockResolvedValueOnce({
       verificationPending: null,
       verificationUnderReview: null,
@@ -108,8 +108,9 @@ describe("admin dashboard API", () => {
       enquirySpam: null,
       enquiryContactRevealed: 1n,
     });
-    await expect(new AdminDashboardService(repository).getDashboard(principal))
-      .rejects.toThrow("Invalid dashboard count");
+    await expect(new AdminDashboardService(repository).getDashboard(principal)).rejects.toThrow(
+      "Invalid dashboard count",
+    );
     repository.getDashboard.mockResolvedValueOnce({
       verificationPending: 0n,
       verificationUnderReview: null,
@@ -123,8 +124,9 @@ describe("admin dashboard API", () => {
       enquirySpam: null,
       enquiryContactRevealed: null,
     });
-    await expect(new AdminDashboardService(repository).getDashboard(principal))
-      .rejects.toThrow("Invalid dashboard count");
+    await expect(new AdminDashboardService(repository).getDashboard(principal)).rejects.toThrow(
+      "Invalid dashboard count",
+    );
   });
 
   test("returns listing and enquiry metrics independently of user and verification metrics", async () => {
@@ -159,19 +161,21 @@ describe("admin dashboard API", () => {
 test("surfaces dashboard audit failures", async () => {
   const auditError = new Error("audit unavailable");
   const transaction = {
-    $queryRaw: jest.fn().mockResolvedValue([{
-      verificationPending: 0n,
-      verificationUnderReview: 0n,
-      listingPendingReview: null,
-      listingPublished: null,
-      listingActiveInventory: null,
-      userTotal: null,
-      checkedSellerTotal: null,
-      enquiryTotal: null,
-      enquiryValid: null,
-      enquirySpam: null,
-      enquiryContactRevealed: null,
-    }]),
+    $queryRaw: jest.fn().mockResolvedValue([
+      {
+        verificationPending: 0n,
+        verificationUnderReview: 0n,
+        listingPendingReview: null,
+        listingPublished: null,
+        listingActiveInventory: null,
+        userTotal: null,
+        checkedSellerTotal: null,
+        enquiryTotal: null,
+        enquiryValid: null,
+        enquirySpam: null,
+        enquiryContactRevealed: null,
+      },
+    ]),
     auditLog: { create: jest.fn().mockRejectedValue(auditError) },
   };
   const repository = new PrismaAdminDashboardRepository({

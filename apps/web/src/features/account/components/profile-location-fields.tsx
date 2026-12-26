@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { City, Country, State } from "country-state-city";
 import { useTranslations } from "next-intl";
-import { useWatch, type UseFormReturn } from "react-hook-form";
+import { useMemo } from "react";
+import { type UseFormReturn, useWatch } from "react-hook-form";
+
 import type { ProfileResponse } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
 import type { FormOption } from "@/components/form/form-field";
+
 import type { ProfileFormValues } from "./profile-editor";
 
 function withSavedOption(options: FormOption[], value: string, label: string): FormOption[] {

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useFormStatus } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useForm } from "react-hook-form";
-import { adminVerificationRejectSchema, type AdminVerificationQueueResponse } from "@repo/contracts";
+
+import { type AdminVerificationQueueResponse, adminVerificationRejectSchema } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { unwrapApiAction } from "@/lib/api-action-result";
+
 import {
   decideAdminVerificationAction,
   getAdminVerificationsAction,

@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type AuthMessageProps = {

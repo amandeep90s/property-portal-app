@@ -1,7 +1,9 @@
 "use client";
 
-import type { ListingImageListResponse } from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
+
+import type { ListingImageListResponse } from "@repo/contracts";
+
 import { getPublicListingImages } from "./listing-api";
 
 export function useListingImages(slug: string, enabled = true) {

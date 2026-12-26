@@ -1,15 +1,15 @@
 "use client";
 
-import { useId, useMemo, type FormEvent } from "react";
 import { City, State } from "country-state-city";
-import { useTranslations } from "next-intl";
 import { Search, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { type FormEvent, useId, useMemo } from "react";
+
 import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contracts";
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useIsCompactViewport } from "@/hooks/use-mobile";
 import {
   Combobox,
   ComboboxContent,
@@ -20,15 +20,17 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useIsCompactViewport } from "@/hooks/use-mobile";
+
 import { matchesLocality, withCurrentOption } from "../lib/discovery-search";
-import { LocalityAvailabilityInfo } from "./locality-availability-info";
 import {
   defaultFilters,
   purposes,
-  sortOptions,
-  type SearchFilters,
   type SearchFilterErrors,
+  type SearchFilters,
+  sortOptions,
 } from "../lib/search-state";
+import { LocalityAvailabilityInfo } from "./locality-availability-info";
 
 type FilterOption = {
   value: string;

@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@repo/db";
+
 import type {
   AdminPhoneVerificationDecisionResponse,
   AdminPhoneVerificationDetailResponse,
   AdminPhoneVerificationListItem,
   AdminPhoneVerificationQuery,
 } from "@repo/contracts";
+import { Prisma } from "@repo/db";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";

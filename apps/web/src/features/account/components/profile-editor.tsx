@@ -4,18 +4,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+
 import { ApiClientError } from "@repo/api-client";
-import { createProfileSchema, updateProfileSchema, type ProfileResponse } from "@repo/contracts";
-import { FormInput } from "@/components/form/form-input";
+import { createProfileSchema, type ProfileResponse, updateProfileSchema } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
+import { FormInput } from "@/components/form/form-input";
 import { FormTextarea } from "@/components/form/form-textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
+import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
+
 import { accountApi } from "../lib/account-api";
 import { accountProfileQueryKey } from "../lib/use-account-profile-query";
-import { authSessionQueryKey } from "@/features/auth/lib/use-auth-session-query";
 import { ProfileLocationFields } from "./profile-location-fields";
 
 export type ProfileFormValues = {

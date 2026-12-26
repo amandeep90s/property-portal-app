@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import { adminAccessResponseSchema, type AdminAccessResponse } from "@repo/contracts";
+
+import { type AdminAccessResponse, adminAccessResponseSchema } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";

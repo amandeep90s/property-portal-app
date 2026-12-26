@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+
 import type { AdminAccessResponse } from "@repo/contracts";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AdminSupportWorkspace } from "./components/admin-support-workspace";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
+
+import { AdminSupportWorkspace } from "./components/admin-support-workspace";
 
 type AdminGrant = AdminAccessResponse["grants"][number];
 

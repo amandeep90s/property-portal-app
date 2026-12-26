@@ -1,12 +1,6 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import { useState } from "react";
-import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
 import {
   BadgeCheck,
   CalendarDays,
@@ -18,8 +12,14 @@ import {
   Plus,
   Tag,
 } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsLifecycleAction } from "@repo/contracts";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -34,8 +34,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatInrAmount } from "@/lib/format-inr";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+import { formatInrAmount } from "@/lib/format-inr";
+
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 

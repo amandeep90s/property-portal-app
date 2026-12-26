@@ -1,24 +1,17 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import {
-  listingLifecycleResponseSchema,
-  publicListingQuerySchema,
-  publicListingResponseSchema,
-} from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { listingLifecycleResponseSchema, publicListingQuerySchema, publicListingResponseSchema } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
-import {
-  ListingPublicationService,
-  resolveListingLifetimeDays,
-} from "@/listings/listing-publication.service.js";
+import { ListingPublicationService, resolveListingLifetimeDays } from "@/listings/listing-publication.service.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
-const { ListingPublicationController } = await import(
-  "@/listings/listing-publication.controller.js"
-);
+const { ListingPublicationController } = await import("@/listings/listing-publication.controller.js");
 const userId = "018f0000-0000-7000-8000-000000000001";
 const listingId = "018f0000-0000-7000-8000-000000000002";
 const lifecycleResponse = {
@@ -168,9 +161,7 @@ describe("seller listing lifecycle HTTP boundaries", () => {
     ["pause", "pause", "PAUSED"],
     ["confirm-availability", "confirmAvailability", "PUBLISHED"],
   ])("protects and validates the %s action", async (path, method, status) => {
-    await request(app.getHttpServer())
-      .post(`/listings/${listingId}/${path}`)
-      .expect(401);
+    await request(app.getHttpServer()).post(`/listings/${listingId}/${path}`).expect(401);
     await request(app.getHttpServer())
       .post(`/listings/not-an-id/${path}`)
       .set("Cookie", "property_access=valid")

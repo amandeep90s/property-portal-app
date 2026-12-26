@@ -2,10 +2,10 @@ import "server-only";
 
 import {
   privacyRequestCreateSchema,
+  type PrivacyRequestListQuery,
   privacyRequestListQuerySchema,
   privacyRequestListResponseSchema,
   privacyRequestResponseSchema,
-  type PrivacyRequestListQuery,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 

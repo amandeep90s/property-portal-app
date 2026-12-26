@@ -1,13 +1,14 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
-  localityQuerySchema,
   localityListResponseSchema,
-  propertyTypeQuerySchema,
-  propertyTypeListResponseSchema,
   type LocalityQuery,
+  localityQuerySchema,
+  propertyTypeListResponseSchema,
   type PropertyTypeQuery,
+  propertyTypeQuerySchema,
 } from "@repo/contracts";
 import { ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { ListingDraftsService } from "@/listings/listing-drafts.service.js";

@@ -1,7 +1,11 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   adminPhoneVerificationDecisionResponseSchema,
   adminPhoneVerificationListResponseSchema,
@@ -10,8 +14,6 @@ import {
   phoneVerificationHistoryResponseSchema,
   phoneVerificationStatusResponseSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AdminPhoneVerificationsController } from "@/admin/admin-phone-verifications.controller.js";
 import { AdminPhoneVerificationsService } from "@/admin/admin-phone-verifications.service.js";
 import { PrismaAdminPhoneVerificationsRepository } from "@/admin/repositories/prisma-admin-phone-verifications.repository.js";

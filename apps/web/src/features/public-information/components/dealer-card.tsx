@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
+import Link from "next/link";
+
 import type { PublicDealerDirectoryItem } from "@repo/contracts";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { DealerAvatar } from "./dealer-avatar";
 
 type DealerCardCopy = {
@@ -15,12 +17,6 @@ type DealerCardCopy = {
 
 export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem; copy: DealerCardCopy }) {
   const displayName = dealer.businessName || dealer.fullName;
-  const businessType = dealer.businessType?.includes("_")
-    ? dealer.businessType
-        .split("_")
-        .map((part) => part.charAt(0) + part.slice(1).toLocaleLowerCase())
-        .join(" ")
-    : dealer.businessType;
 
   return (
     <Card className="dealer-directory-card group/card h-full border border-border/70 bg-card/80 p-0 shadow-xs ring-0">

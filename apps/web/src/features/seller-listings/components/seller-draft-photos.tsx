@@ -1,16 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useState, type ChangeEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import { ImageOff, Star, Trash2, TriangleAlert } from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { type ChangeEvent, useState } from "react";
+
 import type { ListingImageListResponse } from "@repo/contracts";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { sellerListingsApi } from "../lib/seller-listings-api";
 
 type DraftPhoto = ListingImageListResponse["items"][number];

@@ -1,7 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 export function ViewingRequestTimeWindows({ windows }: { windows: { startAt: string; endAt: string }[] }) {
   const t = useTranslations("ViewingRequests");

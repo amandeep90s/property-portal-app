@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import type { DuplicateAppealListResponse, DuplicateCandidateListResponse } from "@repo/contracts";
-import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
 import { getMatchedSignals, isMatchOutdated } from "../lib/matched-signals";
 import { DuplicateComparison } from "./duplicate-comparison";

@@ -1,19 +1,22 @@
 import "reflect-metadata";
+
+import { randomUUID } from "node:crypto";
+
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { jest } from "@jest/globals";
 import { BadRequestException, ServiceUnavailableException } from "@nestjs/common";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { listingImageListResponseSchema } from "@repo/contracts";
 import sharp from "sharp";
-import { randomUUID } from "node:crypto";
+
+import { listingImageListResponseSchema } from "@repo/contracts";
+import {
+  S3ObjectStorageService,
+  validateS3StorageLocation,
+} from "@/infrastructure/storage/s3-object-storage.service.js";
 import {
   computePerceptualHash,
   ListingImagesService,
   MAX_LISTING_IMAGE_BYTES,
 } from "@/listings/listing-images.service.js";
-import {
-  S3ObjectStorageService,
-  validateS3StorageLocation,
-} from "@/infrastructure/storage/s3-object-storage.service.js";
 import { PrismaListingImagesRepository } from "@/listings/repositories/prisma-listing-images.repository.js";
 
 const userId = "018f0000-0000-7000-8000-000000000001";

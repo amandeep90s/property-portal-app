@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
+
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
+
 import { AdminVerificationsWorkspace } from "./components/admin-verifications-workspace";
 
 export async function AdminVerificationsPage({ documentError }: { documentError: boolean }) {

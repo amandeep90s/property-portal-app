@@ -2,15 +2,10 @@ import type { EnquiryNotificationEmailSender } from "./enquiry-notification-emai
 import type { OutboxEventHandlers } from "./outbox.ts";
 
 function isRecord(payload: unknown): payload is Record<string, unknown> {
-  return (
-    typeof payload === "object" && payload !== null && !Array.isArray(payload)
-  );
+  return typeof payload === "object" && payload !== null && !Array.isArray(payload);
 }
 
-function payloadId(
-  payload: unknown,
-  key: "notificationId" | "goodsEnquiryId",
-): string {
+function payloadId(payload: unknown, key: "notificationId" | "goodsEnquiryId"): string {
   if (!isRecord(payload) || typeof payload[key] !== "string") {
     throw new Error(`Invalid goods enquiry notification payload: ${key}`);
   }
@@ -33,18 +28,12 @@ export function createGoodsEnquiryNotificationHandler(
         user: { select: { email: true, emailVerifiedAt: true } },
       },
     });
-    if (!notification)
-      throw new Error("Goods enquiry notification record was not found");
+    if (!notification) throw new Error("Goods enquiry notification record was not found");
     if (notification.status === "SENT") return;
     try {
-      if (notification.channel !== "EMAIL")
-        throw new Error(
-          "Goods enquiry notification must use the EMAIL channel",
-        );
+      if (notification.channel !== "EMAIL") throw new Error("Goods enquiry notification must use the EMAIL channel");
       if (!notification.user.email || !notification.user.emailVerifiedAt)
-        throw new Error(
-          "Seller has no verified email address for notifications",
-        );
+        throw new Error("Seller has no verified email address for notifications");
       const enquiry = await prisma.goodsEnquiry.findUnique({
         where: { id: payloadId(notification.payload, "goodsEnquiryId") },
         select: { sellerUserId: true, listing: { select: { title: true } } },

@@ -1,9 +1,10 @@
 "use client";
 
-import type { GoodsPublicResponse, PublicListingSummary } from "@repo/contracts";
 import { ArrowUpRight, MapPin } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
+import type { GoodsPublicResponse, PublicListingSummary } from "@repo/contracts";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

@@ -1,12 +1,13 @@
 "use client";
 
-import { ApiClientError } from "@repo/api-client";
-import { ADMIN_VISIBLE_LISTING_CONSENT_VERSION, enquiryCreateSchema } from "@repo/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+
+import { ApiClientError } from "@repo/api-client";
+import { ADMIN_VISIBLE_LISTING_CONSENT_VERSION, enquiryCreateSchema } from "@repo/contracts";
 import { ContactRevealSuccess } from "@/components/contact-reveal-success";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormInput } from "@/components/form/form-input";

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnquiryNotificationHandler } from "../src/enquiry-notification-handler.ts";
+
 import { createResendEmailSender } from "../src/enquiry-notification-email.ts";
+import { createEnquiryNotificationHandler } from "../src/enquiry-notification-handler.ts";
 
 const notificationId = "018f0000-0000-7000-8000-000000000001";
 const enquiryId = "018f0000-0000-7000-8000-000000000002";
@@ -44,12 +45,14 @@ test("sends a minimal seller email and records successful delivery", async () =>
 
   await handler({ payload: { notificationId } }, prisma);
 
-  assert.deepEqual(sentEmails, [{
-    to: "seller@example.com",
-    subject: "New property enquiry",
-    text: 'A new enquiry was submitted for your listing "Test listing". Sign in to your account to view and respond to leads.',
-    idempotencyKey: notificationId,
-  }]);
+  assert.deepEqual(sentEmails, [
+    {
+      to: "seller@example.com",
+      subject: "New property enquiry",
+      text: 'A new enquiry was submitted for your listing "Test listing". Sign in to your account to view and respond to leads.',
+      idempotencyKey: notificationId,
+    },
+  ]);
   assert.equal(updates[0].where.id, notificationId);
   assert.equal(updates[0].data.status, "SENT");
   assert.ok(updates[0].data.sentAt instanceof Date);
@@ -74,14 +77,13 @@ test("marks failed delivery for retry and rethrows the provider error", async ()
     throw providerError;
   });
 
-  await assert.rejects(
-    handler({ payload: { notificationId } }, prisma),
-    (error) => error === providerError,
-  );
-  assert.deepEqual(updates, [{
-    where: { id: notificationId },
-    data: { status: "FAILED" },
-  }]);
+  await assert.rejects(handler({ payload: { notificationId } }, prisma), (error) => error === providerError);
+  assert.deepEqual(updates, [
+    {
+      where: { id: notificationId },
+      data: { status: "FAILED" },
+    },
+  ]);
 });
 
 test("sends through Resend with a stable idempotency key", async () => {

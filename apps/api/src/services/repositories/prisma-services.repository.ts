@@ -1,6 +1,7 @@
-import { Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@repo/db";
+
+import { Injectable } from "@nestjs/common";
+
 import type {
   AdminServiceDecision,
   AdminServicesQuery,
@@ -15,13 +16,14 @@ import {
   providerServiceResponseSchema,
   publicServiceResponseSchema,
 } from "@repo/contracts";
-import { ApplicationError } from "@/common/errors/application-error.js";
+import { Prisma } from "@repo/db";
 import {
   adminPermissionPredicate,
   type AdminPrincipal,
   validAdminSession,
   validGrantScope,
 } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type Transaction = Prisma.TransactionClient;

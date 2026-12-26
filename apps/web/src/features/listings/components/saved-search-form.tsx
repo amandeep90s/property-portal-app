@@ -1,16 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
-import { City, State } from "country-state-city";
 import { useQuery } from "@tanstack/react-query";
+import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
+
 import {
-  savedSearchCreateSchema,
-  savedSearchUpdateSchema,
   type SavedSearchCreateInput,
+  savedSearchCreateSchema,
   type SavedSearchResponse,
   type SavedSearchUpdateInput,
+  savedSearchUpdateSchema,
 } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { FormInput } from "@/components/form/form-input";
@@ -19,8 +20,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
-import { getLocalities, getPropertyTypes } from "../lib/listing-api";
+
 import { withCurrentOption } from "../lib/discovery-search";
+import { getLocalities, getPropertyTypes } from "../lib/listing-api";
 import {
   criteriaFromForm,
   formValuesFromCriteria,

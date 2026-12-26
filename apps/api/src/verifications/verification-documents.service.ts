@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
-import type { VerificationDocumentUpload, VerificationDraft, VerificationSubmissionResponse } from "@repo/contracts";
 import { randomUUID } from "node:crypto";
+
+import { BadRequestException, Injectable } from "@nestjs/common";
+
+import type { VerificationDocumentUpload, VerificationDraft, VerificationSubmissionResponse } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { PrismaVerificationDocumentsRepository } from "@/verifications/repositories/prisma-verification-documents.repository.js";

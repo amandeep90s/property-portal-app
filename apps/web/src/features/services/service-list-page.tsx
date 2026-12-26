@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatInrAmount } from "@/lib/format-inr";
-import { listPublicServiceCategories, listPublicServices } from "./lib/server-services-api";
-import { getLocalities } from "@/features/listings/lib/server-listing-api";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
+import { getLocalities } from "@/features/listings/lib/server-listing-api";
+import { formatInrAmount } from "@/lib/format-inr";
+
 import { ServiceListFilters } from "./components/service-list-filters";
+import { listPublicServiceCategories, listPublicServices } from "./lib/server-services-api";
 
 export async function ServiceListPage({
   page,

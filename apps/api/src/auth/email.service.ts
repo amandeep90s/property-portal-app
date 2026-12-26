@@ -1,11 +1,12 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Resend } from "resend";
-import { verificationEmail } from "@/auth/verification-email.js";
-import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
-import { adminLoginEmail } from "@/auth/admin-login-email.js";
-import { contactEmail } from "@/contact/contact-email.js";
+
 import type { ContactMessage } from "@repo/contracts";
+import { adminLoginEmail } from "@/auth/admin-login-email.js";
+import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { verificationEmail } from "@/auth/verification-email.js";
+import { contactEmail } from "@/contact/contact-email.js";
 
 @Injectable()
 export class EmailService {

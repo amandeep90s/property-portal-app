@@ -1,14 +1,17 @@
 import "reflect-metadata";
+
 import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+
 import { JwtService } from "@nestjs/jwt";
+
 import { createPrismaClient } from "@repo/db";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
-import { PrismaServicesRepository } from "@/services/repositories/prisma-services.repository.js";
 import { GoodsDiscoveryRepository } from "@/goods/goods-discovery.repository.js";
 import { GoodsEnquiriesRepository } from "@/goods/goods-enquiries.repository.js";
+import { PrismaServicesRepository } from "@/services/repositories/prisma-services.repository.js";
 
 // This test seeds and modifies the explicitly provided disposable database.
 const databaseUrl = process.env.DEMO_SEED_INTEGRATION_DATABASE_URL;
@@ -178,9 +181,7 @@ databaseTest(
           orderBy: { createdAt: "desc" },
         });
         expect(phoneRequests.map((request) => request.status)).toEqual(
-          phoneVerificationStatus === "NOT_SUBMITTED"
-            ? []
-            : [phoneVerificationStatus],
+          phoneVerificationStatus === "NOT_SUBMITTED" ? [] : [phoneVerificationStatus],
         );
         expect(
           user.verifications
@@ -245,9 +246,7 @@ databaseTest(
       // be submitted and published listings can be edited.
       for (const email of [ownerEmail, dealerEmail]) {
         for (const status of ["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED"]) {
-          expect(
-            await client.listing.count({ where: { seller: { email }, status } }),
-          ).toBeGreaterThanOrEqual(1);
+          expect(await client.listing.count({ where: { seller: { email }, status } })).toBeGreaterThanOrEqual(1);
         }
       }
       expect(
@@ -256,9 +255,7 @@ databaseTest(
         }),
       ).toBe(0);
       // Drafts are complete except for the photo, which is the upload step.
-      expect(
-        await client.listing.count({ where: { status: "DRAFT", images: { some: {} } } }),
-      ).toBe(0);
+      expect(await client.listing.count({ where: { status: "DRAFT", images: { some: {} } } })).toBe(0);
     } finally {
       try {
         if (originalGoodsTitle) {

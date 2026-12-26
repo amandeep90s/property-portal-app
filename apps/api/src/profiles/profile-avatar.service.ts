@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { MAX_AVATAR_BYTES } from "@repo/contracts";
-import { randomUUID } from "node:crypto";
-import type { Prisma } from "@repo/db";
 import sharp from "sharp";
+
+import { MAX_AVATAR_BYTES } from "@repo/contracts";
+import type { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 import {

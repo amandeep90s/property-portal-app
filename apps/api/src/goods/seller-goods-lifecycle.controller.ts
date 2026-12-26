@@ -1,18 +1,19 @@
 import { Controller, Get, Header, HttpCode, HttpStatus, Param, Post, UseGuards } from "@nestjs/common";
-import { ThrottlerGuard } from "@nestjs/throttler";
 import { ApiForbiddenResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+import { ThrottlerGuard } from "@nestjs/throttler";
+
 import {
   goodsDraftIdSchema,
+  type SellerGoodsLifecycleAction,
   sellerGoodsLifecycleActionSchema,
   sellerGoodsLifecycleListResponseSchema,
+  type SellerGoodsLifecycleQuery,
   sellerGoodsLifecycleQuerySchema,
   sellerGoodsLifecycleResponseSchema,
-  type SellerGoodsLifecycleAction,
-  type SellerGoodsLifecycleQuery,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

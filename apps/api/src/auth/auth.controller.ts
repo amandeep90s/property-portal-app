@@ -10,32 +10,33 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
-import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
-import {
-  adminLoginSchema,
-  adminRefreshSchema,
-  changePasswordSchema,
-  emailSchemaBody,
-  loginSchema,
-  registerSchema,
-  resetPasswordSchema,
-  tokenSchema,
-  messageResponseSchema,
-  sessionResponseSchema,
-  type AdminLoginInput,
-  type AdminRefreshInput,
-  type ChangePasswordInput,
-  type EmailInput,
-  type LoginInput,
-  type MessageResponse,
-  type RegisterInput,
-  type ResetPasswordInput,
-  type SessionResponse,
-  type TokenInput,
-} from "@repo/contracts";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Request, Response } from "express";
-import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
+
+import {
+  type AdminLoginInput,
+  adminLoginSchema,
+  type AdminRefreshInput,
+  adminRefreshSchema,
+  type ChangePasswordInput,
+  changePasswordSchema,
+  type EmailInput,
+  emailSchemaBody,
+  type LoginInput,
+  loginSchema,
+  type MessageResponse,
+  messageResponseSchema,
+  type RegisterInput,
+  registerSchema,
+  type ResetPasswordInput,
+  resetPasswordSchema,
+  type SessionResponse,
+  sessionResponseSchema,
+  type TokenInput,
+  tokenSchema,
+} from "@repo/contracts";
+import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
@@ -43,9 +44,9 @@ import {
   REFRESH_TOKEN_TTL_MS,
 } from "@/auth/auth.constants.js";
 import { AuthService } from "@/auth/auth.service.js";
-import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
+import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 
 @Controller("auth")
 @UseGuards(ThrottlerGuard)

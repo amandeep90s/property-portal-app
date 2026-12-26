@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 
@@ -86,9 +88,9 @@ databaseTest(
               "ADMIN_VERIFICATION_REVIEW_STARTED",
             ].sort(),
           );
-          expect(
-            audits.find((entry) => entry.action === "ADMIN_VERIFICATION_REJECTED").metadata,
-          ).toMatchObject({ reason: "Please resubmit" });
+          expect(audits.find((entry) => entry.action === "ADMIN_VERIFICATION_REJECTED").metadata).toMatchObject({
+            reason: "Please resubmit",
+          });
 
           await tx.$executeRaw`
         INSERT INTO "admin_access_scopes" ("id", "user_id", "permission", "scope_type", "granted_by")
@@ -132,9 +134,11 @@ databaseTest(
           expect(approvedRecord.reviewedById).toBe(adminId);
           expect(approvedRecord.expiresAt).toBeNull();
           await expect(repository.approve(principal, approvalId)).rejects.toMatchObject({ code: "NOT_FOUND" });
-          expect(await tx.auditLog.count({
-            where: { actorUserId: adminId, entityId: approvalId, action: "ADMIN_VERIFICATION_APPROVED" },
-          })).toBe(1);
+          expect(
+            await tx.auditLog.count({
+              where: { actorUserId: adminId, entityId: approvalId, action: "ADMIN_VERIFICATION_APPROVED" },
+            }),
+          ).toBe(1);
 
           await tx.$executeRaw`
         UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'

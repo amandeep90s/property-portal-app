@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { AuthService } from "@/auth/auth.service.js";
+
 import { accessTokenFromRequest } from "@/auth/access-token.guard.js";
+import { AuthService } from "@/auth/auth.service.js";
 import type { AuthenticatedRequest } from "@/auth/auth.types.js";
 
 @Injectable()

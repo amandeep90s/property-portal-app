@@ -1,26 +1,28 @@
 import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import type {
   DuplicateAppealCreate,
   DuplicateAppealDecision,
   DuplicateAppealListResponse,
   DuplicateAppealQuery,
   DuplicateAppealResponse,
-  DuplicateCandidateDecision,
   DuplicateCandidateComparisonResponse,
+  DuplicateCandidateDecision,
   DuplicateCandidateDecisionResponse,
   DuplicateCandidateListResponse,
   DuplicateCandidateQuery,
   DuplicateComparisonListing,
   DuplicateListingReviewResponse,
   DuplicatePageQuery,
-  DuplicateSellerDecisionListResponse,
   DuplicateSellerAppealListResponse,
+  DuplicateSellerDecisionListResponse,
   DuplicateStartReview,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type WithDate<T, K extends keyof T> = Omit<T, K> & {

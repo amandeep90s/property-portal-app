@@ -1,25 +1,27 @@
+import { fileURLToPath } from "node:url";
+
 import { Module } from "@nestjs/common";
-import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
+import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { LoggerModule } from "nestjs-pino";
 import { v7 as uuidv7 } from "uuid";
-import { fileURLToPath } from "node:url";
+
 import { AdminModule } from "@/admin/admin.module.js";
-import { AuthModule } from "@/auth/auth.module.js";
-import { ContactModule } from "@/contact/contact.module.js";
 import { AppController } from "@/app.controller.js";
-import { HealthController } from "@/health/health.controller.js";
-import { GoodsModule } from "@/goods/goods.module.js";
-import { ListingsModule } from "@/listings/listings.module.js";
-import { DatabaseModule } from "@/infrastructure/database/database.module.js";
-import { ProfilesModule } from "@/profiles/profiles.module.js";
-import { VerificationsModule } from "@/verifications/verifications.module.js";
-import { PhoneVerificationModule } from "@/phone-verification/phone-verification.module.js";
-import { PrivacyModule } from "@/privacy/privacy.module.js";
-import { ServicesModule } from "@/services/services.module.js";
-import { ReviewsModule } from "@/reviews/reviews.module.js";
+import { AuthModule } from "@/auth/auth.module.js";
 import { ApiExceptionFilter } from "@/common/filters/api-exception.filter.js";
 import { ApiSuccessInterceptor } from "@/common/interceptors/api-success.interceptor.js";
+import { ContactModule } from "@/contact/contact.module.js";
+import { GoodsModule } from "@/goods/goods.module.js";
+import { HealthController } from "@/health/health.controller.js";
+import { DatabaseModule } from "@/infrastructure/database/database.module.js";
+import { ListingsModule } from "@/listings/listings.module.js";
+import { PhoneVerificationModule } from "@/phone-verification/phone-verification.module.js";
+import { PrivacyModule } from "@/privacy/privacy.module.js";
+import { ProfilesModule } from "@/profiles/profiles.module.js";
+import { ReviewsModule } from "@/reviews/reviews.module.js";
+import { ServicesModule } from "@/services/services.module.js";
+import { VerificationsModule } from "@/verifications/verifications.module.js";
 
 @Module({
   imports: [

@@ -8,28 +8,29 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
+  type AdminCatalogId,
   adminCatalogIdSchema,
+  type AdminCatalogQuery,
   adminCatalogQuerySchema,
+  type AdminLocalityCreate,
   adminLocalityCreateSchema,
   adminLocalityListResponseSchema,
+  type AdminLocalityPatch,
   adminLocalityPatchSchema,
   adminLocalityResponseSchema,
+  type AdminPropertyTypeCreate,
   adminPropertyTypeCreateSchema,
   adminPropertyTypeListResponseSchema,
+  type AdminPropertyTypePatch,
   adminPropertyTypePatchSchema,
   adminPropertyTypeResponseSchema,
-  type AdminCatalogId,
-  type AdminCatalogQuery,
-  type AdminLocalityCreate,
-  type AdminLocalityPatch,
-  type AdminPropertyTypeCreate,
-  type AdminPropertyTypePatch,
 } from "@repo/contracts";
 import { AdminCatalogService } from "@/admin/admin-catalog.service.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

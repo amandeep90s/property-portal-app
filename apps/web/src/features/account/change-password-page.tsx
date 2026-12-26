@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+
 import { ApiClientError } from "@repo/api-client";
 import { changePasswordSchema } from "@repo/contracts";
 import { FormPasswordInput } from "@/components/form/form-password-input";

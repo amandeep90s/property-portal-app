@@ -7,30 +7,31 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
+  type DuplicateAppealDecision,
   duplicateAppealDecisionSchema,
   duplicateAppealListResponseSchema,
+  type DuplicateAppealQuery,
   duplicateAppealQuerySchema,
   duplicateAppealResponseSchema,
+  duplicateCandidateComparisonResponseSchema,
+  type DuplicateCandidateDecision,
   duplicateCandidateDecisionResponseSchema,
   duplicateCandidateDecisionSchema,
-  duplicateCandidateComparisonResponseSchema,
   duplicateCandidateImagesResponseSchema,
   duplicateCandidateListResponseSchema,
+  type DuplicateCandidateQuery,
   duplicateCandidateQuerySchema,
+  type DuplicateId,
   duplicateIdSchema,
   duplicateListingReviewResponseSchema,
-  duplicateStartReviewSchema,
-  type DuplicateAppealDecision,
-  type DuplicateAppealQuery,
-  type DuplicateCandidateDecision,
-  type DuplicateCandidateQuery,
-  type DuplicateId,
   type DuplicateStartReview,
+  duplicateStartReviewSchema,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { useTranslations } from "next-intl";
+
 import { PhoneVerificationCard } from "./components/phone-verification-card";
 
 export function MobileVerificationPage() {

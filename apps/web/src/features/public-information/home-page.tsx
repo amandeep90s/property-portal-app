@@ -10,13 +10,15 @@ import {
   Search,
   Wrench,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CarouselItem } from "@/components/ui/carousel";
+
 import { ContentCarousel } from "./content-carousel";
 import { HomeInventory } from "./home-inventory";
 import { HomeSearchForm } from "./home-search-form";

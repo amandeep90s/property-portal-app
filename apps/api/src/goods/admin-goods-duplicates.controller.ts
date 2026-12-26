@@ -1,16 +1,17 @@
 import { Controller, Get, Header, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
 import { ApiForbiddenResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
+
 import {
+  type AdminGoodsDuplicateDecision,
   adminGoodsDuplicateDecisionResponseSchema,
   adminGoodsDuplicateDecisionSchema,
   adminGoodsDuplicateListResponseSchema,
-  adminGoodsDuplicateQuerySchema,
-  type AdminGoodsDuplicateDecision,
   type AdminGoodsDuplicateQuery,
+  adminGoodsDuplicateQuerySchema,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import {
   ApiAccessAuth,
   ApiValidatedBody,

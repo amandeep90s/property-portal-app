@@ -3,19 +3,20 @@ import "server-only";
 import {
   savedListingIdSchema,
   savedListingInputSchema,
+  type SavedListingListQuery,
   savedListingListQuerySchema,
   savedListingListResponseSchema,
   savedListingResponseSchema,
   savedSearchCreateSchema,
   savedSearchIdSchema,
+  type SavedSearchListQuery,
   savedSearchListQuerySchema,
   savedSearchListResponseSchema,
   savedSearchResponseSchema,
   savedSearchUpdateSchema,
-  type SavedListingListQuery,
-  type SavedSearchListQuery,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
+
 import { toQueryString } from "./to-query-string";
 
 export async function getSavedListings(query: SavedListingListQuery) {

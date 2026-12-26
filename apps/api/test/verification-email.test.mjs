@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
+
 import { EMAIL_TOKEN_TTL_MS } from "@/auth/auth.constants.js";
 import { verificationEmail } from "@/auth/verification-email.js";
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { unwrapApiAction } from "@/lib/api-action-result";
+
 import {
+  archiveProviderServiceAction,
   createProviderServiceAction,
   createServiceEnquiryAction,
   listProviderServicesAction,
@@ -9,7 +11,6 @@ import {
   listPublicServicesAction,
   submitProviderServiceAction,
   updateProviderServiceAction,
-  archiveProviderServiceAction,
 } from "./service-actions";
 
 export const serviceApi = {

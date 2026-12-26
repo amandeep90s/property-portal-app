@@ -1,12 +1,13 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+
 import { emailSchemaBody } from "@repo/contracts";
-import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/form/form-input";
+import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";

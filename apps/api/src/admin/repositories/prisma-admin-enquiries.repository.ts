@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+
 import { ADMIN_VISIBLE_LISTING_CONSENT_VERSION, type SellerEnquiryQuery } from "@repo/contracts";
 import { Prisma } from "@repo/db";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";

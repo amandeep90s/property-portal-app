@@ -8,14 +8,15 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
   phoneVerificationCancelResponseSchema,
+  type PhoneVerificationHistoryQuery,
   phoneVerificationHistoryQuerySchema,
   phoneVerificationHistoryResponseSchema,
   phoneVerificationStatusResponseSchema,
-  submitManualPhoneVerificationSchema,
-  type PhoneVerificationHistoryQuery,
   type SubmitManualPhoneVerification,
+  submitManualPhoneVerificationSchema,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";

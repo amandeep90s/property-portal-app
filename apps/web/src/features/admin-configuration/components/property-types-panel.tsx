@@ -2,11 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AdminPropertyTypeCreate, AdminPropertyTypeResponse } from "@repo/contracts";
-import { adminPropertyTypeCreateSchema } from "@repo/contracts";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+
+import type { AdminPropertyTypeCreate, AdminPropertyTypeResponse } from "@repo/contracts";
+import { adminPropertyTypeCreateSchema } from "@repo/contracts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,8 +23,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ActiveBadge, ActiveCheckbox, CatalogPanel, FormActions, FormFeedback } from "./configuration-primitives";
+
 import { adminConfigurationApi } from "../lib/admin-configuration-api";
+import { ActiveBadge, ActiveCheckbox, CatalogPanel, FormActions, FormFeedback } from "./configuration-primitives";
 
 const pageSize = 20;
 const listingPurposes = ["SALE", "RENT", "LEASE", "PG"] as const;

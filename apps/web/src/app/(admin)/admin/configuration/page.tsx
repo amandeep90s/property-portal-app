@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
 
 export default async function AdminConfigurationRoute() {

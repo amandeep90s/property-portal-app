@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+
 import { ApiClientError } from "@repo/api-client";
 import { serviceIdSchema } from "@repo/contracts";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { formatInrAmount } from "@/lib/format-inr";
-import { getPublicService } from "./lib/server-services-api";
-import { ServiceEnquiryDialog } from "./components/service-enquiry-dialog";
+import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { ServiceReviewForm } from "@/features/reviews/components/service-review-form";
-import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
+import { formatInrAmount } from "@/lib/format-inr";
+
+import { ServiceEnquiryDialog } from "./components/service-enquiry-dialog";
+import { getPublicService } from "./lib/server-services-api";
 
 export async function ServiceDetailPage({ id }: { id: string }) {
   if (!serviceIdSchema.safeParse({ id }).success) notFound();

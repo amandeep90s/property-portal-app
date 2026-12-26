@@ -1,10 +1,6 @@
 import { randomUUID } from "node:crypto";
-import {
-  appendOutboxEvent,
-  SAVED_SEARCH_ALERT_REQUESTED_EVENT,
-  type Prisma,
-  type PrismaClient,
-} from "@repo/db";
+
+import { appendOutboxEvent, type Prisma, type PrismaClient, SAVED_SEARCH_ALERT_REQUESTED_EVENT } from "@repo/db";
 
 const SAVED_SEARCH_ALERT_BATCH_SIZE = 50;
 const SAVED_SEARCH_ALERT_LISTING_LIMIT = 10;
@@ -68,10 +64,7 @@ async function findMatchingListings(
   `;
 }
 
-export async function dispatchDueSavedSearchAlerts(
-  prisma: PrismaClient,
-  now = new Date(),
-): Promise<number> {
+export async function dispatchDueSavedSearchAlerts(prisma: PrismaClient, now = new Date()): Promise<number> {
   const dailyCutoff = new Date(now.getTime() - DAILY_ALERT_INTERVAL_MS);
   const weeklyCutoff = new Date(now.getTime() - WEEKLY_ALERT_INTERVAL_MS);
 
@@ -101,12 +94,7 @@ export async function dispatchDueSavedSearchAlerts(
     let queuedCount = 0;
     for (const search of searches) {
       const since = search.lastCheckedAt ?? search.createdAt;
-      const listings = await findMatchingListings(
-        transaction,
-        search.criteria,
-        since,
-        now,
-      );
+      const listings = await findMatchingListings(transaction, search.criteria, since, now);
       await transaction.$executeRaw`
         UPDATE "saved_searches"
         SET "last_checked_at" = ${now}

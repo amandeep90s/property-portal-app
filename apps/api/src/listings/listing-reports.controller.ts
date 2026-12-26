@@ -8,15 +8,16 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
+  type DuplicateId,
   duplicateIdSchema,
+  type ListingDuplicateReportCreate,
   listingDuplicateReportCreateSchema,
   listingDuplicateReportResponseSchema,
-  type ListingDuplicateReportCreate,
-  type DuplicateId,
 } from "@repo/contracts";
-import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
 import type { AuthenticatedRequest } from "@/auth/auth.types.js";
+import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { ListingReportsService } from "@/listings/listing-reports.service.js";

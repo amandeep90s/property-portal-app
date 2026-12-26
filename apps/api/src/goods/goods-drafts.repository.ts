@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
+
 import {
   goodsCategoryDetailsSchema,
-  goodsDraftInputSchema,
-  goodsOfferSchema,
-  sellerGoodsReviewListResponseSchema,
   type GoodsDraftInput,
+  goodsDraftInputSchema,
   type GoodsDraftPatch,
   type GoodsDraftResponse,
+  goodsOfferSchema,
+  sellerGoodsReviewListResponseSchema,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";

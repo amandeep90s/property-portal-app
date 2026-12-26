@@ -58,9 +58,7 @@ export function createEnquiryNotificationHandler(
       }
       const enquiryId = getEnquiryId(notification.payload);
       if (!notification.user.email || !notification.user.emailVerifiedAt) {
-        throw new Error(
-          "Seller has no verified email address for notifications",
-        );
+        throw new Error("Seller has no verified email address for notifications");
       }
 
       const enquiry = await prisma.enquiry.findUnique({

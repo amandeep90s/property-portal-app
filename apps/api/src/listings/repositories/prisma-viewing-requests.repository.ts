@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { appendOutboxEvent, Prisma, VIEWING_REQUEST_NOTIFICATION_REQUESTED_EVENT } from "@repo/db";
+
 import type {
   ViewingRequestCreateInput,
   ViewingRequestCustomerStatusInput,
   ViewingRequestListQuery,
   ViewingRequestStatusInput,
 } from "@repo/contracts";
+import { appendOutboxEvent, Prisma, VIEWING_REQUEST_NOTIFICATION_REQUESTED_EVENT } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 

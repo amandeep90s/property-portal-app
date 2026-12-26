@@ -1,7 +1,7 @@
 import { Body, Query } from "@nestjs/common";
 import {
-  ApiBearerAuth,
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiCookieAuth,
@@ -11,6 +11,7 @@ import {
   type SchemaObject,
 } from "@nestjs/swagger";
 import { z } from "zod";
+
 import { apiErrorResponseSchema, apiSuccessResponseSchema } from "@repo/contracts";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 

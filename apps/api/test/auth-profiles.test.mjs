@@ -1,9 +1,14 @@
 import "reflect-metadata";
+
 import { createHash } from "node:crypto";
+
 import { jest } from "@jest/globals";
 import { BadRequestException, UnauthorizedException } from "@nestjs/common";
-import * as argon2 from "argon2";
 import { Test } from "@nestjs/testing";
+import * as argon2 from "argon2";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   capabilitiesResponseSchema,
   changePasswordSchema,
@@ -14,15 +19,13 @@ import {
   resetPasswordSchema,
   sessionResponseSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import { ListingPublicationService } from "@/listings/listing-publication.service.js";
 import { ProfilesController } from "@/profiles/profiles.controller.js";
-import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
+import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const { AuthController } = await import("@/auth/auth.controller.js");
@@ -122,9 +125,7 @@ describe("authentication and profile HTTP boundaries", () => {
       expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
       expect(response.body).toEqual({ user: sessionUser });
       expect(response.headers["set-cookie"]).toHaveLength(2);
-      expect(response.headers["set-cookie"].every((cookie) => cookie.includes("HttpOnly"))).toBe(
-        true,
-      );
+      expect(response.headers["set-cookie"].every((cookie) => cookie.includes("HttpOnly"))).toBe(true);
     }
 
     await request(app.getHttpServer())
@@ -234,10 +235,7 @@ describe("authentication and profile HTTP boundaries", () => {
   });
 
   test("removes a capability only through the authenticated, validated profile endpoint", async () => {
-    await request(app.getHttpServer())
-      .delete("/profiles/me/capabilities")
-      .send({ capability: "OWNER" })
-      .expect(401);
+    await request(app.getHttpServer()).delete("/profiles/me/capabilities").send({ capability: "OWNER" }).expect(401);
     expect(profiles.removeCapability).not.toHaveBeenCalled();
 
     await request(app.getHttpServer())
@@ -261,24 +259,36 @@ describe("authentication and profile HTTP boundaries", () => {
   test("requires a session and valid passwords for a password change", async () => {
     const body = { currentPassword: "old-password", newPassword: "New-password-123" };
     await request(app.getHttpServer()).post("/auth/change-password").send(body).expect(401);
-    await request(app.getHttpServer()).post("/auth/change-password")
-      .set("Cookie", "property_access=valid-access").send({ ...body, newPassword: "short" }).expect(400);
+    await request(app.getHttpServer())
+      .post("/auth/change-password")
+      .set("Cookie", "property_access=valid-access")
+      .send({ ...body, newPassword: "short" })
+      .expect(400);
     expect(auth.changePassword).not.toHaveBeenCalled();
-    const response = await request(app.getHttpServer()).post("/auth/change-password")
-      .set("Cookie", "property_access=valid-access").send(body).expect(200);
+    const response = await request(app.getHttpServer())
+      .post("/auth/change-password")
+      .set("Cookie", "property_access=valid-access")
+      .send(body)
+      .expect(200);
     expect(auth.changePassword).toHaveBeenCalledWith({ userId: "user-1" }, body.currentPassword, body.newPassword);
     expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
     expect(response.body).toEqual({ message: "Password changed." });
   });
 
   test("rejects weak new passwords at authentication endpoints", async () => {
-    await request(app.getHttpServer()).post("/auth/register")
-      .send({ email: "owner@example.com", password: "weakpassword" }).expect(400);
-    await request(app.getHttpServer()).post("/auth/reset-password")
-      .send({ token: "t".repeat(43), password: "weakpassword" }).expect(400);
-    await request(app.getHttpServer()).post("/auth/change-password")
+    await request(app.getHttpServer())
+      .post("/auth/register")
+      .send({ email: "owner@example.com", password: "weakpassword" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post("/auth/reset-password")
+      .send({ token: "t".repeat(43), password: "weakpassword" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post("/auth/change-password")
       .set("Cookie", "property_access=valid-access")
-      .send({ currentPassword: "old-password", newPassword: "weakpassword" }).expect(400);
+      .send({ currentPassword: "old-password", newPassword: "weakpassword" })
+      .expect(400);
     expect(auth.register).not.toHaveBeenCalled();
     expect(auth.resetPassword).not.toHaveBeenCalled();
     expect(auth.changePassword).not.toHaveBeenCalled();
@@ -325,11 +335,11 @@ describe("session and capability rules", () => {
     const jwt = { signAsync: jest.fn().mockResolvedValue("new-access") };
     const service = new AuthService(repository, jwt, { get: () => "x".repeat(32) }, {});
     const principal = { userId: "user-1", sessionId: "session" };
-    await expect(service.changePassword(principal, "wrong", "new-password-123"))
-      .rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.changePassword(principal, "wrong", "new-password-123")).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(repository.changePassword).not.toHaveBeenCalled();
-    await expect(service.changePassword(principal, "old-password", "new-password-123"))
-      .resolves.toBe("new-access");
+    await expect(service.changePassword(principal, "old-password", "new-password-123")).resolves.toBe("new-access");
     const [userId, sessionId, version, previousHash, nextHash, isAdminSession] =
       repository.changePassword.mock.calls[0];
     expect([userId, sessionId, version, previousHash]).toEqual(["user-1", "session", 4, oldHash]);
@@ -337,11 +347,7 @@ describe("session and capability rules", () => {
     expect(jwt.signAsync.mock.calls[0][0]).toMatchObject({ sessionId: "session", sessionVersion: 5 });
     expect(isAdminSession).toBe(false);
     await expect(
-      service.changePassword(
-        { userId: "user-1", adminSessionId: "admin" },
-        "old-password",
-        "new-password-123",
-      ),
+      service.changePassword({ userId: "user-1", adminSessionId: "admin" }, "old-password", "new-password-123"),
     ).resolves.toBe("new-access");
     const adminCall = repository.changePassword.mock.calls[1];
     expect(adminCall.slice(0, 4)).toEqual(["user-1", "admin", 4, oldHash]);
@@ -372,14 +378,21 @@ describe("session and capability rules", () => {
       where: { id: "user-1", passwordHash: "old-hash", sessionVersion: 4 },
       data: { passwordHash: "new-hash", sessionVersion: { increment: 1 } },
     });
-    expect(transaction.refreshToken.updateMany.mock.calls[0][0].where)
-      .toEqual({ userId: "user-1", id: { not: "session" }, revokedAt: null });
-    expect(transaction.authToken.updateMany.mock.calls[0][0].where)
-      .toEqual({ userId: "user-1", purpose: "PASSWORD_RESET", consumedAt: null });
+    expect(transaction.refreshToken.updateMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      id: { not: "session" },
+      revokedAt: null,
+    });
+    expect(transaction.authToken.updateMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      purpose: "PASSWORD_RESET",
+      consumedAt: null,
+    });
     transaction.user.updateMany.mockResolvedValue({ count: 0 });
     transaction.refreshToken.updateMany.mockClear();
-    await expect(repository.changePassword("user-1", "session", 4, "old-hash", "new-hash", false))
-      .rejects.toMatchObject({ code: "SESSION_INVALID" });
+    await expect(
+      repository.changePassword("user-1", "session", 4, "old-hash", "new-hash", false),
+    ).rejects.toMatchObject({ code: "SESSION_INVALID" });
     expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
   });
 
@@ -398,8 +411,11 @@ describe("session and capability rules", () => {
 
     expect(transaction.$queryRaw).toHaveBeenCalledTimes(3);
     expect(transaction.$queryRaw.mock.calls[2][3]).toBe(true);
-    expect(transaction.refreshToken.updateMany.mock.calls[0][0].where)
-      .toEqual({ userId: "admin-1", id: { not: "admin-session" }, revokedAt: null });
+    expect(transaction.refreshToken.updateMany.mock.calls[0][0].where).toEqual({
+      userId: "admin-1",
+      id: { not: "admin-session" },
+      revokedAt: null,
+    });
   });
 
   test("does not create or rotate a session from a stale user snapshot", async () => {
@@ -410,10 +426,20 @@ describe("session and capability rules", () => {
     const repository = new PrismaAuthRepository({
       client: { $transaction: (callback) => callback(transaction) },
     });
-    await expect(repository.createRefreshToken("user-1", "session", "hash", new Date(), new Date(), 0))
-      .rejects.toMatchObject({ code: "SESSION_INVALID" });
-    await expect(repository.rotateRefreshToken({ tokenId: "token-1", userId: "user-1", currentHash: "old", nextHash: "new", sessionVersion: 0, isAdminSession: false, activity: true }))
-      .rejects.toMatchObject({ code: "SESSION_INVALID" });
+    await expect(
+      repository.createRefreshToken("user-1", "session", "hash", new Date(), new Date(), 0),
+    ).rejects.toMatchObject({ code: "SESSION_INVALID" });
+    await expect(
+      repository.rotateRefreshToken({
+        tokenId: "token-1",
+        userId: "user-1",
+        currentHash: "old",
+        nextHash: "new",
+        sessionVersion: 0,
+        isAdminSession: false,
+        activity: true,
+      }),
+    ).rejects.toMatchObject({ code: "SESSION_INVALID" });
     expect(transaction.refreshToken.create).not.toHaveBeenCalled();
     expect(transaction.refreshToken.updateMany).not.toHaveBeenCalled();
   });
@@ -446,8 +472,13 @@ describe("session and capability rules", () => {
     const newHash = createHash("sha256").update(result.refreshToken).digest("hex");
     expect(repository.findRefreshToken).toHaveBeenCalledWith(oldHash);
     expect(repository.rotateRefreshToken).toHaveBeenCalledWith({
-      tokenId: "token-1", userId: "user-1", currentHash: oldHash, nextHash: newHash,
-      sessionVersion: 0, isAdminSession: false, activity: true,
+      tokenId: "token-1",
+      userId: "user-1",
+      currentHash: oldHash,
+      nextHash: newHash,
+      sessionVersion: 0,
+      isAdminSession: false,
+      activity: true,
     });
     expect(result.refreshToken).not.toBe("old-refresh");
     expect(sessionResponseSchema.safeParse({ user: result.user }).success).toBe(true);
@@ -466,16 +497,16 @@ describe("session and capability rules", () => {
     };
     const service = new ProfilesService(repository);
 
-    await expect(
-      service.activateCapability("user-1", { capability: "OWNER" }),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     repository.findUserForCapability.mockResolvedValue({
       profile: { userId: "user-1" },
       roles: [{ role: "ADMIN" }],
     });
-    await expect(
-      service.activateCapability("user-1", { capability: "OWNER" }),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.activateCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(repository.activateCapability).not.toHaveBeenCalled();
 
     repository.findUserForCapability.mockResolvedValue({
@@ -500,16 +531,16 @@ describe("session and capability rules", () => {
     };
     const service = new ProfilesService(repository);
 
-    await expect(service.removeCapability("user-1", { capability: "OWNER" }))
-      .resolves.toEqual({ capabilities: [] });
+    await expect(service.removeCapability("user-1", { capability: "OWNER" })).resolves.toEqual({ capabilities: [] });
     expect(repository.removeCapability).toHaveBeenCalledWith("user-1", "OWNER");
 
     repository.findUserForCapability.mockResolvedValue({
       profile: { userId: "user-1" },
       roles: [{ role: "ADMIN" }],
     });
-    await expect(service.removeCapability("user-1", { capability: "OWNER" }))
-      .rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.removeCapability("user-1", { capability: "OWNER" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(repository.removeCapability).toHaveBeenCalledTimes(1);
   });
 });
@@ -528,8 +559,7 @@ test("capability removal blocks unmanaged listings and audits a successful remov
     client: { $transaction: (callback) => callback(transaction) },
   });
 
-  await expect(repository.removeCapability("user-1", "OWNER"))
-    .rejects.toMatchObject({ code: "CONFLICT" });
+  await expect(repository.removeCapability("user-1", "OWNER")).rejects.toMatchObject({ code: "CONFLICT" });
   expect(transaction.userRole.deleteMany).not.toHaveBeenCalled();
   expect(transaction.auditLog.create).not.toHaveBeenCalled();
 
@@ -550,21 +580,14 @@ test("capability removal blocks unmanaged listings and audits a successful remov
 
   transaction.userRole.findMany.mockResolvedValue([{ role: "SERVICE_PROVIDER" }]);
   transaction.service.findFirst.mockResolvedValue({ id: "service-1" });
-  await expect(repository.removeCapability("user-1", "SERVICE_PROVIDER"))
-    .rejects.toMatchObject({ code: "CONFLICT" });
+  await expect(repository.removeCapability("user-1", "SERVICE_PROVIDER")).rejects.toMatchObject({ code: "CONFLICT" });
   expect(transaction.userRole.deleteMany).toHaveBeenCalledTimes(1);
 });
 
 test("shared contracts validate request and response boundaries", () => {
-  expect(registerSchema.safeParse({ email: "owner@example.com", password: "short" }).success).toBe(
-    false,
-  );
-  expect(
-    sessionResponseSchema.safeParse({ user: { ...sessionUser, roles: ["UNKNOWN"] } }).success,
-  ).toBe(false);
-  expect(
-    profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success,
-  ).toBe(false);
+  expect(registerSchema.safeParse({ email: "owner@example.com", password: "short" }).success).toBe(false);
+  expect(sessionResponseSchema.safeParse({ user: { ...sessionUser, roles: ["UNKNOWN"] } }).success).toBe(false);
+  expect(profileResponseSchema.safeParse({ ...publicProfile, preferredLanguage: "OTHER" }).success).toBe(false);
 });
 
 test("new passwords enforce length and each character class without changing login", () => {
@@ -573,15 +596,7 @@ test("new passwords enforce length and each character class without changing log
     (password) => resetPasswordSchema.safeParse({ token: "t".repeat(43), password }),
     (newPassword) => changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword }),
   ];
-  const invalid = [
-    "Aa1!aaa",
-    "a1!aaaaa",
-    "A1!AAAAA",
-    "Aa!aaaaa",
-    "Aa1aaaaa",
-    "Aa1 aaaa",
-    `Aa1!${"a".repeat(125)}`,
-  ];
+  const invalid = ["Aa1!aaa", "a1!aaaaa", "A1!AAAAA", "Aa!aaaaa", "Aa1aaaaa", "Aa1 aaaa", `Aa1!${"a".repeat(125)}`];
   for (const parse of schemas) {
     expect(parse("Aa1!aaaa").success).toBe(true);
     expect(parse(`Aa1!${"a".repeat(124)}`).success).toBe(true);

@@ -1,9 +1,11 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { adminUserListResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { adminUserListResponseSchema } from "@repo/contracts";
 import { AdminUsersController } from "@/admin/admin-users.controller.js";
 import { AdminUsersService } from "@/admin/admin-users.service.js";
 import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";

@@ -1,18 +1,20 @@
+import { ArrowLeft, ArrowRight, BadgeCheck, MapPin } from "lucide-react";
+import { House } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SellerBio } from "./components/seller-bio";
-import { PublicProfilePhoto } from "./components/public-profile-photo";
-import { ArrowLeft, ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { PublicPageLayout } from "./components/public-page-layout";
-import { PublicStructuredData } from "./components/public-structured-data";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { UserReviewForm } from "@/features/reviews/components/user-review-form";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
-import { House } from "lucide-react";
+
 import { ListingCard } from "./components/listing-card";
+import { PublicPageLayout } from "./components/public-page-layout";
+import { PublicProfilePhoto } from "./components/public-profile-photo";
+import { PublicStructuredData } from "./components/public-structured-data";
+import { SellerBio } from "./components/seller-bio";
 import { loadPublicSellerListings, loadPublicSellerProfile } from "./lib/public-page-data";
 
 export async function getSellerMetadata(username: string): Promise<Metadata> {

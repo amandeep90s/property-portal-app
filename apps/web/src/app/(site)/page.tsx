@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+
 import { legacyListingSearchHref } from "@/features/listings/lib/listing-search-url";
 import { HomePage } from "@/features/public-information/home-page";
 

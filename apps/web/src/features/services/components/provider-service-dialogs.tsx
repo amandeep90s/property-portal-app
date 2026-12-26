@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+
 import type { ProviderServiceResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {

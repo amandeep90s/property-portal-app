@@ -1,7 +1,8 @@
 import "server-only";
 
-import { hasLocale } from "next-intl";
 import { cookies } from "next/headers";
+import { hasLocale } from "next-intl";
+
 import { localeCookie, locales } from "@/i18n/locales";
 
 export async function setLocaleCookie(locale: unknown) {

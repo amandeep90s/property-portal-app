@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
-import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useSyncExternalStore } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, useCarousel } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { orderedListingImages, useListingImages } from "../lib/use-listing-images";
 import { ListingPhoto } from "./listing-photo";
 
