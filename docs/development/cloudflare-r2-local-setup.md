@@ -112,10 +112,10 @@ R2, Cloudflare cache and PostgreSQL are not transactional. Expiry snapshots
 image IDs in the status-change transaction and dispatches cleanup through the
 worker outbox to the authenticated API route. Failed cleanup/cache purges are
 retried through the outbox; restoration checks for an existing private copy
-before copying again. Configure Turbo environment allowlists and validate the
-full lifecycle against real development buckets before considering DEV-01
-complete. Existing private photos/avatars need migration only if the source
-bucket already contains objects; the current development bucket is empty.
+before copying again. Turbo environment allowlists are configured. Validate
+the remaining lifecycle steps against development buckets before considering
+DEV-01 complete. Existing private photos/avatars need migration only if the
+source bucket already contains legacy objects.
 
 ## CORS
 
@@ -131,9 +131,10 @@ JavaScript.
 2. Upload a draft property photo. Confirm it exists only in the private listing
    bucket, draft/moderator views use a 60-second signed URL, and no object key
    or credentials appear in responses.
-3. Approve a synthetic eligible listing. Confirm the private original is
-   removed after commit, the public copy appears only after approval, and the
-   public gallery URL points to the custom domain without an expiring query.
+3. Approve a synthetic eligible listing. Manual development testing confirmed
+   that photos move from private listing uploads to the public media bucket
+   during publication. Separately verify commit ordering and the public gallery
+   URL without an expiring query.
 4. Pause a synthetic listing. Confirm its image moves back to private storage,
    the public copy is deleted and its URL is purged; confirm availability and
    verify it is promoted again.
@@ -152,5 +153,5 @@ JavaScript.
 10. Simulate a storage or purge failure. Confirm outbox retries are scheduled,
     restoration does not overwrite an existing private copy, and logs contain
     no secrets or evidence.
-11. Confirm the development buckets start empty. No media migration is needed
-    for the current development environment.
+11. Confirm the source buckets contain no legacy media before skipping
+    migration. New uploads and published objects are expected during testing.

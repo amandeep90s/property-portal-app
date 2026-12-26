@@ -2,7 +2,30 @@
   "extends": ["//"],
   "tasks": {
     "dev": {
-      "env": ["DATABASE_URL", "LOG_LEVEL", "OUTBOX_POLL_INTERVAL_MS"]
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "LOG_LEVEL",
+        "OUTBOX_POLL_INTERVAL_MS",
+        "LISTING_EXPIRY_POLL_INTERVAL_MS",
+        "API_BASE_URL",
+        "EMAIL_FROM"
+      ],
+      "passThroughEnv": ["WORKER_API_SECRET", "RESEND_API_KEY"]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "LOG_LEVEL",
+        "OUTBOX_POLL_INTERVAL_MS",
+        "LISTING_EXPIRY_POLL_INTERVAL_MS",
+        "API_BASE_URL",
+        "EMAIL_FROM"
+      ],
+      "passThroughEnv": ["WORKER_API_SECRET", "RESEND_API_KEY"]
     }
   }
 }

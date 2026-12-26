@@ -47,12 +47,15 @@ to obtain a signed image URL. Keep draft photos and identity evidence private.
 
 **Remaining DEV-01 work:**
 
-- Update `apps/api/turbo.json` and `apps/worker/turbo.json` to pass the worker
-  shared secret, worker API URL, and required API storage/cache-purge variables
-  to their runtime tasks. Add or verify runtime validation for those values.
-- Run configured Cloudflare end-to-end checks for bucket privacy, publication,
-  pause/restore, expiry cleanup, cache purges, and retry behavior. Keep this
-  item in progress until the checks pass with real development buckets.
+- Turbo runtime allowlists in `apps/api/turbo.json` and
+  `apps/worker/turbo.json` include the storage/cache-purge settings, worker API
+  URL and shared secret for development and start tasks. Verify configured
+  runtime behavior as part of the Cloudflare checks below.
+- Manual development testing confirmed that publishing a listing moves its
+  photos from private listing uploads to the public media bucket.
+- Complete the remaining configured Cloudflare checks for bucket privacy,
+  public gallery access, pause/restore, expiry cleanup, cache purges and retry
+  behavior. Keep this item in progress until the checks pass.
 
 **Acceptance:**
 
@@ -71,9 +74,9 @@ listing uploads and private evidence by bucket. Successful transitions leave
 published listing photos in public storage and move paused/moderation photos
 back to private storage. Expiry snapshots image IDs with the status transition;
 the worker invokes an authenticated API cleanup route, and failed cleanup is
-retryable through the outbox. Configure fresh, empty buckets before the first
-upload; no existing object migration is needed. Turbo env wiring and configured
-Cloudflare validation remain pending.
+retryable through the outbox. Turbo runtime env wiring is configured. Manual
+publication testing passed for private-to-public photo transfer. The remaining
+configured Cloudflare lifecycle checks are pending.
 
 ## Completed
 
