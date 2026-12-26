@@ -12,7 +12,7 @@ export const listingImageSchema = z.strictObject({
   width: z.number().int().positive().nullable(),
   height: z.number().int().positive().nullable(),
   url: z.url(),
-  expiresInSeconds: z.literal(60),
+  expiresInSeconds: z.literal(60).nullable(),
 });
 
 export const listingImageListResponseSchema = z.strictObject({

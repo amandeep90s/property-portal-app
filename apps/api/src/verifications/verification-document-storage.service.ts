@@ -46,12 +46,21 @@ export class VerificationDocumentStorageService {
       throw new ServiceUnavailableException("Verification document storage is unavailable");
     }
 
+    const bucket = this.config.get<string>("PRIVATE_EVIDENCE_BUCKET")?.trim() ?? "";
+    if (
+      bucket &&
+      [this.config.get<string>("PUBLIC_MEDIA_BUCKET"), this.config.get<string>("PRIVATE_LISTING_UPLOADS_BUCKET")]
+        .map((value) => value?.trim())
+        .includes(bucket)
+    ) {
+      throw new ServiceUnavailableException("Verification document storage is unavailable");
+    }
     return validateS3StorageLocation({
-      bucket: this.config.get<string>("OBJECT_STORAGE_BUCKET") ?? "",
-      region: this.config.get<string>("OBJECT_STORAGE_REGION") ?? "",
-      endpoint: this.config.get<string>("OBJECT_STORAGE_ENDPOINT") ?? "",
-      accessKeyId: this.config.get<string>("OBJECT_STORAGE_ACCESS_KEY_ID") ?? "",
-      secretAccessKey: this.config.get<string>("OBJECT_STORAGE_SECRET_ACCESS_KEY") ?? "",
+      bucket,
+      region: this.config.get<string>("R2_REGION") ?? "",
+      endpoint: this.config.get<string>("R2_ENDPOINT") ?? "",
+      accessKeyId: this.config.get<string>("PRIVATE_EVIDENCE_ACCESS_KEY_ID") ?? "",
+      secretAccessKey: this.config.get<string>("PRIVATE_EVIDENCE_SECRET_ACCESS_KEY") ?? "",
     });
   }
 }

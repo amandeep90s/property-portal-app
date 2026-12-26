@@ -20,6 +20,32 @@ const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const listingId = "018f0000-0000-7000-8000-000000000001";
 const candidateId = "018f0000-0000-7000-8000-000000000002";
 
+test("removes private listing photos only after publication commits", async () => {
+  const steps = [];
+  const row = { id: listingId, status: "PUBLISHED", reviewedAt: new Date("2026-12-01T10:00:00.000Z") };
+  const repository = {
+    approve: jest.fn(async (_principal, _id, _lifetime, beforeCommit) => {
+      steps.push("promotion-started");
+      await beforeCommit(listingId);
+      steps.push("publication-committed");
+      return row;
+    }),
+  };
+  const images = {
+    promoteListingImages: jest.fn(async () => steps.push("public-copy-created")),
+    removePrivateListingImages: jest.fn(async () => steps.push("private-copy-removed")),
+  };
+  const service = new ListingPublicationService(repository, { get: () => "90" }, images);
+
+  await expect(
+    service.approve(
+      { userId: "018f0000-0000-7000-8000-000000000003", adminSessionId: "018f0000-0000-7000-8000-000000000004" },
+      listingId,
+    ),
+  ).resolves.toMatchObject({ status: "PUBLISHED" });
+  expect(steps).toEqual(["promotion-started", "public-copy-created", "publication-committed", "private-copy-removed"]);
+});
+
 test("validates seller listing pagination defaults", () => {
   expect(sellerListingListQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 });
   expect(sellerListingListQuerySchema.safeParse({ page: 0 }).success).toBe(false);
@@ -85,7 +111,7 @@ test("returns only public rental details for a published listing", async () => {
     seller: { profile: { username: "local-seller", fullName: "Local Seller" } },
   };
   const repository = { findPublic: jest.fn().mockResolvedValue(row) };
-  const service = new ListingPublicationService(repository, { get: jest.fn() });
+  const service = new ListingPublicationService(repository, { get: jest.fn() }, {});
 
   const response = await service.findPublic(row.slug);
 
@@ -126,7 +152,7 @@ test("serializes seller lifecycle summaries and paginates without private fields
     address: "Private address",
   };
   const repository = { listSellerListings: jest.fn().mockResolvedValue([row, { ...row, id: candidateId }]) };
-  const service = new ListingPublicationService(repository, { get: jest.fn() });
+  const service = new ListingPublicationService(repository, { get: jest.fn() }, {});
   const response = await service.listSellerListings("018f0000-0000-7000-8000-000000000003", {
     page: 1,
     pageSize: 1,

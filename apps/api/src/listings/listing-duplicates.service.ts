@@ -53,8 +53,10 @@ export class ListingDuplicatesService {
     return { listing, candidateListing };
   }
 
-  startReview(principal: AuthPrincipal, id: string, input: DuplicateStartReview) {
-    return this.repository.startReview(requireAdminPrincipal(principal), id, input);
+  async startReview(principal: AuthPrincipal, id: string, input: DuplicateStartReview) {
+    const listing = await this.repository.startReview(requireAdminPrincipal(principal), id, input);
+    await this.images.restoreListingImages(listing.id);
+    return listing;
   }
 
   resolveCandidate(principal: AuthPrincipal, id: string, input: DuplicateCandidateDecision) {

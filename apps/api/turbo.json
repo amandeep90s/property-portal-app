@@ -2,7 +2,84 @@
   "extends": ["//"],
   "tasks": {
     "dev": {
-      "env": ["DATABASE_URL"]
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "PORT",
+        "LOG_LEVEL",
+        "LISTING_LIFETIME_DAYS",
+        "WEB_ORIGIN",
+        "REDIS_URL",
+        "TRUSTED_PROXIES",
+        "VERIFICATION_DOCUMENTS_ENABLED",
+        "IDENTITY_APPROVAL_ENABLED",
+        "ADMIN_ENQUIRIES_ENABLED",
+        "LISTING_IMAGES_ENABLED",
+        "R2_REGION",
+        "R2_ENDPOINT",
+        "PRIVATE_LISTING_UPLOADS_BUCKET",
+        "PRIVATE_EVIDENCE_BUCKET",
+        "PUBLIC_MEDIA_BUCKET",
+        "PUBLIC_MEDIA_BASE_URL",
+        "PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID",
+        "EMAIL_FROM",
+        "CONTACT_FORM_ENABLED",
+        "CONTACT_ADMIN_EMAIL"
+      ],
+      "passThroughEnv": [
+        "WORKER_API_SECRET",
+        "AUTH_PROXY_SECRET",
+        "JWT_ACCESS_SECRET",
+        "PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID",
+        "PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY",
+        "PRIVATE_EVIDENCE_ACCESS_KEY_ID",
+        "PRIVATE_EVIDENCE_SECRET_ACCESS_KEY",
+        "PUBLIC_MEDIA_ACCESS_KEY_ID",
+        "PUBLIC_MEDIA_SECRET_ACCESS_KEY",
+        "PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN",
+        "RESEND_API_KEY"
+      ]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "PORT",
+        "LOG_LEVEL",
+        "LISTING_LIFETIME_DAYS",
+        "WEB_ORIGIN",
+        "REDIS_URL",
+        "TRUSTED_PROXIES",
+        "VERIFICATION_DOCUMENTS_ENABLED",
+        "IDENTITY_APPROVAL_ENABLED",
+        "ADMIN_ENQUIRIES_ENABLED",
+        "LISTING_IMAGES_ENABLED",
+        "R2_REGION",
+        "R2_ENDPOINT",
+        "PRIVATE_LISTING_UPLOADS_BUCKET",
+        "PRIVATE_EVIDENCE_BUCKET",
+        "PUBLIC_MEDIA_BUCKET",
+        "PUBLIC_MEDIA_BASE_URL",
+        "PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID",
+        "EMAIL_FROM",
+        "CONTACT_FORM_ENABLED",
+        "CONTACT_ADMIN_EMAIL"
+      ],
+      "passThroughEnv": [
+        "WORKER_API_SECRET",
+        "AUTH_PROXY_SECRET",
+        "JWT_ACCESS_SECRET",
+        "PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID",
+        "PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY",
+        "PRIVATE_EVIDENCE_ACCESS_KEY_ID",
+        "PRIVATE_EVIDENCE_SECRET_ACCESS_KEY",
+        "PUBLIC_MEDIA_ACCESS_KEY_ID",
+        "PUBLIC_MEDIA_SECRET_ACCESS_KEY",
+        "PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN",
+        "RESEND_API_KEY"
+      ]
     }
   }
 }

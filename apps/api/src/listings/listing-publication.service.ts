@@ -21,6 +21,7 @@ import type {
 import { listingAuthorityAttestationNoticeVersion } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { ListingImagesService } from "@/listings/listing-images.service.js";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 
 export function resolveListingLifetimeDays(raw: string | undefined): number {
@@ -67,6 +68,7 @@ export class ListingPublicationService {
   constructor(
     private readonly repository: PrismaListingPublicationRepository,
     private readonly config: ConfigService,
+    private readonly images: ListingImagesService,
   ) {}
 
   async submit(userId: string, id: string, attestation: ListingAuthorityAttestation): Promise<SubmitListingResponse> {
@@ -160,7 +162,11 @@ export class ListingPublicationService {
   }
 
   async approve(principal: AuthPrincipal, id: string): Promise<AdminListingDecisionResponse> {
-    const row = await this.repository.approve(requireAdminPrincipal(principal), id, this.listingLifetimeDays());
+    const admin = requireAdminPrincipal(principal);
+    const row = await this.repository.approve(admin, id, this.listingLifetimeDays(), (listingId) =>
+      this.images.promoteListingImages(listingId),
+    );
+    await this.images.removePrivateListingImages(row.id);
     return { ...row, reviewedAt: row.reviewedAt.toISOString() };
   }
 
@@ -170,27 +176,41 @@ export class ListingPublicationService {
   }
 
   async renew(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.renew(userId, id));
+    const row = await this.repository.renew(userId, id);
+    await this.images.resetForReupload(userId, row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async markSold(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.markSold(userId, id));
+    const row = await this.repository.markSold(userId, id);
+    await this.images.withdrawListingImages(row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async markRented(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.markRented(userId, id));
+    const row = await this.repository.markRented(userId, id);
+    await this.images.withdrawListingImages(row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async markLeased(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.markLeased(userId, id));
+    const row = await this.repository.markLeased(userId, id);
+    await this.images.withdrawListingImages(row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async pause(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.pause(userId, id));
+    const row = await this.repository.pause(userId, id);
+    await this.images.restoreListingImages(row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async confirmAvailability(userId: string, id: string): Promise<ListingLifecycleResponse> {
-    return this.toLifecycleResponse(await this.repository.confirmAvailability(userId, id));
+    const row = await this.repository.confirmAvailability(userId, id, (listingId) =>
+      this.images.promoteListingImages(listingId),
+    );
+    await this.images.removePrivateListingImages(row.id);
+    return this.toLifecycleResponse(row);
   }
 
   async listPublic(query: PublicListingQuery): Promise<PublicListingListResponse> {

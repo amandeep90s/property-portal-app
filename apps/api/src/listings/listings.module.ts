@@ -1,9 +1,11 @@
 import { Module } from "@nestjs/common";
 
 import { AuthModule } from "@/auth/auth.module.js";
+import { WorkerApiKeyGuard } from "@/auth/worker-api-key.guard.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.js";
 import { S3ObjectStorageModule } from "@/infrastructure/storage/s3-object-storage.module.js";
+import { InternalListingMediaCleanupController } from "@/listings/internal-listing-media-cleanup.controller.js";
 import { ListingAuthorizationsController } from "@/listings/listing-authorizations.controller.js";
 import { ListingAuthorizationsService } from "@/listings/listing-authorizations.service.js";
 import { ListingCatalogController } from "@/listings/listing-catalog.controller.js";
@@ -45,6 +47,7 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     ListingAuthorizationsController,
     ListingPublicationController,
     ListingImagesController,
+    InternalListingMediaCleanupController,
     ListingEnquiriesController,
     ListingDuplicatesController,
     ListingReportsController,
@@ -61,6 +64,7 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
     PrismaListingAuthorizationsRepository,
     PrismaListingImagesRepository,
     ListingImagesService,
+    WorkerApiKeyGuard,
     ListingEnquiriesService,
     PrismaListingEnquiriesRepository,
     PrismaListingDuplicatesRepository,

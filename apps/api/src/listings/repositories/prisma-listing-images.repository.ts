@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 
-import { Prisma } from "@repo/db";
+import type { ListingMediaCleanupMode } from "@repo/db";
+import { appendOutboxEvent, LISTING_MEDIA_CLEANUP_REQUESTED_EVENT, Prisma } from "@repo/db";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -140,6 +141,40 @@ export class PrismaListingImagesRepository {
     });
   }
 
+  async listForPublicMedia(listingId: string) {
+    return this.prisma.client.listingImage.findMany({
+      where: { listingId },
+      select: { id: true, storageKey: true },
+      orderBy: { sortOrder: "asc" },
+    });
+  }
+
+  async shouldProcessMediaCleanup(listingId: string, mode: ListingMediaCleanupMode): Promise<boolean> {
+    if (mode === "REMOVE_ALL") return true;
+    const listing = await this.prisma.client.listing.findUnique({
+      where: { id: listingId },
+      select: { status: true },
+    });
+    if (!listing) return false;
+    if (mode === "REMOVE_PRIVATE") return listing.status === "PUBLISHED";
+    if (mode === "RESTORE_PRIVATE") {
+      return listing.status === "PAUSED" || listing.status === "PENDING_REVIEW" || listing.status === "UNDER_REVIEW";
+    }
+    return listing.status !== "PUBLISHED";
+  }
+
+  async scheduleMediaCleanup(listingId: string, imageIds: string[], mode: ListingMediaCleanupMode): Promise<void> {
+    if (imageIds.length === 0) return;
+    await this.prisma.client.$transaction((tx) =>
+      appendOutboxEvent(tx, {
+        aggregateType: "LISTING",
+        aggregateId: listingId,
+        eventType: LISTING_MEDIA_CLEANUP_REQUESTED_EVENT,
+        payload: { imageIds, mode },
+      }),
+    );
+  }
+
   async remove(userId: string, listingId: string, imageId: string): Promise<string> {
     return this.prisma.client.$transaction(async (tx) => {
       await lockDraft(tx, userId, listingId);
@@ -167,6 +202,32 @@ export class PrismaListingImagesRepository {
         },
       });
       return image.storageKey;
+    });
+  }
+
+  async clearForReupload(userId: string, listingId: string) {
+    return this.prisma.client.$transaction(async (tx) => {
+      await lockDraft(tx, userId, listingId);
+      const images = await tx.listingImage.findMany({
+        where: { listingId },
+        select: { id: true, storageKey: true },
+      });
+      if (images.length === 0) return [];
+      await tx.listingImage.deleteMany({ where: { listingId } });
+      await tx.$executeRaw`
+        UPDATE "listings" SET "duplicate_match_revision" = "duplicate_match_revision" + 1
+        WHERE "id" = ${listingId}::uuid
+      `;
+      await tx.auditLog.create({
+        data: {
+          actorUserId: userId,
+          action: "LISTING_IMAGES_CLEARED_FOR_REUPLOAD",
+          entityType: "LISTING",
+          entityId: listingId,
+          metadata: { imageCount: images.length },
+        },
+      });
+      return images;
     });
   }
 

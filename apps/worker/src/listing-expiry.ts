@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@repo/db";
+import { appendOutboxEvent, LISTING_MEDIA_CLEANUP_REQUESTED_EVENT, type PrismaClient } from "@repo/db";
 
 const EXPIRY_BATCH_SIZE = 500;
 
@@ -35,6 +35,26 @@ export async function expireListings(prisma: PrismaClient): Promise<number> {
             metadata: { from: row.previousStatus, to: "EXPIRED" },
           })),
         });
+        const imageRows = await transaction.listingImage.findMany({
+          where: { listingId: { in: rows.map((row) => row.id) } },
+          select: { id: true, listingId: true },
+        });
+        const imageIdsByListing = new Map<string, string[]>();
+        for (const image of imageRows) {
+          const ids = imageIdsByListing.get(image.listingId) ?? [];
+          ids.push(image.id);
+          imageIdsByListing.set(image.listingId, ids);
+        }
+        for (const row of rows) {
+          const imageIds = imageIdsByListing.get(row.id);
+          if (!imageIds?.length) continue;
+          await appendOutboxEvent(transaction, {
+            aggregateType: "LISTING",
+            aggregateId: row.id,
+            eventType: LISTING_MEDIA_CLEANUP_REQUESTED_EVENT,
+            payload: { imageIds, mode: "REMOVE_ALL" },
+          });
+        }
       }
       return rows.length;
     });

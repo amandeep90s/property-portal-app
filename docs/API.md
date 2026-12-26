@@ -107,9 +107,10 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - `GET` / `POST` / `DELETE /profiles/me/avatar` reads, uploads or removes
   the signed-in owner/dealer's avatar. Upload accepts one multipart `file`
   in JPEG, PNG or WebP format up to 1 MB (1,000,000 bytes). The API strips metadata and stores
-  a resized JPEG in private R2 storage. Responses contain a short-lived signed
-  URL or null. `GET /profiles/:username/avatar` returns a signed URL for an
-  active seller's public avatar, or null.
+  a resized JPEG in the public-media bucket. Responses contain its HTTPS CDN
+  URL or null. `GET /profiles/:username/avatar` returns a CDN URL for an
+  active seller's public avatar, or null. Public avatar files are downloadable
+  and cannot be reliably revoked after access.
 - Capabilities are `OWNER`, `DEALER` and `SERVICE_PROVIDER`. Removal is audited
   and rejected while it would strand active or in-review seller/provider
   content (pending/under-review/published/paused listings, or pending/published
@@ -153,8 +154,8 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   and an under-review submission. Approvals have no automatic expiry.
   Requesting access is not proof that the reviewer inspected the document.
   Production approval remains disabled. R2 bucket privacy and scoped object
-  access are required; see the shared `OBJECT_STORAGE_*` settings in
-  `.env.example` and the R2 setup guide.
+  access are required; see the `PRIVATE_EVIDENCE_*` settings in `.env.example`
+  and the R2 setup guide.
 - Privacy requests: `POST /privacy-requests`, `GET /privacy-requests/me`,
   `GET /admin/privacy-requests`, `PATCH /admin/privacy-requests/:id`.
   Request types are `ACCESS`, `CORRECTION`, `DELETION`, `CONSENT_WITHDRAWAL`
@@ -184,18 +185,26 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   stripped and bounded to 2048 px per side, then stored under a server-generated
   `listing-images/` key in a private Cloudflare R2 bucket using its
   S3-compatible API. Requires `LISTING_IMAGES_ENABLED=true`,
-  `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_REGION=auto`,
-  `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_ACCESS_KEY_ID` and
-  `OBJECT_STORAGE_SECRET_ACCESS_KEY` in the local API environment (`apps/.env`
-  or the root `.env`) or the process environment.
-  The R2 bucket must be private; disable public access, `r2.dev` and public
-  custom domains in Cloudflare. Verification documents use their own object
-  prefix and feature gate with the same shared storage settings. R2 does not
-  support public-access-block status checks, so the API fails safely when
-  storage is unavailable or misconfigured
-  instead of falling back to public storage. Gallery URLs are 60-second signed
-  GET URLs for eligible published listings only; verification documents use a
-  separate object prefix and availability gate.
+  `PRIVATE_LISTING_UPLOADS_BUCKET`,
+  `PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID` and
+  `PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY`, plus the shared `R2_REGION=auto`
+  and HTTPS `R2_ENDPOINT`. Draft and moderator gallery URLs are 60-second
+  signed GET URLs. Eligible public listing gallery responses contain
+  `PUBLIC_MEDIA_BASE_URL` CDN URLs with no expiry; approved images are
+  copied to `PUBLIC_MEDIA_BUCKET` for publication, then removed from private
+  storage after the database commit. Pausing or returning a published listing
+  to duplicate review moves images back to private storage before purging the
+  public copies; renewing an expired listing clears old images and requires
+  fresh uploads. Public media uses separate `PUBLIC_MEDIA_ACCESS_KEY_ID` and
+  `PUBLIC_MEDIA_SECRET_ACCESS_KEY` credentials. Seller avatars also live in
+  this public bucket. `PRIVATE_EVIDENCE_BUCKET`,
+  `PRIVATE_EVIDENCE_ACCESS_KEY_ID` and
+  `PRIVATE_EVIDENCE_SECRET_ACCESS_KEY` isolate verification documents.
+  Cloudflare cache purges require `PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID` and
+  `PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN`. Keep `r2.dev` disabled; configure the
+  custom domain and bucket boundaries in Cloudflare. R2 does not support
+  public-access-block status checks, so configuration is enforced operationally
+  and the application never falls back from private storage to public storage.
 - **Legacy listing authority evidence:** `POST /listings/drafts/:id/authority`,
   `GET /seller/listing-authorizations`; admin queue/review under
   `/admin/listing-authorizations`. Synthetic-data-only; requires
