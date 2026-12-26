@@ -195,7 +195,7 @@ function VerificationCard({ item }: { item: Verification }) {
                 </Button>
               </div>
             )}
-            <form onSubmit={reject} className="space-y-2">
+            <form method="post" onSubmit={reject} className="space-y-2">
               <Label htmlFor={`reason-${item.id}`}>{t("reason")}</Label>
               <Textarea
                 id={`reason-${item.id}`}

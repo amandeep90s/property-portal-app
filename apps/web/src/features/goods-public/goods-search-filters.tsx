@@ -179,6 +179,7 @@ function GoodsSearchForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}

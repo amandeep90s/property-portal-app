@@ -97,7 +97,7 @@ export function ChangePasswordPage({
           <CardDescription>{t("sessionNotice")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+          <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
             <FieldGroup>
               <FormPasswordInput
                 control={form.control}

@@ -136,7 +136,7 @@ function PrivacyRequestsContent({ userId }: { userId: string }) {
                 </div>
               </CardHeader>
               <CardContent className="px-5 py-5 sm:px-6">
-                <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+                <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
                   <FormCombobox
                     control={form.control}
                     name="requestType"

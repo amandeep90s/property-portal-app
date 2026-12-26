@@ -122,7 +122,7 @@ export function ProfileEditor({ profile }: { profile: ProfileResponse | null }) 
         <CardDescription>{profile ? t("profileDescription") : t("profileCreateDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
+        <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
           <FieldGroup>
             <div className="grid gap-5 sm:grid-cols-2">
               <FormInput

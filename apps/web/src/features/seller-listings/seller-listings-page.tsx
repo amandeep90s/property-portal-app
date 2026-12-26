@@ -443,7 +443,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                     listing.status === "REJECTED" &&
                     listing.duplicateCandidateId &&
                     listing.duplicateAppealStatus === null && (
-                      <form onSubmit={submitAppeal} className="grid gap-3 border-t border-border pt-4">
+                      <form method="post" onSubmit={submitAppeal} className="grid gap-3 border-t border-border pt-4">
                         <label htmlFor={`appeal-${listing.id}`} className="text-sm font-medium">
                           {t("appealReason")}
                         </label>

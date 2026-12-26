@@ -48,14 +48,14 @@ test("email service sends the verification template and leaves password reset un
   await email.sendVerificationEmail("user@example.test", "abc");
   const verification = send.mock.calls[0][0];
   expect(verification.subject).toBe("Verify your Property Portal email");
-  expect(verification.text).toContain("https://example.test/verify-email?token=abc");
-  expect(verification.html).toContain('href="https://example.test/verify-email?token=abc"');
+  expect(verification.text).toContain("https://example.test/verify-email#token=abc");
+  expect(verification.html).toContain('href="https://example.test/verify-email#token=abc"');
   expect(verification.html).toContain("Verify email address");
 
   await email.sendPasswordResetEmail("user@example.test", "def");
   expect(send.mock.calls[1][0]).toMatchObject({
     subject: "Reset your Property Portal password",
-    text: "Reset your password: https://example.test/reset-password?token=def",
-    html: '<p>Reset your password</p><p><a href="https://example.test/reset-password?token=def">Reset your password</a></p>',
+    text: "Reset your password: https://example.test/reset-password#token=def",
+    html: '<p>Reset your password</p><p><a href="https://example.test/reset-password#token=def">Reset your password</a></p>',
   });
 });

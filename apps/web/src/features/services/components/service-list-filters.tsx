@@ -110,6 +110,7 @@ function ServiceFilterForm({
 
   return (
     <form
+      method="post"
       onSubmit={form.handleSubmit(submit)}
       aria-busy={pending}
       className={cn(

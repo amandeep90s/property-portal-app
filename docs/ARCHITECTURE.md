@@ -48,9 +48,13 @@ saved-search alerts.
   The admin shell reads the current session without rotating tokens on mount
   or tab visibility changes. It refreshes when access has expired or when
   activity requires extending the idle deadline.
-- Next.js Proxy checks cookie presence on protected routes and redirects to
-  `/login` or `/admin/login`; this is only an optimistic route gate. The API is
-  always authoritative for session, capability and grant checks.
+- Next.js Proxy applies a per-request nonce-based CSP and redirects optimistic
+  protected routes to `/login` or `/admin/login`; this is only an optimistic
+  route gate. The API is always authoritative for session, capability and grant
+  checks. Static security headers and production HSTS are configured in
+  `next.config.mjs`; `style-src` uses the request nonce while inline style
+  attributes are scoped via `style-src-attr`. Verification and reset tokens stay
+  in URL fragments and are read client-side.
 - Account and seller pages use a shared protected sidebar and workspace
   layout. Seller navigation groups show only for `OWNER`/`DEALER` capabilities,
   provider navigation only for `SERVICE_PROVIDER`; Account and Activity links
@@ -76,6 +80,11 @@ infrastructure. The API uses:
 - Zod validation and shared response schemas from `packages/contracts`.
 - Request IDs, structured logging and sensitive-header redaction.
 - Helmet, cookie parsing and credentialed CORS configured by `WEB_ORIGIN`.
+  Security headers apply before Swagger UI as well; `X-Powered-By` is disabled
+  and the global CSP removes broad directives (`frame-ancestors 'none'`,
+  `worker-src 'none'`, `script-src-attr 'none'`). Swagger UI keeps
+  `style-src 'unsafe-inline'` only for its own bundled styles; docs routes are
+  expected to be restricted at the deployment boundary.
 - Swagger UI at `/api/v1/docs` and OpenAPI JSON at `/api/v1/docs-json`.
 - Redis-backed shared rate-limit storage outside local development and tests;
   local/test runs use process-local storage. Forwarded addresses are trusted

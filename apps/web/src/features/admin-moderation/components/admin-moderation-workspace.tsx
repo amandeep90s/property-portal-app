@@ -390,6 +390,7 @@ function DecisionForm({
   const inputId = useId();
   return (
     <form
+      method="post"
       className="grid max-w-xl gap-3 border-t border-border pt-4"
       onSubmit={form.handleSubmit(({ status, reason }) => {
         if (!isAvailableDecision(status, decisions)) {

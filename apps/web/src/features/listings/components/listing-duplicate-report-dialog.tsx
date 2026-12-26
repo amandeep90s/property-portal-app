@@ -81,7 +81,7 @@ export function ListingDuplicateReportDialog({ listingId }: { listingId: string 
             <AlertDescription>{t("successDescription")}</AlertDescription>
           </Alert>
         ) : (
-          <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+          <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
             {mutation.isError && (
               <Alert variant="destructive" role="alert">
                 <AlertCircle />

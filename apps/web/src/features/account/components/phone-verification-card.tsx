@@ -269,7 +269,11 @@ export function PhoneVerificationCard({ showHeading = true }: { showHeading?: bo
         )}
 
         {showForm && data.canSubmit && (
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 rounded-lg border border-border/70 p-4">
+          <form
+            method="post"
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 rounded-lg border border-border/70 p-4"
+          >
             {data.status === "VERIFIED" && (
               <Alert>
                 <TriangleAlert className="size-4" aria-hidden="true" />

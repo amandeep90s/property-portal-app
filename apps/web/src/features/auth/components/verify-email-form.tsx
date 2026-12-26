@@ -14,12 +14,14 @@ import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authLinkClass } from "@/features/auth/lib/auth-styles";
+import { useUrlToken } from "@/features/auth/lib/use-url-token";
 import { getEmailError, getFieldIssue } from "@/features/auth/lib/validation";
 
 type EmailFormValues = { email: string };
 
-export function VerifyEmailForm({ token }: { token?: string }) {
+export function VerifyEmailForm({ token: initialToken }: { token?: string }) {
   const t = useTranslations("Auth");
+  const { token, resolved } = useUrlToken(initialToken);
   const form = useForm<EmailFormValues>({ defaultValues: { email: "" } });
   const verifyMutation = useMutation({ mutationFn: authApi.verifyEmail });
   const resendMutation = useMutation({
@@ -64,8 +66,9 @@ export function VerifyEmailForm({ token }: { token?: string }) {
       }
     >
       <div className="space-y-4">
-        {!parsedToken.success && <AuthMessage variant="info">{t("missingToken")}</AuthMessage>}
-        {parsedToken.success && (
+        {!resolved && <AuthMessage variant="info">{t("submitting")}</AuthMessage>}
+        {resolved && !parsedToken.success && <AuthMessage variant="info">{t("missingToken")}</AuthMessage>}
+        {resolved && parsedToken.success && (
           <>
             <Button
               type="button"
@@ -82,7 +85,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
         )}
         <div className="border-t border-border pt-4">
           <p className="mb-3 text-sm text-muted-foreground">{t("resendDescription")}</p>
-          <form noValidate onSubmit={form.handleSubmit(resend)} className="space-y-4">
+          <form method="post" noValidate onSubmit={form.handleSubmit(resend)} className="space-y-4">
             <FieldGroup>
               <FormInput
                 control={form.control}

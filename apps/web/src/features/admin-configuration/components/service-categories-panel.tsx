@@ -185,6 +185,7 @@ function ServiceCategoryForm({
 
   return (
     <form
+      method="post"
       className="space-y-4"
       onSubmit={form.handleSubmit((values) => {
         setSaved(false);

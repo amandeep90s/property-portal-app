@@ -97,7 +97,7 @@ export function ServiceEnquiryDialog({ serviceId }: { serviceId: string }) {
             <AlertDescription>{t("enquirySuccess")}</AlertDescription>
           </Alert>
         ) : (
-          <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+          <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
             {mutation.isError && (
               <Alert variant="destructive">
                 <AlertTitle>{t("requestFailedTitle")}</AlertTitle>

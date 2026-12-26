@@ -100,7 +100,7 @@ export function IdentityDocumentPanel({ items, phoneVerified }: { items: Verific
                 <AlertDescription>{t("identityUploadFailedDescription")}</AlertDescription>
               </Alert>
             )}
-            <form ref={formRef} onSubmit={submitDocument} className="space-y-4">
+            <form method="post" ref={formRef} onSubmit={submitDocument} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="identity-document-type">{t("identityDocumentType")}</Label>
                 <select
