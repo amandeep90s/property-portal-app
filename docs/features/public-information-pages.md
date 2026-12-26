@@ -20,6 +20,14 @@ where not approved for launch; current web status is in the
 - `/about` may present company vision/mission/approach only as approved copy.
   Clearly label draft/placeholder content until confirmed.
 
+## Demo promotion strip
+
+The shared public header includes a clearly labeled demo-only scrolling strip
+linking to property, service and goods discovery. Its animation persists during
+client-side navigation within the public layout. It supports pause, keyboard
+access and reduced motion. The strip uses local example copy and has no paid
+placement, billing or advertising backend.
+
 ## FAQ
 
 - Explain available search filters/sorting, consented contact reveal, listing

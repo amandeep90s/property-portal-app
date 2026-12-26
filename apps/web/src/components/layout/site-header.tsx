@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { DemoPromotionTicker } from "@/components/layout/demo-promotion-ticker";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { PublicNavigation } from "@/components/layout/public-navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -12,6 +13,7 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl supports-backdrop-filter:bg-background/80">
+      <DemoPromotionTicker />
       <div className="mx-auto grid min-h-16 w-full container grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 py-2 sm:min-h-18 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6 lg:px-8">
         <Link
           href="/"

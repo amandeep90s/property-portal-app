@@ -20,6 +20,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --animate-promotion-ticker: promotion-ticker 38s linear infinite;
+
+  @keyframes promotion-ticker {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist);
   --font-serif: var(--font-source-serif);
