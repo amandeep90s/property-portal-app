@@ -53,6 +53,18 @@ export function validateS3StorageLocation(location: S3StorageLocation): S3Storag
   };
 }
 
+function isMissingObjectError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("name" in error && (error.name === "NotFound" || error.name === "NoSuchKey")) return true;
+  return (
+    "$metadata" in error &&
+    typeof error.$metadata === "object" &&
+    error.$metadata !== null &&
+    "httpStatusCode" in error.$metadata &&
+    error.$metadata.httpStatusCode === 404
+  );
+}
+
 @Injectable()
 export class S3ObjectStorageService implements OnModuleDestroy {
   private readonly clients = new Map<string, S3Client>();
@@ -88,6 +100,7 @@ export class S3ObjectStorageService implements OnModuleDestroy {
     bytes: Buffer,
     contentType: string,
     disposition: "attachment" | "inline" = "attachment",
+    cacheControl = "private, no-store",
   ): Promise<void> {
     const { client, bucket } = this.settings(location);
     try {
@@ -98,10 +111,23 @@ export class S3ObjectStorageService implements OnModuleDestroy {
           Body: bytes,
           ContentType: contentType,
           ContentDisposition: disposition,
-          CacheControl: "private, no-store",
+          CacheControl: cacheControl,
         }),
         { abortSignal: AbortSignal.timeout(10_000) },
       );
+    } catch {
+      throw new ServiceUnavailableException("Object storage is unavailable");
+    }
+  }
+
+  async read(location: S3StorageLocation, key: string): Promise<Buffer> {
+    const { client, bucket } = this.settings(location);
+    try {
+      const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), {
+        abortSignal: AbortSignal.timeout(10_000),
+      });
+      if (!result.Body) throw new Error("Object storage returned an empty body");
+      return Buffer.from(await result.Body.transformToByteArray());
     } catch {
       throw new ServiceUnavailableException("Object storage is unavailable");
     }
@@ -126,6 +152,19 @@ export class S3ObjectStorageService implements OnModuleDestroy {
       });
       return { contentLength: result.ContentLength };
     } catch {
+      throw new ServiceUnavailableException("Object storage is unavailable");
+    }
+  }
+
+  async exists(location: S3StorageLocation, key: string): Promise<boolean> {
+    const { client, bucket } = this.settings(location);
+    try {
+      await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }), {
+        abortSignal: AbortSignal.timeout(10_000),
+      });
+      return true;
+    } catch (error: unknown) {
+      if (isMissingObjectError(error)) return false;
       throw new ServiceUnavailableException("Object storage is unavailable");
     }
   }

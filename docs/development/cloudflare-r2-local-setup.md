@@ -1,208 +1,156 @@
 # Cloudflare R2 local setup
 
-Local development setup for private listing images and verification documents.
-Both use Cloudflare R2's S3-compatible API through the shared
-`S3ObjectStorageService`. Verification documents use the distinct
-`verification-documents/` object prefix in the private bucket and are never
-returned through public routes.
+Configure separate public-media, private-listing-upload and private-evidence
+storage boundaries for local development. The API uses Cloudflare R2's
+S3-compatible interface; browsers load only opted-in public media through the
+configured custom domain.
 
-## Scope
+## Storage boundaries
 
-- Listing images: seller draft uploads, draft galleries, cover/delete actions,
-  public gallery and moderator gallery.
-- Seller avatars: owner/dealer account uploads and removals use the same private
-  bucket under `profile-avatars/<user-id>/`. Public seller profiles receive
-  short-lived signed reads. Avatar operations require valid object storage
-  configuration independently of the listing-image flag.
-- Verification documents: signed-in identity submissions and authorized
-  administrator review links. This flow is limited to local `development` and
-  `test` environments and remains disabled unless explicitly enabled.
-- Bucket and API token are for local development. Use a dedicated development
-  bucket, never a production bucket.
-- No production deployment, public bucket, `r2.dev` access, public custom
-  domain, CDN, Cloudflare Images or direct browser-to-R2 upload changes are
-  part of this setup.
-- The API verifies configuration on image operations. R2 does not implement
-  `GetPublicAccessBlock`, so bucket privacy cannot be inferred by the API;
-  enforce it in Cloudflare and never fall back to public access.
+| Purpose                          | Bucket access                                                | Contents                                         |
+| -------------------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
+| `PUBLIC_MEDIA_BUCKET`            | Public read through its custom domain; server writes/deletes | Published property photos and seller avatars     |
+| `PRIVATE_LISTING_UPLOADS_BUCKET` | Private                                                      | Draft photos and moderator/seller workflow reads |
+| `PRIVATE_EVIDENCE_BUCKET`        | Private                                                      | Identity and listing-authority evidence          |
 
-## 1. Create a private R2 bucket
+Use three distinct development buckets and separate bucket-scoped R2 tokens.
+The API does not infer bucket privacy through `GetPublicAccessBlock` and never
+falls back to public storage for private media. Do not enable `r2.dev` for any
+bucket. Enable the custom domain only on the public-media bucket.
 
-In the Cloudflare dashboard:
+All S3 credentials and Cloudflare API tokens are server-side secrets. Put them
+in the local API environment only; never commit `.env`, use `NEXT_PUBLIC_*`,
+or expose credentials, private object keys or verification evidence to clients.
 
-1. Open **R2 Object Storage** for the account and choose **Create bucket**.
-2. Use a dedicated development name, for example
-   `property-portal-listing-images-dev`.
-3. Keep the bucket **private**:
-   - Leave **Public Development URL** (`r2.dev`) disabled.
-   - Do not attach a public custom domain.
-   - Do not add public bucket read policies for listing images.
-4. Note the account ID from the R2 overview or account home. The endpoint will
-   be `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com`.
+## Configure R2 and Cloudflare
 
-The API stores objects under server-generated `listing-images/<uuid>.jpg` keys
-only. It does not use ACLs, public URLs or `ServerSideEncryption` headers.
+1. Create three dedicated development buckets in Cloudflare R2.
+2. Create a separate R2 API token for each bucket, scoped to that bucket with
+   object read/write access. Do not grant bucket-wide permissions that the
+   workflows do not need.
+3. Keep public development URLs (`r2.dev`) disabled on all three buckets.
+4. Attach a Cloudflare custom domain to the public-media bucket and use that
+   HTTPS origin as `PUBLIC_MEDIA_BASE_URL`. Treat every object served here as
+   downloadable; deleting an object and purging cache cannot retract copies
+   already fetched by users.
+5. Create a Cloudflare API token restricted to cache purge for the custom
+   domain's zone. Record the zone ID and token for the API only.
+6. Use the account endpoint
+   `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com` and region `auto`.
 
-## 2. Create a scoped R2 API token
+## Configure the local API environment
 
-1. Open **R2 Object Storage** → **Manage R2 API Tokens** → **Create API token**.
-2. Give it a local-development description and restrict its permissions and
-   bucket scope to the dedicated development bucket. The listing-image workflow
-   needs object read/write access for draft upload, signed gallery reads and
-   deletion (`Object Read & Write` restricted to that bucket is sufficient).
-3. Copy the **Access Key ID** and **Secret Access Key** at creation time. These
-   are server-only credentials:
-   - Put them in the local API environment (`apps/.env`, the root `.env` used
-     in this workspace, or the API process environment) only.
-   - Do not commit `.env` or `apps/.env`, paste secrets into docs/chat, or use
-     `NEXT_PUBLIC_*`.
-   - Do not expose credentials in browser bundles, responses or logs.
-
-Revoke or rotate the token if it is lost or exposed.
-
-## 3. Configure the local API environment
-
-The API's Nest config loads `apps/.env`, and the shared database package also
-loads the existing root `.env`. Use whichever local API environment file you
-already maintain (in this workspace that is the root `.env`), keep a single
-copy, and never commit it. Set:
+The API loads `apps/.env` or the root `.env` used in this workspace. Add the
+storage settings from `.env.example`. The worker also needs the API origin and
+the shared worker secret; the API needs that same secret to authenticate the
+internal cleanup endpoint:
 
 ```dotenv
 LISTING_IMAGES_ENABLED=true
-OBJECT_STORAGE_BUCKET=property-portal-private-dev
-OBJECT_STORAGE_REGION=auto
-OBJECT_STORAGE_ENDPOINT=https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
-OBJECT_STORAGE_ACCESS_KEY_ID=<SCOPED_R2_ACCESS_KEY_ID>
-OBJECT_STORAGE_SECRET_ACCESS_KEY=<SCOPED_R2_SECRET_ACCESS_KEY>
 VERIFICATION_DOCUMENTS_ENABLED=true
+API_BASE_URL=http://127.0.0.1:3001
+WORKER_API_SECRET=<SHARED_RANDOM_SECRET_AT_LEAST_32_BYTES>
+
+R2_REGION=auto
+R2_ENDPOINT=https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
+
+PRIVATE_LISTING_UPLOADS_BUCKET=property-portal-listing-private-dev
+PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID=<PRIVATE_LISTING_TOKEN_ACCESS_KEY_ID>
+PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY=<PRIVATE_LISTING_TOKEN_SECRET>
+
+PRIVATE_EVIDENCE_BUCKET=property-portal-evidence-private-dev
+PRIVATE_EVIDENCE_ACCESS_KEY_ID=<PRIVATE_EVIDENCE_TOKEN_ACCESS_KEY_ID>
+PRIVATE_EVIDENCE_SECRET_ACCESS_KEY=<PRIVATE_EVIDENCE_TOKEN_SECRET>
+
+PUBLIC_MEDIA_BUCKET=property-portal-public-media-dev
+PUBLIC_MEDIA_BASE_URL=https://media.example.com
+PUBLIC_MEDIA_ACCESS_KEY_ID=<PUBLIC_MEDIA_TOKEN_ACCESS_KEY_ID>
+PUBLIC_MEDIA_SECRET_ACCESS_KEY=<PUBLIC_MEDIA_TOKEN_SECRET>
+PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID=<32_CHARACTER_ZONE_ID>
+PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN=<CACHE_PURGE_TOKEN>
 ```
 
-Both listing images and verification documents use these shared object-storage
-settings. Listing images are stored under `listing-images/`; verification
-documents are stored under `verification-documents/`. Feature-specific
-`LISTING_IMAGES_ENABLED` and `VERIFICATION_DOCUMENTS_ENABLED` gates remain
-independent. Keep the bucket private with `r2.dev` and public custom domains
-disabled; the API does not rely on unsupported R2 public-access-block checks.
+Do not use the example placeholders literally. Keep existing settings such as
+`DATABASE_URL`, `JWT_ACCESS_SECRET` and `AUTH_PROXY_SECRET`.
+Use a distinct worker secret, keep it server-side, and configure the same
+value for the API and worker processes. The worker permits plain HTTP only for
+loopback API URLs in development/test; use HTTPS elsewhere.
 
-Keep the existing API values in that file such as `DATABASE_URL`,
-`JWT_ACCESS_SECRET` and `AUTH_PROXY_SECRET`; `.env.example` is the reference for
-the full local configuration.
+`R2_REGION` must be `auto`; `R2_ENDPOINT` must be an HTTPS origin without
+credentials, path, query or fragment. `PUBLIC_MEDIA_BASE_URL` must be an HTTPS
+origin without credentials, path, query or fragment. Use different bucket
+names and scoped R2 credentials for each boundary. Storage feature gates
+remain independent: disabled private listing/evidence workflows do not need
+their bucket credentials. Public-media URL generation and public-media writes
+require its bucket configuration; deleting public objects also requires the
+Cloudflare purge settings.
 
-Validation rules:
+## Media lifecycle
 
-- `LISTING_IMAGES_ENABLED` must be `true` for image endpoints to use storage;
-  otherwise they fail safely with service unavailable.
-- All bucket, credential, region and endpoint values are required when enabled.
-  When disabled, storage credentials are not required.
-- `OBJECT_STORAGE_REGION` must be `auto`.
-- `OBJECT_STORAGE_ENDPOINT` must be HTTPS with no path, query, fragment or
-  embedded credentials; use the R2 endpoint
-  `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com`.
-- The endpoint is normalized to HTTPS origin; requests are signed with the
-  configured credentials for 60-second signed GET URLs.
+- Draft uploads are normalized to JPEG and stored as
+  `listing-images/<uuid>.jpg` in private listing storage.
+- Seller and moderator galleries continue to use short-lived signed URLs.
+- On successful moderation, private listing objects are copied to opaque
+  `published-listing-images/<uuid>.jpg` keys in the public bucket. After the
+  publication transaction commits, the private originals are removed. The
+  public gallery returns CDN URLs only for currently eligible published
+  listings.
+- Pausing a listing or returning it to duplicate review copies the public
+  objects back to private storage before deleting them from public media.
+  Availability confirmation promotes those private objects again and removes
+  the private copies after commit.
+- Closing a listing removes copies from both buckets. Renewing an expired
+  listing removes its old images and database references so the seller must
+  upload fresh photos before resubmitting.
+- Avatars are normalized and written directly to
+  `profile-avatars/<user-id>/<uuid>.jpg` in the public bucket. Replacing or
+  removing an avatar deletes the object and purges its URL.
+- Verification documents use only the private-evidence bucket and retain
+  authorized 60-second access URLs. Never copy them into public media.
 
-## 4. CORS
+R2, Cloudflare cache and PostgreSQL are not transactional. Expiry snapshots
+image IDs in the status-change transaction and dispatches cleanup through the
+worker outbox to the authenticated API route. Failed cleanup/cache purges are
+retried through the outbox; restoration checks for an existing private copy
+before copying again. Configure Turbo environment allowlists and validate the
+full lifecycle against real development buckets before considering DEV-01
+complete. Existing private photos/avatars need migration only if the source
+bucket already contains objects; the current development bucket is empty.
 
-No bucket CORS rule is required for the current architecture:
+## CORS
 
-- Uploads go from the browser to Next.js server actions, then from the API to
-  R2 over the server-side S3-compatible client.
-- Gallery images are loaded through short-lived signed GET URLs returned by the
-  API, not by browser JavaScript multipart uploads.
+No bucket CORS rule is required. Uploads are sent through the web server and
+API; browsers fetch published images from the public custom domain. The
+private listing and evidence buckets are not accessed directly by browser
+JavaScript.
 
-If future work adds direct browser-to-R2 uploads, that separate design would
-need bucket CORS limited to the web origin (for example
-`http://localhost:3000`) with only the required methods (for example `PUT`) and
-headers (`Content-Type`) plus server-issued presigned requests. Do not add
-wildcard or public CORS/access as part of this setup; no direct-upload flow
-exists today.
+## Validation checklist
 
-## 5. Verification and smoke checklist
-
-### Automated and local checks
-
-From the repository root:
-
-```sh
-pnpm --filter api check-types
-pnpm --filter api lint
-pnpm --filter api build
-pnpm --filter api test:unit -- listing-images
-pnpm --filter web check-types
-pnpm --filter web lint
-```
-
-Mocked tests never require live Cloudflare credentials. Integration tests that
-touch PostgreSQL use a disposable database only.
-
-### Optional live R2 smoke test
-
-The live smoke test is explicitly opt-in via
-`LISTING_IMAGES_R2_SMOKE_TEST=true`, uses the configured dedicated development
-bucket (the bucket name must include `dev`), uploads one temporary JPEG under
-`listing-images/smoke-<uuid>.jpg`, reads it through a 60-second signed GET URL,
-verifies JPEG inline metadata and deletion, then removes the object in cleanup.
-
-Build the API first, then run from the repository root. Load the env file that
-holds your local API values; the filtered command executes in `apps/api`, so
-`../../.env` is the root `.env` used in this workspace (use
-`../../apps/.env` if that is where you configured API values):
-
-```sh
-pnpm --filter api build
-LISTING_IMAGES_R2_SMOKE_TEST=true \
-  pnpm --filter api exec node --env-file=../../.env --experimental-vm-modules \
-  ./node_modules/jest/bin/jest.js --runInBand test/listing-images.test.mjs \
-  --testNamePattern="smoke uploads, reads and deletes"
-```
-
-Set `LISTING_IMAGES_R2_SMOKE_TEST=true` in the same environment or command only
-when you intend to run the live test. Without that flag the live test is
-skipped and no Cloudflare request is made. Do not run it against a production or
-shared bucket.
-
-### Manual upload/view/cover/delete smoke checklist
-
-1. Start the database, API and web app with the local configuration:
-   `pnpm dev` (web at `http://localhost:3000`, API at `http://localhost:3001`).
-2. Sign in as an active, email-verified `OWNER` or `DEALER` seller and create or
-   open a draft at `/seller/listings/new` or `/seller/listings/:id`.
-3. Upload a valid JPEG, PNG or WebP image of at most 5 MiB from the draft
-   photos section. Confirm:
-   - The response/gallery has no storage key, credentials or provider error
-     details.
-   - The object exists in the dedicated R2 bucket at
-     `listing-images/<uuid>.jpg`.
-   - The draft gallery shows a 60-second signed URL (`expiresInSeconds: 60`)
-     that loads as `image/jpeg` inline; the R2 response includes
-     `private, no-store` caching metadata.
-   - An unsupported, oversized, animated or mismatched file is rejected.
-4. Upload a second image and select it as the cover. Confirm the cover flag and
-   ordering change, the draft duplicate-match revision increments and an audit
-   event is recorded; no image bytes are exposed publicly.
-5. Delete an image. Confirm the image row is removed, a remaining image becomes
-   cover when needed, the R2 object is deleted, and cleanup/reconciliation
-   failures return a safe service-unavailable error without keys in the response
-   or logs.
-6. For the public gallery, publish an eligible listing through the existing
-   moderation workflow, then open its gallery and/or request
-   `GET /api/v1/listings/:slug/images`. Confirm gallery URLs are short-lived
-   signed GET URLs for eligible published listings only and eligibility failures
-   return not found.
-7. As an administrator with matching `LISTING_MODERATION` scope, open
-   `GET /api/v1/admin/listings/:id/images` and confirm the moderator gallery uses
-   signed URLs and writes the existing audit record.
-8. Verify negative configuration behavior: with
-   `LISTING_IMAGES_ENABLED=false` or invalid/missing R2 settings, image endpoints
-   fail safely (no public-storage fallback) and responses/logs contain no
-   credentials, storage keys or raw provider errors.
-9. In Cloudflare, confirm the bucket has no public `r2.dev` URL, no public custom
-   domain and no public access policy, then remove any temporary smoke objects.
-
-## Related documentation
-
-- [Architecture](../ARCHITECTURE.md)
-- [API](../API.md)
-- [Database](../DATABASE.md)
-- [Launch readiness](../launch-readiness.md)
-- [Local development](../../README.md)
+1. Confirm the public custom domain serves an uploaded synthetic public-media
+   object and all private buckets remain inaccessible over the public domain.
+2. Upload a draft property photo. Confirm it exists only in the private listing
+   bucket, draft/moderator views use a 60-second signed URL, and no object key
+   or credentials appear in responses.
+3. Approve a synthetic eligible listing. Confirm the private original is
+   removed after commit, the public copy appears only after approval, and the
+   public gallery URL points to the custom domain without an expiring query.
+4. Pause a synthetic listing. Confirm its image moves back to private storage,
+   the public copy is deleted and its URL is purged; confirm availability and
+   verify it is promoted again.
+5. Return a published listing to duplicate review and verify moderators can
+   still access its private photos.
+6. Close or renew synthetic listings. Confirm public URLs are purged; renewal
+   clears old image records and requires new uploads.
+7. Upload, replace and remove a synthetic seller avatar. Confirm the profile
+   uses the public custom-domain URL and replacement/removal triggers cache
+   purge.
+8. Upload a synthetic verification document. Confirm it exists only in the
+   private-evidence bucket and only authorized review flows can receive a
+   short-lived URL.
+9. Expire a synthetic published listing. Confirm its image IDs are queued
+   transactionally, both bucket copies are removed, and its CDN URLs are purged.
+10. Simulate a storage or purge failure. Confirm outbox retries are scheduled,
+    restoration does not overwrite an existing private copy, and logs contain
+    no secrets or evidence.
+11. Confirm the development buckets start empty. No media migration is needed
+    for the current development environment.

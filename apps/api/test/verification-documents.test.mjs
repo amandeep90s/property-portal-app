@@ -31,11 +31,11 @@ test("document storage is disabled by default and outside development or test", 
     {},
     {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
-      OBJECT_STORAGE_BUCKET: "test-bucket",
-      OBJECT_STORAGE_REGION: "auto",
-      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
-      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+      PRIVATE_EVIDENCE_BUCKET: "test-bucket",
+      R2_REGION: "auto",
+      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
+      PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "production",
     },
   ]) {
@@ -59,11 +59,11 @@ test("stores private synthetic objects with encryption and attachment headers", 
   try {
     const values = {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
-      OBJECT_STORAGE_BUCKET: "test-bucket",
-      OBJECT_STORAGE_REGION: "auto",
-      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
-      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+      PRIVATE_EVIDENCE_BUCKET: "test-bucket",
+      R2_REGION: "auto",
+      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
+      PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "test",
     };
     const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
@@ -94,11 +94,11 @@ test("refuses storage when bucket public-access blocking cannot be verified", as
   try {
     const values = {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
-      OBJECT_STORAGE_BUCKET: "test-bucket",
-      OBJECT_STORAGE_REGION: "auto",
-      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
-      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+      PRIVATE_EVIDENCE_BUCKET: "test-bucket",
+      R2_REGION: "auto",
+      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
+      PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "test",
     };
     const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
@@ -129,11 +129,11 @@ test("requires the current encrypted object to exist before submission", async (
   try {
     const values = {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
-      OBJECT_STORAGE_BUCKET: "test-bucket",
-      OBJECT_STORAGE_REGION: "auto",
-      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
-      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+      PRIVATE_EVIDENCE_BUCKET: "test-bucket",
+      R2_REGION: "auto",
+      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
+      PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "test",
     };
     const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });

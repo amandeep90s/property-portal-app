@@ -1,17 +1,13 @@
 import { randomUUID } from "node:crypto";
 
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import sharp from "sharp";
 
 import { MAX_AVATAR_BYTES } from "@repo/contracts";
 import type { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
-import {
-  S3ObjectStorageService,
-  validateS3StorageLocation,
-} from "@/infrastructure/storage/s3-object-storage.service.js";
+import { PublicMediaService } from "@/infrastructure/storage/public-media.service.js";
 
 export { MAX_AVATAR_BYTES };
 type AvatarFile = { buffer: Buffer; size: number; mimetype: string };
@@ -57,19 +53,8 @@ export class ProfileAvatarService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: S3ObjectStorageService,
-    private readonly config: ConfigService,
+    private readonly publicMedia: PublicMediaService,
   ) {}
-
-  private location() {
-    return validateS3StorageLocation({
-      bucket: this.config.get<string>("OBJECT_STORAGE_BUCKET") ?? "",
-      region: this.config.get<string>("OBJECT_STORAGE_REGION") ?? "",
-      endpoint: this.config.get<string>("OBJECT_STORAGE_ENDPOINT") ?? "",
-      accessKeyId: this.config.get<string>("OBJECT_STORAGE_ACCESS_KEY_ID") ?? "",
-      secretAccessKey: this.config.get<string>("OBJECT_STORAGE_SECRET_ACCESS_KEY") ?? "",
-    });
-  }
 
   private validateKey(key: string, userId: string) {
     const prefix = `profile-avatars/${userId}/`;
@@ -115,7 +100,7 @@ export class ProfileAvatarService {
     const key = await this.withProfile(userId, async (_tx, current) => current);
     if (!key) return { url: null };
     this.validateKey(key, userId);
-    return { url: await this.storage.signedReadUrl(this.location(), key, "image/jpeg", "inline") };
+    return { url: this.publicMedia.url(key) };
   }
 
   async getPublic(username: string) {
@@ -136,18 +121,12 @@ export class ProfileAvatarService {
 
   async publicUrl(userId: string, key: string | null): Promise<string | null> {
     if (!key) return null;
-    try {
-      this.validateKey(key, userId);
-      return await this.storage.signedReadUrl(this.location(), key, "image/jpeg", "inline");
-    } catch {
-      this.logger.warn("Public avatar URL could not be generated");
-      return null;
-    }
+    this.validateKey(key, userId);
+    return this.publicMedia.url(key);
   }
 
   async upload(userId: string, file: AvatarFile | undefined) {
     const bytes = await normalizeAvatar(file);
-    const location = this.location();
     const key = `profile-avatars/${userId}/${randomUUID()}.jpg`;
     let attempted = false;
     let callbackCompleted = false;
@@ -157,7 +136,7 @@ export class ProfileAvatarService {
         previous.key = current;
         if (current) this.validateKey(current, userId);
         attempted = true;
-        await this.storage.put(location, key, bytes, "image/jpeg", "inline");
+        await this.publicMedia.put(key, bytes, "image/jpeg");
         await tx.userProfile.update({ where: { userId }, data: { profileImageKey: key } });
         await tx.auditLog.create({
           data: {
@@ -172,32 +151,31 @@ export class ProfileAvatarService {
     } catch (error: unknown) {
       if (attempted && !callbackCompleted) {
         try {
-          await this.storage.remove(location, key);
+          await this.publicMedia.remove(key);
         } catch {
-          this.logger.error(`Avatar upload cleanup requires reconciliation for ${key}`);
+          this.logger.error("Avatar upload cleanup requires operator reconciliation");
         }
       } else if (callbackCompleted) {
-        this.logger.error(`Avatar upload commit requires reconciliation for ${key}`);
+        this.logger.error("Avatar upload commit requires operator reconciliation");
       }
       throw error;
     }
     if (previous.key) {
       try {
-        await this.storage.remove(location, previous.key);
+        await this.publicMedia.remove(previous.key);
       } catch {
-        this.logger.error(`Previous avatar deletion requires reconciliation for ${previous.key}`);
+        this.logger.error("Previous avatar deletion requires operator reconciliation");
       }
     }
-    return { url: await this.storage.signedReadUrl(location, key, "image/jpeg", "inline") };
+    return { url: this.publicMedia.url(key) };
   }
 
   async remove(userId: string) {
-    const location = this.location();
     await this.withProfile(userId, async (tx, key) => {
       if (!key) return;
       this.validateKey(key, userId);
       // Keep the reference on storage failure so the user can retry deletion.
-      await this.storage.remove(location, key);
+      await this.publicMedia.remove(key);
       await tx.userProfile.update({ where: { userId }, data: { profileImageKey: null } });
       await tx.auditLog.create({
         data: {

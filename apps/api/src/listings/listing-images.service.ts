@@ -5,8 +5,10 @@ import { ConfigService } from "@nestjs/config";
 import sharp from "sharp";
 
 import type { ListingImageListResponse } from "@repo/contracts";
+import type { ListingMediaCleanupMode } from "@repo/db";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { PublicMediaService } from "@/infrastructure/storage/public-media.service.js";
 import {
   S3ObjectStorageService,
   type S3StorageLocation,
@@ -28,6 +30,8 @@ interface StoredListingImage {
   width: number | null;
   height: number | null;
 }
+type ListingImageStorageReference = Pick<StoredListingImage, "id" | "storageKey">;
+const IMAGE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function computePerceptualHash(image: Buffer): Promise<string> {
   const { data, info } = await sharp(image)
@@ -60,19 +64,35 @@ export class ListingImagesService {
     private readonly repository: PrismaListingImagesRepository,
     private readonly storage: S3ObjectStorageService,
     private readonly config: ConfigService,
+    private readonly publicMedia: PublicMediaService,
   ) {}
 
   private location(): S3StorageLocation {
     if (this.config.get<string>("LISTING_IMAGES_ENABLED") !== "true") {
       throw new ServiceUnavailableException("Listing image storage is unavailable");
     }
+    const bucket = this.config.get<string>("PRIVATE_LISTING_UPLOADS_BUCKET")?.trim() ?? "";
+    if (
+      bucket &&
+      [this.config.get<string>("PUBLIC_MEDIA_BUCKET"), this.config.get<string>("PRIVATE_EVIDENCE_BUCKET")]
+        .map((value) => value?.trim())
+        .includes(bucket)
+    ) {
+      throw new ServiceUnavailableException("Listing image storage is unavailable");
+    }
     return validateS3StorageLocation({
-      bucket: this.config.get<string>("OBJECT_STORAGE_BUCKET") ?? "",
-      region: this.config.get<string>("OBJECT_STORAGE_REGION") ?? "",
-      endpoint: this.config.get<string>("OBJECT_STORAGE_ENDPOINT") ?? "",
-      accessKeyId: this.config.get<string>("OBJECT_STORAGE_ACCESS_KEY_ID") ?? "",
-      secretAccessKey: this.config.get<string>("OBJECT_STORAGE_SECRET_ACCESS_KEY") ?? "",
+      bucket,
+      region: this.config.get<string>("R2_REGION") ?? "",
+      endpoint: this.config.get<string>("R2_ENDPOINT") ?? "",
+      accessKeyId: this.config.get<string>("PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID") ?? "",
+      secretAccessKey: this.config.get<string>("PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY") ?? "",
     });
+  }
+
+  private publicKey(storageKey: string): string {
+    const match = /^listing-images\/([0-9a-f-]{36})\.jpg$/i.exec(storageKey);
+    if (!match) throw new ServiceUnavailableException("Listing image storage reference is invalid");
+    return `published-listing-images/${match[1]}.jpg`;
   }
 
   async upload(userId: string, listingId: string, file: ListingImageFile | undefined) {
@@ -114,7 +134,7 @@ export class ListingImagesService {
 
     const perceptualHash = await computePerceptualHash(output.data);
     const id = randomUUID();
-    const key = `listing-images/${randomUUID()}.jpg`;
+    const key = `listing-images/${id}.jpg`;
     await this.repository.add(
       userId,
       listingId,
@@ -149,7 +169,154 @@ export class ListingImagesService {
   }
 
   async public(slug: string): Promise<ListingImageListResponse> {
-    return this.toResponse(await this.repository.listPublic(slug));
+    if (this.config.get<string>("LISTING_IMAGES_ENABLED") !== "true") {
+      throw new ServiceUnavailableException("Listing image storage is unavailable");
+    }
+    const rows = await this.repository.listPublic(slug);
+    return {
+      items: rows.map((row) => {
+        const key = this.publicKey(row.storageKey);
+        return {
+          id: row.id,
+          sortOrder: row.sortOrder,
+          isCover: row.isCover,
+          width: row.width,
+          height: row.height,
+          url: this.publicMedia.url(key),
+          expiresInSeconds: null,
+        };
+      }),
+    };
+  }
+
+  async promoteListingImages(listingId: string): Promise<void> {
+    const source = this.location();
+    const images = await this.repository.listForPublicMedia(listingId);
+    const results = await Promise.allSettled(
+      images.map((image) =>
+        this.publicMedia.copyFrom(source, image.storageKey, this.publicKey(image.storageKey), "image/jpeg"),
+      ),
+    );
+    const failure = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
+    if (failure) {
+      try {
+        await this.runCleanupWithReconciliation(listingId, images, "REMOVE_PUBLIC");
+      } catch {
+        this.logger.error(`Partial public listing-image promotion requires reconciliation for listing ${listingId}`);
+      }
+      throw failure.reason;
+    }
+  }
+
+  private imageReferences(imageIds: string[]): ListingImageStorageReference[] {
+    if (
+      imageIds.length > 20 ||
+      new Set(imageIds).size !== imageIds.length ||
+      imageIds.some((id) => !IMAGE_ID_PATTERN.test(id))
+    ) {
+      throw new BadRequestException("Listing media cleanup request is invalid");
+    }
+    return imageIds.map((id) => ({ id, storageKey: `listing-images/${id}.jpg` }));
+  }
+
+  private async performCleanup(images: ListingImageStorageReference[], mode: ListingMediaCleanupMode): Promise<void> {
+    if (images.length === 0) return;
+    const publicKeys = images.map((image) => this.publicKey(image.storageKey));
+    if (mode === "REMOVE_PUBLIC") {
+      await this.publicMedia.removeMany(publicKeys);
+      return;
+    }
+
+    const privateLocation = this.location();
+    if (mode === "REMOVE_PRIVATE") {
+      const removals = await Promise.allSettled(
+        images.map((image) => this.storage.remove(privateLocation, image.storageKey)),
+      );
+      if (removals.some((result) => result.status === "rejected")) {
+        throw new ServiceUnavailableException("Private listing image removal requires operator attention");
+      }
+      return;
+    }
+
+    if (mode === "REMOVE_ALL") {
+      const removals = await Promise.allSettled([
+        this.publicMedia.removeMany(publicKeys),
+        ...images.map((image) => this.storage.remove(privateLocation, image.storageKey)),
+      ]);
+      if (removals.some((result) => result.status === "rejected")) {
+        throw new ServiceUnavailableException("Listing image removal requires operator attention");
+      }
+      return;
+    }
+
+    const copies = await Promise.allSettled(
+      images.map(async (image) => {
+        if (!(await this.storage.exists(privateLocation, image.storageKey))) {
+          await this.publicMedia.copyToPrivate(
+            this.publicKey(image.storageKey),
+            privateLocation,
+            image.storageKey,
+            "image/jpeg",
+          );
+        }
+      }),
+    );
+    if (copies.some((result) => result.status === "rejected")) {
+      throw new ServiceUnavailableException("Private listing image restoration requires operator attention");
+    }
+    await this.publicMedia.removeMany(publicKeys);
+  }
+
+  private async runCleanupWithReconciliation(
+    listingId: string,
+    images: ListingImageStorageReference[],
+    mode: ListingMediaCleanupMode,
+  ): Promise<void> {
+    try {
+      await this.performCleanup(images, mode);
+    } catch (error: unknown) {
+      try {
+        await this.repository.scheduleMediaCleanup(
+          listingId,
+          images.map((image) => image.id),
+          mode,
+        );
+      } catch {
+        this.logger.error(`Listing media cleanup could not be queued for listing ${listingId}`);
+      }
+      throw error;
+    }
+  }
+
+  async processCleanupRequest(listingId: string, imageIds: string[], mode: ListingMediaCleanupMode): Promise<void> {
+    try {
+      if (!(await this.repository.shouldProcessMediaCleanup(listingId, mode))) return;
+      await this.performCleanup(this.imageReferences(imageIds), mode);
+    } catch (error: unknown) {
+      this.logger.error(`Worker media cleanup failed for listing ${listingId}`);
+      throw error;
+    }
+  }
+
+  async removePrivateListingImages(listingId: string): Promise<void> {
+    const images = await this.repository.listForPublicMedia(listingId);
+    for (const image of images) this.publicKey(image.storageKey);
+    await this.runCleanupWithReconciliation(listingId, images, "REMOVE_PRIVATE");
+  }
+
+  async resetForReupload(userId: string, listingId: string): Promise<void> {
+    const images = await this.repository.clearForReupload(userId, listingId);
+    await this.runCleanupWithReconciliation(listingId, images, "REMOVE_ALL");
+  }
+
+  async restoreListingImages(listingId: string): Promise<void> {
+    const images = await this.repository.listForPublicMedia(listingId);
+    await this.runCleanupWithReconciliation(listingId, images, "RESTORE_PRIVATE");
+  }
+
+  async withdrawListingImages(listingId: string): Promise<void> {
+    const images = await this.repository.listForPublicMedia(listingId);
+    await this.runCleanupWithReconciliation(listingId, images, "REMOVE_ALL");
   }
 
   async review(principal: AuthPrincipal, listingId: string): Promise<ListingImageListResponse> {

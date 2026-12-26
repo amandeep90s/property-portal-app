@@ -197,6 +197,22 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     expect(repository.resolveCandidate).not.toHaveBeenCalled();
   });
 
+  test("restores images to private storage when a published listing returns to duplicate review", async () => {
+    const listing = { id: listingId, status: "PENDING_REVIEW" };
+    const repository = { startReview: jest.fn().mockResolvedValue(listing) };
+    const images = { restoreListingImages: jest.fn().mockResolvedValue(undefined) };
+    const service = new ListingDuplicatesService(repository, images);
+
+    await expect(service.startReview(admin, candidateId, { listingId, reason: "credible match" })).resolves.toBe(
+      listing,
+    );
+    expect(repository.startReview).toHaveBeenCalledWith(admin, candidateId, {
+      listingId,
+      reason: "credible match",
+    });
+    expect(images.restoreListingImages).toHaveBeenCalledWith(listingId);
+  });
+
   test("signs each authorized side without returning storage keys", async () => {
     const image = {
       id: listingId,
@@ -212,13 +228,13 @@ describe("duplicate review and appeal HTTP boundaries", () => {
     const storage = { signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
     const values = {
       LISTING_IMAGES_ENABLED: "true",
-      OBJECT_STORAGE_BUCKET: "test-bucket",
-      OBJECT_STORAGE_REGION: "auto",
-      OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      OBJECT_STORAGE_ACCESS_KEY_ID: "test-access-key",
-      OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+      PRIVATE_LISTING_UPLOADS_BUCKET: "test-bucket",
+      R2_REGION: "auto",
+      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+      PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID: "test-access-key",
+      PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY: "test-secret-key",
     };
-    const signer = new ListingImagesService({}, storage, { get: (name) => values[name] });
+    const signer = new ListingImagesService({}, storage, { get: (name) => values[name] }, {});
     const service = new ListingDuplicatesService(repository, signer);
     const result = await service.comparisonImages(admin, candidateId);
     expect(repository.comparisonImages).toHaveBeenCalledWith(admin, candidateId);

@@ -22,11 +22,17 @@ Current API behavior is in [API](../API.md); web status is in the
 - **LST-06 — Rental/PG:** Show rent, deposit, maintenance, brokerage and
   availability. For PG show price basis, occupancy/sharing, meals and charges
   where supplied. Do not infer sensitive tenant preferences.
-- **LST-07 — Media:** Show listing photos from private listing-image storage
-  while keeping verification evidence in separate private storage. Public
-  gallery access is limited to eligible published listings. Listing images use
-  Cloudflare R2 locally with a private bucket; the bucket must not have public
-  access or a public custom domain.
+- **LST-07 — Media:** Keep draft and moderation-stage listing photos in private
+  listing-image storage and verification evidence in separate private storage.
+  Copy photos to public media only when a listing is published; public gallery
+  access is limited to eligible published listings, then remove the private
+  originals after publication commits. Move the public copy back to private
+  storage before pausing a listing or returning it to moderation. Renewing an
+  expired listing clears its old photos and requires a fresh upload and review.
+  Expiry snapshots image IDs and queues bucket cleanup through the worker
+  outbox, so retries cannot remove images uploaded after renewal. Seller
+  avatars are explicitly public profile media. Use the configured media domain
+  rather than exposing private buckets or the `r2.dev` endpoint.
 
 ## Lifecycle and moderation
 

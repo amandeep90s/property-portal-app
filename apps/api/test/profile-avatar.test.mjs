@@ -8,14 +8,13 @@ import { MAX_AVATAR_BYTES, normalizeAvatar, ProfileAvatarService } from "@/profi
 
 const userId = "018f0000-0000-7000-8000-000000000001";
 const oldKey = `profile-avatars/${userId}/018f0000-0000-7000-8000-000000000002.jpg`;
-const settings = {
-  OBJECT_STORAGE_BUCKET: "private-test-bucket",
-  OBJECT_STORAGE_REGION: "auto",
-  OBJECT_STORAGE_ENDPOINT: "https://account.r2.cloudflarestorage.com",
-  OBJECT_STORAGE_ACCESS_KEY_ID: "test-key",
-  OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret",
-};
-const config = { get: (name) => settings[name] };
+function publicMedia() {
+  return {
+    url: jest.fn((key) => `https://media.example.test/${key}`),
+    put: jest.fn().mockResolvedValue("https://media.example.test/avatar.jpg"),
+    remove: jest.fn(),
+  };
+}
 
 async function pngFile() {
   const buffer = await sharp({ create: { width: 1000, height: 800, channels: 3, background: "white" } })
@@ -35,12 +34,8 @@ function setup({ key = null, roles = ["OWNER"], active = true } = {}) {
     auditLog: { create: jest.fn() },
   };
   const prisma = { client: { $transaction: jest.fn((callback) => callback(tx)) } };
-  const storage = {
-    put: jest.fn(),
-    remove: jest.fn(),
-    signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed"),
-  };
-  return { tx, storage, service: new ProfileAvatarService(prisma, storage, config) };
+  const media = publicMedia();
+  return { tx, media, service: new ProfileAvatarService(prisma, media) };
 }
 
 test("normalizes images and rejects invalid files", async () => {
@@ -58,57 +53,59 @@ test("normalizes images and rejects invalid files", async () => {
   }
 });
 
-test("replaces only the current seller's avatar and deletes the previous object", async () => {
-  const { service, tx, storage } = setup({ key: oldKey });
-  await expect(service.upload(userId, await pngFile())).resolves.toEqual({ url: "https://example.test/signed" });
-  const key = storage.put.mock.calls[0][1];
+test("replaces only the current seller's avatar in public media and deletes the previous object", async () => {
+  const { service, tx, media } = setup({ key: oldKey });
+  await expect(service.upload(userId, await pngFile())).resolves.toEqual({
+    url: "https://media.example.test/avatar.jpg",
+  });
+  const key = media.put.mock.calls[0][0];
   expect(key).toMatch(new RegExp(`^profile-avatars/${userId}/[0-9a-f-]{36}\\.jpg$`));
   expect(tx.userProfile.update).toHaveBeenCalledWith({ where: { userId }, data: { profileImageKey: key } });
-  expect(storage.remove).toHaveBeenCalledWith(expect.any(Object), oldKey);
+  expect(media.remove).toHaveBeenCalledWith(oldKey);
 });
 
 test("removes the bucket object before clearing its reference", async () => {
-  const { service, tx, storage } = setup({ key: oldKey });
+  const { service, tx, media } = setup({ key: oldKey });
   await expect(service.remove(userId)).resolves.toEqual({ url: null });
-  expect(storage.remove).toHaveBeenCalledWith(expect.any(Object), oldKey);
+  expect(media.remove).toHaveBeenCalledWith(oldKey);
   expect(tx.userProfile.update).toHaveBeenCalledWith({ where: { userId }, data: { profileImageKey: null } });
 });
 
 test("keeps the reference when storage deletion fails", async () => {
-  const { service, tx, storage } = setup({ key: oldKey });
-  storage.remove.mockRejectedValue(new Error("storage unavailable"));
+  const { service, tx, media } = setup({ key: oldKey });
+  media.remove.mockRejectedValue(new Error("storage unavailable"));
   await expect(service.remove(userId)).rejects.toThrow("storage unavailable");
   expect(tx.userProfile.update).not.toHaveBeenCalled();
 });
 
 test("rejects inactive users, non-sellers and foreign storage keys", async () => {
   for (const options of [{ active: false }, { roles: [] }, { roles: ["ADMIN", "OWNER"] }]) {
-    const { service, storage } = setup(options);
+    const { service, media } = setup(options);
     await expect(service.remove(userId)).rejects.toThrow();
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(media.remove).not.toHaveBeenCalled();
   }
   for (const key of [
     "verification-documents/private.pdf",
     "profile-avatars/018f0000-0000-7000-8000-000000000099/018f0000-0000-7000-8000-000000000002.jpg",
   ]) {
-    const { service, storage } = setup({ key });
+    const { service, media } = setup({ key });
     await expect(service.remove(userId)).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(media.remove).not.toHaveBeenCalled();
   }
 });
 
 test("cleans up a new object when the database update fails", async () => {
-  const { service, tx, storage } = setup();
+  const { service, tx, media } = setup();
   tx.userProfile.update.mockRejectedValue(new Error("database failure"));
   await expect(service.upload(userId, await pngFile())).rejects.toThrow("database failure");
-  expect(storage.remove).toHaveBeenCalledWith(expect.any(Object), storage.put.mock.calls[0][1]);
+  expect(media.remove).toHaveBeenCalledWith(media.put.mock.calls[0][0]);
 });
 
-test("signs public avatars only for active sellers and validates the owner-scoped key", async () => {
+test("returns public media URLs only for active sellers and validates the owner-scoped key", async () => {
   const findFirst = jest.fn().mockResolvedValue({ userId, profileImageKey: oldKey });
-  const storage = { signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
-  const service = new ProfileAvatarService({ client: { userProfile: { findFirst } } }, storage, config);
-  await expect(service.getPublic("SELLER")).resolves.toEqual({ url: "https://example.test/signed" });
+  const media = publicMedia();
+  const service = new ProfileAvatarService({ client: { userProfile: { findFirst } } }, media);
+  await expect(service.getPublic("SELLER")).resolves.toEqual({ url: `https://media.example.test/${oldKey}` });
   expect(findFirst).toHaveBeenCalledWith(
     expect.objectContaining({
       where: expect.objectContaining({
@@ -120,7 +117,8 @@ test("signs public avatars only for active sellers and validates the owner-scope
   findFirst.mockResolvedValue(null);
   await expect(service.getPublic("unknown")).resolves.toEqual({ url: null });
   findFirst.mockResolvedValue({ userId: "another-user", profileImageKey: oldKey });
-  await expect(service.getPublic("seller")).resolves.toEqual({ url: null });
+  await expect(service.getPublic("seller")).rejects.toBeInstanceOf(ServiceUnavailableException);
+  expect(media.url).toHaveBeenCalledWith(oldKey);
 });
 
 test("accepts exactly 1 MB and rejects larger avatar files", async () => {
@@ -134,13 +132,13 @@ test("accepts exactly 1 MB and rejects larger avatar files", async () => {
 });
 
 test("does not sign an avatar belonging to another user", async () => {
-  const storage = { signedReadUrl: jest.fn() };
-  const service = new ProfileAvatarService({}, storage, config);
-  await expect(service.publicUrl("another-user", oldKey)).resolves.toBeNull();
-  expect(storage.signedReadUrl).not.toHaveBeenCalled();
+  const media = publicMedia();
+  const service = new ProfileAvatarService({}, media);
+  await expect(service.publicUrl("another-user", oldKey)).rejects.toBeInstanceOf(ServiceUnavailableException);
+  expect(media.url).not.toHaveBeenCalled();
 });
 
-test("public profile and dealer directory expose signed avatars without storage keys", async () => {
+test("public profile and dealer directory expose CDN avatars without storage keys", async () => {
   const { ProfilesService } = await import("@/profiles/profiles.service.js");
   const profile = {
     userId,
@@ -172,12 +170,12 @@ test("public profile and dealer directory expose signed avatars without storage 
       .fn()
       .mockResolvedValue({ rows: [{ ...directoryRow, fullyVerified: false }], hasMore: false }),
   };
-  const avatars = { publicUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
+  const avatars = { publicUrl: jest.fn().mockResolvedValue("https://media.example.test/avatar.jpg") };
   const service = new ProfilesService(repository, avatars);
   const detail = await service.getByUsername("seller");
   const directory = await service.listPublicDealers({ page: 1, pageSize: 12 });
-  expect(detail.avatarUrl).toBe("https://example.test/signed");
-  expect(directory.items[0].avatarUrl).toBe("https://example.test/signed");
+  expect(detail.avatarUrl).toBe("https://media.example.test/avatar.jpg");
+  expect(directory.items[0].avatarUrl).toBe("https://media.example.test/avatar.jpg");
   expect(detail).not.toHaveProperty("profileImageKey");
   expect(directory.items[0]).not.toHaveProperty("profileImageKey");
   expect(directory.items[0]).not.toHaveProperty("userId");

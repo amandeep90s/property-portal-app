@@ -8,7 +8,7 @@ until an item is implemented and validated.
 
 ### DEV-01 — Separate public media from private listing uploads and evidence
 
-**Status:** Pending
+**Status:** In progress
 
 **Goal:** Let browsers load published property and explicitly public profile
 images directly from a production media domain, without an API request solely
@@ -16,30 +16,43 @@ to obtain a signed image URL. Keep draft photos and identity evidence private.
 
 **Planned storage boundaries:**
 
-- `public-media` contains only published listing photos and profile/avatar
-  images that users have chosen to make public. Serve it through a production
-  Cloudflare custom domain; do not use the rate-limited `r2.dev` endpoint in
-  production.
-- `private-listing-uploads` contains draft and moderation-stage property
-  photos. Continue serving them through API-authorized, short-lived signed
-  URLs.
-- `private-evidence` contains identity and other verification documents. Keep
-  access limited to the existing authorized API review flows.
+- `PUBLIC_MEDIA_BUCKET` contains published listing photos and seller avatars.
+  Serve it through `PUBLIC_MEDIA_BASE_URL`; do not use the rate-limited
+  `r2.dev` endpoint.
+- `PRIVATE_LISTING_UPLOADS_BUCKET` contains draft and moderation-stage
+  property photos. Continue serving them through API-authorized, short-lived
+  signed URLs.
+- `PRIVATE_EVIDENCE_BUCKET` contains identity and other verification
+  documents. Keep access limited to the existing authorized API review flows.
 
 **Implementation scope:**
 
-- Replace the current shared `OBJECT_STORAGE_BUCKET` configuration with
-  separately configured buckets and scoped server-side credentials.
+- Replace shared storage settings with three separately configured buckets
+  and bucket-scoped server-side credentials.
 - Promote approved listing photos to `public-media` only when their listing
-  becomes public. Handle copy failure, publication rollback, cleanup and
-  reconciliation without exposing an unpublished object.
+  becomes public. Use opaque immutable object keys, promote before publication
+  commits, then remove the private originals after commit.
+- Keep one stored copy at rest: move public photos back to private storage when
+  pausing a listing or returning it to duplicate review. Renewing an expired
+  listing clears its old photos so the seller must upload them again.
 - Return public image URLs only from eligible public listing/profile responses;
   retain signed URLs for private seller and moderator workflows.
-- Define immutable/versioned public object keys and a cache-purge process for
-  removed or unpublished media. Treat every public object as downloadable and
-  not reliably revocable after access.
-- Migrate existing private objects deliberately, preserving listing-image
-  ownership/order and keeping verification evidence private.
+- Snapshot image IDs in the listing-expiry transaction and dispatch cleanup
+  through the authenticated worker-to-API route. Failed cleanup and cache
+  purges use the existing outbox retry path; restoration retries skip private
+  objects already copied. Treat every public object as downloadable and not
+  reliably revocable after access.
+- Existing development storage is empty, so no legacy media migration is
+  required. Keep verification evidence private from the first upload.
+
+**Remaining DEV-01 work:**
+
+- Update `apps/api/turbo.json` and `apps/worker/turbo.json` to pass the worker
+  shared secret, worker API URL, and required API storage/cache-purge variables
+  to their runtime tasks. Add or verify runtime validation for those values.
+- Run configured Cloudflare end-to-end checks for bucket privacy, publication,
+  pause/restore, expiry cleanup, cache purges, and retry behavior. Keep this
+  item in progress until the checks pass with real development buckets.
 
 **Acceptance:**
 
@@ -49,13 +62,18 @@ to obtain a signed image URL. Keep draft photos and identity evidence private.
   media domain; the browser makes no API request solely to obtain their URL.
 - Private listing uploads and verification documents remain inaccessible
   without the existing authorization flow.
-- Unpublish/removal behavior, object-copy failures and cache behavior are
-  documented and validated before production use.
+- Unpublish/removal behavior, object-copy failures, worker expiry and cache
+  behavior are validated before production use.
 - Production has no enabled `r2.dev` access for public or private buckets.
 
-**Current baseline:** One private R2 bucket stores listing images and
-verification documents under separate prefixes. Listing images use short-lived
-signed URLs. Keep this path until the public-media implementation is complete.
+**Current baseline:** Application code now separates public media, private
+listing uploads and private evidence by bucket. Successful transitions leave
+published listing photos in public storage and move paused/moderation photos
+back to private storage. Expiry snapshots image IDs with the status transition;
+the worker invokes an authenticated API cleanup route, and failed cleanup is
+retryable through the outbox. Configure fresh, empty buckets before the first
+upload; no existing object migration is needed. Turbo env wiring and configured
+Cloudflare validation remain pending.
 
 ## Completed
 

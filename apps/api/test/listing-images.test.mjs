@@ -31,13 +31,19 @@ const r2Location = {
 };
 const values = {
   LISTING_IMAGES_ENABLED: "true",
-  OBJECT_STORAGE_BUCKET: r2Location.bucket,
-  OBJECT_STORAGE_REGION: r2Location.region,
-  OBJECT_STORAGE_ENDPOINT: r2Location.endpoint,
-  OBJECT_STORAGE_ACCESS_KEY_ID: r2Location.accessKeyId,
-  OBJECT_STORAGE_SECRET_ACCESS_KEY: r2Location.secretAccessKey,
+  PRIVATE_LISTING_UPLOADS_BUCKET: r2Location.bucket,
+  R2_REGION: r2Location.region,
+  R2_ENDPOINT: r2Location.endpoint,
+  PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID: r2Location.accessKeyId,
+  PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY: r2Location.secretAccessKey,
 };
 const config = { get: (name) => values[name] };
+const publicMedia = {
+  url: jest.fn((key) => `https://media.example.test/${key}`),
+  copyFrom: jest.fn().mockResolvedValue("https://media.example.test/image.jpg"),
+  remove: jest.fn(),
+  removeMany: jest.fn(),
+};
 
 test("normalizes valid images before saving them under server-generated keys", async () => {
   const image = await sharp({
@@ -49,7 +55,7 @@ test("normalizes valid images before saving them under server-generated keys", a
   const repository = {
     add: jest.fn(async (_user, _listing, _image, save) => save()),
   };
-  const service = new ListingImagesService(repository, storage, config);
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
   const result = await service.upload(userId, listingId, {
     buffer: image,
     size: image.length,
@@ -61,7 +67,7 @@ test("normalizes valid images before saving them under server-generated keys", a
     listingId,
     expect.objectContaining({
       id: result.id,
-      key: expect.stringMatching(/^listing-images\/.+\.jpg$/),
+      key: `listing-images/${result.id}.jpg`,
       width: 2048,
       perceptualHash: expect.stringMatching(/^[\da-f]{16}$/),
     }),
@@ -69,7 +75,7 @@ test("normalizes valid images before saving them under server-generated keys", a
     expect.any(Function),
   );
   const [, key, bytes, type] = storage.put.mock.calls[0];
-  expect(key).toMatch(/^listing-images\/.+\.jpg$/);
+  expect(key).toBe(`listing-images/${result.id}.jpg`);
   expect(type).toBe("image/jpeg");
   expect((await sharp(bytes).metadata()).format).toBe("jpeg");
 });
@@ -88,7 +94,7 @@ test("computes stable 64-bit perceptual hashes from normalized image bytes", asy
 test("rejects oversized, mismatched and malformed images without saving", async () => {
   const repository = { add: jest.fn() };
   const storage = { put: jest.fn(), remove: jest.fn() };
-  const service = new ListingImagesService(repository, storage, config);
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
   const png = await sharp({ create: { width: 1, height: 1, channels: 3, background: "#fff" } })
     .png()
     .toBuffer();
@@ -116,7 +122,7 @@ test("accepts a valid image at the 5 MiB limit", async () => {
   const image = Buffer.concat([png, Buffer.alloc(MAX_LISTING_IMAGE_BYTES - png.length)]);
   const repository = { add: jest.fn(async (_user, _listing, _image, save) => save()) };
   const storage = { put: jest.fn(), remove: jest.fn() };
-  const service = new ListingImagesService(repository, storage, config);
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
   await expect(
     service.upload(userId, listingId, {
       buffer: image,
@@ -129,9 +135,12 @@ test("accepts a valid image at the 5 MiB limit", async () => {
 test("requires valid R2 storage configuration only when listing images are enabled", async () => {
   const repository = { add: jest.fn() };
   const storage = { put: jest.fn(), remove: jest.fn() };
-  const disabled = new ListingImagesService(repository, storage, {
-    get: (name) => ({ LISTING_IMAGES_ENABLED: "false" })[name],
-  });
+  const disabled = new ListingImagesService(
+    repository,
+    storage,
+    { get: (name) => ({ LISTING_IMAGES_ENABLED: "false" })[name] },
+    publicMedia,
+  );
   await expect(
     disabled.upload(userId, listingId, {
       buffer: Buffer.from("data"),
@@ -141,20 +150,23 @@ test("requires valid R2 storage configuration only when listing images are enabl
   ).rejects.toBeInstanceOf(ServiceUnavailableException);
 
   for (const overrides of [
-    { OBJECT_STORAGE_ENDPOINT: "" },
-    { OBJECT_STORAGE_ACCESS_KEY_ID: "" },
-    { OBJECT_STORAGE_SECRET_ACCESS_KEY: "  " },
-    { OBJECT_STORAGE_BUCKET: "" },
-    { OBJECT_STORAGE_REGION: "" },
-    { OBJECT_STORAGE_REGION: "us-east-1" },
-    { OBJECT_STORAGE_ENDPOINT: "http://account123.r2.cloudflarestorage.com" },
-    { OBJECT_STORAGE_ENDPOINT: "not-a-url" },
-    { OBJECT_STORAGE_ENDPOINT: "https://account123.r2.cloudflarestorage.com/path" },
-    { OBJECT_STORAGE_ENDPOINT: "https://user:pass@account123.r2.cloudflarestorage.com" },
+    { R2_ENDPOINT: "" },
+    { PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID: "" },
+    { PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY: "  " },
+    { PRIVATE_LISTING_UPLOADS_BUCKET: "" },
+    { R2_REGION: "" },
+    { R2_REGION: "us-east-1" },
+    { R2_ENDPOINT: "http://account123.r2.cloudflarestorage.com" },
+    { R2_ENDPOINT: "not-a-url" },
+    { R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com/path" },
+    { R2_ENDPOINT: "https://user:pass@account123.r2.cloudflarestorage.com" },
   ]) {
-    const service = new ListingImagesService(repository, storage, {
-      get: (name) => ({ ...values, ...overrides })[name],
-    });
+    const service = new ListingImagesService(
+      repository,
+      storage,
+      { get: (name) => ({ ...values, ...overrides })[name] },
+      publicMedia,
+    );
     await expect(
       service.upload(userId, listingId, {
         buffer: Buffer.from("data"),
@@ -167,7 +179,7 @@ test("requires valid R2 storage configuration only when listing images are enabl
   expect(storage.put).not.toHaveBeenCalled();
 });
 
-test("returns signed image data without a separate storage-key field", async () => {
+test("returns immutable CDN image URLs for eligible public listings", async () => {
   const repository = {
     listPublic: jest.fn().mockResolvedValue([
       {
@@ -176,24 +188,160 @@ test("returns signed image data without a separate storage-key field", async () 
         isCover: true,
         width: 100,
         height: 50,
-        storageKey: "listing-images/private.jpg",
+        storageKey: `listing-images/${imageId}.jpg`,
       },
     ]),
   };
   const storage = { signedReadUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
-  const service = new ListingImagesService(repository, storage, config);
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
   const response = await service.public("test-listing");
   expect(listingImageListResponseSchema.safeParse(response).success).toBe(true);
   expect(response.items[0]).not.toHaveProperty("storageKey");
-  expect(storage.signedReadUrl).toHaveBeenCalledWith(r2Location, "listing-images/private.jpg", "image/jpeg", "inline");
+  expect(response.items[0]).toMatchObject({
+    url: `https://media.example.test/published-listing-images/${imageId}.jpg`,
+    expiresInSeconds: null,
+  });
+  expect(storage.signedReadUrl).not.toHaveBeenCalled();
   repository.listPublic.mockResolvedValueOnce([{ storageKey: "verification-documents/private" }]);
   await expect(service.public("test-listing")).rejects.toBeInstanceOf(ServiceUnavailableException);
+});
+
+test("promotes private listing photos to opaque immutable public-media keys", async () => {
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+  };
+  const media = { ...publicMedia, copyFrom: jest.fn().mockResolvedValue("https://media.example.test/image.jpg") };
+  const service = new ListingImagesService(repository, {}, config, media);
+  await service.promoteListingImages(listingId);
+  expect(media.copyFrom).toHaveBeenCalledWith(
+    r2Location,
+    `listing-images/${imageId}.jpg`,
+    `published-listing-images/${imageId}.jpg`,
+    "image/jpeg",
+  );
+});
+
+test("removes private originals after publication", async () => {
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+  };
+  const storage = { remove: jest.fn().mockResolvedValue(undefined) };
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
+
+  await service.removePrivateListingImages(listingId);
+
+  expect(storage.remove).toHaveBeenCalledWith(r2Location, `listing-images/${imageId}.jpg`);
+});
+
+test("restores a public listing image to private storage before removing the public copy", async () => {
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+  };
+  const media = {
+    ...publicMedia,
+    copyToPrivate: jest.fn().mockResolvedValue(undefined),
+    removeMany: jest.fn().mockResolvedValue(undefined),
+  };
+  const storage = { exists: jest.fn().mockResolvedValue(false) };
+  const service = new ListingImagesService(repository, storage, config, media);
+
+  await service.restoreListingImages(listingId);
+
+  expect(media.copyToPrivate).toHaveBeenCalledWith(
+    `published-listing-images/${imageId}.jpg`,
+    r2Location,
+    `listing-images/${imageId}.jpg`,
+    "image/jpeg",
+  );
+  expect(media.removeMany).toHaveBeenCalledWith([`published-listing-images/${imageId}.jpg`]);
+});
+
+test("queues failed private cleanup for durable worker retry", async () => {
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+    scheduleMediaCleanup: jest.fn().mockResolvedValue(undefined),
+  };
+  const storage = { remove: jest.fn().mockRejectedValue(new Error("storage unavailable")) };
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
+
+  await expect(service.removePrivateListingImages(listingId)).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+  expect(repository.scheduleMediaCleanup).toHaveBeenCalledWith(listingId, [imageId], "REMOVE_PRIVATE");
+});
+
+test("restore retries skip private copies already created before a failed public purge", async () => {
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+    scheduleMediaCleanup: jest.fn().mockResolvedValue(undefined),
+  };
+  const storage = { exists: jest.fn().mockResolvedValue(true) };
+  const media = {
+    ...publicMedia,
+    copyToPrivate: jest.fn(),
+    removeMany: jest.fn().mockRejectedValue(new Error("cache purge unavailable")),
+  };
+  const service = new ListingImagesService(repository, storage, config, media);
+
+  await expect(service.restoreListingImages(listingId)).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+  expect(media.copyToPrivate).not.toHaveBeenCalled();
+  expect(repository.scheduleMediaCleanup).toHaveBeenCalledWith(listingId, [imageId], "RESTORE_PRIVATE");
+});
+
+test("ignores stale private cleanup after the listing has been paused", async () => {
+  const repository = { shouldProcessMediaCleanup: jest.fn().mockResolvedValue(false) };
+  const storage = { remove: jest.fn() };
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
+
+  await service.processCleanupRequest(listingId, [imageId], "REMOVE_PRIVATE");
+
+  expect(repository.shouldProcessMediaCleanup).toHaveBeenCalledWith(listingId, "REMOVE_PRIVATE");
+  expect(storage.remove).not.toHaveBeenCalled();
+});
+
+test("clears expired listing images and both storage copies before re-upload", async () => {
+  const repository = {
+    clearForReupload: jest.fn().mockResolvedValue([{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }]),
+  };
+  const storage = { remove: jest.fn().mockResolvedValue(undefined) };
+  const media = { ...publicMedia, removeMany: jest.fn().mockResolvedValue(undefined) };
+  const service = new ListingImagesService(repository, storage, config, media);
+
+  await service.resetForReupload(userId, listingId);
+
+  expect(repository.clearForReupload).toHaveBeenCalledWith(userId, listingId);
+  expect(media.removeMany).toHaveBeenCalledWith([`published-listing-images/${imageId}.jpg`]);
+  expect(storage.remove).toHaveBeenCalledWith(r2Location, `listing-images/${imageId}.jpg`);
+});
+
+test("removes partial public-media copies when promotion fails", async () => {
+  const otherImageId = "018f0000-0000-7000-8000-000000000004";
+  const repository = {
+    listForPublicMedia: jest.fn().mockResolvedValue([
+      { id: imageId, storageKey: `listing-images/${imageId}.jpg` },
+      { id: otherImageId, storageKey: `listing-images/${otherImageId}.jpg` },
+    ]),
+  };
+  const media = {
+    ...publicMedia,
+    copyFrom: jest
+      .fn()
+      .mockResolvedValueOnce("https://media.example.test/first.jpg")
+      .mockRejectedValueOnce(new ServiceUnavailableException()),
+    removeMany: jest.fn(),
+  };
+  const service = new ListingImagesService(repository, {}, config, media);
+  await expect(service.promoteListingImages(listingId)).rejects.toBeInstanceOf(ServiceUnavailableException);
+  expect(media.removeMany).toHaveBeenCalledWith([
+    `published-listing-images/${imageId}.jpg`,
+    `published-listing-images/${otherImageId}.jpg`,
+  ]);
 });
 
 test("reports failed object cleanup after deletion", async () => {
   const repository = { remove: jest.fn().mockResolvedValue("listing-images/private.jpg") };
   const storage = { remove: jest.fn().mockRejectedValue(new Error("storage unavailable")) };
-  const service = new ListingImagesService(repository, storage, config);
+  const service = new ListingImagesService(repository, storage, config, publicMedia);
   await expect(service.remove(userId, listingId, imageId)).rejects.toBeInstanceOf(ServiceUnavailableException);
 });
 
@@ -318,14 +466,14 @@ const liveR2Test = process.env.LISTING_IMAGES_R2_SMOKE_TEST === "true" ? test : 
 
 liveR2Test("smoke uploads, reads and deletes an object in a dedicated development R2 bucket", async () => {
   const location = validateS3StorageLocation({
-    bucket: process.env.OBJECT_STORAGE_BUCKET ?? "",
-    region: process.env.OBJECT_STORAGE_REGION ?? "",
-    endpoint: process.env.OBJECT_STORAGE_ENDPOINT ?? "",
-    accessKeyId: process.env.OBJECT_STORAGE_ACCESS_KEY_ID ?? "",
-    secretAccessKey: process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY ?? "",
+    bucket: process.env.PRIVATE_LISTING_UPLOADS_BUCKET ?? "",
+    region: process.env.R2_REGION ?? "",
+    endpoint: process.env.R2_ENDPOINT ?? "",
+    accessKeyId: process.env.PRIVATE_LISTING_UPLOADS_ACCESS_KEY_ID ?? "",
+    secretAccessKey: process.env.PRIVATE_LISTING_UPLOADS_SECRET_ACCESS_KEY ?? "",
   });
   if (!/dev/i.test(location.bucket)) {
-    throw new Error("OBJECT_STORAGE_BUCKET must be a dedicated development bucket for live R2 smoke tests");
+    throw new Error("PRIVATE_LISTING_UPLOADS_BUCKET must be a dedicated development bucket for live R2 smoke tests");
   }
   const storage = new S3ObjectStorageService();
   const key = `listing-images/smoke-${randomUUID()}.jpg`;
@@ -352,6 +500,39 @@ liveR2Test("smoke uploads, reads and deletes an object in a dedicated developmen
     await storage.remove(location, key).catch(() => undefined);
     storage.onModuleDestroy();
   }
+});
+
+test("clears saved image references when an expired draft is renewed for new photos", async () => {
+  const query = jest
+    .fn()
+    .mockResolvedValueOnce([{ status: "ACTIVE", emailVerifiedAt: new Date() }])
+    .mockResolvedValueOnce([{ role: "OWNER" }])
+    .mockResolvedValueOnce([{ id: listingId }]);
+  const images = [{ id: imageId, storageKey: `listing-images/${imageId}.jpg` }];
+  const tx = {
+    $queryRaw: query,
+    listingImage: {
+      findMany: jest.fn().mockResolvedValue(images),
+      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
+    $executeRaw: jest.fn(),
+    auditLog: { create: jest.fn() },
+  };
+  const repository = new PrismaListingImagesRepository({
+    client: { $transaction: (callback) => callback(tx) },
+  });
+
+  await expect(repository.clearForReupload(userId, listingId)).resolves.toEqual(images);
+  expect(tx.listingImage.deleteMany).toHaveBeenCalledWith({ where: { listingId } });
+  expect(tx.auditLog.create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        action: "LISTING_IMAGES_CLEARED_FOR_REUPLOAD",
+        entityId: listingId,
+        metadata: { imageCount: 1 },
+      }),
+    }),
+  );
 });
 
 test("refuses image writes for inactive accounts, non-sellers and other users' drafts", async () => {

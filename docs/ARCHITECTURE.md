@@ -127,18 +127,27 @@ verify ownership or authority. Catalog references must be active. Draft
 mutations are audited without logging field values.
 
 Listing images are decoded, resized and re-encoded as JPEG, metadata-stripped,
-and stored in a private Cloudflare R2 bucket through its S3-compatible API.
-`S3ObjectStorageService` uses the configured HTTPS R2 endpoint, `auto` region
-and server-only API token credentials; it does not call unsupported
-public-access-block operations. Bucket privacy must be enforced in Cloudflare
-by keeping public access, `r2.dev` access and public custom domains disabled.
-`ListingImage` stores the object key, dimensions, order and cover status.
-Gallery responses issue short-lived signed GET URLs; public gallery access is
-limited to currently eligible published listings. R2 and PostgreSQL are not
-transactional; failed writes attempt cleanup and ambiguous outcomes require
-reconciliation. Seller avatars use the same private object storage under a user-scoped
-`profile-avatars/` prefix. The API normalizes uploads and issues short-lived
-signed reads for the account editor and active public seller profiles.
+and stored in `PRIVATE_LISTING_UPLOADS_BUCKET` through the S3-compatible API.
+Approved photos are copied to `PUBLIC_MEDIA_BUCKET` using opaque immutable
+keys only after the listing is published; public listing responses expose CDN
+URLs only while the listing remains eligible. Draft and moderator galleries
+continue to use short-lived signed reads from private storage. Seller avatars
+are normalized and stored directly in the public-media bucket because sellers
+choose to display them on public profiles. `PRIVATE_EVIDENCE_BUCKET` is
+reserved for identity and other verification documents and is never publicly
+addressable by the application. Listing expiry snapshots image IDs with the
+status change and queues public/private cleanup through the worker outbox and
+an authenticated internal API route.
+
+The buckets use separate server-side credentials and share only the configured
+HTTPS R2 endpoint and `auto` region. The public bucket uses a configured
+Cloudflare custom domain, immutable cache headers and explicit URL cache
+purges on supported removal paths. The application does not rely on
+`GetPublicAccessBlock` or bucket ACLs; configure bucket privacy and public
+domain access directly in Cloudflare. R2, Cloudflare cache and PostgreSQL are
+not transactional; cleanup and cache-purge failures are retried through the
+outbox, with exhausted events requiring operator reconciliation. Existing
+private media requires a deliberate migration before deployment.
 Local R2 setup is in
 [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md).
 
@@ -238,8 +247,8 @@ providers are deferred.
 
 Identity/business verification document upload and the legacy listing-authority
 evidence flow use private S3-compatible storage and remain disabled by default.
-In local development/test, verification files can use a separate
-`verification-documents/` prefix in the private R2 bucket. The upload rejects
+Verification files use a distinct private R2 evidence bucket under the
+`verification-documents/` prefix. The upload rejects
 Aadhaar, validates file signatures and size, and provides short-lived reviewer
 URLs. Real document processing remains gated on privacy/legal and operational
 requirements. Identity approval is disabled by default and currently restricted

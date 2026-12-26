@@ -11,10 +11,7 @@ export function useListingImages(slug: string, enabled = true) {
     queryKey: ["public-listing-images", slug],
     queryFn: () => getPublicListingImages(slug),
     enabled,
-    staleTime: 0,
-    gcTime: 0,
-    refetchInterval: 40_000,
-    refetchOnWindowFocus: "always",
+    staleTime: 5 * 60_000,
     retry: false,
   });
 }

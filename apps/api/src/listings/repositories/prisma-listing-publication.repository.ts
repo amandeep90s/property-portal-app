@@ -675,7 +675,12 @@ export class PrismaListingPublicationRepository {
     });
   }
 
-  async approve(principal: AdminPrincipal, id: string, listingLifetimeDays: number): Promise<ListingDecisionRow> {
+  async approve(
+    principal: AdminPrincipal,
+    id: string,
+    listingLifetimeDays: number,
+    beforeCommit: (listingId: string) => Promise<void>,
+  ): Promise<ListingDecisionRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ListingDecisionRow[]>(Prisma.sql`
         UPDATE "listings" AS listing
@@ -734,6 +739,7 @@ export class PrismaListingPublicationRepository {
       if (!row) {
         throw new ApplicationError("NOT_FOUND", "Listing not found or publication requirements are no longer met");
       }
+      await beforeCommit(row.id);
       await transaction.auditLog.create({
         data: {
           actorUserId: principal.userId,
@@ -771,14 +777,19 @@ export class PrismaListingPublicationRepository {
     return this.updateSellerListing(userId, id, "pause");
   }
 
-  async confirmAvailability(userId: string, id: string): Promise<SellerListingLifecycleRow> {
-    return this.updateSellerListing(userId, id, "confirm-availability");
+  async confirmAvailability(
+    userId: string,
+    id: string,
+    beforeCommit: (listingId: string) => Promise<void>,
+  ): Promise<SellerListingLifecycleRow> {
+    return this.updateSellerListing(userId, id, "confirm-availability", beforeCommit);
   }
 
   private async updateSellerListing(
     userId: string,
     id: string,
     action: SellerListingLifecycleAction,
+    beforeCommit?: (listingId: string) => Promise<void>,
   ): Promise<SellerListingLifecycleRow> {
     return this.prisma.client.$transaction(async (transaction) => {
       const users = await transaction.$queryRaw<{ status: string; emailVerifiedAt: Date | null }[]>`
@@ -894,6 +905,7 @@ export class PrismaListingPublicationRepository {
           updatedAt: true,
         },
       });
+      if (beforeCommit) await beforeCommit(updated.id);
       await transaction.auditLog.create({
         data: {
           actorUserId: userId,

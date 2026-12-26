@@ -181,7 +181,7 @@ databaseTest(
           expect((await tx.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe("PUBLISHED");
           await repository.startReview(principal, candidateId, { listingId: listing.id, reason: "credible match" });
           await publication.startReview(principal, listing.id);
-          await expect(publication.approve(principal, listing.id, 90)).rejects.toMatchObject({
+          await expect(publication.approve(principal, listing.id, 90, async () => {})).rejects.toMatchObject({
             code: "NOT_FOUND",
           });
           await repository.resolveCandidate(principal, candidateId, {
@@ -290,7 +290,7 @@ databaseTest(
           await tx.listing.update({ where: { id: listing.id }, data: { status: "PENDING_REVIEW" } });
           await tx.listingDuplicateCandidate.delete({ where: { id: newCandidateId } });
           await publication.startReview(principal, listing.id);
-          await publication.approve(principal, listing.id, 90);
+          await publication.approve(principal, listing.id, 90, async () => {});
           expect((await tx.listing.findUniqueOrThrow({ where: { id: listing.id } })).status).toBe("PUBLISHED");
           expect(
             await tx.auditLog.count({ where: { actorUserId: adminId, action: "ADMIN_DUPLICATE_APPEAL_RESOLVED" } }),

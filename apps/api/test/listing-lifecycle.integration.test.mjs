@@ -65,7 +65,7 @@ databaseTest("enforces seller listing lifecycle transitions and audits them", as
       });
 
       expect((await repository.pause(sellerId, saleId)).status).toBe("PAUSED");
-      const confirmed = await repository.confirmAvailability(sellerId, saleId);
+      const confirmed = await repository.confirmAvailability(sellerId, saleId, async () => {});
       expect(confirmed.status).toBe("PUBLISHED");
       expect(confirmed.lastConfirmedAvailableAt).toBeInstanceOf(Date);
       expect((await repository.markSold(sellerId, saleId)).status).toBe("SOLD");

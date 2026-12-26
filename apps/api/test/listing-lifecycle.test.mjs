@@ -65,6 +65,42 @@ test("validates normalized public listing area ranges", () => {
   ).toBe(false);
 });
 
+test("restores images on pause, removes private copies on resume and resets photos on renewal", async () => {
+  const timestamp = new Date("2026-12-07T00:00:00.000Z");
+  const lifecycleRow = (status) => ({
+    id: listingId,
+    status,
+    expiresAt: timestamp,
+    lastConfirmedAvailableAt: timestamp,
+    updatedAt: timestamp,
+  });
+  const repository = {
+    pause: jest.fn().mockResolvedValue(lifecycleRow("PAUSED")),
+    confirmAvailability: jest.fn(async (_userId, _listingId, beforeCommit) => {
+      await beforeCommit(listingId);
+      return lifecycleRow("PUBLISHED");
+    }),
+    renew: jest.fn().mockResolvedValue(lifecycleRow("DRAFT")),
+  };
+  const images = {
+    restoreListingImages: jest.fn().mockResolvedValue(undefined),
+    promoteListingImages: jest.fn().mockResolvedValue(undefined),
+    removePrivateListingImages: jest.fn().mockResolvedValue(undefined),
+    resetForReupload: jest.fn().mockResolvedValue(undefined),
+  };
+  const service = new ListingPublicationService(repository, { get: () => "90" }, images);
+
+  await service.pause(userId, listingId);
+  expect(images.restoreListingImages).toHaveBeenCalledWith(listingId);
+
+  await service.confirmAvailability(userId, listingId);
+  expect(images.promoteListingImages).toHaveBeenCalledWith(listingId);
+  expect(images.removePrivateListingImages).toHaveBeenCalledWith(listingId);
+
+  await service.renew(userId, listingId);
+  expect(images.resetForReupload).toHaveBeenCalledWith(userId, listingId);
+});
+
 test.each([
   {
     username: "test-seller",
@@ -106,6 +142,7 @@ test.each([
         longitude: 75.6,
       }),
     },
+    {},
     {},
   );
 
