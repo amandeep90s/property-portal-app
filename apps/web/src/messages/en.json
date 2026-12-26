@@ -968,7 +968,7 @@
   },
   "ProfileReview": {
     "title": "Review this profile",
-    "description": "Only customers with a recorded property enquiry or a consented service enquiry involving this person can submit a review. You cannot review your own profile. Ratings and optional written reviews are checked before they are shown publicly.",
+    "description": "Customers can review this person after making a recorded property enquiry or a consented service enquiry while signed in. Reviews are checked before being shown publicly.",
     "checkingSession": "Checking your sign-in...",
     "sessionFailedTitle": "Sign-in status unavailable",
     "retry": "Retry",
@@ -987,7 +987,8 @@
     "requestFailedTitle": "Review could not be submitted",
     "requestFailed": "The service is temporarily unavailable. Please try again.",
     "sessionExpired": "Your session has expired. Sign in again before submitting your review.",
-    "enquiryRequired": "A qualifying recorded enquiry involving this person is required. You cannot review your own profile.",
+    "enquiryRequired": "No qualifying enquiry was found for your account. Enquiries made as a guest do not count. To review this dealer, you need a property or service enquiry made while signed in.",
+    "selfReview": "You cannot review your own profile.",
     "targetUnavailable": "This profile is no longer available for review.",
     "alreadySubmitted": "You have already submitted a review for this profile.",
     "rateLimited": "Too many review requests were submitted. Please try again later.",
