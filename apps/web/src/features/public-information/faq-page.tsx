@@ -41,8 +41,8 @@ export async function FaqPage() {
 
   return (
     <PublicPageLayout>
-      <div className="w-full max-w-4xl space-y-10">
-        <header className="space-y-4 border-b border-border pb-8">
+      <div className="w-full space-y-10">
+        <header className="space-y-4">
           <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("title")}</h1>
           <p className="max-w-3xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
         </header>

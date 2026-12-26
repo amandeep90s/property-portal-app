@@ -47,6 +47,9 @@ export function ReviewSubmissionForm(props: ReviewSubmissionFormProps) {
     mutationFn: (input: CreateReviewInput) => reviewsApi.create(input),
   });
   const signedOut = sessionQuery.error instanceof ApiClientError && sessionQuery.error.status === 401;
+  const isOwnProfile =
+    props.contextType === "USER" &&
+    sessionQuery.data?.user.profile?.username.toLowerCase() === props.targetUsername.toLowerCase();
 
   function submit(values: ReviewFormValues) {
     mutation.reset();
@@ -141,7 +144,11 @@ export function ReviewSubmissionForm(props: ReviewSubmissionFormProps) {
             </div>
           )}
           {sessionQuery.data &&
-            (mutation.isSuccess ? (
+            (isOwnProfile ? (
+              <p role="status" className="text-sm leading-6 text-muted-foreground">
+                {t("selfReview")}
+              </p>
+            ) : mutation.isSuccess ? (
               <Alert>
                 <CheckCircle2 aria-hidden="true" />
                 <AlertTitle>{t("successTitle")}</AlertTitle>

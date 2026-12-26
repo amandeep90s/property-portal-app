@@ -12,16 +12,12 @@ export function LegalPlaceholderPage({ kind }: { kind: LegalPageKind }) {
 
   return (
     <PublicPageLayout>
-      <Link href="/" className={buttonVariants({ variant: "ghost", className: "w-fit px-2" })}>
-        <ArrowLeft aria-hidden="true" />
-        {t("backToMarketplace")}
-      </Link>
-      <header className="max-w-4xl space-y-4 border-b border-border pb-8">
+      <header className="space-y-4 border-b border-border pb-8">
         <p className="editorial-kicker text-muted-foreground">{t("placeholderLabel")}</p>
         <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t(`${kind}.title`)}</h1>
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">{t(`${kind}.description`)}</p>
       </header>
-      <div className="max-w-4xl">
+      <div className="w-full">
         <Alert>
           <FileText aria-hidden="true" />
           <AlertTitle>{t("pendingTitle")}</AlertTitle>
