@@ -3,15 +3,33 @@
   "tasks": {
     "build": {
       "env": ["API_BASE_URL"],
-      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+      "passThroughEnv": [
+        "AUTH_PROXY_SECRET",
+        "PUBLIC_MEDIA_BASE_URL",
+        "R2_ENDPOINT",
+        "PRIVATE_LISTING_UPLOADS_BUCKET",
+        "PRIVATE_EVIDENCE_BUCKET"
+      ]
     },
     "dev": {
       "env": ["API_BASE_URL"],
-      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+      "passThroughEnv": [
+        "AUTH_PROXY_SECRET",
+        "PUBLIC_MEDIA_BASE_URL",
+        "R2_ENDPOINT",
+        "PRIVATE_LISTING_UPLOADS_BUCKET",
+        "PRIVATE_EVIDENCE_BUCKET"
+      ]
     },
     "start": {
       "env": ["API_BASE_URL"],
-      "passThroughEnv": ["AUTH_PROXY_SECRET"]
+      "passThroughEnv": [
+        "AUTH_PROXY_SECRET",
+        "PUBLIC_MEDIA_BASE_URL",
+        "R2_ENDPOINT",
+        "PRIVATE_LISTING_UPLOADS_BUCKET",
+        "PRIVATE_EVIDENCE_BUCKET"
+      ]
     }
   }
 }
