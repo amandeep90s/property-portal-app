@@ -26,6 +26,8 @@ behavior is in [API](../API.md); web status is in the
   is active, has a currently verified phone and a current, unexpired verified
   identity document. This does not imply dealer-business verification or listing
   authority.
+  Owners and dealers can upload, replace or remove a profile avatar from
+  their account page. The avatar appears on the public seller profile.
 - **ACC-06 — Sessions:** Use secure HTTP-only cookies, short-lived access
   credentials, refresh rotation and revocation. Admin access requires password
   plus a single-use emailed six-digit code. Regular sessions have 30-day idle

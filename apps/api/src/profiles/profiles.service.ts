@@ -114,7 +114,6 @@ export class ProfilesService {
     return {
       username: profile.username,
       fullName: profile.fullName,
-      profileImageKey: profile.profileImageKey,
       bio: profile.bio,
       location: {
         countryCode: profile.countryCode,

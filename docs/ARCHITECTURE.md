@@ -133,7 +133,10 @@ by keeping public access, `r2.dev` access and public custom domains disabled.
 Gallery responses issue short-lived signed GET URLs; public gallery access is
 limited to currently eligible published listings. R2 and PostgreSQL are not
 transactional; failed writes attempt cleanup and ambiguous outcomes require
-reconciliation. Local R2 setup is in
+reconciliation. Seller avatars use the same private object storage under a user-scoped
+`profile-avatars/` prefix. The API normalizes uploads and issues short-lived
+signed reads for the account editor and active public seller profiles.
+Local R2 setup is in
 [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md).
 
 Listing moderation requires an active `LISTING_MODERATION` grant scoped to the

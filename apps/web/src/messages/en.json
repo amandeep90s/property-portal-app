@@ -1190,6 +1190,24 @@
     }
   },
   "Account": {
+    "avatar": {
+      "title": "Seller avatar",
+      "description": "Add a photo to your public seller profile.",
+      "upload": "Upload avatar",
+      "replace": "Replace avatar",
+      "remove": "Remove avatar",
+      "uploading": "Uploading…",
+      "limit": "JPEG, PNG or WebP, up to 1 MB.",
+      "invalidFile": "Choose a JPEG, PNG or WebP image no larger than 1 MB.",
+      "uploadFailed": "Could not upload your avatar. Please try again.",
+      "removeFailed": "Could not remove your avatar. Please try again.",
+      "loadFailed": "Could not load your avatar.",
+      "retry": "Retry",
+      "confirmRemove": "Remove your avatar? The stored image will be deleted.",
+      "removed": "Your avatar was removed.",
+      "uploaded": "Your avatar was saved.",
+      "imageFailed": "The avatar preview could not be loaded."
+    },
     "eyebrow": "Your account",
     "title": "Account and preferences",
     "description": "Manage your public profile and choose how you want to use Grihzo.",

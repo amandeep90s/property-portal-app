@@ -36,7 +36,6 @@ export type PublicDealerDirectoryResponse = z.infer<typeof publicDealerDirectory
 export const createProfileSchema = z.object({
   username: profileUsernameSchema,
   fullName: z.string().trim().min(1).max(160),
-  profileImageKey: z.string().trim().min(1).max(512).nullable().optional(),
   bio: z.string().trim().max(2000).nullable().optional(),
   countryCode: z.string().trim().length(2).toUpperCase(),
   countryName: z.string().trim().min(1).max(120),
@@ -70,7 +69,6 @@ export const removeCapabilitySchema = z.object({
 export const profileResponseSchema = z.object({
   username: z.string(),
   fullName: z.string(),
-  profileImageKey: z.string().nullable(),
   bio: z.string().nullable(),
   location: z.object({
     countryCode: z.string(),
@@ -95,3 +93,10 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type CapabilityInput = z.infer<typeof activateCapabilitySchema>;
 export type ProfileResponse = z.infer<typeof profileResponseSchema>;
 export type CapabilitiesResponse = z.infer<typeof capabilitiesResponseSchema>;
+
+export const MAX_AVATAR_BYTES = 1_000_000;
+
+export const profileAvatarResponseSchema = z.strictObject({
+  url: z.url().nullable(),
+});
+export type ProfileAvatarResponse = z.infer<typeof profileAvatarResponseSchema>;

@@ -16,6 +16,7 @@ import { useAccountProfileQuery } from "./lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { CapabilityOptions } from "./components/capability-options";
 import { ProfileEditor } from "./components/profile-editor";
+import { ProfileAvatarEditor } from "./components/profile-avatar-editor";
 
 export function AccountPage() {
   const t = useTranslations("Account");
@@ -103,7 +104,12 @@ export function AccountPage() {
         </div>
       </WorkspacePageHeader>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)]">
-        <ProfileEditor key={profileQuery.data?.username ?? "new-profile"} profile={profileQuery.data} />
+        <div className="grid gap-6">
+          <ProfileEditor key={profileQuery.data?.username ?? "new-profile"} profile={profileQuery.data} />
+          {profileQuery.data?.capabilities.some((role) => role === "OWNER" || role === "DEALER") && (
+            <ProfileAvatarEditor userId={sessionQuery.data.user.id} />
+          )}
+        </div>
         <CapabilityOptions profile={profileQuery.data} />
       </div>
       <Card className="rounded-lg border-border/80 shadow-none">

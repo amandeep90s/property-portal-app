@@ -10,6 +10,10 @@ returned through public routes.
 
 - Listing images: seller draft uploads, draft galleries, cover/delete actions,
   public gallery and moderator gallery.
+- Seller avatars: owner/dealer account uploads and removals use the same private
+  bucket under `profile-avatars/<user-id>/`. Public seller profiles receive
+  short-lived signed reads. Avatar operations require valid object storage
+  configuration independently of the listing-image flag.
 - Verification documents: signed-in identity submissions and authorized
   administrator review links. This flow is limited to local `development` and
   `test` environments and remains disabled unless explicitly enabled.
