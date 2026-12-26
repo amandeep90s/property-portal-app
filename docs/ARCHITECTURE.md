@@ -45,6 +45,9 @@ saved-search alerts.
 - Session cookies remain HttpOnly. The integration forwards API session cookies
   and copies refreshed or cleared cookies back to the web origin. Browser
   session refresh uses Web Locks to avoid concurrent refresh rotation.
+  The admin shell reads the current session without rotating tokens on mount
+  or tab visibility changes. It refreshes when access has expired or when
+  activity requires extending the idle deadline.
 - Next.js Proxy checks cookie presence on protected routes and redirects to
   `/login` or `/admin/login`; this is only an optimistic route gate. The API is
   always authoritative for session, capability and grant checks.

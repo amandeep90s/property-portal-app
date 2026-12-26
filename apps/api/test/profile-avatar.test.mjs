@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { jest } from "@jest/globals";
-import { BadRequestException, ServiceUnavailableException } from "@nestjs/common";
+import { BadRequestException, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import sharp from "sharp";
 import { MAX_AVATAR_BYTES, normalizeAvatar, ProfileAvatarService } from "@/profiles/profile-avatar.service.js";
 
@@ -141,17 +141,34 @@ test("does not sign an avatar belonging to another user", async () => {
 test("public profile and dealer directory expose signed avatars without storage keys", async () => {
   const { ProfilesService } = await import("@/profiles/profiles.service.js");
   const profile = {
-    userId, profileImageKey: oldKey, username: "seller", fullName: "Seller",
-    bio: null, countryCode: "IN", countryName: "India", stateCode: "PB",
-    stateName: "Punjab", cityName: "Pathankot", businessName: null,
-    businessType: null, preferredLanguage: "EN",
-    user: { status: "ACTIVE", deletedAt: null, roles: [{ role: "DEALER" }],
-      phoneVerificationStatus: "NOT_SUBMITTED", phoneVerifiedAt: null, verifications: [] },
+    userId,
+    profileImageKey: oldKey,
+    username: "seller",
+    fullName: "Seller",
+    bio: null,
+    countryCode: "IN",
+    countryName: "India",
+    stateCode: "PB",
+    stateName: "Punjab",
+    cityName: "Pathankot",
+    businessName: null,
+    businessType: null,
+    preferredLanguage: "EN",
+    user: {
+      status: "ACTIVE",
+      deletedAt: null,
+      roles: [{ role: "DEALER" }],
+      phoneVerificationStatus: "NOT_SUBMITTED",
+      phoneVerifiedAt: null,
+      verifications: [],
+    },
   };
   const { user: _user, ...directoryRow } = profile;
   const repository = {
     findByUsername: jest.fn().mockResolvedValue(profile),
-    listPublicDealers: jest.fn().mockResolvedValue({ rows: [{ ...directoryRow, fullyVerified: false }], hasMore: false }),
+    listPublicDealers: jest
+      .fn()
+      .mockResolvedValue({ rows: [{ ...directoryRow, fullyVerified: false }], hasMore: false }),
   };
   const avatars = { publicUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
   const service = new ProfilesService(repository, avatars);
@@ -163,4 +180,15 @@ test("public profile and dealer directory expose signed avatars without storage 
   expect(directory.items[0]).not.toHaveProperty("profileImageKey");
   expect(directory.items[0]).not.toHaveProperty("userId");
   expect(avatars.publicUrl).toHaveBeenCalledWith(userId, oldKey);
+});
+
+test("admin profiles remain private even when they have a public username", async () => {
+  const { ProfilesService } = await import("@/profiles/profiles.service.js");
+  const repository = {
+    findByUsername: jest.fn().mockResolvedValue({ user: { roles: [{ role: "ADMIN" }] } }),
+  };
+  const avatars = { publicUrl: jest.fn() };
+  const service = new ProfilesService(repository, avatars);
+  await expect(service.getByUsername("admin-name")).rejects.toBeInstanceOf(NotFoundException);
+  expect(avatars.publicUrl).not.toHaveBeenCalled();
 });

@@ -34,6 +34,7 @@ describe("admin email sign-in", () => {
       deleteAdminLoginCode: jest.fn().mockResolvedValue(undefined),
       createAdminSession: jest.fn().mockResolvedValue(undefined),
       findAccessUser: jest.fn().mockResolvedValue(user),
+      findSessionUser: jest.fn().mockResolvedValue(user),
       findActiveSession: jest.fn().mockResolvedValue({ id: "session" }),
       databaseTime: jest.fn().mockResolvedValue(new Date("2026-01-01T00:00:00Z")),
       findRefreshToken: jest.fn(),
@@ -68,7 +69,8 @@ describe("admin email sign-in", () => {
     email.sendAdminLoginCode.mockRejectedValue(new Error("delivery failed"));
     await expect(service.requestAdminLoginCode(user.email, "correct-password")).rejects.toThrow("delivery failed");
     expect(repository.deleteAdminLoginCode).toHaveBeenCalledWith(
-      userId, repository.replaceAdminLoginCode.mock.calls[0][3],
+      userId,
+      repository.replaceAdminLoginCode.mock.calls[0][3],
     );
   });
 
@@ -87,28 +89,58 @@ describe("admin email sign-in", () => {
     repository.findActiveSession.mockResolvedValue(null);
     await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
     repository.findRefreshToken.mockResolvedValue({
-      isAdminSession: true, revokedAt: null, expiresAt: new Date(Date.now() + 60_000), user,
+      isAdminSession: true,
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user,
     });
     await expect(service.refresh("admin")).rejects.toBeInstanceOf(UnauthorizedException);
     await service.logout("admin");
     expect(repository.revokeRefreshToken).toHaveBeenCalledWith(
-      createHash("sha256").update("admin").digest("hex"), expect.any(Date),
+      createHash("sha256").update("admin").digest("hex"),
+      expect.any(Date),
     );
   });
 
   test("refreshes admin sessions only through the admin flow", async () => {
     repository.findRefreshToken.mockResolvedValue({
-      id: "session", userId, isAdminSession: true, revokedAt: null, user,
+      id: "session",
+      userId,
+      isAdminSession: true,
+      revokedAt: null,
+      user,
     });
     const result = await service.refresh("admin", true, false);
     expect(result.refreshTtlMs).toBe(60_000);
-    expect(repository.rotateRefreshToken).toHaveBeenCalledWith(expect.objectContaining({
-      tokenId: "session", isAdminSession: true, activity: false,
-    }));
+    expect(repository.rotateRefreshToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tokenId: "session",
+        isAdminSession: true,
+        activity: false,
+      }),
+    );
     repository.findRefreshToken.mockResolvedValue({
-      id: "session", userId, isAdminSession: false, revokedAt: null, user,
+      id: "session",
+      userId,
+      isAdminSession: false,
+      revokedAt: null,
+      user,
     });
     await expect(service.refresh("customer", true, true)).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  test("reads an admin session without rotating tokens and rejects non-admin principals", async () => {
+    await expect(service.getAdminSession({ userId, adminSessionId: "session" })).resolves.toEqual({
+      user: { id: userId, email: user.email, roles: ["ADMIN"], profile: null },
+    });
+    expect(repository.rotateRefreshToken).not.toHaveBeenCalled();
+    await expect(service.getAdminSession({ userId, sessionId: "customer" })).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    repository.findSessionUser.mockResolvedValue({ ...user, status: "SUSPENDED" });
+    await expect(service.getAdminSession({ userId, adminSessionId: "session" })).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });
 
@@ -120,7 +152,16 @@ test("session creation consumes one unexpired code atomically before issuing a s
     auditLog: { create: jest.fn() },
   };
   const repository = new PrismaAuthRepository({ client: { $transaction: async (callback) => callback(transaction) } });
-  const args = [userId, "session", "token-hash", "admin@example.com", "password-hash", "code-hash", new Date(), new Date()];
+  const args = [
+    userId,
+    "session",
+    "token-hash",
+    "admin@example.com",
+    "password-hash",
+    "code-hash",
+    new Date(),
+    new Date(),
+  ];
   await expect(repository.createAdminSession(...args)).rejects.toMatchObject({ code: "SESSION_INVALID" });
   expect(transaction.adminLoginCode.deleteMany).toHaveBeenCalledWith({
     where: { userId, codeHash: "code-hash", expiresAt: { gt: expect.any(Date) } },

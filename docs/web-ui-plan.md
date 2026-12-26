@@ -131,6 +131,90 @@ remain gated by [launch readiness](./launch-readiness.md).
 
 ## Validation summary
 
+### Admin acceptance work
+
+Work has started on WEB-14, WEB-15, WEB-16, WEB-18, WEB-19 and WEB-20.
+Listing and privacy queue status filters now clear safely to all statuses.
+Privacy status updates show a localized confirmation, and pagination remains
+available when a filtered page becomes empty after an update. Run
+`pnpm --filter web test:admin` for the focused queue and decision tests.
+
+The focused admin API HTTP tests and web type-check passed locally. Full
+authenticated browser acceptance remains open, including session expiry,
+catalog mutations and scope, listing gallery and decisions, duplicate appeals,
+and review/report decisions. Use synthetic data for these checks. The six
+items remain In progress until their acceptance criteria are validated.
+
+Authenticated sidebar navigation was checked for all six areas. The privacy
+filter was cleared successfully and the catalog dialog rejected empty required
+fields. The listing queue now includes pending records without a submission
+audit event and shows an unavailable date for them. Both synthetic pending
+listings and a detail page were verified in the browser. A disposable-database
+integration test covers the missing-audit case.
+
+Development browser testing created and edited an inactive synthetic service
+category and submitted a rejection for the synthetic owner apartment with no
+photos. The UI confirmed both saves. The category remains inactive and the
+listing is rejected with a QA reason. No real account or identity decision was
+submitted.
+
+Report, review, duplicate candidate and appeal queues now use responsive case
+cards with accessible field labels. Moderation requires an explicit decision
+and reason. Browser checks verified populated cards, required-field feedback,
+and synthetic submissions for a not-duplicate decision, upheld appeal,
+dismissed report and rejected review. Each save showed confirmation and removed
+the record from its pending queue.
+Focused admin tests cover valid transitions and explicit decision selection.
+
+The local-only `node packages/db/scripts/seed-admin-qa.mjs` command creates
+fixed-ID synthetic records for these queues using the existing demo accounts
+and listings. It requires a loopback development database, preserves prior
+decisions on rerun, and requires the demo seed first. It also creates a
+passwordless synthetic support account and privacy request. Browser testing
+saved the request as In review and suspended then reactivated the test account.
+The user list now exposes status-change eligibility so unavailable actions are
+not offered for unverified accounts. The focused API integration tests cover
+both eligibility states.
+
+Further browser testing created and edited an inactive Pathankot locality and
+an inactive property type, including its supported purposes. A second
+synthetic listing was rejected after starting review. Its missing photos
+correctly disabled approval. The review panel now requires a loaded gallery
+with every image loaded and no observed image errors before offering publication, and asks for
+confirmation before submitting approval. The API remains authoritative for
+all publication prerequisites. Live gallery rendering and successful
+publication still require a listing with authorized stored photos.
+The session monitor now stops after expiry and clears cached admin queries
+before redirecting to sign-in. Focused tests cover expiry and retry after a
+temporary refresh failure.
+
+City-scoped Configuration grants now supply the authorized city choices when
+creating a locality. Global grants use country, state and city options from
+`country-state-city`, matching the API's catalog location validation. Changing
+country or state clears dependent selections. The API still checks
+scope on every write. Focused tests cover grant filtering and duplicate cities.
+The browser confirmed another edit to the inactive QA locality. Gallery tests
+cover image failure, refreshed URLs and late results from an older gallery.
+Browser verification with a city-only administrator and stored listing photos
+remains outstanding.
+
+Gallery readiness now tracks each photo in the current signed response.
+The inactive QA property type was saved with Lease added in the browser.
+
+Admin profile usernames are excluded from public profile lookup and the dealer
+directory. A regression test verifies that public lookup does not sign an
+administrator avatar.
+
+Seven isolated PostgreSQL integration suites passed for admin authorization,
+catalogs, dashboard, moderation, users, listing lifecycle and duplicate review.
+The duplicate comparison response now includes the declaration timestamp
+required by its contract, with coverage for both present and absent values.
+Account status changes now show a localized confirmation. The admin session
+monitor checks access without rotation on load, refreshes after resumed
+activity, and handles expired refresh sessions. Focused web tests cover expiry,
+network failure and disposal. Browser checks verified the account confirmation
+dialog's required reason and cancellation without changing an account.
+
 Local workspace checks on 2026-12-23 passed lint, type-check, production build
 and API tests (57 suites / 245 passed, 1 opt-in live R2 smoke skipped) plus
 worker (19), database (12) and API-client (8). There is no current web

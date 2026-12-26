@@ -116,6 +116,13 @@ export class PrismaAuthRepository {
     });
   }
 
+  async findSessionUser(userId: string) {
+    return this.prisma.client.user.findUnique({
+      where: { id: userId },
+      select: sessionUserSelect,
+    });
+  }
+
   async countAdminLoginAttempt(identityHash: string): Promise<number> {
     const rows = await this.prisma.client.$queryRaw<{ attempts: number }[]>`
       INSERT INTO "admin_login_limits" ("identity_hash", "attempts", "window_start")

@@ -13,6 +13,7 @@ export const adminUserResponseSchema = z.strictObject({
   id: z.uuid(),
   email: z.string().nullable(),
   status: z.enum(["PENDING", "ACTIVE", "SUSPENDED"]),
+  canChangeStatus: z.boolean(),
   username: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });

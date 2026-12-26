@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AdminLocalityResponse } from "@repo/contracts";
 import { adminLocalityCreateSchema } from "@repo/contracts";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { City, Country, State } from "country-state-city";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,6 +23,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
@@ -33,6 +42,7 @@ import {
   TextField,
 } from "./configuration-primitives";
 import { adminConfigurationApi } from "../lib/admin-configuration-api";
+import { localityScopeKey, type LocalityScope } from "../lib/locality-scopes";
 
 const pageSize = 20;
 
@@ -67,10 +77,11 @@ const localityFormSchema = adminLocalityCreateSchema.extend({
 type LocalityFormInput = z.input<typeof localityFormSchema>;
 type LocalityFormOutput = z.output<typeof localityFormSchema>;
 
-export function LocalitiesPanel() {
+export function LocalitiesPanel({ scopes }: { scopes: LocalityScope[] | null }) {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [catalogSaved, setCatalogSaved] = useState(false);
   const [selectedItem, setSelectedItem] = useState<AdminLocalityResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "localities", page],
@@ -81,6 +92,7 @@ export function LocalitiesPanel() {
 
   return (
     <CatalogPanel
+      saved={catalogSaved}
       title={t("localitiesTitle")}
       description={t("localitiesDescription")}
       query={query}
@@ -96,7 +108,9 @@ export function LocalitiesPanel() {
       <div className="flex justify-end">
         <Button
           type="button"
+          disabled={scopes !== null && scopes.length === 0}
           onClick={() => {
+            setCatalogSaved(false);
             setSelectedItem(undefined);
             setDialogOpen(true);
           }}
@@ -123,6 +137,7 @@ export function LocalitiesPanel() {
                   key={item.id}
                   item={item}
                   onEdit={() => {
+                    setCatalogSaved(false);
                     setSelectedItem(item);
                     setDialogOpen(true);
                   }}
@@ -140,6 +155,7 @@ export function LocalitiesPanel() {
           </DialogHeader>
           <LocalityForm
             item={selectedItem}
+            scopes={scopes}
             title={selectedItem ? t("editLocality") : t("createLocality")}
             onSave={
               selectedItem
@@ -152,7 +168,10 @@ export function LocalitiesPanel() {
                     })
                 : adminConfigurationApi.createLocality
             }
-            onSaved={() => setDialogOpen(false)}
+            onSaved={() => {
+              setCatalogSaved(true);
+              setDialogOpen(false);
+            }}
             onCancel={() => setDialogOpen(false)}
           />
         </DialogContent>
@@ -164,21 +183,32 @@ export function LocalitiesPanel() {
 function LocalityForm({
   title,
   item,
+  scopes,
   onSave,
   onSaved,
   onCancel,
 }: Readonly<{
   title: string;
   item?: AdminLocalityResponse;
+  scopes: LocalityScope[] | null;
   onSave: (values: LocalityFormOutput) => Promise<unknown>;
   onSaved?: () => void;
   onCancel?: () => void;
 }>) {
   const t = useTranslations("AdminConfiguration");
+  const comboT = useTranslations("Combobox");
+  const locationT = useTranslations("Account");
   const queryClient = useQueryClient();
   const formId = useId();
   const [saved, setSaved] = useState(false);
   const [deactivationValues, setDeactivationValues] = useState<LocalityFormOutput | null>(null);
+  const scopeOptions = (scopes ?? []).map((scope) => ({
+    value: localityScopeKey(scope),
+    label: [scope.cityName, scope.stateCode, scope.countryCode].join(", "),
+    scope,
+  }));
+  const [selectedScope, setSelectedScope] = useState(scopeOptions[0]?.value ?? "");
+  const initialScope = scopeOptions[0]?.scope;
   const form = useForm<LocalityFormInput, unknown, LocalityFormOutput>({
     resolver: zodResolver(localityFormSchema),
     defaultValues: item
@@ -193,9 +223,9 @@ function LocalityForm({
           isActive: item.isActive,
         }
       : {
-          countryCode: "IN",
-          stateCode: "PB",
-          cityName: "",
+          countryCode: initialScope?.countryCode ?? "IN",
+          stateCode: initialScope?.stateCode ?? "PB",
+          cityName: initialScope?.cityName ?? "",
           name: "",
           slug: "",
           aliases: "",
@@ -204,6 +234,25 @@ function LocalityForm({
         },
   });
   const isActive = useWatch({ control: form.control, name: "isActive" });
+  const countryCode = useWatch({ control: form.control, name: "countryCode" });
+  const stateCode = useWatch({ control: form.control, name: "stateCode" });
+  const cityName = useWatch({ control: form.control, name: "cityName" });
+  const countries = useMemo(
+    () => Country.getAllCountries().map((country) => ({ value: country.isoCode, label: country.name })),
+    [],
+  );
+  const states = useMemo(
+    () => State.getStatesOfCountry(countryCode).map((state) => ({ value: state.isoCode, label: state.name })),
+    [countryCode],
+  );
+  const cities = useMemo(
+    () =>
+      [...new Set(City.getCitiesOfState(countryCode, stateCode).map((city) => city.name))].map((city) => ({
+        value: city,
+        label: city,
+      })),
+    [countryCode, stateCode],
+  );
   const mutation = useMutation({
     mutationFn: onSave,
     onSuccess: async () => {
@@ -231,36 +280,114 @@ function LocalityForm({
         <h3 className="font-medium">{title}</h3>
         <p className="text-sm text-muted-foreground">{t("localityIdentityNotice")}</p>
       </div>
+      {!item && scopes !== null && (
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor={`${formId}-scope`}>{t("authorizedCity")}</label>
+          <Combobox
+            items={scopeOptions}
+            value={scopeOptions.find((option) => option.value === selectedScope) ?? null}
+            onValueChange={(option) => {
+              if (!option) return;
+              setSelectedScope(option.value);
+              form.setValue("countryCode", option.scope.countryCode);
+              form.setValue("stateCode", option.scope.stateCode);
+              form.setValue("cityName", option.scope.cityName);
+            }}
+            itemToStringLabel={(option) => option.label}
+            isItemEqualToValue={(left, right) => left.value === right.value}
+          >
+            <ComboboxInput id={`${formId}-scope`} />
+            <ComboboxContent>
+              <ComboboxEmpty>{comboT("noOptions")}</ComboboxEmpty>
+              <ComboboxList>
+                {(option: (typeof scopeOptions)[number]) => (
+                  <ComboboxItem key={option.value} value={option}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <TextField id={`${formId}-country`} label={t("countryCode")} error={form.formState.errors.countryCode}>
-          <Input
-            id={`${formId}-country`}
-            maxLength={2}
-            readOnly={Boolean(item)}
-            {...form.register("countryCode")}
-            aria-invalid={Boolean(form.formState.errors.countryCode)}
-            aria-describedby={form.formState.errors.countryCode ? `${formId}-country-error` : undefined}
-          />
-        </TextField>
-        <TextField id={`${formId}-state`} label={t("stateCode")} error={form.formState.errors.stateCode}>
-          <Input
-            id={`${formId}-state`}
-            maxLength={12}
-            readOnly={Boolean(item)}
-            {...form.register("stateCode")}
-            aria-invalid={Boolean(form.formState.errors.stateCode)}
-            aria-describedby={form.formState.errors.stateCode ? `${formId}-state-error` : undefined}
-          />
-        </TextField>
-        <TextField id={`${formId}-city`} label={t("cityName")} error={form.formState.errors.cityName}>
-          <Input
-            id={`${formId}-city`}
-            readOnly={Boolean(item)}
-            {...form.register("cityName")}
-            aria-invalid={Boolean(form.formState.errors.cityName)}
-            aria-describedby={form.formState.errors.cityName ? `${formId}-city-error` : undefined}
-          />
-        </TextField>
+        {!item && scopes === null ? (
+          <>
+            <LocationCombobox
+              id={`${formId}-country`}
+              label={t("countryCode")}
+              options={countries}
+              value={countryCode}
+              error={form.formState.errors.countryCode}
+              placeholder={locationT("selectCountry")}
+              emptyMessage={locationT("noLocationOptions")}
+              onChange={(value) => {
+                form.setValue("countryCode", value, { shouldDirty: true, shouldValidate: true });
+                form.setValue("stateCode", "", { shouldDirty: true });
+                form.setValue("cityName", "", { shouldDirty: true });
+                form.clearErrors(["stateCode", "cityName"]);
+              }}
+            />
+            <LocationCombobox
+              id={`${formId}-state`}
+              label={t("stateCode")}
+              options={states}
+              value={stateCode}
+              error={form.formState.errors.stateCode}
+              placeholder={locationT("selectState")}
+              emptyMessage={locationT("noLocationOptions")}
+              disabled={!countryCode}
+              onChange={(value) => {
+                form.setValue("stateCode", value, { shouldDirty: true, shouldValidate: true });
+                form.setValue("cityName", "", { shouldDirty: true });
+                form.clearErrors("cityName");
+              }}
+            />
+            <LocationCombobox
+              id={`${formId}-city`}
+              label={t("cityName")}
+              options={cities}
+              value={cityName}
+              error={form.formState.errors.cityName}
+              placeholder={locationT("selectCity")}
+              emptyMessage={locationT("noLocationOptions")}
+              disabled={!countryCode || !stateCode}
+              onChange={(value) => form.setValue("cityName", value, { shouldDirty: true, shouldValidate: true })}
+            />
+          </>
+        ) : (
+          <>
+            <TextField id={`${formId}-country`} label={t("countryCode")} error={form.formState.errors.countryCode}>
+              <Input
+                id={`${formId}-country`}
+                maxLength={2}
+                readOnly={Boolean(item) || scopes !== null}
+                {...form.register("countryCode")}
+                aria-invalid={Boolean(form.formState.errors.countryCode)}
+                aria-describedby={form.formState.errors.countryCode ? `${formId}-country-error` : undefined}
+              />
+            </TextField>
+            <TextField id={`${formId}-state`} label={t("stateCode")} error={form.formState.errors.stateCode}>
+              <Input
+                id={`${formId}-state`}
+                maxLength={12}
+                readOnly={Boolean(item) || scopes !== null}
+                {...form.register("stateCode")}
+                aria-invalid={Boolean(form.formState.errors.stateCode)}
+                aria-describedby={form.formState.errors.stateCode ? `${formId}-state-error` : undefined}
+              />
+            </TextField>
+            <TextField id={`${formId}-city`} label={t("cityName")} error={form.formState.errors.cityName}>
+              <Input
+                id={`${formId}-city`}
+                readOnly={Boolean(item) || scopes !== null}
+                {...form.register("cityName")}
+                aria-invalid={Boolean(form.formState.errors.cityName)}
+                aria-describedby={form.formState.errors.cityName ? `${formId}-city-error` : undefined}
+              />
+            </TextField>
+          </>
+        )}
         <TextField id={`${formId}-name`} label={t("name")} error={form.formState.errors.name}>
           <Input
             id={`${formId}-name`}
@@ -336,6 +463,60 @@ function LocalityForm({
         </AlertDialogContent>
       </AlertDialog>
     </form>
+  );
+}
+
+function LocationCombobox({
+  id,
+  label,
+  options,
+  value,
+  error,
+  placeholder,
+  emptyMessage,
+  disabled = false,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  error?: import("react-hook-form").FieldError;
+  placeholder: string;
+  emptyMessage: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TextField id={id} label={label} error={error}>
+      <Combobox
+        items={options}
+        value={options.find((option) => option.value === value) ?? null}
+        onValueChange={(option) => onChange(option?.value ?? "")}
+        itemToStringLabel={(option) => option.label}
+        isItemEqualToValue={(left, right) => left.value === right.value}
+        disabled={disabled}
+      >
+        <ComboboxInput
+          id={id}
+          placeholder={placeholder}
+          disabled={disabled}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          showClear
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+          <ComboboxList>
+            {(option: (typeof options)[number]) => (
+              <ComboboxItem key={option.value} value={option}>
+                {option.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </TextField>
   );
 }
 

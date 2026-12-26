@@ -31,6 +31,9 @@ type AppealRow = WithDate<DuplicateAppealListResponse["items"][number], "created
 type SellerAppealRow = WithDate<DuplicateSellerAppealListResponse["items"][number], "createdAt" | "reviewedAt">;
 type SellerDecisionRow = WithDate<DuplicateSellerDecisionListResponse["items"][number], "reviewedAt">;
 type Transaction = Prisma.TransactionClient;
+type ComparisonListingRow = Omit<DuplicateComparisonListing, "authorityAttestedAt"> & {
+  authorityAttestedAt: Date | null;
+};
 
 const joins = Prisma.sql`
   JOIN "listings" AS first_listing ON first_listing."id" = candidate."listing_id"
@@ -105,7 +108,7 @@ export class PrismaListingDuplicatesRepository {
 
   async comparison(principal: AdminPrincipal, id: string): Promise<DuplicateCandidateComparisonResponse> {
     return this.prisma.client.$transaction(async (transaction) => {
-      const rows = await transaction.$queryRaw<DuplicateComparisonListing[]>(Prisma.sql`
+      const rows = await transaction.$queryRaw<ComparisonListingRow[]>(Prisma.sql`
         WITH authorized_candidate AS (
           SELECT candidate."listing_id" AS first_id, candidate."candidate_listing_id" AS second_id
           FROM "listing_duplicate_candidates" AS candidate ${joins}
@@ -118,6 +121,7 @@ export class PrismaListingDuplicatesRepository {
           listing."price"::text AS "price", listing."price_type" AS "priceType", listing."negotiable",
           listing."area_value"::text AS "areaValue", listing."area_unit" AS "areaUnit",
           listing."area_basis" AS "areaBasis", listing."bedrooms", listing."bathrooms", listing."furnishing",
+          listing."authority_attested_at" AS "authorityAttestedAt",
           (SELECT count(*)::int FROM "listing_images" AS image WHERE image."listing_id" = listing."id") AS "photoCount",
           (listing."deleted_at" IS NOT NULL) AS "isDeleted"
         FROM authorized_candidate AS pair
@@ -141,7 +145,11 @@ export class PrismaListingDuplicatesRepository {
           metadata: { listingIds: [listing.id, candidateListing.id] },
         },
       });
-      return { candidateId: id, listing, candidateListing };
+      const toComparison = (row: ComparisonListingRow): DuplicateComparisonListing => ({
+        ...row,
+        authorityAttestedAt: row.authorityAttestedAt?.toISOString() ?? null,
+      });
+      return { candidateId: id, listing: toComparison(listing), candidateListing: toComparison(candidateListing) };
     });
   }
 

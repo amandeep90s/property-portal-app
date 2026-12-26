@@ -49,7 +49,8 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
         cityName: city, priceType: "TOTAL",
       };
       const listing = await tx.listing.create({
-        data: { ...common, sellerUserId: sellerId, slug: `test-${randomUUID()}`, status: "PUBLISHED" },
+        data: { ...common, sellerUserId: sellerId, slug: `test-${randomUUID()}`, status: "PUBLISHED",
+          authorityAttestedAt: new Date("2026-01-01T00:00:00.000Z") },
       });
       const other = await tx.listing.create({
         data: { ...common, sellerUserId: otherSellerId, slug: `test-${randomUUID()}`, status: "PUBLISHED" },
@@ -76,6 +77,8 @@ databaseTest("requires scoped human review, owner appeals, and re-moderation aft
       const comparison = await repository.comparison(principal, candidateId);
       expect(duplicateCandidateComparisonResponseSchema.parse(comparison)).toEqual(comparison);
       expect([comparison.listing.id, comparison.candidateListing.id]).toEqual([first, second]);
+      expect([comparison.listing, comparison.candidateListing].find((item) => item.id === listing.id)?.authorityAttestedAt)
+        .toBe("2026-01-01T00:00:00.000Z");
       expect(comparison.listing.status).toBe("PUBLISHED");
       expect(comparison.candidateListing.status).toBe("PUBLISHED");
       expect(comparison.listing).not.toHaveProperty("sellerUserId");

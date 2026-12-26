@@ -41,6 +41,10 @@ import {
 } from "@/components/ui/sidebar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
+import {
+  adminSessionActivityIntervalMs,
+  createAdminSessionMonitor,
+} from "@/features/admin-auth/lib/admin-session-monitor";
 
 type AdminGrant = AdminAccessResponse["grants"][number];
 
@@ -103,55 +107,40 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
 
   useEffect(() => {
     sessionStorage.removeItem("admin-resume-attempted");
-    let active = true;
-    let pending = false;
-    let activity = false;
-    const recordActivity = () => {
-      activity = true;
-    };
-    const renew = async (includeActivity: boolean) => {
-      if (pending) return;
-      pending = true;
-      if (includeActivity) activity = false;
-      try {
-        const session = await adminAuthApi.refresh({ activity: includeActivity });
-        if (active) {
-          setUser(session.user);
-          setSessionError(false);
-        }
-      } catch (error) {
-        if (includeActivity) activity = true;
-        if (active && error instanceof ApiClientError && error.status === 401) {
-          router.replace("/admin/login");
-          router.refresh();
-        } else if (active) {
-          setSessionError(true);
-        }
-      } finally {
-        pending = false;
-      }
-    };
-    document.addEventListener("pointerdown", recordActivity);
-    document.addEventListener("keydown", recordActivity);
+    const monitor = createAdminSessionMonitor({
+      getSession: adminAuthApi.getSession,
+      refresh: (activity) => adminAuthApi.refresh({ activity }),
+      isUnauthorized: (error) => error instanceof ApiClientError && error.status === 401,
+      onSession: (session) => {
+        setUser(session.user);
+        setSessionError(false);
+      },
+      onExpired: () => {
+        queryClient.clear();
+        router.replace("/admin/login");
+        router.refresh();
+      },
+      onError: () => setSessionError(true),
+    });
     const resumeVisibleTab = () => {
-      if (document.visibilityState === "visible") void renew(false);
+      if (document.visibilityState === "visible") void monitor.load();
     };
+    document.addEventListener("pointerdown", monitor.recordActivity);
+    document.addEventListener("keydown", monitor.recordActivity);
     document.addEventListener("visibilitychange", resumeVisibleTab);
     const timer = window.setInterval(
-      () => {
-        if (activity && document.visibilityState === "visible") void renew(true);
-      },
-      4 * 60 * 1000,
+      () => monitor.tick(document.visibilityState === "visible"),
+      adminSessionActivityIntervalMs,
     );
-    void renew(false);
+    void monitor.load();
     return () => {
-      active = false;
-      document.removeEventListener("pointerdown", recordActivity);
-      document.removeEventListener("keydown", recordActivity);
+      monitor.dispose();
+      document.removeEventListener("pointerdown", monitor.recordActivity);
+      document.removeEventListener("keydown", monitor.recordActivity);
       document.removeEventListener("visibilitychange", resumeVisibleTab);
       window.clearInterval(timer);
     };
-  }, [router]);
+  }, [queryClient, router]);
 
   return (
     <SidebarProvider

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ApiClientError } from "@repo/api-client";
 import type {
   AdminReportListResponse,
@@ -25,10 +25,9 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { adminModerationApi } from "../lib/admin-moderation-api";
-import { reportDecisions, reviewDecisions } from "../lib/transitions";
+import { isAvailableDecision, reportDecisions, reviewDecisions } from "../lib/transitions";
 
 const pageSize = 20;
 const reportStatuses = ["OPEN", "UNDER_REVIEW", "RESOLVED", "DISMISSED"] as const;
@@ -73,7 +72,7 @@ function ReportsQueue() {
             items={statusOptions}
             value={statusOptions.find((option) => option.value === status) ?? null}
             onValueChange={(option) => {
-              const value = option?.value ?? "";
+              const value = option?.value ?? "ALL";
               if (value === "ALL" || isReportStatus(value)) {
                 setStatus(value);
                 setPage(1);
@@ -112,56 +111,33 @@ function ReportsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <div className="overflow-hidden rounded-lg border border-border/70">
-                <Table aria-label={t("reportsTitle")}>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("reportId")}</TableHead>
-                      <TableHead>{t("targetType")}</TableHead>
-                      <TableHead>{t("reportReason")}</TableHead>
-                      <TableHead>{t("reportDescription")}</TableHead>
-                      <TableHead>{t("statusLabel")}</TableHead>
-                      <TableHead>{t("decision")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {query.data.items.map((report) => (
-                      <TableRow key={`${report.id}-${report.status}`}>
-                        <TableCell className="max-w-56 whitespace-normal">
-                          <div className="space-y-1">
-                            <p className="break-all font-medium">{report.id}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {t("createdAt", { date: new Date(report.createdAt).toLocaleString(locale) })}
-                            </p>
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-64 whitespace-normal">
-                          <p>{t(`targets.${report.targetType}`)}</p>
-                          <p className="break-all text-xs text-muted-foreground">{report.targetId}</p>
-                        </TableCell>
-                        <TableCell className="max-w-48 whitespace-normal">{t(`reasons.${report.reason}`)}</TableCell>
-                        <TableCell className="max-w-72 whitespace-normal">
-                          <p className="wrap-break-word">{report.description || "—"}</p>
-                          {report.reporterUserId && (
-                            <p className="mt-1 break-all text-xs text-muted-foreground">
-                              {t("reporterId")}: {report.reporterUserId}
-                            </p>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{t(`statuses.${report.status}`)}</Badge>
-                        </TableCell>
-                        <TableCell className="min-w-72 whitespace-normal">
-                          <ReportDecision
-                            report={report}
-                            onStart={() => setSuccess(false)}
-                            onSuccess={() => setSuccess(true)}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="grid gap-4">
+                {query.data.items.map((report) => (
+                  <ModerationCase key={`${report.id}-${report.status}`}>
+                    <CaseHeader
+                      id={report.id}
+                      label={t("reportId")}
+                      status={t(`statuses.${report.status}`)}
+                      date={t("createdAt", { date: new Date(report.createdAt).toLocaleString(locale) })}
+                    />
+                    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <CaseField label={t("targetType")}>
+                        {t(`targets.${report.targetType}`)}
+                        <span className="block break-all text-xs text-muted-foreground">{report.targetId}</span>
+                      </CaseField>
+                      <CaseField label={t("reportReason")}>{t(`reasons.${report.reason}`)}</CaseField>
+                      {report.reporterUserId && <CaseField label={t("reporterId")}>{report.reporterUserId}</CaseField>}
+                      <CaseField label={t("reportDescription")} wide>
+                        {report.description || "—"}
+                      </CaseField>
+                    </dl>
+                    <ReportDecision
+                      report={report}
+                      onStart={() => setSuccess(false)}
+                      onSuccess={() => setSuccess(true)}
+                    />
+                  </ModerationCase>
+                ))}
               </div>
             )}
             <Pagination
@@ -211,7 +187,7 @@ function ReviewsQueue() {
             items={statusOptions}
             value={statusOptions.find((option) => option.value === status) ?? null}
             onValueChange={(option) => {
-              const value = option?.value ?? "";
+              const value = option?.value ?? "ALL";
               if (value === "ALL" || isReviewStatus(value)) {
                 setStatus(value);
                 setPage(1);
@@ -250,56 +226,34 @@ function ReviewsQueue() {
             {query.data.items.length === 0 ? (
               <Empty />
             ) : (
-              <div className="overflow-hidden rounded-lg border border-border/70">
-                <Table aria-label={t("reviewsTitle")}>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("reviewId")}</TableHead>
-                      <TableHead>{t("targetType")}</TableHead>
-                      <TableHead>{t("reviewerId")}</TableHead>
-                      <TableHead>{t("rating")}</TableHead>
-                      <TableHead>{t("reviewText")}</TableHead>
-                      <TableHead>{t("statusLabel")}</TableHead>
-                      <TableHead>{t("decision")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {query.data.items.map((review) => (
-                      <TableRow key={`${review.id}-${review.status}`}>
-                        <TableCell className="max-w-56 whitespace-normal">
-                          <div className="space-y-1">
-                            <p className="break-all font-medium">{review.id}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {t("createdAt", { date: new Date(review.createdAt).toLocaleString(locale) })}
-                            </p>
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-64 whitespace-normal">
-                          <p>{t(`targets.${review.contextType}`)}</p>
-                          <p className="break-all text-xs text-muted-foreground">{review.contextId}</p>
-                          <p className="mt-1 break-all text-xs text-muted-foreground">
-                            {t("reviewedId")}: {review.reviewedUserId}
-                          </p>
-                        </TableCell>
-                        <TableCell className="max-w-48 break-all whitespace-normal">{review.reviewerUserId}</TableCell>
-                        <TableCell>{t("ratingValue", { rating: review.rating })}</TableCell>
-                        <TableCell className="max-w-80 whitespace-normal wrap-break-word">
-                          {review.review || "—"}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{t(`statuses.${review.status}`)}</Badge>
-                        </TableCell>
-                        <TableCell className="min-w-72 whitespace-normal">
-                          <ReviewDecision
-                            review={review}
-                            onStart={() => setSuccess(false)}
-                            onSuccess={() => setSuccess(true)}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="grid gap-4">
+                {query.data.items.map((review) => (
+                  <ModerationCase key={`${review.id}-${review.status}`}>
+                    <CaseHeader
+                      id={review.id}
+                      label={t("reviewId")}
+                      status={t(`statuses.${review.status}`)}
+                      date={t("createdAt", { date: new Date(review.createdAt).toLocaleString(locale) })}
+                    />
+                    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <CaseField label={t("targetType")}>
+                        {t(`targets.${review.contextType}`)}
+                        <span className="block break-all text-xs text-muted-foreground">{review.contextId}</span>
+                      </CaseField>
+                      <CaseField label={t("reviewedId")}>{review.reviewedUserId}</CaseField>
+                      <CaseField label={t("reviewerId")}>{review.reviewerUserId}</CaseField>
+                      <CaseField label={t("rating")}>{t("ratingValue", { rating: review.rating })}</CaseField>
+                      <CaseField label={t("reviewText")} wide>
+                        {review.review || "—"}
+                      </CaseField>
+                    </dl>
+                    <ReviewDecision
+                      review={review}
+                      onStart={() => setSuccess(false)}
+                      onSuccess={() => setSuccess(true)}
+                    />
+                  </ModerationCase>
+                ))}
               </div>
             )}
             <Pagination
@@ -316,6 +270,32 @@ function ReviewsQueue() {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function ModerationCase({ children }: { children: ReactNode }) {
+  return <article className="grid min-w-0 gap-5 rounded-xl border border-border/70 p-4 sm:p-5">{children}</article>;
+}
+
+function CaseHeader({ id, label, status, date }: { id: string; label: string; status: string; date: string }) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 space-y-1">
+        <p className="text-sm font-medium">{label}</p>
+        <p className="break-all text-sm text-muted-foreground">{id}</p>
+        <p className="text-xs text-muted-foreground">{date}</p>
+      </div>
+      <Badge variant="outline">{status}</Badge>
+    </header>
+  );
+}
+
+function CaseField({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
+  return (
+    <div className={wide ? "min-w-0 sm:col-span-full" : "min-w-0"}>
+      <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{children}</dd>
+    </div>
   );
 }
 
@@ -401,8 +381,8 @@ function DecisionForm({
 }) {
   const t = useTranslations("AdminModeration");
   const comboT = useTranslations("Combobox");
-  const form = useForm<{ status: Decision; reason: string }>({
-    defaultValues: { status: decisions[0], reason: "" },
+  const form = useForm<{ status: Decision | ""; reason: string }>({
+    defaultValues: { status: "", reason: "" },
   });
   const reasonId = useId();
   const inputId = useId();
@@ -410,8 +390,8 @@ function DecisionForm({
     <form
       className="grid max-w-xl gap-3 border-t border-border pt-4"
       onSubmit={form.handleSubmit(({ status, reason }) => {
-        if (!decisions.includes(status)) {
-          form.setError("status", { message: t("decisionUnavailable") });
+        if (!isAvailableDecision(status, decisions)) {
+          form.setError("status", { message: t("decisionRequired") });
           return;
         }
         onSubmit(status, reason.trim());
@@ -424,6 +404,8 @@ function DecisionForm({
         options={decisions.map((value) => ({ value, label: t(`decisions.${value}`) }))}
         placeholder={t("decision")}
         emptyMessage={comboT("noOptions")}
+        emptyValueAsPlaceholder
+        aria-required
         disabled={pending}
         onValueChange={() => form.clearErrors("status")}
       />

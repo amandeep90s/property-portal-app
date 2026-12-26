@@ -32,6 +32,7 @@ export function PropertyTypesPanel() {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [catalogSaved, setCatalogSaved] = useState(false);
   const [selectedItem, setSelectedItem] = useState<AdminPropertyTypeResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "property-types", page],
@@ -42,6 +43,7 @@ export function PropertyTypesPanel() {
 
   return (
     <CatalogPanel
+      saved={catalogSaved}
       title={t("propertyTypesTitle")}
       description={t("propertyTypesDescription")}
       query={query}
@@ -55,6 +57,7 @@ export function PropertyTypesPanel() {
         <Button
           type="button"
           onClick={() => {
+            setCatalogSaved(false);
             setSelectedItem(undefined);
             setDialogOpen(true);
           }}
@@ -81,6 +84,7 @@ export function PropertyTypesPanel() {
                   key={item.id}
                   item={item}
                   onEdit={() => {
+                    setCatalogSaved(false);
                     setSelectedItem(item);
                     setDialogOpen(true);
                   }}
@@ -110,7 +114,10 @@ export function PropertyTypesPanel() {
                     })
                 : adminConfigurationApi.createPropertyType
             }
-            onSaved={() => setDialogOpen(false)}
+            onSaved={() => {
+              setCatalogSaved(true);
+              setDialogOpen(false);
+            }}
             onCancel={() => setDialogOpen(false)}
           />
         </DialogContent>

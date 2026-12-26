@@ -49,6 +49,11 @@ export function createAdminAuthApi(client: ApiClient) {
         cache: "no-store",
       });
     },
+    getSession() {
+      return client.request("/auth/admin/session", sessionResponseSchema, {
+        cache: "no-store",
+      });
+    },
     changePassword(input: ChangePasswordInput) {
       return client.request(
         "/auth/change-password",

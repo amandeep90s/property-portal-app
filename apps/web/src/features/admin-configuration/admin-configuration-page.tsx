@@ -4,6 +4,7 @@ import type { AdminAccessResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
+import { getLocalityScopes } from "./lib/locality-scopes";
 import {
   AdminConfigurationWorkspace,
   type AdminConfigurationSection,
@@ -45,7 +46,11 @@ export async function AdminConfigurationPage({ section }: { section: AdminConfig
           <Alert>
             <AlertDescription>{t("authorizationNote")}</AlertDescription>
           </Alert>
-          <AdminConfigurationWorkspace section={section} canManageGlobalCatalog={canManageGlobalCatalog} />
+          <AdminConfigurationWorkspace
+            section={section}
+            canManageGlobalCatalog={canManageGlobalCatalog}
+            localityScopes={getLocalityScopes(access.grants)}
+          />
         </>
       )}
     </section>

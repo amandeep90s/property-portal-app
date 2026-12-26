@@ -8,6 +8,7 @@
     "start": "next start --hostname 0.0.0.0",
     "lint": "oxlint .",
     "check-types": "next typegen && tsc --noEmit",
+    "test:admin": "node --test tests/admin-workflows.test.mjs",
     "format": "prettier --write . --ignore-path ../../.prettierignore",
     "format:check": "prettier --check . --ignore-path ../../.prettierignore"
   },

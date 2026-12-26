@@ -25,6 +25,7 @@ export function CatalogPanel<T extends PaginatedResponse>({
   emptyMessage,
   loadingMessage,
   paginationLabel,
+  saved = false,
   children,
 }: Readonly<{
   title: string;
@@ -35,6 +36,7 @@ export function CatalogPanel<T extends PaginatedResponse>({
   emptyMessage: string;
   loadingMessage: string;
   paginationLabel: string;
+  saved?: boolean;
   children: ReactNode;
 }>) {
   const t = useTranslations("AdminConfiguration");
@@ -46,6 +48,7 @@ export function CatalogPanel<T extends PaginatedResponse>({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 p-4 sm:p-6">
+        {saved && <FormFeedback error={null} saved />}
         {children}
         {query.isPending && <LoadingRows label={loadingMessage} />}
         {query.isError && (

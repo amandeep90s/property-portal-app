@@ -20,7 +20,7 @@ interface AdminListingQueueRow {
   stateCode: string;
   cityName: string;
   locality: string | null;
-  submittedAt: Date;
+  submittedAt: Date | null;
 }
 
 const sellerListingStatusesByGroup = {
@@ -56,7 +56,7 @@ export interface AdminListingReviewRow {
   identityVerified: boolean;
   authorityAttestedAt: Date | null;
   authorityStatus: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVOKED" | "EXPIRED" | null;
-  submittedAt: Date;
+  submittedAt: Date | null;
 }
 
 interface ListingDecisionRow {
@@ -558,7 +558,7 @@ export class PrismaListingPublicationRepository {
         FROM "listings" AS listing
         JOIN "property_types" AS property_type ON property_type."id" = listing."property_type_id"
         LEFT JOIN "localities" AS locality ON locality."id" = listing."locality_id"
-        JOIN LATERAL (
+        LEFT JOIN LATERAL (
           SELECT audit."created_at"
           FROM "audit_logs" AS audit
           WHERE audit."entity_type" = 'LISTING' AND audit."entity_id" = listing."id"
@@ -569,7 +569,7 @@ export class PrismaListingPublicationRepository {
           AND listing."status" IN ('PENDING_REVIEW', 'UNDER_REVIEW')
           AND (${status ?? null}::listing_status IS NULL OR listing."status" = ${status ?? null}::listing_status)
           AND ${adminPermissionPredicate(principal, "LISTING_MODERATION", listingCity)}
-        ORDER BY submission."created_at" ASC, listing."id" ASC
+        ORDER BY submission."created_at" ASC NULLS LAST, listing."id" ASC
         LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
       `);
       await transaction.auditLog.create({
@@ -620,7 +620,7 @@ export class PrismaListingPublicationRepository {
         FROM "listings" AS listing
         JOIN "property_types" AS property_type ON property_type."id" = listing."property_type_id"
         LEFT JOIN "localities" AS locality ON locality."id" = listing."locality_id"
-        JOIN LATERAL (
+        LEFT JOIN LATERAL (
           SELECT audit."created_at"
           FROM "audit_logs" AS audit
           WHERE audit."entity_type" = 'LISTING' AND audit."entity_id" = listing."id"
