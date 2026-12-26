@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
+
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";
+
 import { AdminDuplicatesWorkspace } from "./components/admin-duplicates-workspace";
 
 export async function AdminDuplicatesPage({ queue }: { queue: "candidates" | "appeals" }) {

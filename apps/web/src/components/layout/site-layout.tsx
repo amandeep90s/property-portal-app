@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { SiteHeader } from "@/components/layout/site-header";
+
 import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 
 export function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

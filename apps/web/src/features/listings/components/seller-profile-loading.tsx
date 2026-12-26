@@ -1,6 +1,8 @@
+import { useTranslations } from "next-intl";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTranslations } from "next-intl";
+
 import { PublicPageLayout } from "./public-page-layout";
 
 export function SellerProfileLoading() {

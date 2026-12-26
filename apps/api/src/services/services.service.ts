@@ -1,16 +1,17 @@
 import { Injectable } from "@nestjs/common";
+
 import {
+  type AdminServiceDecision,
   type AdminServicesQuery,
   type ServiceCategoryAdminCreate,
   type ServiceCategoryAdminPatch,
   type ServiceCreateInput,
   type ServiceListQuery,
   type ServiceUpdateInput,
-  type AdminServiceDecision,
 } from "@repo/contracts";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaServicesRepository } from "@/services/repositories/prisma-services.repository.js";
 
 @Injectable()

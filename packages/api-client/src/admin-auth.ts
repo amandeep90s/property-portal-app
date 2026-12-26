@@ -24,25 +24,13 @@ function postJson(body: object): RequestInit {
 export function createAdminAuthApi(client: ApiClient) {
   return {
     requestCode(input: LoginInput) {
-      return client.request(
-        "/auth/admin/login/code",
-        messageResponseSchema,
-        postJson(loginSchema.parse(input)),
-      );
+      return client.request("/auth/admin/login/code", messageResponseSchema, postJson(loginSchema.parse(input)));
     },
     login(input: AdminLoginInput) {
-      return client.request(
-        "/auth/admin/login",
-        sessionResponseSchema,
-        postJson(adminLoginSchema.parse(input)),
-      );
+      return client.request("/auth/admin/login", sessionResponseSchema, postJson(adminLoginSchema.parse(input)));
     },
     refresh(input: AdminRefreshInput) {
-      return client.request(
-        "/auth/admin/refresh",
-        sessionResponseSchema,
-        postJson(adminRefreshSchema.parse(input)),
-      );
+      return client.request("/auth/admin/refresh", sessionResponseSchema, postJson(adminRefreshSchema.parse(input)));
     },
     getAccess() {
       return client.request("/admin/access/me", adminAccessResponseSchema, {

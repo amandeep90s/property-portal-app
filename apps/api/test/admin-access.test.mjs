@@ -1,9 +1,11 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { adminAccessResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { adminAccessResponseSchema } from "@repo/contracts";
 import { AdminAccessController } from "@/admin/admin-access.controller.js";
 import { AdminAccessService } from "@/admin/admin-access.service.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
@@ -55,10 +57,7 @@ describe("admin access HTTP boundary", () => {
   test("requires an admin session and returns only its grants", async () => {
     await request(app.getHttpServer()).get("/admin/access/me").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId: "owner-1" });
-    await request(app.getHttpServer())
-      .get("/admin/access/me")
-      .set("Cookie", "property_access=owner")
-      .expect(403);
+    await request(app.getHttpServer()).get("/admin/access/me").set("Cookie", "property_access=owner").expect(403);
     expect(repository.findActiveGrants).not.toHaveBeenCalled();
 
     const response = await request(app.getHttpServer())
@@ -102,9 +101,6 @@ describe("admin access HTTP boundary", () => {
       .expect(200);
     expect(empty.body).toEqual({ grants: [] });
     repository.findActiveGrants.mockResolvedValueOnce([]);
-    await request(app.getHttpServer())
-      .get("/admin/access/me")
-      .set("Cookie", "property_access=admin")
-      .expect(401);
+    await request(app.getHttpServer()).get("/admin/access/me").set("Cookie", "property_access=admin").expect(401);
   });
 });

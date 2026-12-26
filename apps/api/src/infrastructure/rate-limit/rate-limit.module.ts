@@ -3,8 +3,9 @@ import { ConfigService } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
 import type { Request } from "express";
 import { Redis } from "ioredis";
-import { RateLimitStorage } from "@/infrastructure/rate-limit/rate-limit-storage.js";
+
 import { getTrustedClientIp } from "@/common/trusted-client-ip.js";
+import { RateLimitStorage } from "@/infrastructure/rate-limit/rate-limit-storage.js";
 
 @Global()
 @Module({

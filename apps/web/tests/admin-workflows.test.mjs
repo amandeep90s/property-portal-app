@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseListingQueueFilter } from "../src/features/admin-listings/lib/listing-queue-filter.ts";
-import { parsePrivacyQueueFilter } from "../src/features/admin-support/lib/privacy-queue-filter.ts";
-import { userStatusTransition } from "../src/features/admin-support/lib/user-status-transition.ts";
-import {
-  isAvailableDecision,
-  reportDecisions,
-  reviewDecisions,
-} from "../src/features/admin-moderation/lib/transitions.ts";
-import { eligibleDuplicateListings } from "../src/features/admin-duplicates/lib/decision-options.ts";
+
 import { createAdminSessionMonitor } from "../src/features/admin-auth/lib/admin-session-monitor.ts";
+import { getLocalityScopes, localityScopeKey } from "../src/features/admin-configuration/lib/locality-scopes.ts";
+import { eligibleDuplicateListings } from "../src/features/admin-duplicates/lib/decision-options.ts";
 import {
   canAttemptListingApproval,
   isGalleryAvailable,
   recordGalleryImageResult,
 } from "../src/features/admin-listings/lib/listing-approval-readiness.ts";
-import { getLocalityScopes, localityScopeKey } from "../src/features/admin-configuration/lib/locality-scopes.ts";
+import { parseListingQueueFilter } from "../src/features/admin-listings/lib/listing-queue-filter.ts";
+import {
+  isAvailableDecision,
+  reportDecisions,
+  reviewDecisions,
+} from "../src/features/admin-moderation/lib/transitions.ts";
+import { parsePrivacyQueueFilter } from "../src/features/admin-support/lib/privacy-queue-filter.ts";
+import { userStatusTransition } from "../src/features/admin-support/lib/user-status-transition.ts";
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 

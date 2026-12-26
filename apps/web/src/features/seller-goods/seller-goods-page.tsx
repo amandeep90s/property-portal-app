@@ -1,14 +1,6 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
 import {
   ArrowRight,
   Boxes,
@@ -25,14 +17,23 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { ApiClientError } from "@repo/api-client";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatInrAmount } from "@/lib/format-inr";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+import { formatInrAmount } from "@/lib/format-inr";
+
 import { GoodsDraftForm } from "./components/goods-draft-form";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";

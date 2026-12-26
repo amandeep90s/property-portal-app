@@ -1,12 +1,10 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { BadRequestException } from "@nestjs/common";
-import {
-  apiErrorResponseSchema,
-  apiSuccessResponseSchema,
-  messageResponseSchema,
-} from "@repo/contracts";
 import { firstValueFrom, of } from "rxjs";
+
+import { apiErrorResponseSchema, apiSuccessResponseSchema, messageResponseSchema } from "@repo/contracts";
 
 const { ApiExceptionFilter } = await import("@/common/filters/api-exception.filter.js");
 const { ApiSuccessInterceptor } = await import("@/common/interceptors/api-success.interceptor.js");
@@ -94,10 +92,7 @@ test("maps typed application errors to Problem Details statuses and validation i
     const request = { id: requestId, path: "/api/v1/test", log: { error: jest.fn() } };
     const issues = code === "INVALID_INPUT" ? [{ path: "price", message: "Invalid amount" }] : undefined;
 
-    filter.catch(
-      new ApplicationError(code, "Request failed", issues),
-      httpContext(request, response),
-    );
+    filter.catch(new ApplicationError(code, "Request failed", issues), httpContext(request, response));
 
     const body = response.json.mock.calls[0][0];
     expect(response.status).toHaveBeenCalledWith(status);

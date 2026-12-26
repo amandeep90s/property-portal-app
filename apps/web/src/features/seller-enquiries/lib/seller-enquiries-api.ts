@@ -1,5 +1,6 @@
-import { unwrapApiAction } from "@/lib/api-action-result";
 import type { SellerEnquiryStatusInput } from "@repo/contracts";
+import { unwrapApiAction } from "@/lib/api-action-result";
+
 import { getSellerEnquiriesAction, updateSellerEnquiryStatusAction } from "./seller-enquiries-actions";
 
 export const sellerEnquiriesApi = {

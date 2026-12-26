@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 

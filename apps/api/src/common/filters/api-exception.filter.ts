@@ -1,8 +1,9 @@
-import { Catch, HttpException, HttpStatus, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
-import type { ApiErrorIssue, ApiErrorResponse } from "@repo/contracts";
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { v7 as uuidv7 } from "uuid";
+
+import type { ApiErrorIssue, ApiErrorResponse } from "@repo/contracts";
+import { ApplicationError } from "@/common/errors/application-error.js";
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {

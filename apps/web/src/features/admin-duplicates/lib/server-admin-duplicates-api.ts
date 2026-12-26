@@ -1,24 +1,24 @@
 import "server-only";
 
 import {
-  duplicateAppealListResponseSchema,
+  type DuplicateAppealDecision,
   duplicateAppealDecisionSchema,
+  duplicateAppealListResponseSchema,
+  type DuplicateAppealQuery,
   duplicateAppealQuerySchema,
   duplicateAppealResponseSchema,
+  duplicateCandidateComparisonResponseSchema,
+  type DuplicateCandidateDecision,
   duplicateCandidateDecisionResponseSchema,
   duplicateCandidateDecisionSchema,
-  duplicateCandidateListResponseSchema,
-  duplicateCandidateComparisonResponseSchema,
   duplicateCandidateImagesResponseSchema,
+  duplicateCandidateListResponseSchema,
+  type DuplicateCandidateQuery,
   duplicateCandidateQuerySchema,
   duplicateIdSchema,
   duplicateListingReviewResponseSchema,
-  duplicateStartReviewSchema,
-  type DuplicateAppealDecision,
-  type DuplicateAppealQuery,
-  type DuplicateCandidateDecision,
-  type DuplicateCandidateQuery,
   type DuplicateStartReview,
+  duplicateStartReviewSchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 

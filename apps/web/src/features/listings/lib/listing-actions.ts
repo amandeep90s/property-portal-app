@@ -8,7 +8,6 @@ import {
   publicListingQuerySchema,
   publicListingSlugSchema,
 } from "@repo/contracts";
-import { runApiAction } from "@/lib/api-action-result";
 import {
   createListingDuplicateReport,
   createListingEnquiry,
@@ -17,6 +16,7 @@ import {
   getPublicListingImages,
   searchPublicListings,
 } from "@/features/listings/lib/server-listing-api";
+import { runApiAction } from "@/lib/api-action-result";
 
 export async function searchPublicListingsAction(input: unknown) {
   return runApiAction(() => searchPublicListings(publicListingQuerySchema.parse(input)));

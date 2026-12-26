@@ -1,9 +1,10 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
+
 import {
-  adminLocalityResponseSchema,
   type AdminCatalogQuery,
   type AdminLocalityCreate,
   type AdminLocalityPatch,
+  adminLocalityResponseSchema,
   type AdminPropertyTypeCreate,
   type AdminPropertyTypePatch,
 } from "@repo/contracts";

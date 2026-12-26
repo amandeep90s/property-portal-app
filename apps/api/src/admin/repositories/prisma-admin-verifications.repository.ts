@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
+
 import { Prisma, type VerificationType } from "@repo/db";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 interface QueueRow {

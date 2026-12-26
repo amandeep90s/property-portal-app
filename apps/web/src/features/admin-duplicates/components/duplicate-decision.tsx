@@ -1,23 +1,25 @@
 "use client";
 
-import { useId } from "react";
-import { ApiClientError } from "@repo/api-client";
-import {
-  duplicateAppealDecisionSchema,
-  duplicateCandidateDecisionSchema,
-  duplicateStartReviewSchema,
-  type DuplicateAppealDecision,
-  type DuplicateCandidateDecision,
-  type DuplicateComparisonListing,
-  type DuplicateStartReview,
-} from "@repo/contracts";
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
+
+import { ApiClientError } from "@repo/api-client";
+import {
+  type DuplicateAppealDecision,
+  duplicateAppealDecisionSchema,
+  type DuplicateCandidateDecision,
+  duplicateCandidateDecisionSchema,
+  type DuplicateComparisonListing,
+  type DuplicateStartReview,
+  duplicateStartReviewSchema,
+} from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
 import { eligibleDuplicateListings } from "../lib/decision-options";
 import type { DuplicateSuccess } from "./admin-duplicates-workspace";

@@ -1,12 +1,12 @@
 import "server-only";
 
 import {
+  type AdminGoodsDuplicateDecision,
   adminGoodsDuplicateDecisionResponseSchema,
   adminGoodsDuplicateDecisionSchema,
   adminGoodsDuplicateListResponseSchema,
-  adminGoodsDuplicateQuerySchema,
-  type AdminGoodsDuplicateDecision,
   type AdminGoodsDuplicateQuery,
+  adminGoodsDuplicateQuerySchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 

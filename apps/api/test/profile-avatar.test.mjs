@@ -1,7 +1,9 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { BadRequestException, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import sharp from "sharp";
+
 import { MAX_AVATAR_BYTES, normalizeAvatar, ProfileAvatarService } from "@/profiles/profile-avatar.service.js";
 
 const userId = "018f0000-0000-7000-8000-000000000001";

@@ -7,25 +7,26 @@ import {
   listingDuplicateReportCreateSchema,
   listingDuplicateReportResponseSchema,
   listingImageListResponseSchema,
+  type LocalityListResponse,
   localityListResponseSchema,
+  type LocalityQuery,
   localityQuerySchema,
   profileResponseSchema,
   profileUsernameSchema,
+  type PropertyTypeListResponse,
   propertyTypeListResponseSchema,
   propertyTypeQuerySchema,
   publicListingListResponseSchema,
-  publicSellerListingListResponseSchema,
+  type PublicListingQuery,
   publicListingQuerySchema,
-  publicSellerListingQuerySchema,
   publicListingResponseSchema,
   publicListingSlugSchema,
-  type LocalityListResponse,
-  type LocalityQuery,
-  type PropertyTypeListResponse,
-  type PublicListingQuery,
+  publicSellerListingListResponseSchema,
   type PublicSellerListingQuery,
+  publicSellerListingQuerySchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
+
 import { toQueryString } from "./to-query-string";
 
 export async function searchPublicListings(query: PublicListingQuery) {

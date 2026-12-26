@@ -1,22 +1,23 @@
 import { Injectable } from "@nestjs/common";
+import { z } from "zod";
+
 import type {
+  ListingDetailsPatch,
+  ListingDetailsResponse,
   ListingDraftInput,
   ListingDraftListQuery,
   ListingDraftListResponse,
   ListingDraftPatch,
   ListingDraftResponse,
-  ListingDetailsPatch,
-  ListingDetailsResponse,
   LocalityListResponse,
   LocalityQuery,
   PropertyTypeListResponse,
   PropertyTypeQuery,
 } from "@repo/contracts";
-import { z } from "zod";
 import {
-  PrismaListingDraftsRepository,
-  type ListingDraftRow,
   type ListingDetailsRow,
+  type ListingDraftRow,
+  PrismaListingDraftsRepository,
 } from "@/listings/repositories/prisma-listing-drafts.repository.js";
 
 @Injectable()

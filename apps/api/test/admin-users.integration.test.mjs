@@ -1,11 +1,14 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
+
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";
-import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 
 const databaseUrl = process.env.ADMIN_AUTH_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;

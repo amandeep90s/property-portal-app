@@ -1,23 +1,24 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useMutation } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+
 import { ApiClientError } from "@repo/api-client";
-import { adminLoginSchema, loginSchema, type AdminLoginInput, type LoginInput } from "@repo/contracts";
+import { type AdminLoginInput, adminLoginSchema, type LoginInput, loginSchema } from "@repo/contracts";
 import { FormInput } from "@/components/form/form-input";
 import { FormInputOTP } from "@/components/form/form-input-otp";
 import { FormPasswordInput } from "@/components/form/form-password-input";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
 import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authLinkClass } from "@/features/auth/lib/auth-styles";
 import { getEmailError, getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
-import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
 
 export function AdminLoginForm() {
   const t = useTranslations("AdminAuth");

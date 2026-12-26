@@ -3,11 +3,13 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { reviewsApi } from "../lib/reviews-api";
 
 const pageSize = 5;

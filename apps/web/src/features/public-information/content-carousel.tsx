@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
 import { Carousel, CarouselContent, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 export function ContentCarousel({ label, children }: { label: string; children: ReactNode }) {

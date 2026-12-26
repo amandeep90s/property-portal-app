@@ -1,17 +1,18 @@
 import { Injectable } from "@nestjs/common";
+
 import {
-  adminGoodsDecisionSchema,
-  goodsPublicListResponseSchema,
-  goodsPublicResponseSchema,
   type AdminGoodsDecision,
+  adminGoodsDecisionSchema,
   type AdminGoodsQuery,
   type GoodsPublicListQuery,
+  goodsPublicListResponseSchema,
   type GoodsPublicResponse,
+  goodsPublicResponseSchema,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type GoodsRow = {

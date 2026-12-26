@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
+
 import { BadRequestException, Injectable } from "@nestjs/common";
+
 import type {
   AdminListingAuthorizationDecisionResponse,
   AdminListingAuthorizationQueueQuery,
@@ -9,12 +12,11 @@ import type {
   ListingAuthorizationListResponse,
   ListingAuthorizationResponse,
 } from "@repo/contracts";
-import { randomUUID } from "node:crypto";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { PrismaListingAuthorizationsRepository } from "@/listings/repositories/prisma-listing-authorizations.repository.js";
 import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
 import { MAX_DOCUMENT_BYTES, type VerificationUploadFile } from "@/verifications/verification-documents.service.js";
-import { PrismaListingAuthorizationsRepository } from "@/listings/repositories/prisma-listing-authorizations.repository.js";
 
 @Injectable()
 export class ListingAuthorizationsService {

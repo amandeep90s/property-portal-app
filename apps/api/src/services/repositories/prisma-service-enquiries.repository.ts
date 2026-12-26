@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import type { ProviderServiceEnquiryQuery, ServiceEnquiryCreateInput } from "@repo/contracts";
 import { appendOutboxEvent, Prisma, SERVICE_ENQUIRY_NOTIFICATION_REQUESTED_EVENT } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";

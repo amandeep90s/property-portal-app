@@ -6,9 +6,7 @@ export async function expireListings(prisma: PrismaClient): Promise<number> {
   let expiredCount = 0;
   while (true) {
     const expired = await prisma.$transaction(async (transaction) => {
-      const rows = await transaction.$queryRaw<
-        { id: string; previousStatus: "PUBLISHED" | "PAUSED" }[]
-      >`
+      const rows = await transaction.$queryRaw<{ id: string; previousStatus: "PUBLISHED" | "PAUSED" }[]>`
         WITH candidates AS (
           SELECT "id", "status"
           FROM "listings"

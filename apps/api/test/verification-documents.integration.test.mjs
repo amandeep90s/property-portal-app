@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { createPrismaClient } from "@repo/db";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
 import { PrismaVerificationDocumentsRepository } from "@/verifications/repositories/prisma-verification-documents.repository.js";
@@ -68,7 +70,9 @@ databaseTest(
           await tx.$executeRaw`
         UPDATE "user_verifications" SET "status" = 'REJECTED' WHERE "id" = ${existingAttemptId}::uuid
       `;
-          await expect(repository.submit(otherId, draft.id, checkDocument)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.submit(otherId, draft.id, checkDocument)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "CONFLICT" });
           const phone = `+919${(BigInt(`0x${ownerId.replaceAll("-", "")}`) % 10000000000n).toString().padStart(10, "0")}`;
           await tx.$executeRaw`
@@ -95,9 +99,9 @@ databaseTest(
           const cleanup = async () => {
             cleanups++;
           };
-          await expect(
-            repository.addDocument(otherId, draft.id, document, save, cleanup),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.addDocument(otherId, draft.id, document, save, cleanup)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await expect(
             repository.addDocument(
               ownerId,
@@ -138,18 +142,15 @@ databaseTest(
             ),
           ).rejects.toThrow("replacement failed");
           expect(
-            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: documentId } }))
-              .supersededAt,
+            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: documentId } })).supersededAt,
           ).toBeNull();
           await repository.addDocument(ownerId, draft.id, replacement, save, cleanup);
           expect(saves).toBe(2);
           expect(
-            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: documentId } }))
-              .supersededAt,
+            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: documentId } })).supersededAt,
           ).toBeInstanceOf(Date);
           expect(
-            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: replacementId } }))
-              .supersededAt,
+            (await tx.verificationDocument.findUniqueOrThrow({ where: { id: replacementId } })).supersededAt,
           ).toBeNull();
           await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
           await expect(
@@ -157,9 +158,9 @@ databaseTest(
               throw new Error("storage unavailable");
             }),
           ).rejects.toThrow("storage unavailable");
-          expect(
-            (await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).status,
-          ).toBe("NOT_SUBMITTED");
+          expect((await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).status).toBe(
+            "NOT_SUBMITTED",
+          );
           const submitted = await repository.submit(ownerId, draft.id, async (key, fileSize) => {
             expect(key).toBe(replacement.key);
             expect(fileSize).toBe(replacement.fileSize);
@@ -175,42 +176,30 @@ databaseTest(
           });
           await expect(repository.createDraft(ownerId, "IDENTITY")).rejects.toMatchObject({ code: "CONFLICT" });
           await tx.$executeRaw`UPDATE "user_profiles" SET "city_name" = 'Amritsar' WHERE "user_id" = ${ownerId}::uuid`;
-          expect(
-            (await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).cityName,
-          ).toBe("Pathankot");
-          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({ code: "NOT_FOUND" });
+          expect((await tx.userVerification.findUniqueOrThrow({ where: { id: draft.id } })).cityName).toBe("Pathankot");
+          await expect(repository.submit(ownerId, draft.id, checkDocument)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await expect(
-            repository.addDocument(
-              ownerId,
-              draft.id,
-              { ...replacement, id: randomUUID() },
-              save,
-              cleanup,
-            ),
+            repository.addDocument(ownerId, draft.id, { ...replacement, id: randomUUID() }, save, cleanup),
           ).rejects.toMatchObject({ code: "NOT_FOUND" });
           const queueRepository = new PrismaAdminVerificationsRepository({
             client: { $transaction: (callback) => callback(tx) },
           });
-          expect(
-            (await queueRepository.listQueue(principal, 1, 20)).map((item) => item.id),
-          ).toContain(draft.id);
-          expect(
-            (await repository.listForReview(principal, draft.id)).map((item) => item.id),
-          ).toEqual([replacementId]);
-          expect(await repository.authorizeReview(principal, draft.id, replacementId)).toBe(
-            replacement.key,
-          );
-          await expect(
-            repository.authorizeReview(principal, draft.id, documentId),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
-          await expect(
-            repository.authorizeReview(principal, draft.id, randomUUID()),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          expect((await queueRepository.listQueue(principal, 1, 20)).map((item) => item.id)).toContain(draft.id);
+          expect((await repository.listForReview(principal, draft.id)).map((item) => item.id)).toEqual([replacementId]);
+          expect(await repository.authorizeReview(principal, draft.id, replacementId)).toBe(replacement.key);
+          await expect(repository.authorizeReview(principal, draft.id, documentId)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
+          await expect(repository.authorizeReview(principal, draft.id, randomUUID())).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "city_name" = 'Amritsar' WHERE "id" = ${grantId}::uuid`;
           await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-          await expect(
-            repository.authorizeReview(principal, draft.id, replacementId),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.authorizeReview(principal, draft.id, replacementId)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "city_name" = 'Pathankot' WHERE "id" = ${grantId}::uuid`;
           const selfVerificationId = randomUUID();
           await tx.$executeRaw`
@@ -219,9 +208,9 @@ databaseTest(
         VALUES (${selfVerificationId}::uuid, ${adminId}::uuid, 'IDENTITY', 'PENDING',
           'IN', 'PB', 'Pathankot', statement_timestamp())
       `;
-          await expect(
-            repository.listForReview(principal, selfVerificationId),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.listForReview(principal, selfVerificationId)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           const audits = await tx.auditLog.findMany({
             where: { entityId: { in: [documentId, replacementId, draft.id] } },
           });
@@ -234,14 +223,15 @@ databaseTest(
               "ADMIN_VERIFICATION_DOCUMENT_ACCESS_REQUESTED",
             ]),
           );
-          expect(
-            audits.find((entry) => entry.action === "VERIFICATION_DOCUMENT_REPLACED").metadata,
-          ).toEqual({ verificationId: draft.id, supersededDocumentIds: [documentId] });
+          expect(audits.find((entry) => entry.action === "VERIFICATION_DOCUMENT_REPLACED").metadata).toEqual({
+            verificationId: draft.id,
+            supersededDocumentIds: [documentId],
+          });
           await tx.$executeRaw`UPDATE "admin_access_scopes" SET "expires_at" = statement_timestamp() - INTERVAL '1 second' WHERE "id" = ${grantId}::uuid`;
           await expect(repository.listForReview(principal, draft.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-          await expect(
-            repository.authorizeReview(principal, draft.id, replacementId),
-          ).rejects.toMatchObject({ code: "NOT_FOUND" });
+          await expect(repository.authorizeReview(principal, draft.id, replacementId)).rejects.toMatchObject({
+            code: "NOT_FOUND",
+          });
           await tx.$executeRaw`
         UPDATE "user_verifications" SET "status" = 'UNDER_REVIEW' WHERE "id" = ${draft.id}::uuid
       `;

@@ -1,6 +1,7 @@
 "use client";
 
 import type { FieldPathByValue, FieldValues } from "react-hook-form";
+
 import { FormField, type FormFieldProps } from "@/components/form/form-field";
 import { Switch } from "@/components/ui/switch";
 

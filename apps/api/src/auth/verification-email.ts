@@ -1,5 +1,5 @@
-import { EMAIL_TOKEN_TTL_MS } from "./auth.constants.js";
 import { escapeHtml } from "../common/escape-html.js";
+import { EMAIL_TOKEN_TTL_MS } from "./auth.constants.js";
 
 export function verificationEmail(actionUrl: string): { text: string; html: string } {
   const safeUrl = escapeHtml(actionUrl);

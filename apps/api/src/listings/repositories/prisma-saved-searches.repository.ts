@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+
 import type { SavedSearchCreateInput, SavedSearchListQuery, SavedSearchUpdateInput } from "@repo/contracts";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";

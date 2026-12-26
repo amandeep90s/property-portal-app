@@ -1,4 +1,5 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
+
 import { createPrismaClient, type PrismaClient } from "@repo/db";
 
 @Injectable()

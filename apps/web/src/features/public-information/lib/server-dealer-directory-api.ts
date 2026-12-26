@@ -1,9 +1,9 @@
 import "server-only";
 
 import {
+  type PublicDealerDirectoryQuery,
   publicDealerDirectoryQuerySchema,
   publicDealerDirectoryResponseSchema,
-  type PublicDealerDirectoryQuery,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 

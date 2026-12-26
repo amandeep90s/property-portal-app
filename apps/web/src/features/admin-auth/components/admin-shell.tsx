@@ -1,12 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
-import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
 import type { LucideIcon } from "lucide-react";
 import {
   ClipboardCheckIcon,
@@ -21,11 +15,18 @@ import {
   UsersIcon,
   WrenchIcon,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+
+import { ApiClientError } from "@repo/api-client";
+import type { AdminAccessResponse, SessionResponse } from "@repo/contracts";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { WorkspaceHeader } from "@/components/layout/workspace-header";
-import { BrandLogo } from "@/components/layout/brand-logo";
-import { AdminUserMenu } from "@/features/admin-auth/components/admin-user-menu";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Sidebar,
   SidebarContent,
@@ -39,7 +40,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from "@/components/ui/sidebar";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AdminUserMenu } from "@/features/admin-auth/components/admin-user-menu";
 import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
 import {
   adminSessionActivityIntervalMs,

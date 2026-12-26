@@ -5,9 +5,7 @@ export interface NotificationEmail {
   idempotencyKey: string;
 }
 
-export type NotificationEmailSender = (
-  email: NotificationEmail,
-) => Promise<void>;
+export type NotificationEmailSender = (email: NotificationEmail) => Promise<void>;
 
 export type EnquiryNotificationEmail = NotificationEmail;
 export type EnquiryNotificationEmailSender = NotificationEmailSender;
@@ -23,9 +21,7 @@ export function createResendEmailSender(
 ): NotificationEmailSender {
   return async ({ to, subject, text, idempotencyKey }) => {
     if (!config.apiKey || !config.from) {
-      throw new Error(
-        "Resend email delivery requires RESEND_API_KEY and EMAIL_FROM",
-      );
+      throw new Error("Resend email delivery requires RESEND_API_KEY and EMAIL_FROM");
     }
 
     const response = await request("https://api.resend.com/emails", {
@@ -39,9 +35,7 @@ export function createResendEmailSender(
     });
 
     if (!response.ok) {
-      throw new Error(
-        `Resend email delivery failed with status ${response.status}`,
-      );
+      throw new Error(`Resend email delivery failed with status ${response.status}`);
     }
   };
 }

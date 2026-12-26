@@ -2,6 +2,7 @@
 
 import { privacyRequestCreateSchema, privacyRequestListQuerySchema } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
+
 import { createPrivacyRequest, getMyPrivacyRequests } from "./server-privacy-requests-api";
 
 export async function createPrivacyRequestAction(input: unknown) {

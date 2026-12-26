@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 export function PublicProfilePhoto({ url, children }: { url: string | null; children: ReactNode }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);

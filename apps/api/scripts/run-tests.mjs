@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+
 import { createPrismaClient } from "@repo/db";
 
 const apiRoot = fileURLToPath(new URL("..", import.meta.url));

@@ -1,26 +1,27 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+
 import type {
   AdminListingDecisionResponse,
-  AdminListingReviewResponse,
   AdminListingQueueQuery,
   AdminListingQueueResponse,
-  SellerListingListQuery,
-  SellerListingListResponse,
+  AdminListingReviewResponse,
+  ListingAuthorityAttestation,
   ListingLifecycleResponse,
   PublicListingListResponse,
   PublicListingQuery,
-  PublicSellerListingQuery,
-  PublicSellerListingListResponse,
   PublicListingResponse,
   PublicListingSummary,
+  PublicSellerListingListResponse,
+  PublicSellerListingQuery,
+  SellerListingListQuery,
+  SellerListingListResponse,
   SubmitListingResponse,
-  ListingAuthorityAttestation,
 } from "@repo/contracts";
 import { listingAuthorityAttestationNoticeVersion } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
-import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 
 export function resolveListingLifetimeDays(raw: string | undefined): number {
   if (raw !== undefined && !/^\d+$/.test(raw)) {

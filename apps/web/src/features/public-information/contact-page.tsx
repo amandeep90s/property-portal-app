@@ -1,11 +1,13 @@
-import { getTranslations } from "next-intl/server";
-import { contactStatusSchema } from "@repo/contracts";
 import { MessageSquare, Shield } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+
+import { contactStatusSchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { apiClient } from "@/lib/server-api-client";
+
 import { ContactForm } from "./contact-form";
 
 export async function ContactPage() {

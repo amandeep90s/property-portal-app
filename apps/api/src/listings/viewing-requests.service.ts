@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
+
 import {
-  viewingRequestTimeWindowsSchema,
   type ViewingRequestCreateInput,
   type ViewingRequestCustomerStatusInput,
   type ViewingRequestCustomerStatusResponse,
@@ -9,6 +9,7 @@ import {
   type ViewingRequestResponse,
   type ViewingRequestStatusInput,
   type ViewingRequestStatusResponse,
+  viewingRequestTimeWindowsSchema,
 } from "@repo/contracts";
 import { PrismaViewingRequestsRepository } from "@/listings/repositories/prisma-viewing-requests.repository.js";
 

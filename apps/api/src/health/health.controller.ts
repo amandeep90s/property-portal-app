@@ -2,6 +2,7 @@ import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { ApiOperation, ApiServiceUnavailableResponse, ApiTags } from "@nestjs/swagger";
 import { PinoLogger } from "nestjs-pino";
 import { z } from "zod";
+
 import { ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 

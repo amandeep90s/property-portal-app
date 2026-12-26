@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+
 import { AuthModule } from "@/auth/auth.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { AdminPrivacyRequestsController, PrivacyRequestsController } from "@/privacy/privacy-requests.controller.js";

@@ -1,8 +1,6 @@
 "use server";
 
 import { createAuthApi } from "@repo/api-client";
-import { apiClient } from "@/lib/server-api-client";
-import { runApiAction } from "@/lib/api-action-result";
 import type {
   ChangePasswordInput,
   EmailInput,
@@ -11,6 +9,8 @@ import type {
   ResetPasswordInput,
   TokenInput,
 } from "@repo/contracts";
+import { runApiAction } from "@/lib/api-action-result";
+import { apiClient } from "@/lib/server-api-client";
 
 const authApi = createAuthApi(apiClient);
 

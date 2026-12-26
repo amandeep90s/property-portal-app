@@ -1,14 +1,16 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { OptionalAccessTokenGuard } from "@/auth/optional-access-token.guard.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { ListingEnquiriesController } from "@/listings/listing-enquiries.controller.js";
 import { ListingEnquiriesService } from "@/listings/listing-enquiries.service.js";
-import { ApplicationError } from "@/common/errors/application-error.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const customerId = "018f0000-0000-7000-8000-000000000001";
@@ -22,9 +24,7 @@ const validInput = {
 
 test("preserves typed repository enquiry failures and unexpected failures", async () => {
   const repository = {
-    create: jest.fn().mockRejectedValue(
-      new ApplicationError("FORBIDDEN", "You cannot enquire about your own listing"),
-    ),
+    create: jest.fn().mockRejectedValue(new ApplicationError("FORBIDDEN", "You cannot enquire about your own listing")),
   };
   const service = new ListingEnquiriesService(repository);
 

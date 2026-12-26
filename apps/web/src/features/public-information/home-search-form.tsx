@@ -1,17 +1,18 @@
 "use client";
 
-import { publicListingQuerySchema } from "@repo/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Search, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
+
+import { publicListingQuerySchema } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { toListingQueryInput } from "@/features/listings/lib/discovery-search";
 import { LocalityAvailabilityInfo } from "@/features/listings/components/locality-availability-info";
+import { toListingQueryInput } from "@/features/listings/lib/discovery-search";
 import { getLocalities, getPropertyTypes } from "@/features/listings/lib/listing-api";
 import { listingSearchHref } from "@/features/listings/lib/listing-search-url";
 import { defaultFilters, isPurpose, purposes } from "@/features/listings/lib/search-state";

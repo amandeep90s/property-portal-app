@@ -1,8 +1,9 @@
 "use client";
 
-import { MutationCache, QueryClient, QueryClientProvider, type MutationCacheConfig } from "@tanstack/react-query";
+import { MutationCache, type MutationCacheConfig, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
+
 import { toast } from "@/components/ui/toast";
 
 export function QueryProvider({ children }: { children: ReactNode }) {

@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { createPrismaClient } from "@repo/db";
 import { PrismaListingPublicationRepository } from "@/listings/repositories/prisma-listing-publication.repository.js";
 

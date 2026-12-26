@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+
 import { loadRootEnv } from "./load-root-env.mjs";
 
 loadRootEnv();

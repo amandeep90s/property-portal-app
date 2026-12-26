@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+
 import type { AdminDashboardResponse } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";

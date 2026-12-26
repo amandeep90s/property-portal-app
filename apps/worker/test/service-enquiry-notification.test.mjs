@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { createServiceEnquiryNotificationHandler } from "../src/service-enquiry-notification-handler.ts";
 
 const notificationId = "018f0000-0000-7000-8000-000000000001";
@@ -38,12 +39,14 @@ test("sends a minimal service enquiry email and records successful delivery", as
 
   await handler({ payload: { notificationId } }, prisma);
 
-  assert.deepEqual(sentEmails, [{
-    to: "provider@example.com",
-    subject: "New service enquiry",
-    text: 'A new enquiry was submitted for your service "Test service". Sign in to your account to view the customer\'s contact details.',
-    idempotencyKey: notificationId,
-  }]);
+  assert.deepEqual(sentEmails, [
+    {
+      to: "provider@example.com",
+      subject: "New service enquiry",
+      text: 'A new enquiry was submitted for your service "Test service". Sign in to your account to view the customer\'s contact details.',
+      idempotencyKey: notificationId,
+    },
+  ]);
   assert.equal(updates[0].where.id, notificationId);
   assert.equal(updates[0].data.status, "SENT");
   assert.ok(updates[0].data.sentAt instanceof Date);

@@ -27,32 +27,16 @@ function postJson(body: object): RequestInit {
 export function createAuthApi(client: ApiClient) {
   return {
     register(input: RegisterInput) {
-      return client.request(
-        "/auth/register",
-        messageResponseSchema,
-        postJson(registerSchema.parse(input)),
-      );
+      return client.request("/auth/register", messageResponseSchema, postJson(registerSchema.parse(input)));
     },
     verifyEmail(input: TokenInput) {
-      return client.request(
-        "/auth/verify-email",
-        messageResponseSchema,
-        postJson(tokenSchema.parse(input)),
-      );
+      return client.request("/auth/verify-email", messageResponseSchema, postJson(tokenSchema.parse(input)));
     },
     resendVerificationEmail(input: EmailInput) {
-      return client.request(
-        "/auth/verify-email/resend",
-        messageResponseSchema,
-        postJson(emailSchemaBody.parse(input)),
-      );
+      return client.request("/auth/verify-email/resend", messageResponseSchema, postJson(emailSchemaBody.parse(input)));
     },
     login(input: LoginInput) {
-      return client.request(
-        "/auth/login",
-        sessionResponseSchema,
-        postJson(loginSchema.parse(input)),
-      );
+      return client.request("/auth/login", sessionResponseSchema, postJson(loginSchema.parse(input)));
     },
     getSession() {
       return client.request("/auth/refresh", sessionResponseSchema, {
@@ -65,18 +49,10 @@ export function createAuthApi(client: ApiClient) {
       });
     },
     requestPasswordReset(input: EmailInput) {
-      return client.request(
-        "/auth/forgot-password",
-        messageResponseSchema,
-        postJson(emailSchemaBody.parse(input)),
-      );
+      return client.request("/auth/forgot-password", messageResponseSchema, postJson(emailSchemaBody.parse(input)));
     },
     resetPassword(input: ResetPasswordInput) {
-      return client.request(
-        "/auth/reset-password",
-        messageResponseSchema,
-        postJson(resetPasswordSchema.parse(input)),
-      );
+      return client.request("/auth/reset-password", messageResponseSchema, postJson(resetPasswordSchema.parse(input)));
     },
     changePassword(input: ChangePasswordInput) {
       return client.request(

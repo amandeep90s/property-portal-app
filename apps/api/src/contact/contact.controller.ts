@@ -11,11 +11,12 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags, ApiTooManyRequestsResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
+  type ContactMessage,
   contactMessageResponseSchema,
   contactMessageSchema,
   contactStatusSchema,
-  type ContactMessage,
 } from "@repo/contracts";
 import { EmailService } from "@/auth/email.service.js";
 import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";

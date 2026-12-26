@@ -12,20 +12,21 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import {
-  adminVerificationIdSchema,
-  verificationDocumentUploadSchema,
-  verificationDocumentUploadResponseSchema,
-  verificationDraftSchema,
-  verificationDraftResponseSchema,
-  verificationSubmissionResponseSchema,
   type AdminVerificationId,
+  adminVerificationIdSchema,
   type VerificationDocumentUpload,
+  verificationDocumentUploadResponseSchema,
+  verificationDocumentUploadSchema,
   type VerificationDraft,
+  verificationDraftResponseSchema,
+  verificationDraftSchema,
+  verificationSubmissionResponseSchema,
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

@@ -1,9 +1,10 @@
 "use client";
 
-import type { SessionResponse } from "@repo/contracts";
-import { useTranslations } from "next-intl";
 import { CircleUserRound, KeyRound, LogOutIcon, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import type { SessionResponse } from "@repo/contracts";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {

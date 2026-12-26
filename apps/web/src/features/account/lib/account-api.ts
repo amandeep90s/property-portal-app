@@ -1,5 +1,6 @@
-import { unwrapApiAction } from "@/lib/api-action-result";
 import type { ProfileResponse } from "@repo/contracts";
+import { unwrapApiAction } from "@/lib/api-action-result";
+
 import {
   activateMyCapabilityAction,
   getMyProfileAction,

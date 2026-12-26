@@ -8,20 +8,21 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
-  adminVerificationIdSchema,
-  adminVerificationQueueQuerySchema,
-  adminVerificationQueueResponseSchema,
-  adminVerificationRejectSchema,
   adminVerificationDecisionResponseSchema,
   type AdminVerificationId,
+  adminVerificationIdSchema,
   type AdminVerificationQueueQuery,
+  adminVerificationQueueQuerySchema,
+  adminVerificationQueueResponseSchema,
   type AdminVerificationReject,
+  adminVerificationRejectSchema,
 } from "@repo/contracts";
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
 import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+
 import { useAccountProfileQuery } from "./use-account-profile-query";
 
 /**

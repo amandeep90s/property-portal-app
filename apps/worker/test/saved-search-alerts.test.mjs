@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { SAVED_SEARCH_ALERT_REQUESTED_EVENT } from "@repo/db";
+
 import { createSavedSearchAlertHandler } from "../src/saved-search-alert-handler.ts";
 import { dispatchDueSavedSearchAlerts } from "../src/saved-search-alerts.ts";
 
@@ -143,26 +145,25 @@ test("sends a minimal digest of currently public listings and marks it sent", as
 
   await handler({ payload: { notificationId } }, prisma);
 
-  assert.deepEqual(sentEmails, [{
-    to: "customer@example.com",
-    subject: "New properties match your saved search",
-    text: [
-      "These newly published properties match one of your saved searches:",
-      "- Sunny plot (Model Town)",
-      "",
-      "Sign in to browse the listings.",
-    ].join("\n"),
-    idempotencyKey: notificationId,
-  }]);
+  assert.deepEqual(sentEmails, [
+    {
+      to: "customer@example.com",
+      subject: "New properties match your saved search",
+      text: [
+        "These newly published properties match one of your saved searches:",
+        "- Sunny plot (Model Town)",
+        "",
+        "Sign in to browse the listings.",
+      ].join("\n"),
+      idempotencyKey: notificationId,
+    },
+  ]);
   assert.equal(updates[0].sql.includes('"last_notified_at"'), true);
   assert.equal(updates[1].data.status, "SENT");
 });
 
 test("suppresses queued alerts when the user has turned them off or changed criteria", async () => {
-  for (const options of [
-    { frequency: "OFF" },
-    { updatedAt: new Date("2026-12-02T04:00:00.000Z") },
-  ]) {
+  for (const options of [{ frequency: "OFF" }, { updatedAt: new Date("2026-12-02T04:00:00.000Z") }]) {
     const { prisma, updates } = createAlertPrisma(options);
     const sendEmail = async () => {
       throw new Error("Stale alert must not be sent");

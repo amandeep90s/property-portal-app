@@ -1,22 +1,23 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { BadgeCheck, CalendarDays, Clock3, Mail, MessageSquareText, Package, Phone, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
 import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsEnquiryStatusInput } from "@repo/contracts";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { BadgeCheck, CalendarDays, Clock3, Mail, MessageSquareText, Package, Phone, UserRound } from "lucide-react";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { goodsEnquiriesApi } from "./lib/goods-enquiries-api";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+
+import { goodsEnquiriesApi } from "./lib/goods-enquiries-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
 const responseStatuses = ["CONTACTED", "CLOSED", "SPAM"] as const;

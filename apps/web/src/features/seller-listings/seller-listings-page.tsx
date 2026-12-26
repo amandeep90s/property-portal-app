@@ -1,14 +1,6 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
-import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
 import {
   BadgeCheck,
   CalendarDays,
@@ -27,6 +19,15 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { type FormEvent, type ReactNode, useState } from "react";
+
+import { ApiClientError } from "@repo/api-client";
+import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -37,7 +38,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -49,6 +49,7 @@ import { useAccountProfileQuery } from "@/features/account/lib/use-account-profi
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+
 import { sellerListingsApi } from "./lib/seller-listings-api";
 
 export function SellerListingsPage({ group }: { group: SellerListingGroup }) {

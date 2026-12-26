@@ -1,10 +1,12 @@
 "use client";
 
-import type { AdminDashboardResponse } from "@repo/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
+
+import type { AdminDashboardResponse } from "@repo/contracts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+
 import { dashboardChartData } from "../lib/dashboard-chart-data";
 
 type ChartItem = { label: string; value: number };

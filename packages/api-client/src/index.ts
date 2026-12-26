@@ -1,8 +1,4 @@
-import {
-  apiErrorResponseSchema,
-  apiSuccessResponseSchema,
-  type ApiErrorResponse,
-} from "@repo/contracts";
+import { apiErrorResponseSchema, apiSuccessResponseSchema, type ApiErrorResponse } from "@repo/contracts";
 import type { ZodType } from "zod";
 
 export { createAuthApi } from "./auth.js";
@@ -23,9 +19,7 @@ export class ApiClientError extends Error {
     readonly requestId?: string,
     message?: string,
   ) {
-    super(
-      message ?? problem?.detail ?? `API request failed with status ${status}.`,
-    );
+    super(message ?? problem?.detail ?? `API request failed with status ${status}.`);
     this.name = "ApiClientError";
   }
 }
@@ -60,11 +54,7 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   return {
-    async request<T>(
-      path: string,
-      dataSchema: ZodType<T>,
-      init: RequestInit = {},
-    ): Promise<T> {
+    async request<T>(path: string, dataSchema: ZodType<T>, init: RequestInit = {}): Promise<T> {
       const response = await send(path, init);
       if (!response.ok) return throwForError(response);
       if (response.status === 204) {
@@ -89,10 +79,7 @@ export function createApiClient(options: ApiClientOptions) {
       return parsed.data.data;
     },
 
-    async requestNoContent(
-      path: string,
-      init: RequestInit = {},
-    ): Promise<void> {
+    async requestNoContent(path: string, init: RequestInit = {}): Promise<void> {
       const response = await send(path, init);
       if (!response.ok) return throwForError(response);
       if (response.status !== 204) {

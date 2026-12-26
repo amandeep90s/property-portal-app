@@ -1,11 +1,11 @@
 import "server-only";
 
 import {
-  capabilitiesResponseSchema,
-  profileResponseSchema,
-  type CapabilityInput,
   type CapabilitiesResponse,
+  capabilitiesResponseSchema,
+  type CapabilityInput,
   type ProfileResponse,
+  profileResponseSchema,
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 

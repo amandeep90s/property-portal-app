@@ -1,9 +1,9 @@
 "use client";
 
+import type { LocalityScope } from "../lib/locality-scopes";
 import { LocalitiesPanel } from "./localities-panel";
 import { PropertyTypesPanel } from "./property-types-panel";
 import { ServiceCategoriesPanel } from "./service-categories-panel";
-import type { LocalityScope } from "../lib/locality-scopes";
 
 export type AdminConfigurationSection = "property-types" | "localities" | "service-categories";
 

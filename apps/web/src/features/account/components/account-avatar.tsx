@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { CircleUserRound } from "lucide-react";
+import { useRef, useState } from "react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
+
 import { useProfileAvatarQuery } from "../lib/use-profile-avatar-query";
 
 export function AccountAvatar({

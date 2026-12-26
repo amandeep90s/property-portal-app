@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
+
 import {
-  savedSearchCriteriaSchema,
   type SavedSearchCreateInput,
+  savedSearchCriteriaSchema,
   type SavedSearchListQuery,
   type SavedSearchListResponse,
   type SavedSearchResponse,

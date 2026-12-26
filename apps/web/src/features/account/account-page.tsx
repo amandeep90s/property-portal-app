@@ -1,22 +1,23 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
 import { ArrowRight, CircleUserRound, Phone, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
 import { ApiClientError } from "@repo/api-client";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAccountProfileQuery } from "./lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+
 import { CapabilityOptions } from "./components/capability-options";
-import { ProfileEditor } from "./components/profile-editor";
 import { ProfileAvatarEditor } from "./components/profile-avatar-editor";
+import { ProfileEditor } from "./components/profile-editor";
+import { useAccountProfileQuery } from "./lib/use-account-profile-query";
 
 export function AccountPage() {
   const t = useTranslations("Account");

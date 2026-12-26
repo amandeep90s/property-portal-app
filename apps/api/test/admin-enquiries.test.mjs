@@ -1,5 +1,7 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
+
 import { adminEnquiryListResponseSchema } from "@repo/contracts";
 import { AdminEnquiriesService } from "@/admin/admin-enquiries.service.js";
 import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";
@@ -55,7 +57,7 @@ test("does not return enquiry details when audit recording fails", async () => {
   const repository = new PrismaAdminEnquiriesRepository({
     client: { $transaction: (callback) => callback(transaction) },
   });
-  await expect(
-    repository.list({ userId: "admin", adminSessionId: "session" }, { page: 1, pageSize: 20 }),
-  ).rejects.toBe(failure);
+  await expect(repository.list({ userId: "admin", adminSessionId: "session" }, { page: 1, pageSize: 20 })).rejects.toBe(
+    failure,
+  );
 });

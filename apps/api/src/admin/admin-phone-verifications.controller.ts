@@ -8,16 +8,17 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
 import {
   adminPhoneVerificationDecisionResponseSchema,
   adminPhoneVerificationDetailResponseSchema,
+  type AdminPhoneVerificationId,
   adminPhoneVerificationIdSchema,
   adminPhoneVerificationListResponseSchema,
-  adminPhoneVerificationQuerySchema,
-  adminPhoneVerificationRejectSchema,
-  type AdminPhoneVerificationId,
   type AdminPhoneVerificationQuery,
+  adminPhoneVerificationQuerySchema,
   type AdminPhoneVerificationReject,
+  adminPhoneVerificationRejectSchema,
 } from "@repo/contracts";
 import { AdminPhoneVerificationsService } from "@/admin/admin-phone-verifications.service.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";

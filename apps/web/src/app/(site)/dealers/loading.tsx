@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 export default async function Loading() {

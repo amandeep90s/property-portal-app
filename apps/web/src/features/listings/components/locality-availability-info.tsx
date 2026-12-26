@@ -1,6 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
+
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 export function LocalityAvailabilityInfo({ label, description }: { label: string; description: string }) {

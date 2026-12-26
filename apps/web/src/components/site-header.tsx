@@ -2,10 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { WorkspaceHeader } from "@/components/layout/workspace-header";
+
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { PublicNavigation } from "@/components/layout/public-navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { SessionControls } from "@/features/auth/components/session-controls";
 
 const routeTitles = [

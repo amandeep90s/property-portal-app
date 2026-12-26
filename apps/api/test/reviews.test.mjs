@@ -1,24 +1,26 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import {
-  publicListingReviewListResponseSchema,
-  publicServiceReviewListResponseSchema,
-  publicReviewListResponseSchema,
-  reviewCreateResponseSchema,
-} from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import {
+  publicListingReviewListResponseSchema,
+  publicReviewListResponseSchema,
+  publicServiceReviewListResponseSchema,
+  reviewCreateResponseSchema,
+} from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
-import { PrismaReviewsRepository } from "@/reviews/reviews.repository.js";
 import {
   PublicListingReviewsController,
   PublicReviewsController,
   PublicServiceReviewsController,
   ReviewsController,
 } from "@/reviews/reviews.controller.js";
+import { PrismaReviewsRepository } from "@/reviews/reviews.repository.js";
 import { ReviewsService } from "@/reviews/reviews.service.js";
 import { ServicesService } from "@/services/services.service.js";
 
@@ -53,13 +55,15 @@ describe("reviews API", () => {
         averageRating: null,
       }),
       listApprovedForListing: jest.fn().mockResolvedValue({
-        items: [{
-          id: reviewId,
-          reviewer: { username: "reviewer", fullName: "Reviewer" },
-          rating: 5,
-          review: "Excellent",
-          createdAt: "2026-01-01T00:00:00.000Z",
-        }],
+        items: [
+          {
+            id: reviewId,
+            reviewer: { username: "reviewer", fullName: "Reviewer" },
+            rating: 5,
+            review: "Excellent",
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
         page: 1,
         pageSize: 5,
         hasMore: false,
@@ -67,13 +71,15 @@ describe("reviews API", () => {
         averageRating: 5,
       }),
       listApprovedForService: jest.fn().mockResolvedValue({
-        items: [{
-          id: reviewId,
-          reviewer: { username: "reviewer", fullName: "Reviewer" },
-          rating: 4,
-          review: "Great service",
-          createdAt: "2026-01-01T00:00:00.000Z",
-        }],
+        items: [
+          {
+            id: reviewId,
+            reviewer: { username: "reviewer", fullName: "Reviewer" },
+            rating: 4,
+            review: "Great service",
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
         page: 1,
         pageSize: 5,
         hasMore: false,
@@ -143,20 +149,18 @@ describe("reviews API", () => {
         },
       },
     });
-    await expect(repository.create(principal.userId, {
-      contextType: "USER",
-      targetUsername: "target-user",
-      rating: 5,
-    })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(
+      repository.create(principal.userId, {
+        contextType: "USER",
+        targetUsername: "target-user",
+        rating: 5,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
   test("validates public profile review queries and response shape", async () => {
-    await request(app.getHttpServer())
-      .get("/profiles/customer/reviews?page=0")
-      .expect(400);
-    await request(app.getHttpServer())
-      .get("/profiles/bad%20name/reviews")
-      .expect(400);
+    await request(app.getHttpServer()).get("/profiles/customer/reviews?page=0").expect(400);
+    await request(app.getHttpServer()).get("/profiles/bad%20name/reviews").expect(400);
 
     const response = await request(app.getHttpServer())
       .get("/profiles/Customer/reviews?pageSize=10")
@@ -170,12 +174,8 @@ describe("reviews API", () => {
   });
 
   test("validates public listing review queries and returns only the public response shape", async () => {
-    await request(app.getHttpServer())
-      .get("/listings/not-a-uuid/reviews")
-      .expect(400);
-    await request(app.getHttpServer())
-      .get(`/listings/${targetId}/reviews?pageSize=0`)
-      .expect(400);
+    await request(app.getHttpServer()).get("/listings/not-a-uuid/reviews").expect(400);
+    await request(app.getHttpServer()).get(`/listings/${targetId}/reviews?pageSize=0`).expect(400);
 
     const response = await request(app.getHttpServer())
       .get(`/listings/${targetId}/reviews?pageSize=5`)
@@ -189,17 +189,11 @@ describe("reviews API", () => {
   });
 
   test("validates public service review queries and returns the service-scoped summary", async () => {
-    await request(app.getHttpServer())
-      .get("/services/not-a-uuid/reviews")
-      .expect(400);
-    await request(app.getHttpServer())
-      .get(`/services/${targetId}/reviews?pageSize=0`)
-      .expect(400);
+    await request(app.getHttpServer()).get("/services/not-a-uuid/reviews").expect(400);
+    await request(app.getHttpServer()).get(`/services/${targetId}/reviews?pageSize=0`).expect(400);
 
     services.getPublic.mockRejectedValueOnce(new NotFoundException());
-    await request(app.getHttpServer())
-      .get(`/services/${targetId}/reviews`)
-      .expect(404);
+    await request(app.getHttpServer()).get(`/services/${targetId}/reviews`).expect(404);
     expect(reviews.listApprovedForService).not.toHaveBeenCalled();
 
     const response = await request(app.getHttpServer())

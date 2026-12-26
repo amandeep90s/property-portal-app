@@ -1,6 +1,8 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
-import { Prisma, createPrismaClient } from "@repo/db";
+
+import { createPrismaClient, Prisma } from "@repo/db";
 import { adminPermissionPredicate } from "@/admin/admin-authorization.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
 

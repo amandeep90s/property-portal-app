@@ -1,8 +1,7 @@
-import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
+
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 type LegalPageKind = "privacyPolicy" | "termsAndConditions" | "grievanceRedressal";

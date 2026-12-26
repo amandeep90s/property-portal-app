@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -21,8 +18,12 @@ import {
   Search,
   TriangleAlert,
 } from "lucide-react";
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
+import { ApiClientError } from "@repo/api-client";
 import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -30,10 +31,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+import { formatListingPrice } from "@/features/listings/lib/format-price";
 import { sellerEnquiriesApi } from "@/features/seller-enquiries/lib/seller-enquiries-api";
 import { sellerListingsApi } from "@/features/seller-listings/lib/seller-listings-api";
 import { viewingRequestsApi } from "@/features/viewing-requests/lib/viewing-requests-api";
-import { formatListingPrice } from "@/features/listings/lib/format-price";
 
 const destinations = [
   { href: "/account", key: "account", icon: CircleUserRound },

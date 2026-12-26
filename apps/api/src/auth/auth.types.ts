@@ -1,4 +1,5 @@
 import type { Request } from "express";
+
 import type { SessionResponse } from "@repo/contracts";
 import type { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 

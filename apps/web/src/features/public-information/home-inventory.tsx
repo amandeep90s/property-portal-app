@@ -2,8 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, PackageOpen, TriangleAlert, Wrench } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import { searchPublicListings } from "@/features/listings/lib/listing-api";
 import { listPublicServicesAction } from "@/features/services/lib/service-actions";
 import { unwrapApiAction } from "@/lib/api-action-result";
 import { formatInrAmount } from "@/lib/format-inr";
+
 import { ContentCarousel } from "./content-carousel";
 import { HomeGoodsCard, HomePropertyCard } from "./home-marketplace-cards";
 

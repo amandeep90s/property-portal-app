@@ -1,4 +1,5 @@
 import "reflect-metadata";
+
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 
@@ -33,9 +34,18 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["post", "/api/v1/goods/{id}/enquiries"],
       ["get", "/api/v1/seller/goods-enquiries"],
       ["patch", "/api/v1/seller/goods-enquiries/{id}/status"],
-      ...["register", "verify-email", "verify-email/resend", "login", "admin/login/code", "admin/login", "refresh",
-        "logout", "forgot-password", "reset-password"]
-        .map((path) => ["post", `/api/v1/auth/${path}`]),
+      ...[
+        "register",
+        "verify-email",
+        "verify-email/resend",
+        "login",
+        "admin/login/code",
+        "admin/login",
+        "refresh",
+        "logout",
+        "forgot-password",
+        "reset-password",
+      ].map((path) => ["post", `/api/v1/auth/${path}`]),
       ["post", "/api/v1/phone-verification/submit"],
       ["get", "/api/v1/phone-verification/status"],
       ["get", "/api/v1/phone-verification/history"],
@@ -81,8 +91,7 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["post", "/api/v1/admin/localities"],
       ["patch", "/api/v1/admin/localities/{id}"],
       ["get", "/api/v1/admin/verifications"],
-      ...["start-review", "reject", "approve"]
-        .map((action) => ["post", `/api/v1/admin/verifications/{id}/${action}`]),
+      ...["start-review", "reject", "approve"].map((action) => ["post", `/api/v1/admin/verifications/{id}/${action}`]),
       ["get", "/api/v1/admin/verifications/{id}/documents"],
       ["post", "/api/v1/admin/verifications/{id}/documents/{documentId}/access"],
       ["get", "/api/v1/property-types"],
@@ -113,36 +122,32 @@ test("serves documented routes, contracts, authentication and problem responses"
       const operation = (document.paths[path] ?? document.paths[`${path}/`])?.[method];
       expect(operation).toBeDefined();
       expect(operation.summary).toBeTruthy();
-      expect(operation.responses.default.content["application/problem+json"].schema.properties)
-        .toHaveProperty("requestId");
+      expect(operation.responses.default.content["application/problem+json"].schema.properties).toHaveProperty(
+        "requestId",
+      );
     }
 
     const capabilities = document.paths["/api/v1/profiles/me/capabilities"].post;
     const capabilityRemoval = document.paths["/api/v1/profiles/me/capabilities"].delete;
-    expect(document.paths["/api/v1/admin/dashboard"].get.responses["200"]
-      .content["application/json"].schema.properties).toHaveProperty("data");
-    expect(document.paths["/api/v1/listings/drafts/{id}"].delete.responses["204"].content)
-      .toBeUndefined();
-    expect(capabilities.responses["201"].content["application/json"].schema.properties)
-      .toHaveProperty("data");
+    expect(
+      document.paths["/api/v1/admin/dashboard"].get.responses["200"].content["application/json"].schema.properties,
+    ).toHaveProperty("data");
+    expect(document.paths["/api/v1/listings/drafts/{id}"].delete.responses["204"].content).toBeUndefined();
+    expect(capabilities.responses["201"].content["application/json"].schema.properties).toHaveProperty("data");
     expect(capabilities.responses["401"].content).toHaveProperty("application/problem+json");
     expect(capabilities.responses["400"].content).toHaveProperty("application/problem+json");
-    expect(capabilities.security).toEqual(expect.arrayContaining([
-      { "access-token": [] }, { "access-bearer": [] },
-    ]));
-    expect(capabilityRemoval.responses["200"].content["application/json"].schema.properties)
-      .toHaveProperty("data");
+    expect(capabilities.security).toEqual(expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]));
+    expect(capabilityRemoval.responses["200"].content["application/json"].schema.properties).toHaveProperty("data");
     expect(capabilityRemoval.responses).toHaveProperty("409");
-    expect(capabilityRemoval.security).toEqual(expect.arrayContaining([
-      { "access-token": [] }, { "access-bearer": [] },
-    ]));
+    expect(capabilityRemoval.security).toEqual(
+      expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]),
+    );
     expect(document.paths["/api/v1/auth/logout"].post.security).toBeUndefined();
-    expect(document.paths["/api/v1/auth/refresh"].post.security)
-      .toEqual([{ "refresh-token": [] }]);
+    expect(document.paths["/api/v1/auth/refresh"].post.security).toEqual([{ "refresh-token": [] }]);
     expect(document.paths["/api/v1/listings/{slug}/enquiries"].post.security).toBeUndefined();
-    expect(document.paths["/api/v1/seller/enquiries"].get.security).toEqual(expect.arrayContaining([
-      { "access-token": [] }, { "access-bearer": [] },
-    ]));
+    expect(document.paths["/api/v1/seller/enquiries"].get.security).toEqual(
+      expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]),
+    );
     for (const [path, method] of [
       ["/api/v1/saved-listings", "get"],
       ["/api/v1/saved-listings", "post"],
@@ -156,30 +161,30 @@ test("serves documented routes, contracts, authentication and problem responses"
       ["/api/v1/seller/viewing-requests", "get"],
       ["/api/v1/seller/viewing-requests/{id}", "patch"],
     ]) {
-      expect(document.paths[path][method].security).toEqual(expect.arrayContaining([
-        { "access-token": [] }, { "access-bearer": [] },
-      ]));
+      expect(document.paths[path][method].security).toEqual(
+        expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]),
+      );
     }
-    expect(document.paths["/api/v1/saved-listings/{listingId}"].delete.responses["204"].content)
-      .toBeUndefined();
-    expect(document.paths["/api/v1/saved-searches/{id}"].delete.responses["204"].content)
-      .toBeUndefined();
-    expect(document.paths["/api/v1/privacy-requests"].post.security).toEqual(expect.arrayContaining([
-      { "access-token": [] }, { "access-bearer": [] },
-    ]));
-    expect(document.paths["/api/v1/admin/privacy-requests"].get.security).toEqual(expect.arrayContaining([
-      { "access-token": [] }, { "access-bearer": [] },
-    ]));
+    expect(document.paths["/api/v1/saved-listings/{listingId}"].delete.responses["204"].content).toBeUndefined();
+    expect(document.paths["/api/v1/saved-searches/{id}"].delete.responses["204"].content).toBeUndefined();
+    expect(document.paths["/api/v1/privacy-requests"].post.security).toEqual(
+      expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]),
+    );
+    expect(document.paths["/api/v1/admin/privacy-requests"].get.security).toEqual(
+      expect.arrayContaining([{ "access-token": [] }, { "access-bearer": [] }]),
+    );
 
     const upload = document.paths["/api/v1/verifications/{id}/documents"].post;
     const multipart = upload.requestBody.content["multipart/form-data"].schema;
     expect(multipart.properties.file).toMatchObject({ type: "string", format: "binary" });
     expect(multipart.required).toEqual(expect.arrayContaining(["file", "documentType"]));
     const localities = document.paths["/api/v1/localities"].get.parameters;
-    expect(localities).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: "cityName", in: "query", required: true }),
-      expect.objectContaining({ name: "page", in: "query", required: false }),
-    ]));
+    expect(localities).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "cityName", in: "query", required: true }),
+        expect.objectContaining({ name: "page", in: "query", required: false }),
+      ]),
+    );
   } finally {
     await app.close();
   }

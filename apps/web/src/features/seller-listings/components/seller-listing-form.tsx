@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { City } from "country-state-city";
+import { Building2, ListChecks, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { City } from "country-state-city";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { Building2, ListChecks, MapPin } from "lucide-react";
+
 import { ApiClientError } from "@repo/api-client";
 import type { ListingDraftResponse } from "@repo/contracts";
 import { listingDraftInputSchema } from "@repo/contracts";
@@ -22,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldGroup } from "@/components/ui/field";
 import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
+
 import { sellerListingsApi } from "../lib/seller-listings-api";
 import { SellerDraftPhotos } from "./seller-draft-photos";
 

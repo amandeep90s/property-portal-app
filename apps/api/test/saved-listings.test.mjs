@@ -1,18 +1,16 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import {
-  savedListingInputSchema,
-  savedListingListResponseSchema,
-  savedListingResponseSchema,
-} from "@repo/contracts";
+
+import { savedListingInputSchema, savedListingListResponseSchema, savedListingResponseSchema } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { PrismaSavedListingsRepository } from "@/listings/repositories/prisma-saved-listings.repository.js";
 import { SavedListingsController } from "@/listings/saved-listings.controller.js";
 import { SavedListingsService } from "@/listings/saved-listings.service.js";
-import { PrismaSavedListingsRepository } from "@/listings/repositories/prisma-saved-listings.repository.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const userId = "018f0000-0000-7000-8000-000000000001";

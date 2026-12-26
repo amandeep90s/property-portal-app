@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+
 import { authApi } from "./auth-api";
 
 export const authSessionQueryKey = ["auth-session"] as const;

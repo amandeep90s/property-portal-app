@@ -1,18 +1,20 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import type { DuplicateComparisonListing, ListingImageListResponse } from "@repo/contracts";
-import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInrAmount } from "@/lib/format-inr";
+
 import { adminDuplicatesApi } from "../lib/admin-duplicates-api";
-import { DuplicateDecision, type DecisionContext } from "./duplicate-decision";
+import { type DecisionContext, DuplicateDecision } from "./duplicate-decision";
 
 export function DuplicateComparison({ candidateId, decision }: { candidateId: string; decision?: DecisionContext }) {
   const t = useTranslations("AdminDuplicates");

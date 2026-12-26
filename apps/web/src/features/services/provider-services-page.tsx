@@ -1,22 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BriefcaseBusiness } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { ApiClientError } from "@repo/api-client";
 import type { ProviderServiceResponse } from "@repo/contracts";
-import { BriefcaseBusiness } from "lucide-react";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { getLocalities } from "@/features/listings/lib/listing-api";
-import { serviceApi } from "./lib/service-api";
-import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
+import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
+
 import { ProviderServiceArchiveDialog, ProviderServiceViewDialog } from "./components/provider-service-dialogs";
 import { ProviderServiceFormDialog } from "./components/provider-service-form-dialog";
 import { ProviderServicesTable } from "./components/provider-services-table";
-import { sellerOnboardingApi } from "@/features/seller-onboarding/lib/seller-onboarding-api";
+import { hasCurrentVerifiedIdentity } from "./lib/provider-verification";
+import { serviceApi } from "./lib/service-api";
 
 export function ProviderServicesPage() {
   const t = useTranslations("Services");

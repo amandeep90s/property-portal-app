@@ -1,12 +1,6 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import Link from "next/link";
-import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   BadgeCheck,
@@ -18,17 +12,24 @@ import {
   Phone,
   TriangleAlert,
 } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
 import { ApiClientError } from "@repo/api-client";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
-import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { phoneVerificationApi } from "@/features/account/lib/phone-verification-api";
+import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { VerificationStatuses } from "./components/verification-statuses";
+import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+
 import { IdentityDocumentPanel } from "./components/identity-document-panel";
+import { VerificationStatuses } from "./components/verification-statuses";
 import { sellerOnboardingApi } from "./lib/seller-onboarding-api";
 
 export function SellerOnboardingPage() {

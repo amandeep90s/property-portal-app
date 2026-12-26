@@ -1,14 +1,6 @@
 "use client";
 
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
-import { WorkspacePage } from "@/components/layout/workspace-page";
-
-import Link from "next/link";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { ApiClientError } from "@repo/api-client";
-import type { SellerEnquiryStatusInput } from "@repo/contracts";
 import {
   CalendarCheck,
   CalendarDays,
@@ -22,6 +14,14 @@ import {
   TriangleAlert,
   UserRound,
 } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
+import { ApiClientError } from "@repo/api-client";
+import type { SellerEnquiryStatusInput } from "@repo/contracts";
+import { WorkspacePage } from "@/components/layout/workspace-page";
+import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -31,8 +31,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { sellerEnquiriesApi } from "./lib/seller-enquiries-api";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
+
+import { sellerEnquiriesApi } from "./lib/seller-enquiries-api";
 
 const responseStatuses = ["CONTACTED", "VIEWING_ARRANGED", "CLOSED", "SPAM"] as const;
 

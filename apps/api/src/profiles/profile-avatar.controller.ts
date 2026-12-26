@@ -2,11 +2,12 @@ import { Controller, Delete, Get, Header, Param, Post, UploadedFile, UseGuards, 
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+
 import { profileAvatarResponseSchema, profileUsernameSchema } from "@repo/contracts";
-import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
-import { CurrentUser } from "@/auth/current-user.decorator.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
+import { CurrentUser } from "@/auth/current-user.decorator.js";
+import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import { ApiAccessAuth, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 import { MAX_AVATAR_BYTES, ProfileAvatarService } from "@/profiles/profile-avatar.service.js";
 

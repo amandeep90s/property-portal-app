@@ -1,16 +1,14 @@
-import type { OutboxEvent, PrismaClient } from "@repo/db";
 import type { PgBoss } from "pg-boss";
 import type { Logger } from "pino";
+
+import type { OutboxEvent, PrismaClient } from "@repo/db";
 
 export const OUTBOX_QUEUE_NAME = "outbox-events";
 export const OUTBOX_DEAD_LETTER_QUEUE_NAME = "outbox-events-dead-letter";
 export const OUTBOX_MAX_ATTEMPTS = 10;
 const DISPATCH_BATCH_SIZE = 100;
 
-export type OutboxEventHandler = (
-  event: OutboxEvent,
-  prisma: PrismaClient,
-) => Promise<void>;
+export type OutboxEventHandler = (event: OutboxEvent, prisma: PrismaClient) => Promise<void>;
 
 export type OutboxEventHandlers = Readonly<Record<string, OutboxEventHandler>>;
 
@@ -18,11 +16,7 @@ interface OutboxJobData {
   eventId: string;
 }
 
-export async function dispatchPendingOutboxEvents(
-  prisma: PrismaClient,
-  boss: PgBoss,
-  logger: Logger,
-): Promise<number> {
+export async function dispatchPendingOutboxEvents(prisma: PrismaClient, boss: PgBoss, logger: Logger): Promise<number> {
   const events = await prisma.outboxEvent.findMany({
     where: {
       processedAt: null,
@@ -37,17 +31,12 @@ export async function dispatchPendingOutboxEvents(
   let dispatched = 0;
   for (const event of events) {
     try {
-      const jobId = await boss.send(
-        OUTBOX_QUEUE_NAME,
-        { eventId: event.id } satisfies OutboxJobData,
-        { singletonKey: event.id },
-      );
+      const jobId = await boss.send(OUTBOX_QUEUE_NAME, { eventId: event.id } satisfies OutboxJobData, {
+        singletonKey: event.id,
+      });
       if (jobId) dispatched += 1;
     } catch (error) {
-      logger.error(
-        { err: error, eventId: event.id, eventType: event.eventType },
-        "Failed to enqueue outbox event",
-      );
+      logger.error({ err: error, eventId: event.id, eventType: event.eventType }, "Failed to enqueue outbox event");
     }
   }
 
@@ -79,14 +68,9 @@ export async function processOutboxEvent(
       data: { processedAt: new Date(), lastErrorCode: null },
     });
   } catch (error) {
-    const backoffSeconds = Math.min(
-      60 * 2 ** Math.min(event.attemptCount, 6),
-      3600,
-    );
+    const backoffSeconds = Math.min(60 * 2 ** Math.min(event.attemptCount, 6), 3600);
     const errorCode =
-      error instanceof Error &&
-      "code" in error &&
-      typeof error.code === "string"
+      error instanceof Error && "code" in error && typeof error.code === "string"
         ? error.code.slice(0, 120)
         : "OUTBOX_HANDLER_FAILED";
 
@@ -102,12 +86,7 @@ export async function processOutboxEvent(
 }
 
 export function getOutboxJobEventId(data: unknown): string {
-  if (
-    typeof data !== "object" ||
-    data === null ||
-    !("eventId" in data) ||
-    typeof data.eventId !== "string"
-  ) {
+  if (typeof data !== "object" || data === null || !("eventId" in data) || typeof data.eventId !== "string") {
     throw new Error("Invalid outbox job payload");
   }
   return data.eventId;

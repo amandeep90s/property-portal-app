@@ -2,12 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AdminServicesQuery, ServiceCategoryAdminResponse } from "@repo/contracts";
-import { serviceCategoryAdminCreateSchema } from "@repo/contracts";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+
+import type { AdminServicesQuery, ServiceCategoryAdminResponse } from "@repo/contracts";
+import { serviceCategoryAdminCreateSchema } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -23,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+import { adminConfigurationApi } from "../lib/admin-configuration-api";
 import {
   ActiveBadge,
   ActiveCheckbox,
@@ -31,7 +34,6 @@ import {
   FormFeedback,
   TextField,
 } from "./configuration-primitives";
-import { adminConfigurationApi } from "../lib/admin-configuration-api";
 
 const pageSize = 20;
 

@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
-import { ApiClientError } from "@repo/api-client";
-import type { AdminAccessResponse } from "@repo/contracts";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+
+import { ApiClientError } from "@repo/api-client";
+import type { AdminAccessResponse } from "@repo/contracts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminShell } from "@/features/admin-auth/components/admin-shell";
 import { getCurrentAdminAccess } from "@/features/admin-auth/lib/server-admin-auth-api";

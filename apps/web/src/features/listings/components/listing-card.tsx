@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import type { PublicListingSummary } from "@repo/contracts";
 import { ArrowUpRight, Bath, BedDouble, MapPin, Ruler } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { type ReactNode, useId } from "react";
+
+import type { PublicListingSummary } from "@repo/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+
 import { formatListingPrice } from "../lib/format-price";
 import { ListingPreviewImage } from "./listing-preview-image";
 

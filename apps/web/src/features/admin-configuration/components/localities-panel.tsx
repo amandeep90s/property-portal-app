@@ -2,13 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AdminLocalityResponse } from "@repo/contracts";
-import { adminLocalityCreateSchema } from "@repo/contracts";
+import { City, Country, State } from "country-state-city";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-import { City, Country, State } from "country-state-city";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+
+import type { AdminLocalityResponse } from "@repo/contracts";
+import { adminLocalityCreateSchema } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -21,8 +22,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import {
   Combobox,
   ComboboxContent,
@@ -31,8 +30,13 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+
+import { adminConfigurationApi } from "../lib/admin-configuration-api";
+import { type LocalityScope, localityScopeKey } from "../lib/locality-scopes";
 import {
   ActiveBadge,
   ActiveCheckbox,
@@ -41,8 +45,6 @@ import {
   FormFeedback,
   TextField,
 } from "./configuration-primitives";
-import { adminConfigurationApi } from "../lib/admin-configuration-api";
-import { localityScopeKey, type LocalityScope } from "../lib/locality-scopes";
 
 const pageSize = 20;
 

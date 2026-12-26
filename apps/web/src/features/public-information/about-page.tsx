@@ -1,6 +1,7 @@
 import { Compass, HeartHandshake, Sprout } from "lucide-react";
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";

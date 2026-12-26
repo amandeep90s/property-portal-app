@@ -6,8 +6,9 @@ import {
   removeCapabilitySchema,
   updateProfileSchema,
 } from "@repo/contracts";
-import { runApiAction } from "@/lib/api-action-result";
 import { setLocaleCookie } from "@/i18n/locale-cookie";
+import { runApiAction } from "@/lib/api-action-result";
+
 import {
   activateMyCapability,
   createMyProfile,

@@ -1,17 +1,19 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import {
-  adminLocalityResponseSchema,
   type AdminCatalogQuery,
   type AdminLocalityCreate,
   type AdminLocalityPatch,
+  adminLocalityResponseSchema,
   type AdminPropertyTypeCreate,
   type AdminPropertyTypePatch,
   type AdminPropertyTypeResponse,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
-import { randomUUID } from "node:crypto";
-import { ApplicationError } from "@/common/errors/application-error.js";
 import { adminPermissionPredicate, type AdminPrincipal } from "@/admin/admin-authorization.js";
+import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type LocalityRow = {

@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
-import { ApiClientError } from "@repo/api-client";
-import type { AdminServiceResponse } from "@repo/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { useId, useState } from "react";
+
+import { ApiClientError } from "@repo/api-client";
+import type { AdminServiceResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+
 import { adminServicesApi } from "../lib/admin-services-api";
 
 const pageSize = 20;

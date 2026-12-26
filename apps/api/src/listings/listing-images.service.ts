@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
+
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { ListingImageListResponse } from "@repo/contracts";
-import { randomUUID } from "node:crypto";
 import sharp from "sharp";
+
+import type { ListingImageListResponse } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import {

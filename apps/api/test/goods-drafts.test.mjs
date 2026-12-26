@@ -1,8 +1,10 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
 import { goodsDraftInputSchema, goodsDraftPatchSchema } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
@@ -35,9 +37,11 @@ test("validates category and offer replacements and rejects server-controlled fi
   expect(goodsDraftInputSchema.safeParse({ ...draft, sellerUserId: userId }).success).toBe(false);
   expect(goodsDraftPatchSchema.safeParse({}).success).toBe(false);
   expect(goodsDraftPatchSchema.safeParse({ availability: null }).success).toBe(true);
-  expect(goodsDraftPatchSchema.safeParse({
-    categoryDetails: { category: "FURNITURE", schemaVersion: 1, attributes: { mileageKm: 1 } },
-  }).success).toBe(false);
+  expect(
+    goodsDraftPatchSchema.safeParse({
+      categoryDetails: { category: "FURNITURE", schemaVersion: 1, attributes: { mileageKm: 1 } },
+    }).success,
+  ).toBe(false);
   expect(goodsDraftPatchSchema.safeParse({ offer: { type: "RENT", priceInr: "100" } }).success).toBe(false);
 });
 
@@ -61,20 +65,38 @@ test("validates lifecycle actions and uses the authenticated seller", async () =
   await app.init();
   try {
     await request(app.getHttpServer()).get("/seller/goods/listings").expect(401);
-    await request(app.getHttpServer()).get("/seller/goods/listings").set("Cookie", "property_access=valid")
-      .set("X-User-Id", "another-user").expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .get("/seller/goods/listings")
+      .set("Cookie", "property_access=valid")
+      .set("X-User-Id", "another-user")
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(lifecycle.list).toHaveBeenCalledWith(userId, 1, 20);
     const url = `/seller/goods/listings/${draftId}/lifecycle`;
-    await request(app.getHttpServer()).post(url).set("Cookie", "property_access=valid")
-      .send({ action: "PUBLISH" }).expect(400);
-    await request(app.getHttpServer()).post(url).set("Cookie", "property_access=valid")
-      .send({ action: "PAUSE", sellerUserId: "another-user" }).expect(400);
-    await request(app.getHttpServer()).post(url).set("Cookie", "property_access=valid")
-      .send({ action: "PAUSE" }).expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .post(url)
+      .set("Cookie", "property_access=valid")
+      .send({ action: "PUBLISH" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(url)
+      .set("Cookie", "property_access=valid")
+      .send({ action: "PAUSE", sellerUserId: "another-user" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(url)
+      .set("Cookie", "property_access=valid")
+      .send({ action: "PAUSE" })
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(lifecycle.transition).toHaveBeenCalledTimes(1);
     expect(lifecycle.transition).toHaveBeenCalledWith(userId, draftId, { action: "PAUSE" });
-    await request(app.getHttpServer()).post(url).set("Cookie", "property_access=valid")
-      .send({ action: "RENEW" }).expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .post(url)
+      .set("Cookie", "property_access=valid")
+      .send({ action: "RENEW" })
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(lifecycle.transition).toHaveBeenCalledWith(userId, draftId, { action: "RENEW" });
   } finally {
     await app.close();
@@ -86,7 +108,9 @@ test("requires authentication and uses the authenticated seller for draft writes
     create: jest.fn().mockResolvedValue({ id: draftId }),
     update: jest.fn().mockResolvedValue({ id: draftId }),
     remove: jest.fn().mockResolvedValue(undefined),
-    submit: jest.fn().mockResolvedValue({ id: draftId, status: "PENDING_REVIEW", submittedAt: "2026-12-15T00:00:00.000Z" }),
+    submit: jest
+      .fn()
+      .mockResolvedValue({ id: draftId, status: "PENDING_REVIEW", submittedAt: "2026-12-15T00:00:00.000Z" }),
   };
   const module = await Test.createTestingModule({
     imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
@@ -103,18 +127,33 @@ test("requires authentication and uses the authenticated seller for draft writes
   await app.init();
   try {
     await request(app.getHttpServer()).post("/goods/drafts").send(draft).expect(401);
-    await request(app.getHttpServer()).post("/goods/drafts").set("Cookie", "property_access=valid")
-      .send({ ...draft, sellerUserId: userId }).expect(400);
-    await request(app.getHttpServer()).post("/goods/drafts").set("Cookie", "property_access=valid")
-      .set("X-User-Id", "another-user").send(draft).expect("Cache-Control", "no-store").expect(201);
+    await request(app.getHttpServer())
+      .post("/goods/drafts")
+      .set("Cookie", "property_access=valid")
+      .send({ ...draft, sellerUserId: userId })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post("/goods/drafts")
+      .set("Cookie", "property_access=valid")
+      .set("X-User-Id", "another-user")
+      .send(draft)
+      .expect("Cache-Control", "no-store")
+      .expect(201);
     expect(repository.create).toHaveBeenCalledWith(userId, draft);
-    await request(app.getHttpServer()).patch(`/goods/drafts/${draftId}`).set("Cookie", "property_access=valid")
-      .send({ availability: null }).expect(200);
+    await request(app.getHttpServer())
+      .patch(`/goods/drafts/${draftId}`)
+      .set("Cookie", "property_access=valid")
+      .send({ availability: null })
+      .expect(200);
     expect(repository.update).toHaveBeenCalledWith(userId, draftId, { availability: null });
-    await request(app.getHttpServer()).delete(`/goods/drafts/${draftId}`).set("Cookie", "property_access=valid")
+    await request(app.getHttpServer())
+      .delete(`/goods/drafts/${draftId}`)
+      .set("Cookie", "property_access=valid")
       .expect(204);
     expect(repository.remove).toHaveBeenCalledWith(userId, draftId);
-    await request(app.getHttpServer()).post(`/goods/drafts/${draftId}/submit`).set("Cookie", "property_access=valid")
+    await request(app.getHttpServer())
+      .post(`/goods/drafts/${draftId}/submit`)
+      .set("Cookie", "property_access=valid")
       .expect(202);
     expect(repository.submit).toHaveBeenCalledWith(userId, draftId);
   } finally {
@@ -151,7 +190,9 @@ test("routes the private drafts list before public goods detail", async () => {
 test("requires authentication and scopes goods review operations to the authenticated seller", async () => {
   const drafts = {
     listReviews: jest.fn().mockResolvedValue({ items: [], page: 1, pageSize: 20, hasMore: false }),
-    returnRejectedToDraft: jest.fn().mockResolvedValue({ id: draftId, status: "DRAFT", updatedAt: "2026-12-15T00:00:00.000Z" }),
+    returnRejectedToDraft: jest
+      .fn()
+      .mockResolvedValue({ id: draftId, status: "DRAFT", updatedAt: "2026-12-15T00:00:00.000Z" }),
   };
   const module = await Test.createTestingModule({
     imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }])],
@@ -168,11 +209,17 @@ test("requires authentication and scopes goods review operations to the authenti
   await app.init();
   try {
     await request(app.getHttpServer()).get("/seller/goods/reviews").expect(401);
-    await request(app.getHttpServer()).get("/seller/goods/reviews").set("Cookie", "property_access=valid")
-      .set("X-User-Id", "another-user").expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer())
+      .get("/seller/goods/reviews")
+      .set("Cookie", "property_access=valid")
+      .set("X-User-Id", "another-user")
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(drafts.listReviews).toHaveBeenCalledWith(userId, 1, 20);
-    await request(app.getHttpServer()).post(`/seller/goods/reviews/${draftId}/return-to-draft`)
-      .set("Cookie", "property_access=valid").expect(200);
+    await request(app.getHttpServer())
+      .post(`/seller/goods/reviews/${draftId}/return-to-draft`)
+      .set("Cookie", "property_access=valid")
+      .expect(200);
     expect(drafts.returnRejectedToDraft).toHaveBeenCalledWith(userId, draftId);
   } finally {
     await app.close();

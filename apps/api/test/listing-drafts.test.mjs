@@ -1,16 +1,18 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
-  listingDraftInputSchema,
-  listingDraftResponseSchema,
   listingDetailsPatchSchema,
   listingDetailsResponseSchema,
+  listingDraftInputSchema,
+  listingDraftResponseSchema,
   localityListResponseSchema,
   propertyTypeListResponseSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
@@ -48,41 +50,33 @@ test("resolves canonical catalog locations", () => {
 
 test("validates exact money, area pairs and server-controlled fields", () => {
   expect(listingDraftInputSchema.safeParse({ ...input, price: "0" }).success).toBe(true);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, price: "9223372036854775807" }).success,
-  ).toBe(true);
+  expect(listingDraftInputSchema.safeParse({ ...input, price: "9223372036854775807" }).success).toBe(true);
   for (const price of ["-1", "1.5", "9223372036854775808", "invalid"]) {
     expect(listingDraftInputSchema.safeParse({ ...input, price }).success).toBe(false);
   }
   expect(listingDraftInputSchema.safeParse({ ...input, price: 1 }).success).toBe(false);
   expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "100.25" }).success).toBe(false);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, areaValue: "100.25", areaUnit: "MARLA" }).success,
-  ).toBe(true);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, areaValue: "0", areaUnit: "MARLA" }).success,
-  ).toBe(false);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, areaValue: "999999999999.99", areaUnit: "SQFT" })
-      .success,
-  ).toBe(true);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, areaValue: "1000000000000", areaUnit: "SQFT" })
-      .success,
-  ).toBe(false);
-  expect(
-    listingDraftInputSchema.safeParse({ ...input, areaValue: "1.001", areaUnit: "SQFT" }).success,
-  ).toBe(false);
+  expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "100.25", areaUnit: "MARLA" }).success).toBe(true);
+  expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "0", areaUnit: "MARLA" }).success).toBe(false);
+  expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "999999999999.99", areaUnit: "SQFT" }).success).toBe(
+    true,
+  );
+  expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "1000000000000", areaUnit: "SQFT" }).success).toBe(
+    false,
+  );
+  expect(listingDraftInputSchema.safeParse({ ...input, areaValue: "1.001", areaUnit: "SQFT" }).success).toBe(false);
   expect(listingDraftInputSchema.safeParse({ ...input, status: "PUBLISHED" }).success).toBe(false);
   expect(listingDraftInputSchema.safeParse({ ...input, sellerUserId: userId }).success).toBe(false);
 });
 
 test("validates details without losing money precision or accepting unsupported fields", () => {
-  expect(listingDetailsPatchSchema.safeParse({
-    availabilityDate: "2028-02-29",
-    depositAmountInr: "9223372036854775807",
-    pgSharingCapacity: 2,
-  }).success).toBe(true);
+  expect(
+    listingDetailsPatchSchema.safeParse({
+      availabilityDate: "2028-02-29",
+      depositAmountInr: "9223372036854775807",
+      pgSharingCapacity: 2,
+    }).success,
+  ).toBe(true);
   for (const patch of [
     {},
     { availabilityDate: "2027-02-29" },
@@ -97,8 +91,7 @@ test("validates details without losing money precision or accepting unsupported 
   ]) {
     expect(listingDetailsPatchSchema.safeParse(patch).success).toBe(false);
   }
-  expect(listingDetailsPatchSchema.safeParse({ parking: false, depositAmountInr: null }).success)
-    .toBe(true);
+  expect(listingDetailsPatchSchema.safeParse({ parking: false, depositAmountInr: null }).success).toBe(true);
 });
 
 test("serializes private details amounts and calendar dates exactly", async () => {
@@ -169,17 +162,15 @@ test("returns exact price and area strings and hides other listing fields", asyn
 
 test("returns only valid locality aliases", async () => {
   const repository = {
-    listLocalities: jest
-      .fn()
-      .mockResolvedValue([
-        {
-          id: listingId,
-          name: "Synthetic",
-          slug: "synthetic",
-          aliases: ["Alternate"],
-          postalCode: null,
-        },
-      ]),
+    listLocalities: jest.fn().mockResolvedValue([
+      {
+        id: listingId,
+        name: "Synthetic",
+        slug: "synthetic",
+        aliases: ["Alternate"],
+        postalCode: null,
+      },
+    ]),
   };
   const service = new ListingDraftsService(repository);
   const query = {
@@ -225,11 +216,7 @@ test("preserves typed repository draft failures and rethrows unknown errors", as
 
   const validationIssues = [{ path: "price", message: "Expected a positive integer" }];
   const validationRepository = {
-    update: jest
-      .fn()
-      .mockRejectedValue(
-        new ApplicationError("INVALID_INPUT", "Validation failed", validationIssues),
-      ),
+    update: jest.fn().mockRejectedValue(new ApplicationError("INVALID_INPUT", "Validation failed", validationIssues)),
   };
   const validationService = new ListingDraftsService(validationRepository);
   await expect(validationService.update(userId, listingId, { price: "invalid" })).rejects.toMatchObject({
@@ -355,14 +342,10 @@ describe("listing draft HTTP boundaries", () => {
   });
 
   test("exposes bounded public catalogs and private draft reads", async () => {
-    const response = await request(app.getHttpServer())
-      .get("/property-types?purpose=SALE")
-      .expect(200);
+    const response = await request(app.getHttpServer()).get("/property-types?purpose=SALE").expect(200);
     expect(propertyTypeListResponseSchema.safeParse(response.body).success).toBe(true);
     expect(service.propertyTypes).toHaveBeenCalledWith({ purpose: "SALE", page: 1, pageSize: 20 });
-    await request(app.getHttpServer())
-      .get("/localities?countryCode=IN&stateCode=PB&cityName=Pathankot")
-      .expect(200);
+    await request(app.getHttpServer()).get("/localities?countryCode=IN&stateCode=PB&cityName=Pathankot").expect(200);
     await request(app.getHttpServer()).get("/listings/drafts").expect(401);
     await request(app.getHttpServer())
       .get(`/listings/drafts/${listingId}`)

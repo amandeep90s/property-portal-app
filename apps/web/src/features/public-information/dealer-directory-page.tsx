@@ -1,11 +1,13 @@
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, Building2 } from "lucide-react";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+import { publicDealerDirectoryQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
-import { publicDealerDirectoryQuerySchema } from "@repo/contracts";
-import { listPublicDealers } from "./lib/server-dealer-directory-api";
+
 import { DealerCard } from "./components/dealer-card";
+import { listPublicDealers } from "./lib/server-dealer-directory-api";
 
 type DealerDirectoryPageProps = {
   searchParams: Promise<{ page?: string }>;

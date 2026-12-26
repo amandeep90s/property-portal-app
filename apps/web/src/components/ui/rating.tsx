@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-
 import { cn } from "cn";
 import { StarIcon } from "lucide-react";
+import { useState } from "react";
 
 const ratingVariants = cva("flex items-center", {
   variants: {

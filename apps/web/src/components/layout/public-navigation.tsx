@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
+
 import { isPublicNavigationActive } from "./public-navigation-active";
 
 export function PublicNavigation() {

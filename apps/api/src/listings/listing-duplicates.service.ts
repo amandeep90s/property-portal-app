@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
+
 import type {
   DuplicateAppealCreate,
   DuplicateAppealDecision,
   DuplicateAppealListResponse,
   DuplicateAppealQuery,
-  DuplicateCandidateDecision,
   DuplicateCandidateComparisonResponse,
+  DuplicateCandidateDecision,
   DuplicateCandidateListResponse,
   DuplicateCandidateQuery,
   DuplicatePageQuery,
@@ -15,8 +16,8 @@ import type {
 } from "@repo/contracts";
 import { requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
-import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prisma-listing-duplicates.repository.js";
 import { ListingImagesService } from "@/listings/listing-images.service.js";
+import { PrismaListingDuplicatesRepository } from "@/listings/repositories/prisma-listing-duplicates.repository.js";
 
 @Injectable()
 export class ListingDuplicatesService {

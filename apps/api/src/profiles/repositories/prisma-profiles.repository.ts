@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@repo/db";
+
 import type {
   CapabilityInput,
   CreateProfileInput,
   PublicDealerDirectoryQuery,
   UpdateProfileInput,
 } from "@repo/contracts";
+import { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 

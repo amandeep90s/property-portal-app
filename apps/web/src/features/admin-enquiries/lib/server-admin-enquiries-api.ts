@@ -1,6 +1,6 @@
 import "server-only";
 
-import { adminEnquiryListResponseSchema, sellerEnquiryQuerySchema, type SellerEnquiryQuery } from "@repo/contracts";
+import { adminEnquiryListResponseSchema, type SellerEnquiryQuery, sellerEnquiryQuerySchema } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 
 export async function getAdminEnquiries(query: SellerEnquiryQuery) {

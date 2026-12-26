@@ -1,6 +1,10 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+
 import {
   viewingRequestCreateSchema,
   viewingRequestCustomerStatusInputSchema,
@@ -9,13 +13,11 @@ import {
   viewingRequestResponseSchema,
   viewingRequestStatusInputSchema,
 } from "@repo/contracts";
-import cookieParser from "cookie-parser";
-import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { PrismaViewingRequestsRepository } from "@/listings/repositories/prisma-viewing-requests.repository.js";
 import { ViewingRequestsController } from "@/listings/viewing-requests.controller.js";
 import { ViewingRequestsService } from "@/listings/viewing-requests.service.js";
-import { PrismaViewingRequestsRepository } from "@/listings/repositories/prisma-viewing-requests.repository.js";
 
 const { ThrottlerGuard, ThrottlerModule } = await import("@nestjs/throttler");
 const customerId = "018f0000-0000-7000-8000-000000000001";
@@ -180,14 +182,16 @@ describe("viewing request repository", () => {
   test("rejects unavailable listings, self-requests, and windows outside the 30-day horizon", async () => {
     const unavailable = makeTransaction();
     unavailable.transaction.$queryRaw.mockResolvedValueOnce([]);
-    await expect(unavailable.repository.create(customerId, listingId, createInput))
-      .rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(unavailable.repository.create(customerId, listingId, createInput)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
     expect(unavailable.transaction.viewingRequest.create).not.toHaveBeenCalled();
 
     const ownListing = makeTransaction();
     ownListing.transaction.$queryRaw.mockResolvedValueOnce([{ id: listingId, sellerUserId: customerId }]);
-    await expect(ownListing.repository.create(customerId, listingId, createInput))
-      .rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(ownListing.repository.create(customerId, listingId, createInput)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
     expect(ownListing.transaction.viewingRequest.create).not.toHaveBeenCalled();
 
     const tooFar = makeTransaction();
@@ -210,9 +214,9 @@ describe("viewing request repository", () => {
       .mockResolvedValueOnce([{ role: "OWNER" }])
       .mockResolvedValueOnce([{ id: viewingRequestId, status: "REQUESTED", customerUserId: customerId }]);
 
-    await expect(
-      repository.updateStatus(sellerId, viewingRequestId, { status: "CONFIRMED" }),
-    ).resolves.toMatchObject({ status: "CONFIRMED" });
+    await expect(repository.updateStatus(sellerId, viewingRequestId, { status: "CONFIRMED" })).resolves.toMatchObject({
+      status: "CONFIRMED",
+    });
     expect(transaction.viewingRequest.update).toHaveBeenCalledWith({
       where: { id: viewingRequestId },
       data: { status: "CONFIRMED" },
@@ -262,11 +266,13 @@ describe("viewing request repository", () => {
       status: "CANCELLED",
       updatedAt,
     });
-    transaction.$queryRaw.mockResolvedValueOnce([{
-      id: viewingRequestId,
-      status: "REQUESTED",
-      sellerUserId: sellerId,
-    }]);
+    transaction.$queryRaw.mockResolvedValueOnce([
+      {
+        id: viewingRequestId,
+        status: "REQUESTED",
+        sellerUserId: sellerId,
+      },
+    ]);
 
     await expect(
       repository.updateCustomerStatus(customerId, viewingRequestId, { status: "CANCELLED" }),
@@ -296,22 +302,26 @@ describe("viewing request repository", () => {
     });
 
     const cannotComplete = makeTransaction();
-    cannotComplete.transaction.$queryRaw.mockResolvedValueOnce([{
-      id: viewingRequestId,
-      status: "REQUESTED",
-      sellerUserId: sellerId,
-    }]);
+    cannotComplete.transaction.$queryRaw.mockResolvedValueOnce([
+      {
+        id: viewingRequestId,
+        status: "REQUESTED",
+        sellerUserId: sellerId,
+      },
+    ]);
     await expect(
       cannotComplete.repository.updateCustomerStatus(customerId, viewingRequestId, { status: "COMPLETED" }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
     expect(cannotComplete.transaction.viewingRequest.update).not.toHaveBeenCalled();
 
     const completeConfirmed = makeTransaction();
-    completeConfirmed.transaction.$queryRaw.mockResolvedValueOnce([{
-      id: viewingRequestId,
-      status: "CONFIRMED",
-      sellerUserId: sellerId,
-    }]);
+    completeConfirmed.transaction.$queryRaw.mockResolvedValueOnce([
+      {
+        id: viewingRequestId,
+        status: "CONFIRMED",
+        sellerUserId: sellerId,
+      },
+    ]);
     completeConfirmed.transaction.viewingRequest.update.mockResolvedValue({
       id: viewingRequestId,
       status: "COMPLETED",
@@ -351,8 +361,9 @@ describe("viewing request repository", () => {
     customerOnly.transaction.$queryRaw
       .mockResolvedValueOnce([{ status: "ACTIVE", emailVerifiedAt: createdAt }])
       .mockResolvedValueOnce([{ role: "CUSTOMER" }]);
-    await expect(customerOnly.repository.listForSeller(customerId, { page: 1, pageSize: 20 }))
-      .rejects.toMatchObject({ code: "CAPABILITY_REQUIRED" });
+    await expect(customerOnly.repository.listForSeller(customerId, { page: 1, pageSize: 20 })).rejects.toMatchObject({
+      code: "CAPABILITY_REQUIRED",
+    });
     expect(customerOnly.transaction.viewingRequest.findMany).not.toHaveBeenCalled();
   });
 });
@@ -408,10 +419,7 @@ describe("viewing request HTTP boundaries", () => {
   afterEach(async () => app.close());
 
   test("requires authentication and scopes customer and seller routes to the current account", async () => {
-    await request(app.getHttpServer())
-      .post(`/listings/${listingId}/viewing-requests`)
-      .send(createInput)
-      .expect(401);
+    await request(app.getHttpServer()).post(`/listings/${listingId}/viewing-requests`).send(createInput).expect(401);
 
     await request(app.getHttpServer())
       .post(`/listings/${listingId}/viewing-requests`)
@@ -421,10 +429,7 @@ describe("viewing request HTTP boundaries", () => {
       .expect(201);
     expect(viewingRequests.create).toHaveBeenCalledWith(customerId, listingId, createInput);
 
-    await request(app.getHttpServer())
-      .get("/viewing-requests/me")
-      .set("Cookie", "property_access=valid")
-      .expect(200);
+    await request(app.getHttpServer()).get("/viewing-requests/me").set("Cookie", "property_access=valid").expect(200);
     expect(viewingRequests.listForCustomer).toHaveBeenCalledWith(customerId, {
       page: 1,
       pageSize: 20,

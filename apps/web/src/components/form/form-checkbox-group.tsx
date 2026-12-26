@@ -1,7 +1,8 @@
 "use client";
 
-import type { FieldPathByValue, FieldValues } from "react-hook-form";
 import { cn } from "cn";
+import type { FieldPathByValue, FieldValues } from "react-hook-form";
+
 import { FormField, type FormFieldProps, type FormOption } from "@/components/form/form-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";

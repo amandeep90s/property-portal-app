@@ -1,6 +1,6 @@
-import type { ComponentProps } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "cn";
+import type { ComponentProps } from "react";
 
 function Slider({
   className,

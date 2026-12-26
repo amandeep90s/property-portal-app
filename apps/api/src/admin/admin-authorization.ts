@@ -1,5 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
-import { Prisma, type AdminPermission } from "@repo/db";
+
+import { type AdminPermission, Prisma } from "@repo/db";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 
 export interface AdminPrincipal {

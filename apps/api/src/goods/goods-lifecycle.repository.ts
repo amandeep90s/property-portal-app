@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
+
 import {
   goodsOfferSchema,
-  sellerGoodsLifecycleListResponseSchema,
   type SellerGoodsLifecycleAction,
+  sellerGoodsLifecycleListResponseSchema,
 } from "@repo/contracts";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { lockSellerCapability } from "@/common/lock-seller-capability.js";

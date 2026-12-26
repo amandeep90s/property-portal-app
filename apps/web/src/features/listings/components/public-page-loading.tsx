@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
+
 import { Skeleton } from "@/components/ui/skeleton";
+
 import { PublicPageLayout } from "./public-page-layout";
 
 export function PublicPageLoading() {

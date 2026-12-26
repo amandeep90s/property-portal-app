@@ -1,14 +1,16 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
+
 import {
-  listingDraftInputSchema,
-  type ListingDraftInput,
-  type ListingDraftPatch,
   type ListingDetailsPatch,
+  type ListingDraftInput,
+  listingDraftInputSchema,
+  type ListingDraftPatch,
   type LocalityQuery,
   type PropertyTypeQuery,
 } from "@repo/contracts";
 import { Prisma } from "@repo/db";
-import { randomUUID } from "node:crypto";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { lockSellerCapability } from "@/common/lock-seller-capability.js";

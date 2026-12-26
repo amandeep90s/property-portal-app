@@ -31,8 +31,7 @@ function parseAlertPayload(payload: unknown): SavedSearchAlertPayload {
     !("savedSearchId" in payload) ||
     typeof payload.savedSearchId !== "string" ||
     !("alertFrequency" in payload) ||
-    (payload.alertFrequency !== "DAILY" &&
-      payload.alertFrequency !== "WEEKLY") ||
+    (payload.alertFrequency !== "DAILY" && payload.alertFrequency !== "WEEKLY") ||
     !("criteriaUpdatedAt" in payload) ||
     typeof payload.criteriaUpdatedAt !== "string" ||
     !Number.isFinite(Date.parse(payload.criteriaUpdatedAt)) ||
@@ -52,9 +51,7 @@ function parseAlertPayload(payload: unknown): SavedSearchAlertPayload {
   };
 }
 
-export function createSavedSearchAlertHandler(
-  sendEmail: NotificationEmailSender,
-): OutboxEventHandlers[string] {
+export function createSavedSearchAlertHandler(sendEmail: NotificationEmailSender): OutboxEventHandlers[string] {
   return async (event, prisma) => {
     const notificationId = parseNotificationId(event.payload);
     const notification = await prisma.notification.findUnique({
@@ -83,24 +80,14 @@ export function createSavedSearchAlertHandler(
     if (notification.status === "SENT") return;
 
     try {
-      if (
-        notification.channel !== "EMAIL" ||
-        notification.type !== "SAVED_SEARCH_ALERT"
-      ) {
-        throw new Error(
-          "Saved-search alert notification has an invalid channel or type",
-        );
+      if (notification.channel !== "EMAIL" || notification.type !== "SAVED_SEARCH_ALERT") {
+        throw new Error("Saved-search alert notification has an invalid channel or type");
       }
       const payload = parseAlertPayload(notification.payload);
       if (!notification.user.email || !notification.user.emailVerifiedAt) {
-        throw new Error(
-          "User has no verified email address for saved-search alerts",
-        );
+        throw new Error("User has no verified email address for saved-search alerts");
       }
-      if (
-        notification.user.status !== "ACTIVE" ||
-        notification.user.deletedAt
-      ) {
+      if (notification.user.status !== "ACTIVE" || notification.user.deletedAt) {
         throw new Error("User is not eligible to receive saved-search alerts");
       }
 
@@ -145,8 +132,7 @@ export function createSavedSearchAlertHandler(
       }
 
       const listingLines = listings.map(
-        (listing) =>
-          `- ${listing.title} (${listing.locality?.name ?? listing.cityName})`,
+        (listing) => `- ${listing.title} (${listing.locality?.name ?? listing.cityName})`,
       );
       await sendEmail({
         to: notification.user.email,

@@ -1,12 +1,13 @@
 import "reflect-metadata";
+
 import { randomUUID } from "node:crypto";
+
 import { createPrismaClient } from "@repo/db";
 import { PrismaListingDraftsRepository } from "@/listings/repositories/prisma-listing-drafts.repository.js";
 
 const databaseUrl = process.env.LISTING_DRAFT_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;
-const expectListingError = (operation, code) =>
-  expect(operation).rejects.toMatchObject({ code });
+const expectListingError = (operation, code) => expect(operation).rejects.toMatchObject({ code });
 
 databaseTest(
   "keeps drafts owner-scoped and validates active catalog references",
@@ -91,14 +92,8 @@ databaseTest(
             repository.create(ownerId, { ...base, propertyTypeId: inactiveTypeId }),
             "INVALID_INPUT",
           );
-          await expectListingError(
-            repository.create(ownerId, { ...base, purpose: "RENT" }),
-            "INVALID_INPUT",
-          );
-          await expectListingError(
-            repository.create(ownerId, { ...base, cityName: "No Such City" }),
-            "INVALID_INPUT",
-          );
+          await expectListingError(repository.create(ownerId, { ...base, purpose: "RENT" }), "INVALID_INPUT");
+          await expectListingError(repository.create(ownerId, { ...base, cityName: "No Such City" }), "INVALID_INPUT");
           await expectListingError(
             repository.create(ownerId, { ...base, localityId: otherLocalityId }),
             "INVALID_INPUT",
@@ -111,21 +106,11 @@ databaseTest(
           const dealerDraft = await repository.create(dealerId, { ...base, price: null });
           expect(dealerDraft.price).toBeNull();
           expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).toContain(draft.id);
-          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(
-            dealerDraft.id,
-          );
-          expect((await repository.list(dealerId, 1, 20)).map((row) => row.id)).not.toContain(
-            draft.id,
-          );
+          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(dealerDraft.id);
+          expect((await repository.list(dealerId, 1, 20)).map((row) => row.id)).not.toContain(draft.id);
           await expectListingError(repository.find(dealerId, draft.id), "NOT_FOUND");
-          await expectListingError(
-            repository.update(dealerId, draft.id, { title: "Not mine" }),
-            "NOT_FOUND",
-          );
-          await expectListingError(
-            repository.update(ownerId, draft.id, { areaValue: "100" }),
-            "INVALID_INPUT",
-          );
+          await expectListingError(repository.update(dealerId, draft.id, { title: "Not mine" }), "NOT_FOUND");
+          await expectListingError(repository.update(ownerId, draft.id, { areaValue: "100" }), "INVALID_INPUT");
           await tx.listing.update({ where: { id: draft.id }, data: { areaSqmNormalized: "99.5" } });
           const updated = await repository.update(ownerId, draft.id, {
             title: "Updated draft",
@@ -136,9 +121,7 @@ databaseTest(
           expect(updated.slug).toBe(draft.slug);
           expect(updated.price).toBe(0n);
           expect(updated.areaValue.toString()).toBe("100.25");
-          expect(
-            (await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).areaSqmNormalized,
-          ).toBeNull();
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).areaSqmNormalized).toBeNull();
           expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).duplicateMatchRevision).toBe(1);
           await repository.update(ownerId, draft.id, { price: "1" });
           expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).duplicateMatchRevision).toBe(1);
@@ -148,19 +131,11 @@ databaseTest(
             "INVALID_INPUT",
           );
           await tx.locality.update({ where: { id: localityId }, data: { isActive: true } });
-          await expectListingError(
-            repository.update(ownerId, draft.id, { cityName: "Amritsar" }),
-            "INVALID_INPUT",
-          );
-          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).cityName).toBe(
-            "Pathankot",
-          );
+          await expectListingError(repository.update(ownerId, draft.id, { cityName: "Amritsar" }), "INVALID_INPUT");
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).cityName).toBe("Pathankot");
           expect(await repository.findDetails(ownerId, draft.id)).toBeNull();
           await expectListingError(repository.findDetails(dealerId, draft.id), "NOT_FOUND");
-          await expectListingError(
-            repository.updateDetails(dealerId, draft.id, { parking: true }),
-            "NOT_FOUND",
-          );
+          await expectListingError(repository.updateDetails(dealerId, draft.id, { parking: true }), "NOT_FOUND");
           await tx.listing.update({
             where: { id: draft.id },
             data: { updatedAt: new Date("2020-01-01T00:00:00.000Z") },
@@ -176,8 +151,9 @@ databaseTest(
           expect(details.depositAmountInr).toBe(9223372036854775807n);
           expect(details.maintenanceAmountInr).toBe(0n);
           expect(details.availabilityDate.toISOString()).toBe("2028-02-29T00:00:00.000Z");
-          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).updatedAt.getTime())
-            .toBeGreaterThan(new Date("2020-01-01T00:00:00.000Z").getTime());
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).updatedAt.getTime()).toBeGreaterThan(
+            new Date("2020-01-01T00:00:00.000Z").getTime(),
+          );
           const editedDetails = await repository.updateDetails(ownerId, draft.id, {
             depositAmountInr: null,
             pgSharingCapacity: 3,
@@ -199,57 +175,43 @@ databaseTest(
           expect(draftAudits.map((entry) => entry.metadata.duplicateMatchingFieldsChanged)).toEqual(
             expect.arrayContaining([["title", "areaValue", "areaSqmNormalized", "areaUnit"], []]),
           );
-          expect(JSON.stringify(audits.map((entry) => entry.metadata))).not.toContain(
-            "9223372036854775807",
-          );
+          expect(JSON.stringify(audits.map((entry) => entry.metadata))).not.toContain("9223372036854775807");
           await expectListingError(repository.remove(dealerId, draft.id), "NOT_FOUND");
           await expectListingError(repository.remove(customerId, draft.id), "CAPABILITY_REQUIRED");
-          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).deletedAt)
-            .toBeNull();
-          expect(await tx.auditLog.count({
-            where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
-          })).toBe(0);
+          expect((await tx.listing.findUniqueOrThrow({ where: { id: draft.id } })).deletedAt).toBeNull();
+          expect(
+            await tx.auditLog.count({
+              where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
+            }),
+          ).toBe(0);
           await repository.remove(ownerId, draft.id);
           const deleted = await tx.listing.findUniqueOrThrow({ where: { id: draft.id } });
           expect(deleted.deletedAt).toBeInstanceOf(Date);
           expect(deleted.status).toBe("DRAFT");
-          expect(await tx.propertyDetails.findUnique({ where: { listingId: draft.id } }))
-            .not.toBeNull();
-          expect(await tx.auditLog.count({
-            where: { entityId: draft.id, actorUserId: ownerId, action: "LISTING_DRAFT_DELETED" },
-          })).toBe(1);
-          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(
-            draft.id,
-          );
+          expect(await tx.propertyDetails.findUnique({ where: { listingId: draft.id } })).not.toBeNull();
+          expect(
+            await tx.auditLog.count({
+              where: { entityId: draft.id, actorUserId: ownerId, action: "LISTING_DRAFT_DELETED" },
+            }),
+          ).toBe(1);
+          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(draft.id);
           await expectListingError(repository.remove(ownerId, draft.id), "NOT_FOUND");
-          expect(await tx.auditLog.count({
-            where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
-          })).toBe(1);
+          expect(
+            await tx.auditLog.count({
+              where: { entityId: draft.id, action: "LISTING_DRAFT_DELETED" },
+            }),
+          ).toBe(1);
           await expectListingError(repository.find(ownerId, draft.id), "NOT_FOUND");
           await expectListingError(repository.findDetails(ownerId, draft.id), "NOT_FOUND");
-          await expectListingError(
-            repository.update(ownerId, draft.id, { title: "Deleted" }),
-            "NOT_FOUND",
-          );
-          await expectListingError(
-            repository.updateDetails(ownerId, draft.id, { parking: true }),
-            "NOT_FOUND",
-          );
+          await expectListingError(repository.update(ownerId, draft.id, { title: "Deleted" }), "NOT_FOUND");
+          await expectListingError(repository.updateDetails(ownerId, draft.id, { parking: true }), "NOT_FOUND");
           await tx.listing.update({ where: { id: draft.id }, data: { deletedAt: null } });
           await tx.listing.update({ where: { id: draft.id }, data: { status: "PUBLISHED" } });
           await expectListingError(repository.remove(ownerId, draft.id), "NOT_FOUND");
           await expectListingError(repository.find(ownerId, draft.id), "NOT_FOUND");
-          await expectListingError(
-            repository.update(ownerId, draft.id, { title: "No edit" }),
-            "NOT_FOUND",
-          );
-          await expectListingError(
-            repository.updateDetails(ownerId, draft.id, { parking: true }),
-            "NOT_FOUND",
-          );
-          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(
-            draft.id,
-          );
+          await expectListingError(repository.update(ownerId, draft.id, { title: "No edit" }), "NOT_FOUND");
+          await expectListingError(repository.updateDetails(ownerId, draft.id, { parking: true }), "NOT_FOUND");
+          expect((await repository.list(ownerId, 1, 20)).map((row) => row.id)).not.toContain(draft.id);
           await tx.user.update({ where: { id: ownerId }, data: { status: "SUSPENDED" } });
           await expectListingError(repository.list(ownerId, 1, 20), "SESSION_INVALID");
           await tx.user.update({ where: { id: ownerId }, data: { status: "ACTIVE" } });

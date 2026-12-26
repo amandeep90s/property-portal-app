@@ -1,10 +1,11 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import type { VerificationListResponse } from "@repo/contracts";
 import { BadgeCheck, Building2, CalendarDays, CircleX, Clock3, FileBadge2, UserRound } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { useLocale, useTranslations } from "next-intl";
+
+import type { VerificationListResponse } from "@repo/contracts";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 type Verification = VerificationListResponse["items"][number];
 

@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+
 import { S3ObjectStorageService } from "@/infrastructure/storage/s3-object-storage.service.js";
 
 @Module({

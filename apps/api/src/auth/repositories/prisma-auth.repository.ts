@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
+
 import type { Prisma } from "@repo/db";
+import { ADMIN_SESSION_TTL_MS, REFRESH_TOKEN_TTL_MS } from "@/auth/auth.constants.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
-import { ADMIN_SESSION_TTL_MS, REFRESH_TOKEN_TTL_MS } from "@/auth/auth.constants.js";
 
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
 const INVALID_REFRESH_MESSAGE = "Refresh session is invalid or expired";

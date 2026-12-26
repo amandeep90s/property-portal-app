@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 export function SellerBio({ bio }: { bio: string }) {

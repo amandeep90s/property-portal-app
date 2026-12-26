@@ -1,9 +1,11 @@
 import "reflect-metadata";
+
 import { jest } from "@jest/globals";
 import { Test } from "@nestjs/testing";
-import { verificationListResponseSchema, verificationRequirementsResponseSchema } from "@repo/contracts";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+
+import { verificationListResponseSchema, verificationRequirementsResponseSchema } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaVerificationsRepository } from "@/verifications/repositories/prisma-verifications.repository.js";

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import type { VerificationListResponse } from "@repo/contracts";
 import { AlertCircle, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { type FormEvent, useRef, useState } from "react";
+
+import type { VerificationListResponse } from "@repo/contracts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
