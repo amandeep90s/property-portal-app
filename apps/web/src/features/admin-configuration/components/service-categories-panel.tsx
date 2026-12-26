@@ -49,6 +49,7 @@ export function ServiceCategoriesPanel() {
   const t = useTranslations("AdminConfiguration");
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [catalogSaved, setCatalogSaved] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ServiceCategoryAdminResponse | undefined>();
   const query = useQuery({
     queryKey: ["admin-configuration", "service-categories", page],
@@ -59,6 +60,7 @@ export function ServiceCategoriesPanel() {
 
   return (
     <CatalogPanel
+      saved={catalogSaved}
       title={t("serviceCategoriesTitle")}
       description={t("serviceCategoriesDescription")}
       query={query}
@@ -75,6 +77,7 @@ export function ServiceCategoriesPanel() {
         <Button
           type="button"
           onClick={() => {
+            setCatalogSaved(false);
             setSelectedItem(undefined);
             setDialogOpen(true);
           }}
@@ -100,6 +103,7 @@ export function ServiceCategoriesPanel() {
                   key={item.id}
                   item={item}
                   onEdit={() => {
+                    setCatalogSaved(false);
                     setSelectedItem(item);
                     setDialogOpen(true);
                   }}
@@ -128,7 +132,10 @@ export function ServiceCategoriesPanel() {
                     })
                 : adminConfigurationApi.createServiceCategory
             }
-            onSaved={() => setDialogOpen(false)}
+            onSaved={() => {
+              setCatalogSaved(true);
+              setDialogOpen(false);
+            }}
             onCancel={() => setDialogOpen(false)}
           />
         </DialogContent>

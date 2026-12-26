@@ -50,13 +50,13 @@ keyboard, localization or legal-content acceptance.
 | WEB-11 | Viewing request creation, tracking and seller decisions        | MVP      | In progress | `/viewing-requests`, `/seller/viewing-requests`; seller request cards align with the shared workflow canvas and status/time hierarchy; complete keyboard and mutation validation                                                                                                                                                                                                                                                                     |
 | WEB-12 | Customer reviews and duplicate listing reports                 | MVP / P1 | In progress | Listing/service/seller review flows and duplicate-report form; complete runtime/browser validation                                                                                                                                                                                                                                                                                                                                                   |
 | WEB-13 | Privacy request submission and personal tracking               | P0       | In progress | `/account/privacy-requests`; form and request history use a responsive split layout with clear request status and update details; status handling remains manual                                                                                                                                                                                                                                                                                     |
-| WEB-14 | Admin sign-in, profile, password and grant-aware shell         | P0       | In progress | `/admin/login`, `/admin/profile`, `/admin/change-password`; responsive grant-aware shell and constrained profile/password canvases refined; complete mutation/session validation                                                                                                                                                                                                                                                                     |
-| WEB-15 | Admin support dashboard, user status and privacy queue         | P0       | In progress | `/admin`, `/admin/support`, `/admin/privacy-requests`; dashboard metrics/charts and support review layouts refined; complete non-empty mutation and pagination validation                                                                                                                                                                                                                                                                            |
-| WEB-16 | Admin catalog configuration                                    | MVP      | In progress | `/admin/configuration/...`; consistent catalog tables and form canvases; complete create/edit/deactivate and scope validation                                                                                                                                                                                                                                                                                                                        |
+| WEB-14 | Admin sign-in, profile, password and grant-aware shell         | P0       | In progress | `/admin/login`, `/admin/profile`, `/admin/change-password`; grant-aware shell and session monitor implemented; full password-change and session browser validation remain                                                                                                                                                                                                                                                                          |
+| WEB-15 | Admin support dashboard, user status and privacy queue         | P0       | In progress | `/admin`, `/admin/support`, `/admin/privacy-requests`; synthetic account and privacy mutations verified; populated pagination and remaining responsive/keyboard checks outstanding                                                                                                                                                                                                                                                                 |
+| WEB-16 | Admin catalog configuration                                    | MVP      | In progress | `/admin/configuration/...`; synthetic catalog create/edit verified and package-backed city selection checked; city-only admin browser and deactivation validation remain                                                                                                                                                                                                                                                                           |
 | WEB-17 | Identity, dealer-business and listing-authority review         | P0       | In progress | `/admin/verifications` and seller/provider identity upload; responsive casework cards refined; production evidence/approval controls, legal/privacy gates and end-to-end validation outstanding                                                                                                                                                                                                                                                      |
-| WEB-18 | Admin listing moderation and gallery                           | P0       | In progress | `/admin/listings`; queue table and focused review/gallery/decision canvas refined; complete non-empty review, photo and decision validation                                                                                                                                                                                                                                                                                                          |
-| WEB-19 | Admin duplicate candidate and seller-appeal review             | P0       | In progress | `/admin/duplicates/candidates`, `/admin/duplicates/appeals`; comparison layouts and reasoned human-decision flows refined; complete browser decision validation                                                                                                                                                                                                                                                                                      |
-| WEB-20 | Admin reports and review moderation                            | MVP / P1 | In progress | `/admin/moderation/reports`, `/admin/moderation/reviews`; responsive queues and decision areas refined; report workflows follow-on and decision validation outstanding                                                                                                                                                                                                                                                                               |
+| WEB-18 | Admin listing moderation and gallery                           | P0       | In progress | `/admin/listings`; synthetic rejection and missing-photo safeguards verified; live stored-photo gallery and successful publication validation deferred                                                                                                                                                                                                                                                                                             |
+| WEB-19 | Admin duplicate candidate and seller-appeal review             | P0       | Complete    | `/admin/duplicates/candidates`, `/admin/duplicates/appeals`; synthetic duplicate and appeal decisions verified with reasons and confirmation                                                                                                                                                                                                                                                                                                       |
+| WEB-20 | Admin reports and review moderation                            | MVP / P1 | Complete    | `/admin/moderation/reports`, `/admin/moderation/reviews`; synthetic report and review decisions verified with reasons and confirmation                                                                                                                                                                                                                                                                                                             |
 | WEB-21 | Public service discovery, details, enquiries and reviews       | MVP      | In progress | `/services`, `/services/:id`; complete runtime/browser validation                                                                                                                                                                                                                                                                                                                                                                                    |
 | WEB-22 | Provider onboarding, service drafts, submission and lead inbox | MVP      | In progress | `/provider/onboarding` explains identity status and links to services; `/provider/services` allows drafts but disables review submission until identity is current; mutation and lead acceptance remain                                                                                                                                                                                                                                              |
 | WEB-23 | Payments, subscriptions, promotions and lead credits           | Post     | Deferred    | Requires approved commercial policy, provider and operational readiness                                                                                                                                                                                                                                                                                                                                                                              |
@@ -122,7 +122,8 @@ remain gated by [launch readiness](./launch-readiness.md).
    finish WEB-03, WEB-04, WEB-06 and WEB-13 acceptance; complete WEB-05 and
    WEB-11 with runtime validation.
 2. **Seller/admin operations:** finish WEB-07 to WEB-10, WEB-14 to WEB-16 and
-   WEB-18 to WEB-20; keep WEB-17 blocked until evidence/legal gates pass.
+   WEB-18. WEB-19 and WEB-20 are complete. WEB-17 retains its evidence and
+   legal gates.
 3. **Expanded MVP verticals:** finish WEB-21, WEB-22, WEB-29 and WEB-30
    approval-ready flows; complete WEB-25/27/28 visual and responsive review.
 4. **Post-pilot:** do not start WEB-23 until
@@ -130,6 +131,91 @@ remain gated by [launch readiness](./launch-readiness.md).
    approved and operationally supported.
 
 ## Validation summary
+
+### Admin acceptance work
+
+WEB-19 and WEB-20 are complete for the implemented admin decision workflows.
+WEB-14, WEB-15, WEB-16 and WEB-18 retain the validation items listed in
+the status table.
+Listing and privacy queue status filters now clear safely to all statuses.
+Privacy status updates show a localized confirmation, and pagination remains
+available when a filtered page becomes empty after an update. Run
+`pnpm --filter web test:admin` for the focused queue and decision tests.
+
+The focused admin API HTTP tests and web type-check passed locally. Synthetic
+browser decisions for duplicate appeals and report/review moderation passed.
+Use synthetic data for the remaining checks, including password/session flows,
+scoped access and stored-photo gallery validation.
+
+Authenticated sidebar navigation was checked for all six areas. The privacy
+filter was cleared successfully and the catalog dialog rejected empty required
+fields. The listing queue now includes pending records without a submission
+audit event and shows an unavailable date for them. Both synthetic pending
+listings and a detail page were verified in the browser. A disposable-database
+integration test covers the missing-audit case.
+
+Development browser testing created and edited an inactive synthetic service
+category and submitted a rejection for the synthetic owner apartment with no
+photos. The UI confirmed both saves. The category remains inactive and the
+listing is rejected with a QA reason. No real account or identity decision was
+submitted.
+
+Report, review, duplicate candidate and appeal queues now use responsive case
+cards with accessible field labels. Moderation requires an explicit decision
+and reason. Browser checks verified populated cards, required-field feedback,
+and synthetic submissions for a not-duplicate decision, upheld appeal,
+dismissed report and rejected review. Each save showed confirmation and removed
+the record from its pending queue.
+Focused admin tests cover valid transitions and explicit decision selection.
+
+The local-only `node packages/db/scripts/seed-admin-qa.mjs` command creates
+fixed-ID synthetic records for these queues using the existing demo accounts
+and listings. It requires a loopback development database, preserves prior
+decisions on rerun, and requires the demo seed first. It also creates a
+passwordless synthetic support account and privacy request. Browser testing
+saved the request as In review and suspended then reactivated the test account.
+The user list now exposes status-change eligibility so unavailable actions are
+not offered for unverified accounts. The focused API integration tests cover
+both eligibility states.
+
+Further browser testing created and edited an inactive Pathankot locality and
+an inactive property type, including its supported purposes. A second
+synthetic listing was rejected after starting review. Its missing photos
+correctly disabled approval. The review panel now requires a loaded gallery
+with every image loaded and no observed image errors before offering publication, and asks for
+confirmation before submitting approval. The API remains authoritative for
+all publication prerequisites. Live gallery rendering and successful
+publication still require a listing with authorized stored photos.
+The session monitor now stops after expiry and clears cached admin queries
+before redirecting to sign-in. Focused tests cover expiry and retry after a
+temporary refresh failure.
+
+City-scoped Configuration grants now supply the authorized city choices when
+creating a locality. Global grants use country, state and city options from
+`country-state-city`, matching the API's catalog location validation. Changing
+country or state clears dependent selections. The API still checks
+scope on every write. Focused tests cover grant filtering and duplicate cities.
+The browser confirmed another edit to the inactive QA locality. Gallery tests
+cover image failure, refreshed URLs and late results from an older gallery.
+Browser verification with a city-only administrator and stored listing photos
+remains outstanding.
+
+Gallery readiness now tracks each photo in the current signed response.
+The inactive QA property type was saved with Lease added in the browser.
+
+Admin profile usernames are excluded from public profile lookup and the dealer
+directory. A regression test verifies that public lookup does not sign an
+administrator avatar.
+
+Seven isolated PostgreSQL integration suites passed for admin authorization,
+catalogs, dashboard, moderation, users, listing lifecycle and duplicate review.
+The duplicate comparison response now includes the declaration timestamp
+required by its contract, with coverage for both present and absent values.
+Account status changes now show a localized confirmation. The admin session
+monitor checks access without rotation on load, refreshes after resumed
+activity, and handles expired refresh sessions. Focused web tests cover expiry,
+network failure and disposal. Browser checks verified the account confirmation
+dialog's required reason and cancellation without changing an account.
 
 Local workspace checks on 2026-12-23 passed lint, type-check, production build
 and API tests (57 suites / 245 passed, 1 opt-in live R2 smoke skipped) plus

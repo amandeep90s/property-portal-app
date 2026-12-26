@@ -20,7 +20,7 @@ export class ProfilesService {
   async getByUsername(username: string) {
     const profile = await this.profiles.findByUsername(username.toLowerCase());
 
-    if (!profile) {
+    if (!profile || profile.user.roles.some(({ role }) => role === "ADMIN")) {
       throw new NotFoundException("Profile not found");
     }
 

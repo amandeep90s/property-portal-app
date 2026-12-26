@@ -28,6 +28,8 @@ behavior is in [API](../API.md); web status is in the
   authority.
   Owners and dealers can upload, replace or remove a profile avatar from
   their account page. The avatar appears on the public seller profile.
+  Administrator profiles remain private and are excluded from public profile
+  lookup and the dealer directory.
 - **ACC-06 — Sessions:** Use secure HTTP-only cookies, short-lived access
   credentials, refresh rotation and revocation. Admin access requires password
   plus a single-use emailed six-digit code. Regular sessions have 30-day idle

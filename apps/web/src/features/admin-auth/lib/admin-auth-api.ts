@@ -4,6 +4,7 @@ import {
   adminLogoutAction,
   adminRefreshAction,
   changeAdminPasswordAction,
+  getAdminSessionAction,
   requestAdminLoginCodeAction,
 } from "@/features/admin-auth/lib/admin-auth-actions";
 
@@ -13,6 +14,7 @@ function withSessionLock<T>(operation: () => Promise<T>) {
 }
 
 export const adminAuthApi = {
+  getSession: async () => unwrapApiAction(await getAdminSessionAction()),
   requestCode: async (input: Parameters<typeof requestAdminLoginCodeAction>[0]) =>
     unwrapApiAction(await requestAdminLoginCodeAction(input)),
   login: async (input: Parameters<typeof adminLoginAction>[0]) =>

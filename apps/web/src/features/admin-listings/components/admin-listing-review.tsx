@@ -13,6 +13,16 @@ import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +30,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatInrAmount } from "@/lib/format-inr";
 import { adminListingsApi } from "../lib/admin-listings-api";
+import {
+  canAttemptListingApproval,
+  isGalleryAvailable,
+  recordGalleryImageResult,
+} from "../lib/listing-approval-readiness";
 
 type ReviewData = AdminListingReviewResponse;
 type ReviewPhoto = ListingImageListResponse["items"][number];
@@ -89,6 +104,16 @@ function ReviewContent({
     refetchOnWindowFocus: "always",
     retry: false,
   });
+  const [photoLoad, setPhotoLoad] = useState<{ version: number; results: Record<string, "loaded" | "failed"> }>({
+    version: 0,
+    results: {},
+  });
+  const galleryAvailable = isGalleryAvailable(
+    photoLoad,
+    images.dataUpdatedAt,
+    images.data?.items.map((image) => image.id) ?? [],
+    images.isError,
+  );
 
   return (
     <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
@@ -110,7 +135,9 @@ function ReviewContent({
                 </CardDescription>
               </div>
               <p className="text-sm text-muted-foreground">
-                {t("submittedAt", { date: new Date(listing.submittedAt).toLocaleString(locale) })}
+                {listing.submittedAt
+                  ? t("submittedAt", { date: new Date(listing.submittedAt).toLocaleString(locale) })
+                  : t("submissionDateUnavailable")}
               </p>
             </div>
           </CardHeader>
@@ -155,9 +182,16 @@ function ReviewContent({
           </CardContent>
         </Card>
 
-        <ListingReviewGallery title={listing.title} query={images} />
+        <ListingReviewGallery
+          title={listing.title}
+          query={images}
+          onPhotoLoad={(imageId, failed) => {
+            const version = images.dataUpdatedAt;
+            setPhotoLoad((previous) => recordGalleryImageResult(previous, version, imageId, failed));
+          }}
+        />
       </div>
-      <ReviewDecisionPanel listing={listing} onDecision={onDecision} />
+      <ReviewDecisionPanel listing={listing} galleryAvailable={galleryAvailable} onDecision={onDecision} />
     </div>
   );
 }
@@ -171,7 +205,15 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ListingReviewGallery({ title, query }: { title: string; query: UseQueryResult<ListingImageListResponse> }) {
+function ListingReviewGallery({
+  title,
+  query,
+  onPhotoLoad,
+}: {
+  title: string;
+  query: UseQueryResult<ListingImageListResponse>;
+  onPhotoLoad: (imageId: string, failed: boolean) => void;
+}) {
   const t = useTranslations("AdminListings");
   const orderedImages = [...(query.data?.items ?? [])].sort(
     (left, right) => Number(right.isCover) - Number(left.isCover) || left.sortOrder - right.sortOrder,
@@ -215,7 +257,8 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
                 <ReviewPhoto
                   image={image}
                   alt={t("photoLabel", { title, index: index + 1, count: orderedImages.length })}
-                  first={index === 0}
+                  onLoad={() => onPhotoLoad(image.id, false)}
+                  onError={() => onPhotoLoad(image.id, true)}
                 />
               </li>
             ))}
@@ -226,7 +269,17 @@ function ListingReviewGallery({ title, query }: { title: string; query: UseQuery
   );
 }
 
-function ReviewPhoto({ image, alt, first }: { image: ReviewPhoto; alt: string; first: boolean }) {
+function ReviewPhoto({
+  image,
+  alt,
+  onLoad,
+  onError,
+}: {
+  image: ReviewPhoto;
+  alt: string;
+  onLoad: () => void;
+  onError: () => void;
+}) {
   const t = useTranslations("AdminListings");
   const [failed, setFailed] = useState(false);
   return (
@@ -241,10 +294,14 @@ function ReviewPhoto({ image, alt, first }: { image: ReviewPhoto; alt: string; f
           alt={alt}
           fill
           unoptimized
-          loading={first ? "eager" : "lazy"}
+          loading="eager"
           referrerPolicy="no-referrer"
           className="object-contain"
-          onError={() => setFailed(true)}
+          onLoad={onLoad}
+          onError={() => {
+            setFailed(true);
+            onError();
+          }}
         />
       )}
     </div>
@@ -253,15 +310,18 @@ function ReviewPhoto({ image, alt, first }: { image: ReviewPhoto; alt: string; f
 
 function ReviewDecisionPanel({
   listing,
+  galleryAvailable,
   onDecision,
 }: {
   listing: ReviewData;
+  galleryAvailable: boolean;
   onDecision: (decision: CompletedDecision) => void;
 }) {
   const t = useTranslations("AdminListings");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [showRejectForm, setShowRejectForm] = useState(false);
+  const [confirmApproval, setConfirmApproval] = useState(false);
   const rejectForm = useForm<RejectForm>({ defaultValues: { reason: "" } });
   const startMutation = useMutation({
     mutationFn: () => adminListingsApi.startReview(listing.id),
@@ -288,6 +348,7 @@ function ReviewDecisionPanel({
   });
 
   const underReview = listing.status === "UNDER_REVIEW";
+  const approvalReady = canAttemptListingApproval(listing, galleryAvailable);
   const decisionError = startMutation.error ?? approveMutation.error ?? rejectMutation.error;
   const pending = startMutation.isPending || approveMutation.isPending || rejectMutation.isPending;
 
@@ -366,14 +427,33 @@ function ReviewDecisionPanel({
             <Button
               type="button"
               className="w-full"
-              disabled={pending}
-              onClick={() => {
-                clearDecisionErrors();
-                approveMutation.mutate();
-              }}
+              disabled={pending || !approvalReady}
+              onClick={() => setConfirmApproval(true)}
             >
               {approveMutation.isPending ? t("approving") : t("approve")}
             </Button>
+            {!approvalReady && <p className="text-sm text-muted-foreground">{t("approvalUnavailable")}</p>}
+            <AlertDialog open={confirmApproval} onOpenChange={setConfirmApproval}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("confirmApprovalTitle")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("confirmApprovalDescription")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("cancelReject")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={pending || !approvalReady}
+                    onClick={() => {
+                      if (!approvalReady || pending) return;
+                      clearDecisionErrors();
+                      approveMutation.mutate();
+                    }}
+                  >
+                    {t("approve")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             {showRejectForm ? (
               <form
                 noValidate

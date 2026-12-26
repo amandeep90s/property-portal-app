@@ -80,6 +80,9 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   30-day absolute sessions. Codes expire after 10 minutes, are stored hashed,
   are single-use and are invalidated by account/role changes. Password-only
   login and regular refresh cannot be used for admin sessions.
+- `GET /auth/admin/session` returns the current administrator's session user
+  with `no-store` caching. It requires a valid admin access token and does not
+  rotate credentials or extend the idle deadline.
 - `GET /admin/access/me` returns current grants but is informational. Every
   admin operation checks active session, permission, expiry and location scope
   in the database operation. City grants do not authorize global-only actions;
@@ -224,6 +227,9 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   identity, seller declaration (or approved legacy evidence for historical
   submissions) and image prerequisites. Rejection requires a reason and
   is audited. Review reads/decisions are audited.
+  Queue and review responses return `submittedAt: null` when a historical or
+  synthetic listing has no submission audit event. Such listings remain visible
+  to authorized moderators; publication requirements still apply.
 - **Duplicate review:** `POST /listings/:id/duplicate-reports` accepts an
   optional description (up to 2,000 chars) for eligible published listings and
   rejects the owner; reports are recorded with audit. On submission, candidate

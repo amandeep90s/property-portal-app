@@ -19,6 +19,10 @@ export async function adminRefreshAction(input: AdminRefreshInput) {
   return runApiAction(() => adminAuthApi.refresh(input));
 }
 
+export async function getAdminSessionAction() {
+  return runApiAction(() => adminAuthApi.getSession());
+}
+
 export async function adminLogoutAction() {
   return runApiAction(() => adminAuthApi.logout());
 }

@@ -100,7 +100,7 @@ const adminListingQueueItemSchema = z.strictObject({
   stateCode: z.string(),
   cityName: z.string(),
   locality: z.string().nullable(),
-  submittedAt: z.iso.datetime(),
+  submittedAt: z.iso.datetime().nullable(),
 });
 export const adminListingQueueResponseSchema = z.strictObject({
   items: z.array(adminListingQueueItemSchema),
@@ -134,7 +134,7 @@ export const adminListingReviewResponseSchema = z.strictObject({
   identityVerified: z.boolean(),
   authorityAttestedAt: z.iso.datetime().nullable(),
   authorityStatus: z.enum(["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "REVOKED", "EXPIRED"]).nullable(),
-  submittedAt: z.iso.datetime(),
+  submittedAt: z.iso.datetime().nullable(),
 });
 export const adminListingDecisionResponseSchema = z.strictObject({
   id: z.uuid(),

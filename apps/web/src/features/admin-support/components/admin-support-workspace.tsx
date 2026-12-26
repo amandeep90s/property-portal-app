@@ -9,11 +9,7 @@ import type {
   AdminUserListResponse,
   AdminUserStatusPatch,
 } from "@repo/contracts";
-import {
-  adminPrivacyRequestPatchSchema,
-  adminUserStatusPatchSchema,
-  privacyRequestStatusSchema,
-} from "@repo/contracts";
+import { adminPrivacyRequestPatchSchema, adminUserStatusPatchSchema } from "@repo/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@repo/api-client";
@@ -44,6 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { adminSupportApi } from "../lib/admin-support-api";
 import { userStatusTransition } from "../lib/user-status-transition";
+import { parsePrivacyQueueFilter } from "../lib/privacy-queue-filter";
 
 const pageSize = 20;
 const maximumPage = 10_000;
@@ -57,18 +54,32 @@ export function AdminSupportWorkspace({ section }: { section: "users" | "privacy
 
 function UserAccountsWorkspace() {
   const [userPage, setUserPage] = useState(1);
+  const [saved, setSaved] = useState(false);
   const usersQuery = useQuery({
     queryKey: ["admin-support", "users", userPage],
     queryFn: () => adminSupportApi.getUsers({ page: userPage, pageSize }),
     gcTime: 0,
     retry: false,
   });
-  return <UserAccountsPanel page={userPage} onPageChange={setUserPage} query={usersQuery} />;
+  return (
+    <UserAccountsPanel
+      page={userPage}
+      onPageChange={(page) => {
+        setUserPage(page);
+        setSaved(false);
+      }}
+      saved={saved}
+      onStart={() => setSaved(false)}
+      onSaved={() => setSaved(true)}
+      query={usersQuery}
+    />
+  );
 }
 
 function PrivacyRequestsWorkspace() {
   const [requestPage, setRequestPage] = useState(1);
   const [requestStatus, setRequestStatus] = useState<AdminPrivacyRequestStatus | "ALL">("ALL");
+  const [saved, setSaved] = useState(false);
   const requestsQuery = useQuery({
     queryKey: ["admin-support", "privacy-requests", requestStatus, requestPage],
     queryFn: () =>
@@ -84,12 +95,18 @@ function PrivacyRequestsWorkspace() {
   return (
     <PrivacyRequestsPanel
       page={requestPage}
-      onPageChange={setRequestPage}
+      onPageChange={(page) => {
+        setRequestPage(page);
+        setSaved(false);
+      }}
       status={requestStatus}
       onStatusChange={(status) => {
         setRequestStatus(status);
         setRequestPage(1);
+        setSaved(false);
       }}
+      saved={saved}
+      onSaved={() => setSaved(true)}
       query={requestsQuery}
     />
   );
@@ -99,10 +116,16 @@ function UserAccountsPanel({
   page,
   onPageChange,
   query,
+  saved,
+  onStart,
+  onSaved,
 }: {
   page: number;
   onPageChange: (page: number) => void;
   query: UseQueryResult<AdminUserListResponse>;
+  saved: boolean;
+  onStart: () => void;
+  onSaved: () => void;
 }) {
   const t = useTranslations("AdminSupport");
   const locale = useLocale();
@@ -114,6 +137,11 @@ function UserAccountsPanel({
         <CardDescription>{t("usersDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {saved && (
+          <Alert role="status">
+            <AlertDescription>{t("userStatusSaved")}</AlertDescription>
+          </Alert>
+        )}
         {query.isPending && <LoadingRows label={t("loadingUsers")} />}
         {query.isError && (
           <LoadError
@@ -139,7 +167,7 @@ function UserAccountsPanel({
                   </TableHeader>
                   <TableBody>
                     {query.data.items.map((user) => (
-                      <UserAccountRow key={user.id} user={user} locale={locale} />
+                      <UserAccountRow key={user.id} user={user} locale={locale} onStart={onStart} onSaved={onSaved} />
                     ))}
                   </TableBody>
                 </Table>
@@ -163,7 +191,17 @@ function UserAccountsPanel({
   );
 }
 
-function UserAccountRow({ user, locale }: { user: AdminUserListResponse["items"][number]; locale: string }) {
+function UserAccountRow({
+  user,
+  locale,
+  onStart,
+  onSaved,
+}: {
+  user: AdminUserListResponse["items"][number];
+  locale: string;
+  onStart: () => void;
+  onSaved: () => void;
+}) {
   const t = useTranslations("AdminSupport");
   const nextStatus = userStatusTransition(user.status);
 
@@ -181,7 +219,13 @@ function UserAccountRow({ user, locale }: { user: AdminUserListResponse["items"]
         </Badge>
       </TableCell>
       <TableCell>{new Date(user.createdAt).toLocaleDateString(locale)}</TableCell>
-      <TableCell>{nextStatus && <UserStatusDialog user={user} status={nextStatus} />}</TableCell>
+      <TableCell>
+        {nextStatus && user.canChangeStatus ? (
+          <UserStatusDialog user={user} status={nextStatus} onStart={onStart} onSaved={onSaved} />
+        ) : (
+          <span className="text-sm text-muted-foreground">{t("statusChangeUnavailable")}</span>
+        )}
+      </TableCell>
     </TableRow>
   );
 }
@@ -189,9 +233,13 @@ function UserAccountRow({ user, locale }: { user: AdminUserListResponse["items"]
 function UserStatusDialog({
   user,
   status,
+  onStart,
+  onSaved,
 }: {
   user: AdminUserListResponse["items"][number];
   status: AdminUserStatusPatch["status"];
+  onStart: () => void;
+  onSaved: () => void;
 }) {
   const t = useTranslations("AdminSupport");
   const queryClient = useQueryClient();
@@ -200,6 +248,7 @@ function UserStatusDialog({
   const mutation = useMutation({
     mutationFn: (patch: AdminUserStatusPatch) => adminSupportApi.updateUserStatus(user.id, patch),
     onSuccess: async () => {
+      onSaved();
       setOpen(false);
       form.reset();
       await queryClient.invalidateQueries({ queryKey: ["admin-support", "users"] });
@@ -222,6 +271,7 @@ function UserStatusDialog({
       onOpenChange={(next) => {
         if (mutation.isPending) return;
         setOpen(next);
+        if (next) onStart();
         if (!next) {
           form.reset();
           mutation.reset();
@@ -299,12 +349,16 @@ function PrivacyRequestsPanel({
   status,
   onStatusChange,
   query,
+  saved,
+  onSaved,
 }: {
   page: number;
   onPageChange: (page: number) => void;
   status: AdminPrivacyRequestStatus | "ALL";
   onStatusChange: (status: AdminPrivacyRequestStatus | "ALL") => void;
   query: UseQueryResult<AdminPrivacyRequestListResponse>;
+  saved: boolean;
+  onSaved: () => void;
 }) {
   const t = useTranslations("AdminSupport");
   const requestT = useTranslations("PrivacyRequests");
@@ -330,7 +384,7 @@ function PrivacyRequestsPanel({
           <Combobox<{ value: string; label: string }>
             items={statusOptions}
             value={statusOptions.find((option) => option.value === status) ?? null}
-            onValueChange={(option) => onStatusChange(parseStatusFilter(option?.value ?? ""))}
+            onValueChange={(option) => onStatusChange(parsePrivacyQueueFilter(option?.value ?? ""))}
             itemToStringLabel={(option) => option.label}
             isItemEqualToValue={(left, right) => left.value === right.value}
           >
@@ -349,6 +403,11 @@ function PrivacyRequestsPanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {saved && (
+          <Alert role="status">
+            <AlertDescription>{t("requestSaved")}</AlertDescription>
+          </Alert>
+        )}
         {query.isPending && <LoadingRows label={t("loadingPrivacyRequests")} />}
         {query.isError && (
           <LoadError
@@ -371,21 +430,24 @@ function PrivacyRequestsPanel({
                   locale={locale}
                   requestTypeLabel={requestT(`types.${request.requestType}`)}
                   statusLabel={requestT(`statuses.${request.status}`)}
+                  onSaved={onSaved}
                 />
               ))}
             </ul>
-            <Pagination
-              page={page}
-              hasMore={query.data.hasMore}
-              isPending={query.isFetching}
-              onPageChange={onPageChange}
-              previousLabel={t("previousPage")}
-              nextLabel={t("nextPage")}
-              pageLabel={t("pageNumber", { page })}
-              pageLimitLabel={t("pageLimit")}
-              navigationLabel={t("requestsPagination")}
-            />
           </>
+        )}
+        {query.data && (
+          <Pagination
+            page={page}
+            hasMore={query.data.hasMore}
+            isPending={query.isFetching}
+            onPageChange={onPageChange}
+            previousLabel={t("previousPage")}
+            nextLabel={t("nextPage")}
+            pageLabel={t("pageNumber", { page })}
+            pageLimitLabel={t("pageLimit")}
+            navigationLabel={t("requestsPagination")}
+          />
         )}
       </CardContent>
     </Card>
@@ -397,11 +459,13 @@ function PrivacyRequestRow({
   locale,
   requestTypeLabel,
   statusLabel,
+  onSaved,
 }: {
   request: AdminPrivacyRequest;
   locale: string;
   requestTypeLabel: string;
   statusLabel: string;
+  onSaved: () => void;
 }) {
   const t = useTranslations("AdminSupport");
   const requestT = useTranslations("PrivacyRequests");
@@ -421,7 +485,10 @@ function PrivacyRequestRow({
   const comboT = useTranslations("Combobox");
   const mutation = useMutation({
     mutationFn: (input: AdminPrivacyRequestPatch) => adminSupportApi.updatePrivacyRequest(request.id, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-support", "privacy-requests"] }),
+    onSuccess: async () => {
+      onSaved();
+      await queryClient.invalidateQueries({ queryKey: ["admin-support", "privacy-requests"] });
+    },
   });
 
   function submit(values: AdminPrivacyRequestPatch) {
@@ -580,8 +647,4 @@ function errorMessage(error: unknown, fallback: string, permissionError: string)
     return permissionError;
   }
   return fallback;
-}
-
-function parseStatusFilter(value: string): AdminPrivacyRequestStatus | "ALL" {
-  return value === "ALL" ? value : privacyRequestStatusSchema.parse(value);
 }

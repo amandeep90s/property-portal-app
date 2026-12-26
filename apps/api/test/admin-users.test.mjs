@@ -23,13 +23,16 @@ describe("admin user API", () => {
   beforeEach(async () => {
     auth = { verifyAccessToken: jest.fn().mockResolvedValue(principal) };
     repository = {
-      list: jest.fn().mockResolvedValue([{
-        id: userId,
-        email: null,
-        status: "ACTIVE",
-        username: null,
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-      }]),
+      list: jest.fn().mockResolvedValue([
+        {
+          id: userId,
+          email: null,
+          status: "ACTIVE",
+          canChangeStatus: true,
+          username: null,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+        },
+      ]),
       changeStatus: jest.fn().mockResolvedValue({ id: userId, status: "SUSPENDED" }),
     };
     const module = await Test.createTestingModule({
@@ -50,29 +53,46 @@ describe("admin user API", () => {
   test("requires an admin session and bounds user listing", async () => {
     await request(app.getHttpServer()).get("/admin/users").expect(401);
     auth.verifyAccessToken.mockResolvedValueOnce({ userId });
-    await request(app.getHttpServer()).get("/admin/users")
-      .set("Cookie", "property_access=owner").expect(403);
-    await request(app.getHttpServer()).get("/admin/users?pageSize=51")
-      .set("Cookie", "property_access=admin").expect(400);
-    const response = await request(app.getHttpServer()).get("/admin/users")
-      .set("Cookie", "property_access=admin").expect("Cache-Control", "no-store").expect(200);
+    await request(app.getHttpServer()).get("/admin/users").set("Cookie", "property_access=owner").expect(403);
+    await request(app.getHttpServer())
+      .get("/admin/users?pageSize=51")
+      .set("Cookie", "property_access=admin")
+      .expect(400);
+    const response = await request(app.getHttpServer())
+      .get("/admin/users")
+      .set("Cookie", "property_access=admin")
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(adminUserListResponseSchema.safeParse(response.body).success).toBe(true);
     expect(repository.list).toHaveBeenCalledWith(principal, { page: 1, pageSize: 20 });
   });
 
   test("validates status changes and passes only the authenticated actor", async () => {
-    await request(app.getHttpServer()).patch(`/admin/users/${userId}/status`)
-      .set("Cookie", "property_access=admin").send({ status: "DELETED", reason: "test" }).expect(400);
-    await request(app.getHttpServer()).patch(`/admin/users/${userId}/status`)
-      .set("Cookie", "property_access=admin").send({ status: "SUSPENDED", reason: " " }).expect(400);
-    await request(app.getHttpServer()).patch("/admin/users/not-a-uuid/status")
-      .set("Cookie", "property_access=admin").send({ status: "SUSPENDED", reason: "test" }).expect(400);
-    await request(app.getHttpServer()).patch(`/admin/users/${userId}/status`)
-      .set("Cookie", "property_access=admin").set("X-User-Id", userId)
+    await request(app.getHttpServer())
+      .patch(`/admin/users/${userId}/status`)
+      .set("Cookie", "property_access=admin")
+      .send({ status: "DELETED", reason: "test" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/admin/users/${userId}/status`)
+      .set("Cookie", "property_access=admin")
+      .send({ status: "SUSPENDED", reason: " " })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch("/admin/users/not-a-uuid/status")
+      .set("Cookie", "property_access=admin")
+      .send({ status: "SUSPENDED", reason: "test" })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/admin/users/${userId}/status`)
+      .set("Cookie", "property_access=admin")
+      .set("X-User-Id", userId)
       .send({ status: "SUSPENDED", reason: "  test  " })
-      .expect("Cache-Control", "no-store").expect(200);
+      .expect("Cache-Control", "no-store")
+      .expect(200);
     expect(repository.changeStatus).toHaveBeenCalledWith(principal, userId, {
-      status: "SUSPENDED", reason: "test",
+      status: "SUSPENDED",
+      reason: "test",
     });
   });
 });
@@ -87,6 +107,5 @@ test("surfaces status audit failures", async () => {
   const repository = new PrismaAdminUsersRepository({
     client: { $transaction: (callback) => callback(transaction) },
   });
-  await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" }))
-    .rejects.toBe(error);
+  await expect(repository.changeStatus(principal, userId, { status: "SUSPENDED", reason: "test" })).rejects.toBe(error);
 });

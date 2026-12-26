@@ -135,7 +135,7 @@ export class ListingPublicationService {
         stateCode: row.stateCode,
         cityName: row.cityName,
         locality: row.locality,
-        submittedAt: row.submittedAt.toISOString(),
+        submittedAt: row.submittedAt?.toISOString() ?? null,
       })),
       page: query.page,
       pageSize: query.pageSize,
@@ -154,7 +154,7 @@ export class ListingPublicationService {
       ...row,
       price: row.price?.toString() ?? null,
       authorityAttestedAt: row.authorityAttestedAt?.toISOString() ?? null,
-      submittedAt: row.submittedAt.toISOString(),
+      submittedAt: row.submittedAt?.toISOString() ?? null,
     };
   }
 

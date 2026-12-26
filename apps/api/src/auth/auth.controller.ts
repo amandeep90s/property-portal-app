@@ -1,4 +1,15 @@
-import { Controller, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiCookieAuth, ApiOperation, ApiTags, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import {
@@ -41,6 +52,15 @@ import type { AuthPrincipal } from "@/auth/auth.types.js";
 @ApiTags("Authentication")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Get("admin/session")
+  @UseGuards(AccessTokenGuard)
+  @Header("Cache-Control", "no-store")
+  @ApiCookieAuth("access-token")
+  @ApiZodResponse(sessionResponseSchema)
+  getAdminSession(@CurrentUser() principal: AuthPrincipal): Promise<SessionResponse> {
+    return this.authService.getAdminSession(principal);
+  }
 
   @Post("register")
   @ApiOperation({

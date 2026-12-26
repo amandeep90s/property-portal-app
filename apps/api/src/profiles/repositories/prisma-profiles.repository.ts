@@ -68,7 +68,7 @@ export class PrismaProfilesRepository {
           is: {
             status: "ACTIVE",
             deletedAt: null,
-            roles: { some: { role: "DEALER" } },
+            roles: { some: { role: "DEALER" }, none: { role: "ADMIN" } },
           },
         },
       },

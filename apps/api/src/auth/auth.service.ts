@@ -339,6 +339,21 @@ export class AuthService {
       : { userId: user.id, sessionId: payload.sessionId };
   }
 
+  async getAdminSession(principal: AuthPrincipal): Promise<{ user: SessionTokens["user"] }> {
+    if (!principal.adminSessionId) throw new UnauthorizedException("An administrator session is required");
+    const user = await this.authRepository.findSessionUser(principal.userId);
+    if (
+      !user ||
+      user.status !== "ACTIVE" ||
+      !user.emailVerifiedAt ||
+      !hasAdminRole(user) ||
+      user.roles.some(({ role }) => role !== "ADMIN")
+    ) {
+      throw new UnauthorizedException("Access session is invalid or expired");
+    }
+    return { user: toSessionResponse(user) };
+  }
+
   private async sendEmailToken(
     userId: string,
     email: string,
