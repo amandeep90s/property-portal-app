@@ -10,6 +10,7 @@ import { ApplicationError } from "@/common/errors/application-error.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 const publicProfileSelect = {
+  userId: true,
   username: true,
   fullName: true,
   profileImageKey: true,
@@ -75,6 +76,8 @@ export class PrismaProfilesRepository {
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize + 1,
       select: {
+        userId: true,
+        profileImageKey: true,
         username: true,
         fullName: true,
         bio: true,

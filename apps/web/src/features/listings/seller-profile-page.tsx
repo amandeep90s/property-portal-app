@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PublicProfilePhoto } from "./components/public-profile-photo";
 import { ArrowLeft, ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
@@ -64,15 +65,17 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
             }
             className="relative flex size-24 items-center justify-center rounded-2xl border border-brand/15 bg-card/70 font-heading text-3xl font-medium tracking-tight text-brand sm:size-28 sm:text-4xl"
           >
-            <span aria-hidden="true">
-              {profile.fullName
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part.charAt(0))
-                .join("")
-                .toLocaleUpperCase() || "G"}
-            </span>
+            <PublicProfilePhoto url={profile.avatarUrl}>
+              <span aria-hidden="true">
+                {profile.fullName
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part.charAt(0))
+                  .join("")
+                  .toLocaleUpperCase() || "G"}
+              </span>
+            </PublicProfilePhoto>
             {profile.fullyVerified && (
               <span className="absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
                 <BadgeCheck aria-hidden="true" className="size-5" strokeWidth={2.5} />

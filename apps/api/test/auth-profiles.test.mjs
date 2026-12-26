@@ -19,6 +19,7 @@ import request from "supertest";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
+import { ListingPublicationService } from "@/listings/listing-publication.service.js";
 import { ProfilesController } from "@/profiles/profiles.controller.js";
 import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 import { ProfilesService } from "@/profiles/profiles.service.js";
@@ -35,8 +36,9 @@ const sessionUser = {
 
 const publicProfile = {
   username: "owner",
+  avatarUrl: null,
   fullName: "Owner",
-  profileImageKey: null,
+  fullyVerified: false,
   bio: null,
   location: {
     countryCode: "IN",
@@ -98,6 +100,7 @@ describe("authentication and profile HTTP boundaries", () => {
         AccessTokenGuard,
         { provide: AuthService, useValue: auth },
         { provide: ProfilesService, useValue: profiles },
+        { provide: ListingPublicationService, useValue: {} },
       ],
     }).compile();
 

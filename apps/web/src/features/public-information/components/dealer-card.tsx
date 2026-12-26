@@ -24,18 +24,19 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
 
   return (
     <Card className="dealer-directory-card group/card h-full border border-border/70 bg-card/80 p-0 shadow-xs ring-0">
-      <div className="relative isolate h-48 overflow-hidden border-b border-border/60 bg-linear-to-br from-brand/10 via-muted/60 to-brand-gold/10 sm:h-52">
+      <div className="relative isolate h-80 overflow-hidden border-b border-border/60 bg-linear-to-br from-brand/10 via-muted/60 to-brand-gold/10 sm:h-96 lg:h-[26rem]">
         <div aria-hidden="true" className="absolute -top-12 -right-8 size-48 rounded-full border border-brand/10" />
         <div aria-hidden="true" className="absolute -top-4 -right-1 size-32 rounded-full border border-brand/10" />
         <div className="absolute inset-0 flex items-center justify-center">
           <DealerAvatar
             name={displayName}
+            imageUrl={dealer.avatarUrl}
             fullyVerified={dealer.fullyVerified}
             verifiedLabel={copy.verifiedLabel}
             className="absolute inset-0 bg-transparent"
           />
         </div>
-        <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2 sm:inset-x-5 sm:top-5">
+        <div className="absolute inset-x-4 top-4 z-10 flex flex-wrap items-start justify-between gap-2 sm:inset-x-5 sm:top-5">
           <Badge
             variant="secondary"
             className="border border-border/70 bg-card/90 px-3 py-1.5 text-xs shadow-xs backdrop-blur-sm"
@@ -60,7 +61,7 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
         </div>
       </div>
 
-      <CardHeader className="gap-1 px-5 pt-5 sm:px-6 sm:pt-6">
+      <CardHeader className="gap-1 px-5 sm:px-6">
         <CardTitle className="font-heading text-2xl leading-tight tracking-tight wrap-anywhere flex items-center gap-1 relative">
           {displayName}
 
@@ -80,14 +81,14 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
           <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
           <span>{[dealer.cityName, dealer.stateName].join(", ")}</span>
         </p>
-        {businessType && (
+        {/* {businessType && (
           <p className="w-fit rounded-md bg-muted/70 px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
             {businessType}
           </p>
         )}
-        {dealer.bio && <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">{dealer.bio}</p>}
+        {dealer.bio && <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">{dealer.bio}</p>} */}
       </CardContent>
-      <CardFooter className="mt-5 flex-col items-stretch gap-3 border-t border-border/60 bg-transparent px-5 py-4 sm:px-6">
+      <CardFooter className="flex-col items-stretch gap-3 border-t border-border/60 bg-transparent px-5 py-4 sm:px-6">
         <Link
           href={`/dealers/${encodeURIComponent(dealer.username)}`}
           aria-label={copy.viewProfileFor}

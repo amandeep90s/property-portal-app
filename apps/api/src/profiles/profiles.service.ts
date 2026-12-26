@@ -7,11 +7,15 @@ import type {
   PublicDealerDirectoryQuery,
   UpdateProfileInput,
 } from "@repo/contracts";
+import { ProfileAvatarService } from "@/profiles/profile-avatar.service.js";
 import { PrismaProfilesRepository } from "@/profiles/repositories/prisma-profiles.repository.js";
 
 @Injectable()
 export class ProfilesService {
-  constructor(private readonly profiles: PrismaProfilesRepository) {}
+  constructor(
+    private readonly profiles: PrismaProfilesRepository,
+    private readonly avatars: ProfileAvatarService,
+  ) {}
 
   async getByUsername(username: string) {
     const profile = await this.profiles.findByUsername(username.toLowerCase());
@@ -20,7 +24,14 @@ export class ProfilesService {
       throw new NotFoundException("Profile not found");
     }
 
-    return this.toPublicProfile(profile);
+    const result = this.toPublicProfile(profile);
+    const isPublicSeller =
+      profile.user.status === "ACTIVE" &&
+      profile.user.deletedAt === null &&
+      !profile.user.roles.some(({ role }) => role === "ADMIN") &&
+      profile.user.roles.some(({ role }) => role === "OWNER" || role === "DEALER");
+    if (isPublicSeller) result.avatarUrl = await this.avatars.publicUrl(profile.userId, profile.profileImageKey);
+    return result;
   }
 
   async getMine(userId: string) {
@@ -35,7 +46,13 @@ export class ProfilesService {
 
   async listPublicDealers(query: PublicDealerDirectoryQuery) {
     const { rows, hasMore } = await this.profiles.listPublicDealers(query);
-    return { items: rows, page: query.page, pageSize: query.pageSize, hasMore };
+    const items = await Promise.all(
+      rows.map(async ({ userId, profileImageKey, ...profile }) => ({
+        ...profile,
+        avatarUrl: await this.avatars.publicUrl(userId, profileImageKey),
+      })),
+    );
+    return { items, page: query.page, pageSize: query.pageSize, hasMore };
   }
 
   async createOrReplace(userId: string, input: CreateProfileInput) {
@@ -113,8 +130,8 @@ export class ProfilesService {
   ): ProfileResponse {
     return {
       username: profile.username,
+      avatarUrl: null,
       fullName: profile.fullName,
-      profileImageKey: profile.profileImageKey,
       bio: profile.bio,
       location: {
         countryCode: profile.countryCode,

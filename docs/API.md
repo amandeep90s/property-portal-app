@@ -101,6 +101,12 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   phone and a current, unexpired identity check; no phone or document details
   are returned. Seller inventory uses the same published, undeleted,
   unexpired listing and active-seller eligibility as public listing discovery.
+- `GET` / `POST` / `DELETE /profiles/me/avatar` reads, uploads or removes
+  the signed-in owner/dealer's avatar. Upload accepts one multipart `file`
+  in JPEG, PNG or WebP format up to 1 MB (1,000,000 bytes). The API strips metadata and stores
+  a resized JPEG in private R2 storage. Responses contain a short-lived signed
+  URL or null. `GET /profiles/:username/avatar` returns a signed URL for an
+  active seller's public avatar, or null.
 - Capabilities are `OWNER`, `DEALER` and `SERVICE_PROVIDER`. Removal is audited
   and rejected while it would strand active or in-review seller/provider
   content (pending/under-review/published/paused listings, or pending/published
