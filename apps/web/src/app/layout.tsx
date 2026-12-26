@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 
+import { CspNonceProvider } from "@/components/providers/csp-nonce-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toast";
@@ -55,21 +56,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       suppressHydrationWarning
     >
       <body>
-        <NuqsAdapter>
-          <NextIntlClientProvider>
-            <QueryProvider>
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-                nonce={nonce}
-              >
-                <Toaster>{children}</Toaster>
-              </ThemeProvider>
-            </QueryProvider>
-          </NextIntlClientProvider>
-        </NuqsAdapter>
+        <CspNonceProvider nonce={nonce}>
+          <NuqsAdapter>
+            <NextIntlClientProvider>
+              <QueryProvider>
+                <ThemeProvider
+                  attribute="class"
+                  defaultTheme="system"
+                  enableSystem
+                  disableTransitionOnChange
+                  nonce={nonce}
+                >
+                  <Toaster>{children}</Toaster>
+                </ThemeProvider>
+              </QueryProvider>
+            </NextIntlClientProvider>
+          </NuqsAdapter>
+        </CspNonceProvider>
       </body>
     </html>
   );

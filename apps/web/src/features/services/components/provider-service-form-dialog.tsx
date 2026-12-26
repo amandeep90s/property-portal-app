@@ -192,7 +192,7 @@ export function ProviderServiceFormDialog({ open, service, onOpenChange, onSaved
           <DialogTitle>{t(service ? "editProviderService" : "createProviderService")}</DialogTitle>
           <DialogDescription>{t(service ? "providerEditDescription" : "providerCreateDescription")}</DialogDescription>
         </DialogHeader>
-        <form noValidate onSubmit={form.handleSubmit(saveService)} className="space-y-5">
+        <form method="post" noValidate onSubmit={form.handleSubmit(saveService)} className="space-y-5">
           {(formError || save.isError) && (
             <Alert variant="destructive">
               <AlertDescription>

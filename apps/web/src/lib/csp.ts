@@ -55,8 +55,28 @@ function getAllowedImageOrigins(): string[] {
   return [...origins];
 }
 
+function getWebSocketOrigin(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      return null;
+    }
+    return `${parsed.protocol === "https:" ? "wss:" : "ws:"}//${parsed.host}`;
+  } catch {
+    return null;
+  }
+}
+
 export interface CspOptions {
   isDevelopment?: boolean;
+  requestOrigin?: string;
 }
 
 export function buildContentSecurityPolicy(nonce: string, options: CspOptions = {}): string {
@@ -70,7 +90,12 @@ export function buildContentSecurityPolicy(nonce: string, options: CspOptions = 
 
   const connectSrc = ["'self'"];
   if (isDevelopment) {
-    connectSrc.push("ws:", "wss:");
+    // Next.js HMR connects to a WebSocket on the request origin; do not allow
+    // arbitrary ws:/wss: hosts.
+    const webSocketOrigin = getWebSocketOrigin(options.requestOrigin);
+    if (webSocketOrigin) {
+      connectSrc.push(webSocketOrigin);
+    }
   }
 
   const imgSrc = ["'self'", "blob:", "data:", ...getAllowedImageOrigins()];
@@ -78,10 +103,17 @@ export function buildContentSecurityPolicy(nonce: string, options: CspOptions = 
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
-    "style-src 'self' 'unsafe-inline'",
+    "script-src-attr 'none'",
+    // Element styles require the request nonce. Inline style attributes are
+    // still used by Base UI, charts, and Shiki and are scoped via style-src-attr.
+    `style-src 'self' 'nonce-${nonce}'`,
+    "style-src-attr 'unsafe-inline'",
     `img-src ${imgSrc.join(" ")}`,
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(" ")}`,
+    "media-src 'self'",
+    "frame-src 'none'",
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -145,7 +145,7 @@ export function GoodsDraftForm({
         <CardDescription>{t("formDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="p-5 sm:p-7">
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-8">
+        <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-8">
           <fieldset disabled={save.isPending} className="space-y-8">
             <FieldGroup>
               <GoodsSectionHeading icon={Package} title={t("basics")} />

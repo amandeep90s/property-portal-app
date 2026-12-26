@@ -80,7 +80,7 @@ export function ContactForm({ available }: { available: boolean }) {
         : t("requestFailed");
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+    <form noValidate method="post" onSubmit={form.handleSubmit(submit)} className="space-y-5">
       {!available && (
         <Alert>
           <AlertCircle aria-hidden="true" />

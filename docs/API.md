@@ -71,6 +71,9 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   retains a live database session ID; access tokens are bound to that session.
   Regular sessions have 30-day idle and absolute limits. Revocation invalidates
   access and refresh credentials.
+- **Emails:** Verification and password-reset links place one-time tokens in the
+  URL fragment (`#token=...`) so they are not sent to servers, proxies or
+  referrers. The web app reads the fragment client-side.
 - `POST /auth/change-password` requires a regular session, verifies the current
   password, preserves the current session, revokes other sessions and
   invalidates reset links. Admins are rejected by this route.

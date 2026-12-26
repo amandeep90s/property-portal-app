@@ -134,7 +134,7 @@ export function AdminLoginForm() {
         </Link>
       }
     >
-      <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+      <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
         <FieldGroup>
           {codeSent ? (
             <FormInputOTP

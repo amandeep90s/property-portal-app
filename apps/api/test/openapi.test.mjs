@@ -4,16 +4,22 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 
 const { AppModule } = await import("@/app.module.js");
+const { applySecurityHeaders } = await import("@/common/security-headers.js");
 const { setupApiDocs } = await import("@/common/swagger/setup-api-docs.js");
 
 test("serves documented routes, contracts, authentication and problem responses", async () => {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = module.createNestApplication();
   app.setGlobalPrefix("api/v1");
+  applySecurityHeaders(app);
   setupApiDocs(app);
   await app.init();
   try {
-    await request(app.getHttpServer()).get("/api/v1/docs").expect(200);
+    const docsResponse = await request(app.getHttpServer()).get("/api/v1/docs").expect(200);
+    expect(docsResponse.headers["x-powered-by"]).toBeUndefined();
+    expect(docsResponse.headers["content-security-policy"]).toContain("style-src 'self' 'unsafe-inline'");
+    expect(docsResponse.headers["content-security-policy"]).not.toContain("https:");
+    expect(docsResponse.headers["x-content-type-options"]).toBe("nosniff");
     const { body: document } = await request(app.getHttpServer()).get("/api/v1/docs-json").expect(200);
     const routes = [
       ["get", "/api/v1"],

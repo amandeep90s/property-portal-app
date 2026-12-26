@@ -223,7 +223,7 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
           <CardDescription>{t("privateDraftNotice")}</CardDescription>
         </CardHeader>
         <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
-          <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
+          <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-6">
             <FieldGroup>
               <SectionHeading icon={Building2} title={t("formSections.overview")} />
               <FormInput

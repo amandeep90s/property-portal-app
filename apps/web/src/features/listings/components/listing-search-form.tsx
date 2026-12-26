@@ -260,6 +260,7 @@ function ListingSearchFields({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         if (onSubmit(event)) onAfterSubmit?.();

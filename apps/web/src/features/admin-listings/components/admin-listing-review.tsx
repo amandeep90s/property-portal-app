@@ -458,6 +458,7 @@ function ReviewDecisionPanel({
             </AlertDialog>
             {showRejectForm ? (
               <form
+                method="post"
                 noValidate
                 onSubmit={rejectForm.handleSubmit(submitRejection)}
                 className="space-y-3 border-t border-border pt-3"

@@ -57,6 +57,7 @@ export function HomeSearchForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={form.handleSubmit(submit)}
       aria-label={t("searchTitle")}

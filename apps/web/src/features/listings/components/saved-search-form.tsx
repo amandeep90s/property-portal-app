@@ -159,7 +159,7 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
         <CardTitle className="text-base">{t(search ? "editTitle" : "newTitle")}</CardTitle>
       </CardHeader>
       <CardContent className="px-5 py-5 sm:px-6">
-        <form onSubmit={form.handleSubmit(submit)} className="space-y-5">
+        <form method="post" onSubmit={form.handleSubmit(submit)} className="space-y-5">
           <p className="text-sm leading-6 text-muted-foreground">{t("filterRequired")}</p>
           <FieldGroup className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             <FormCombobox

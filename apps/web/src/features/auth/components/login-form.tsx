@@ -90,7 +90,7 @@ export function LoginForm() {
         </p>
       }
     >
-      <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
+      <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
         <FieldGroup>
           <FormInput
             control={form.control}

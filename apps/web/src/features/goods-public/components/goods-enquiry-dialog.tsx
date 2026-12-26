@@ -137,7 +137,7 @@ export function GoodsEnquiryDialog({ id }: { id: string }) {
         {mutation.isSuccess ? (
           <ContactRevealSuccess seller={mutation.data.seller} />
         ) : (
-          <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
+          <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-5">
             {mutation.isError && (
               <Alert variant="destructive" role="alert">
                 <AlertTitle>{t("requestFailedTitle")}</AlertTitle>

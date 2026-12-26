@@ -14,12 +14,14 @@ import { AuthMessage } from "@/features/auth/components/auth-message";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authLinkClass } from "@/features/auth/lib/auth-styles";
+import { useUrlToken } from "@/features/auth/lib/use-url-token";
 import { getFieldIssue, getPasswordError } from "@/features/auth/lib/validation";
 
 type ResetFormValues = { password: string; confirmPassword: string };
 
-export function ResetPasswordForm({ token }: { token?: string }) {
+export function ResetPasswordForm({ token: initialToken }: { token?: string }) {
   const t = useTranslations("Auth");
+  const { token, resolved } = useUrlToken(initialToken);
   const form = useForm<ResetFormValues>({
     defaultValues: { password: "", confirmPassword: "" },
   });
@@ -78,10 +80,12 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         </Link>
       }
     >
-      {!parsedToken.success ? (
+      {!resolved ? (
+        <AuthMessage variant="info">{t("submitting")}</AuthMessage>
+      ) : !parsedToken.success ? (
         <AuthMessage variant="error">{t("errors.invalidToken")}</AuthMessage>
       ) : (
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
+        <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
           <FieldGroup>
             <FormPasswordInput
               control={form.control}

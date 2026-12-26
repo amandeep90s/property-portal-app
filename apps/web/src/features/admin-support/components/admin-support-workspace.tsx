@@ -293,7 +293,7 @@ function UserStatusDialog({
               : t("reactivateDescription", { user: user.email ?? user.id })}
           </DialogDescription>
         </DialogHeader>
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
+        <form method="post" noValidate onSubmit={form.handleSubmit(submit)} className="space-y-4">
           <label htmlFor={`user-reason-${user.id}`} className="grid gap-1 text-sm font-medium">
             <span>{t("decisionReason")}</span>
             <Textarea
@@ -531,7 +531,12 @@ function PrivacyRequestRow({
           })}
         </p>
       ) : (
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="mt-5 space-y-3 border-t border-border/70 pt-4">
+        <form
+          method="post"
+          noValidate
+          onSubmit={form.handleSubmit(submit)}
+          className="mt-5 space-y-3 border-t border-border/70 pt-4"
+        >
           <FormCombobox
             control={form.control}
             name="status"

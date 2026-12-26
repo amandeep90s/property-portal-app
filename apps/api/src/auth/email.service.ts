@@ -57,7 +57,9 @@ export class EmailService {
   private actionUrl(path: string, token: string): string {
     const origin = this.config.get<string>("WEB_ORIGIN") ?? "http://localhost:3000";
     const url = new URL(path, origin);
-    url.searchParams.set("token", token);
+    // Keep one-time tokens in the fragment so they never reach server logs,
+    // caches, or third-party referrers.
+    url.hash = new URLSearchParams({ token }).toString();
     return url.toString();
   }
 

@@ -23,9 +23,21 @@ function isProtectedPath(pathname: string): boolean {
   return false;
 }
 
+function getRequestOrigin(request: NextRequest): string {
+  const host = request.headers.get("host")?.trim();
+  if (host) {
+    try {
+      return new URL(`${request.nextUrl.protocol}//${host}`).origin;
+    } catch {
+      // Fall back to the origin parsed by Next.js for malformed Host headers.
+    }
+  }
+  return request.nextUrl.origin;
+}
+
 export function proxy(request: NextRequest) {
   const nonce = generateCspNonce();
-  const cspHeader = buildContentSecurityPolicy(nonce);
+  const cspHeader = buildContentSecurityPolicy(nonce, { requestOrigin: getRequestOrigin(request) });
 
   const hasSessionCookie =
     Boolean(request.cookies.get("property_access")?.value) || Boolean(request.cookies.get("property_refresh")?.value);
@@ -39,6 +51,8 @@ export function proxy(request: NextRequest) {
         : "/login";
     const redirectResponse = NextResponse.redirect(new URL(signInPath, request.url));
     redirectResponse.headers.set("Content-Security-Policy", cspHeader);
+    redirectResponse.headers.set("Content-Type", "text/html; charset=utf-8");
+    redirectResponse.headers.set("Cache-Control", "no-store");
     return redirectResponse;
   }
 
@@ -58,6 +72,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Apply CSP to HTML/page routes while skipping static assets and image optimization.
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2|css|js|map)$).*)",
+    // Keep bare /_next/static paths eligible so their 404 document also receives CSP.
+    "/((?!_next/static/.|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2|css|js|map)$).*)",
   ],
 };
