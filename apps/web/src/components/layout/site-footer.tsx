@@ -20,7 +20,7 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
       <div
         className={cn(
           "mx-auto grid w-full grid-cols-2 gap-x-8 gap-y-10 py-10 sm:grid-cols-3 sm:gap-x-10 sm:py-12 lg:grid-cols-[minmax(13rem,1.35fr)_repeat(3,minmax(0,1fr))] lg:gap-12",
-          fullWidth ? "px-4 sm:px-6 lg:px-8" : "max-w-7xl px-4 sm:px-6 lg:px-8",
+          fullWidth ? "px-4 sm:px-6 lg:px-8" : "container px-4 sm:px-6 lg:px-8",
         )}
       >
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
@@ -103,7 +103,7 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
         <p
           className={cn(
             "mx-auto w-full py-4 text-center text-xs text-muted-foreground",
-            fullWidth ? "px-4 sm:px-6 lg:px-8" : "max-w-7xl px-4 sm:px-6 lg:px-8",
+            fullWidth ? "px-4 sm:px-6 lg:px-8" : "container px-4 sm:px-6 lg:px-8",
           )}
         >
           {t.rich("copyright", {

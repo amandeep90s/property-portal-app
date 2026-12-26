@@ -14,7 +14,7 @@ export function PublicProfilePhoto({ url, children }: { url: string | null; chil
         fill
         unoptimized
         referrerPolicy="no-referrer"
-        className="object-cover"
+        className="object-cover object-top"
         onError={() => setFailedUrl(url)}
       />
     </div>

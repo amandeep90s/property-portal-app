@@ -11,7 +11,7 @@ export function DealerDirectoryError({ reset }: { reset: () => void }) {
   const [pending, startTransition] = useTransition();
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-start gap-4 px-4 py-12 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full container flex-1 flex-col items-start gap-4 px-4 py-12 sm:px-6 lg:px-8">
       <p className="editorial-kicker text-muted-foreground">{t("eyebrow")}</p>
       <h1 className="font-heading text-3xl font-medium tracking-tight">{t("errorTitle")}</h1>
       <p role="alert" className="max-w-xl text-sm leading-6 text-muted-foreground">

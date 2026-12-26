@@ -1034,6 +1034,8 @@
     }
   },
   "SellerProfile": {
+    "readMore": "Read more",
+    "showLess": "Show less",
     "eyebrow": "Public profile",
     "profileAvatar": "Profile initials for {name}",
     "verifiedProfileAvatar": "Profile initials for {name}, Identity Verified",

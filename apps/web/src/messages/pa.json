@@ -1034,6 +1034,8 @@
     }
   },
   "SellerProfile": {
+    "readMore": "ਹੋਰ ਪੜ੍ਹੋ",
+    "showLess": "ਘੱਟ ਦਿਖਾਓ",
     "eyebrow": "ਜਨਤਕ ਪ੍ਰੋਫਾਈਲ",
     "profileAvatar": "{name} ਦੇ ਪ੍ਰੋਫਾਈਲ ਅੱਖਰ",
     "verifiedProfileAvatar": "{name} ਦੇ ਪ੍ਰੋਫਾਈਲ ਅੱਖਰ, ਪਛਾਣ ਤਸਦੀਕਸ਼ੁਦਾ",

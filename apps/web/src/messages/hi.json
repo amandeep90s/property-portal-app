@@ -1034,6 +1034,8 @@
     }
   },
   "SellerProfile": {
+    "readMore": "और पढ़ें",
+    "showLess": "कम दिखाएँ",
     "eyebrow": "सार्वजनिक प्रोफ़ाइल",
     "profileAvatar": "{name} के प्रोफ़ाइल अक्षर",
     "verifiedProfileAvatar": "{name} के प्रोफ़ाइल अक्षर, पहचान सत्यापित",
