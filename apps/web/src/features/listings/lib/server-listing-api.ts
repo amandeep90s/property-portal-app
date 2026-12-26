@@ -10,7 +10,6 @@ import {
   localityListResponseSchema,
   localityQuerySchema,
   profileResponseSchema,
-  profileAvatarResponseSchema,
   profileUsernameSchema,
   propertyTypeListResponseSchema,
   propertyTypeQuerySchema,
@@ -139,12 +138,4 @@ export async function getLocalities(location: Pick<LocalityQuery, "countryCode" 
     page += 1;
   }
   return items;
-}
-
-export async function getPublicSellerAvatar(username: string) {
-  const parsedUsername = profileUsernameSchema.parse(username);
-  return apiClient.request(`profiles/${encodeURIComponent(parsedUsername)}/avatar`, profileAvatarResponseSchema, {
-    credentials: "omit",
-    cache: "no-store",
-  });
 }

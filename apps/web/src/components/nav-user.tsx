@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiClientError } from "@repo/api-client";
-import { CircleUserRound, KeyRound, LogOut, Settings, UserRound } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { KeyRound, LogOut, Settings, UserRound } from "lucide-react";
+import { AccountAvatar } from "@/features/account/components/account-avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   DropdownMenu,
@@ -21,7 +21,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { getInitials } from "@/lib/utils";
 
 export function NavUser() {
   const t = useTranslations("NavUser");
@@ -71,7 +70,6 @@ export function NavUser() {
 
   const user = sessionQuery.data.user;
   const displayName = user.profile?.fullName || user.email || t("account");
-  const initials = getInitials(user.profile?.fullName || user.email);
 
   return (
     <SidebarMenu>
@@ -85,11 +83,12 @@ export function NavUser() {
               />
             }
           >
-            <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg">
-                {initials || <CircleUserRound className="size-4" aria-hidden="true" />}
-              </AvatarFallback>
-            </Avatar>
+            <AccountAvatar
+              userId={user.roles.some((role) => role === "OWNER" || role === "DEALER") ? user.id : undefined}
+              name={displayName}
+              className="size-8 rounded-lg"
+              roundedSquare
+            />
             <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{displayName}</span>
               {user.email && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}

@@ -36,6 +36,7 @@ const sessionUser = {
 
 const publicProfile = {
   username: "owner",
+  avatarUrl: null,
   fullName: "Owner",
   fullyVerified: false,
   bio: null,

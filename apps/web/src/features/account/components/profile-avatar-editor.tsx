@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { MAX_AVATAR_BYTES } from "@repo/contracts";
 import { CircleUserRound, ImagePlus, Trash2, TriangleAlert } from "lucide-react";
@@ -11,12 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { profileAvatarQueryKey, useProfileAvatarQuery } from "../lib/use-profile-avatar-query";
 import { unwrapApiAction } from "@/lib/api-action-result";
-import {
-  getProfileAvatarAction,
-  removeProfileAvatarAction,
-  uploadProfileAvatarAction,
-} from "../lib/profile-avatar-actions";
+import { removeProfileAvatarAction, uploadProfileAvatarAction } from "../lib/profile-avatar-actions";
 
 export function ProfileAvatarEditor({ userId }: { userId: string }) {
   const t = useTranslations("Account.avatar");
@@ -25,17 +22,8 @@ export function ProfileAvatarEditor({ userId }: { userId: string }) {
   const [invalidFile, setInvalidFile] = useState(false);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const previewRetried = useRef(false);
-  const avatarQueryKey = ["profile-avatar", userId] as const;
-  const avatar = useQuery({
-    queryKey: avatarQueryKey,
-    queryFn: async () => unwrapApiAction(await getProfileAvatarAction()),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchOnMount: false,
-    retry: false,
-  });
+  const avatarQueryKey = profileAvatarQueryKey(userId);
+  const avatar = useProfileAvatarQuery(userId);
   const updateAvatar = (data: { url: string | null }) => {
     previewRetried.current = false;
     setFailedUrl(null);

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { getPublicSellerAvatar } from "./lib/server-listing-api";
+import { PublicProfilePhoto } from "./components/public-profile-photo";
 import { ArrowLeft, ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
@@ -28,12 +27,11 @@ export async function getSellerMetadata(username: string): Promise<Metadata> {
 }
 
 export async function SellerProfilePage({ username, listingsPage = 1 }: { username: string; listingsPage?: number }) {
-  const [profile, listings, t, listingT, avatar] = await Promise.all([
+  const [profile, listings, t, listingT] = await Promise.all([
     loadPublicSellerProfile(username),
     loadPublicSellerListings(username, listingsPage),
     getTranslations("SellerProfile"),
     getTranslations("ListingDetail"),
-    getPublicSellerAvatar(username).catch(() => ({ url: null })),
   ]);
 
   const structuredData = {
@@ -67,11 +65,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
             }
             className="relative flex size-24 items-center justify-center rounded-2xl border border-brand/15 bg-card/70 font-heading text-3xl font-medium tracking-tight text-brand sm:size-28 sm:text-4xl"
           >
-            {avatar.url ? (
-              <div className="absolute inset-0 overflow-hidden rounded-2xl">
-                <Image src={avatar.url} alt="" fill unoptimized referrerPolicy="no-referrer" className="object-cover" />
-              </div>
-            ) : (
+            <PublicProfilePhoto url={profile.avatarUrl}>
               <span aria-hidden="true">
                 {profile.fullName
                   .trim()
@@ -81,7 +75,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
                   .join("")
                   .toLocaleUpperCase() || "G"}
               </span>
-            )}
+            </PublicProfilePhoto>
             {profile.fullyVerified && (
               <span className="absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
                 <BadgeCheck aria-hidden="true" className="size-5" strokeWidth={2.5} />

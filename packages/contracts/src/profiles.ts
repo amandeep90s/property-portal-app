@@ -15,6 +15,7 @@ const profileDirectoryPagination = {
 export const publicDealerDirectoryQuerySchema = z.strictObject(profileDirectoryPagination);
 export const publicDealerDirectoryItemSchema = z.strictObject({
   username: z.string(),
+  avatarUrl: z.string().url().nullable(),
   fullName: z.string(),
   bio: z.string().nullable(),
   cityName: z.string(),
@@ -68,6 +69,7 @@ export const removeCapabilitySchema = z.object({
 
 export const profileResponseSchema = z.object({
   username: z.string(),
+  avatarUrl: z.string().url().nullable(),
   fullName: z.string(),
   bio: z.string().nullable(),
   location: z.object({

@@ -118,7 +118,7 @@ test("signs public avatars only for active sellers and validates the owner-scope
   findFirst.mockResolvedValue(null);
   await expect(service.getPublic("unknown")).resolves.toEqual({ url: null });
   findFirst.mockResolvedValue({ userId: "another-user", profileImageKey: oldKey });
-  await expect(service.getPublic("seller")).rejects.toBeInstanceOf(ServiceUnavailableException);
+  await expect(service.getPublic("seller")).resolves.toEqual({ url: null });
 });
 
 test("accepts exactly 1 MB and rejects larger avatar files", async () => {
@@ -129,4 +129,38 @@ test("accepts exactly 1 MB and rejects larger avatar files", async () => {
   await expect(normalizeAvatar({ ...file, buffer: oversized, size: oversized.length })).rejects.toBeInstanceOf(
     BadRequestException,
   );
+});
+
+test("does not sign an avatar belonging to another user", async () => {
+  const storage = { signedReadUrl: jest.fn() };
+  const service = new ProfileAvatarService({}, storage, config);
+  await expect(service.publicUrl("another-user", oldKey)).resolves.toBeNull();
+  expect(storage.signedReadUrl).not.toHaveBeenCalled();
+});
+
+test("public profile and dealer directory expose signed avatars without storage keys", async () => {
+  const { ProfilesService } = await import("@/profiles/profiles.service.js");
+  const profile = {
+    userId, profileImageKey: oldKey, username: "seller", fullName: "Seller",
+    bio: null, countryCode: "IN", countryName: "India", stateCode: "PB",
+    stateName: "Punjab", cityName: "Pathankot", businessName: null,
+    businessType: null, preferredLanguage: "EN",
+    user: { status: "ACTIVE", deletedAt: null, roles: [{ role: "DEALER" }],
+      phoneVerificationStatus: "NOT_SUBMITTED", phoneVerifiedAt: null, verifications: [] },
+  };
+  const { user: _user, ...directoryRow } = profile;
+  const repository = {
+    findByUsername: jest.fn().mockResolvedValue(profile),
+    listPublicDealers: jest.fn().mockResolvedValue({ rows: [{ ...directoryRow, fullyVerified: false }], hasMore: false }),
+  };
+  const avatars = { publicUrl: jest.fn().mockResolvedValue("https://example.test/signed") };
+  const service = new ProfilesService(repository, avatars);
+  const detail = await service.getByUsername("seller");
+  const directory = await service.listPublicDealers({ page: 1, pageSize: 12 });
+  expect(detail.avatarUrl).toBe("https://example.test/signed");
+  expect(directory.items[0].avatarUrl).toBe("https://example.test/signed");
+  expect(detail).not.toHaveProperty("profileImageKey");
+  expect(directory.items[0]).not.toHaveProperty("profileImageKey");
+  expect(directory.items[0]).not.toHaveProperty("userId");
+  expect(avatars.publicUrl).toHaveBeenCalledWith(userId, oldKey);
 });

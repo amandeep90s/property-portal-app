@@ -8,7 +8,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
   BriefcaseBusiness,
-  CircleUserRound,
   House,
   LayoutDashboard,
   LogIn,
@@ -19,7 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AccountAvatar } from "@/features/account/components/account-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +33,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { isPublicNavigationActive } from "@/components/layout/public-navigation-active";
 import { authApi } from "@/features/auth/lib/auth-api";
 import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
-import { cn, getInitials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const subscribeToPortalTarget = () => () => {};
 const getPortalTargetSnapshot = () => document.body;
@@ -92,15 +91,16 @@ export function SessionControls() {
   if (sessionQuery.data) {
     const user = sessionQuery.data.user;
     const displayName = user.profile?.fullName || user.email || t("accountMenu");
-    const initials = getInitials(user.profile?.fullName || user.email);
 
     return (
       <>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" className="rounded-full" />}>
-            <Avatar className="size-8">
-              <AvatarFallback>{initials || <CircleUserRound className="size-4" aria-hidden="true" />}</AvatarFallback>
-            </Avatar>
+            <AccountAvatar
+              userId={user.roles.some((role) => role === "OWNER" || role === "DEALER") ? user.id : undefined}
+              name={displayName}
+              className="size-8"
+            />
             <span className="sr-only">{t("accountMenu")}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent

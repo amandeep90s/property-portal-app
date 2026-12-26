@@ -128,9 +128,19 @@ export class ProfileAvatarService {
       },
       select: { userId: true, profileImageKey: true },
     });
-    if (!profile?.profileImageKey) return { url: null };
-    this.validateKey(profile.profileImageKey, profile.userId);
-    return { url: await this.storage.signedReadUrl(this.location(), profile.profileImageKey, "image/jpeg", "inline") };
+    if (!profile) return { url: null };
+    return { url: await this.publicUrl(profile.userId, profile.profileImageKey) };
+  }
+
+  async publicUrl(userId: string, key: string | null): Promise<string | null> {
+    if (!key) return null;
+    try {
+      this.validateKey(key, userId);
+      return await this.storage.signedReadUrl(this.location(), key, "image/jpeg", "inline");
+    } catch {
+      this.logger.warn("Public avatar URL could not be generated");
+      return null;
+    }
   }
 
   async upload(userId: string, file: AvatarFile | undefined) {
