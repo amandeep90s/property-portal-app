@@ -84,6 +84,20 @@ and validation remain outstanding. WEB-31's consent and access boundaries are in
 approved for real-data processing by this plan; existing launch gates and
 change control still apply.
 
+## Demo promotion strip
+
+The public header includes a demo-only promotion ticker with localized links,
+pause control and reduced-motion support. It is mounted in the shared public
+layout so client-side route changes retain its animation. No production
+advertising or payment workflow is enabled.
+
+## Marketplace card interaction
+
+Public goods and service cards share the property card’s border and title
+hover treatments on the homepage and discovery pages. Titles and circular
+arrow links open the detail page, with visible keyboard focus outlines.
+The remaining card surface is not clickable.
+
 ## Current focus
 
 The active item is **WEB-02 — landing and public property discovery**. The

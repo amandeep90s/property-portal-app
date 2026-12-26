@@ -1,4 +1,12 @@
 {
+  "DemoPromotions": {
+    "label": "Demo ads",
+    "property": "Sample Homes · Explore property listings",
+    "services": "Sample Services · Discover local professionals",
+    "goods": "Sample Goods · Browse local offers",
+    "pause": "Pause demo promotions",
+    "resume": "Resume demo promotions"
+  },
   "AdminEnquiries": {
     "title": "Property enquiries",
     "description": "See which customers contacted which sellers. Only enquiries with permission for admin access appear here.",

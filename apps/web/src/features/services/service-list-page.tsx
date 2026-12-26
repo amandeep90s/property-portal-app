@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { MarketplaceCardArrowLink, marketplaceCardTitleLinkClassName } from "@/components/marketplace/card-arrow-link";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,27 +47,36 @@ export async function ServiceListPage({
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {results.items.map((service) => (
-            <Card key={service.id} className="gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0">
+            <Card
+              key={service.id}
+              className="group/card gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40"
+            >
               <MarketplacePlaceholderImage kind="service" className="aspect-video" />
               <CardContent className="space-y-3 p-5">
                 <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">
                   {service.category.name}
                 </Badge>
-                <h2 className="text-xl font-medium wrap-anywhere">
-                  <Link className="underline-offset-4 hover:underline" href={`/services/${service.id}`}>
+                <h2
+                  id={`service-title-${service.id}`}
+                  className="text-xl leading-7 font-semibold tracking-tight wrap-anywhere"
+                >
+                  <Link href={`/services/${service.id}`} className={marketplaceCardTitleLinkClassName}>
                     {service.title}
                   </Link>
                 </h2>
                 <p className="text-sm text-muted-foreground wrap-anywhere">
                   {service.provider.businessName || service.provider.fullName} · {service.provider.cityName}
                 </p>
-                <p className="border-t border-border pt-4 text-sm font-medium">
-                  {service.startingPrice === null
-                    ? t("priceOnRequest")
-                    : t(`priceTypes.${service.priceType}`, {
-                        amount: formatInrAmount(String(service.startingPrice), locale),
-                      })}
-                </p>
+                <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                  <p className="text-sm font-medium">
+                    {service.startingPrice === null
+                      ? t("priceOnRequest")
+                      : t(`priceTypes.${service.priceType}`, {
+                          amount: formatInrAmount(String(service.startingPrice), locale),
+                        })}
+                  </p>
+                  <MarketplaceCardArrowLink href={`/services/${service.id}`} titleId={`service-title-${service.id}`} />
+                </div>
               </CardContent>
             </Card>
           ))}

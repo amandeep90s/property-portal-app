@@ -1,10 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ArrowUpRight, PackageOpen, TriangleAlert, Wrench } from "lucide-react";
+import { ArrowRight, PackageOpen, TriangleAlert, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
+import { MarketplaceCardArrowLink, marketplaceCardTitleLinkClassName } from "@/components/marketplace/card-arrow-link";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -149,7 +150,7 @@ export function HomeInventory() {
                   className="basis-[90%] md:basis-1/2 xl:basis-1/3"
                   aria-roledescription={t("slide")}
                 >
-                  <Card className="h-full border border-border/70 py-0 shadow-none ring-0">
+                  <Card className="group/card h-full gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
                     <MarketplacePlaceholderImage kind="service" className="aspect-[16/11]" />
                     <CardContent className="flex flex-col items-start gap-5 p-6">
                       <div className="flex w-full items-start justify-between gap-3">
@@ -160,11 +161,11 @@ export function HomeInventory() {
                           {service.category.name}
                         </Badge>
                       </div>
-                      <h3 className="text-xl font-semibold tracking-tight wrap-anywhere">
-                        <Link
-                          href={`/services/${service.id}`}
-                          className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                        >
+                      <h3
+                        id={`home-service-${service.id}`}
+                        className="text-xl leading-7 font-semibold tracking-tight wrap-anywhere"
+                      >
+                        <Link href={`/services/${service.id}`} className={marketplaceCardTitleLinkClassName}>
                           {service.title}
                         </Link>
                       </h3>
@@ -180,16 +181,10 @@ export function HomeInventory() {
                                 amount: formatInrAmount(String(service.startingPrice), locale),
                               })}
                         </p>
-                        <Link
+                        <MarketplaceCardArrowLink
                           href={`/services/${service.id}`}
-                          className={buttonVariants({
-                            variant: "link",
-                            className: "h-auto whitespace-normal p-0 text-left",
-                          })}
-                        >
-                          {t("serviceAction")}
-                          <ArrowUpRight aria-hidden="true" />
-                        </Link>
+                          titleId={`home-service-${service.id}`}
+                        />
                       </div>
                     </CardContent>
                   </Card>
