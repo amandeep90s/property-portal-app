@@ -15,9 +15,9 @@ import * as argon2 from "argon2";
 import type { MessageResponse } from "@repo/contracts";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
-  ADMIN_LOGIN_CODE_TTL_MS,
   ADMIN_SESSION_TTL_MS,
   EMAIL_TOKEN_TTL_MS,
+  LOGIN_CODE_TTL_MS,
   PASSWORD_RESET_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
   SESSION_MAX_TTL_MS,
@@ -27,7 +27,7 @@ import { EmailService } from "@/auth/email.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 
 const REGISTRATION_MESSAGE = "If this email can be registered, a verification message will be sent.";
-const INVALID_CREDENTIALS_MESSAGE = "Email or password is incorrect";
+const INVALID_CREDENTIALS_MESSAGE = "Email, password or sign-in code is incorrect";
 const INVALID_ADMIN_CREDENTIALS_MESSAGE = "Email, password or authentication code is incorrect";
 const INVALID_TOKEN_MESSAGE = "The token is invalid or expired";
 
@@ -97,28 +97,62 @@ export class AuthService {
     return { message: "Email verified. You can now sign in." };
   }
 
-  async login(emailInput: string, password: string): Promise<SessionTokens> {
-    const secret = this.accessTokenSecret();
-    const email = emailInput.trim().toLowerCase();
-    const user = await this.authRepository.findLoginUser(email);
-
-    const passwordMatches =
-      user?.passwordHash !== null &&
-      user?.passwordHash !== undefined &&
-      (await argon2.verify(user.passwordHash, password));
-
-    if (!user || !passwordMatches || user.status !== "ACTIVE" || !user.emailVerifiedAt || hasAdminRole(user)) {
-      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+  async requestLoginCode(emailInput: string, password: string): Promise<MessageResponse> {
+    this.email.assertConfigured();
+    const { user, signingSecret, passwordHash, email } = await this.authenticateUserPassword(emailInput, password);
+    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+    const codeHash = loginCodeHash(signingSecret, "user", user.id, email, passwordHash, code);
+    const now = await this.authRepository.databaseTime();
+    await this.authRepository.replaceLoginCode(
+      user.id,
+      email,
+      passwordHash,
+      codeHash,
+      new Date(now.getTime() + LOGIN_CODE_TTL_MS),
+      false,
+    );
+    try {
+      await this.email.sendLoginCode(email, code);
+    } catch (error) {
+      await this.authRepository.deleteLoginCode(user.id, codeHash);
+      throw error;
     }
+    return { message: "A sign-in code has been sent to your email address." };
+  }
 
-    return this.createSession(user, secret);
+  async login(emailInput: string, password: string, code: string): Promise<SessionTokens> {
+    const { user, signingSecret, passwordHash, email } = await this.authenticateUserPassword(emailInput, password);
+    const codeHash = loginCodeHash(signingSecret, "user", user.id, email, passwordHash, code);
+    const sessionId = randomUUID();
+    const refreshToken = randomBytes(32).toString("base64url");
+    const now = await this.authRepository.databaseTime();
+    const expiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
+    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
+    const accessToken = await this.createAccessToken(user, signingSecret, sessionId);
+
+    await this.authRepository.createRegularSession(
+      user.id,
+      sessionId,
+      hashToken(refreshToken),
+      email,
+      passwordHash,
+      codeHash,
+      expiresAt,
+      absoluteExpiresAt,
+    );
+    return {
+      accessToken,
+      refreshToken,
+      refreshTtlMs: REFRESH_TOKEN_TTL_MS,
+      user: toSessionResponse(user),
+    };
   }
 
   private async authenticateAdminPassword(emailInput: string, password: string) {
     const signingSecret = this.accessTokenSecret();
     const email = emailInput.trim().toLowerCase();
-    const identityHash = createHmac("sha256", signingSecret).update(email).digest("hex");
-    const attempts = await this.authRepository.countAdminLoginAttempt(identityHash);
+    const identityHash = loginAttemptIdentityHash(signingSecret, "admin", email);
+    const attempts = await this.authRepository.countLoginCodeAttempt(identityHash);
     if (attempts > 5) {
       throw new HttpException("Too many admin login attempts", HttpStatus.TOO_MANY_REQUESTS);
     }
@@ -148,13 +182,14 @@ export class AuthService {
     this.email.assertConfigured();
     const { user, signingSecret, passwordHash, adminEmail } = await this.authenticateAdminPassword(email, password);
     const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
-    const codeHash = adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code);
+    const codeHash = loginCodeHash(signingSecret, "admin", user.id, adminEmail, passwordHash, code);
+    const now = await this.authRepository.databaseTime();
     await this.authRepository.replaceAdminLoginCode(
       user.id,
       adminEmail,
       passwordHash,
       codeHash,
-      new Date(Date.now() + ADMIN_LOGIN_CODE_TTL_MS),
+      new Date(now.getTime() + LOGIN_CODE_TTL_MS),
     );
     try {
       await this.email.sendAdminLoginCode(adminEmail, code);
@@ -187,7 +222,7 @@ export class AuthService {
       hashToken(refreshToken),
       adminEmail,
       passwordHash,
-      adminLoginCodeHash(signingSecret, user.id, adminEmail, passwordHash, code),
+      loginCodeHash(signingSecret, "admin", user.id, adminEmail, passwordHash, code),
       expiresAt,
       absoluteExpiresAt,
     );
@@ -197,6 +232,35 @@ export class AuthService {
       refreshTtlMs: ADMIN_SESSION_TTL_MS,
       user: toSessionResponse(user),
     };
+  }
+
+  private async authenticateUserPassword(emailInput: string, password: string) {
+    const signingSecret = this.accessTokenSecret();
+    const email = emailInput.trim().toLowerCase();
+    const attempts = await this.authRepository.countLoginCodeAttempt(
+      loginAttemptIdentityHash(signingSecret, "user", email),
+    );
+    if (attempts > 5) {
+      throw new HttpException("Too many sign-in attempts", HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    const user = await this.authRepository.findLoginUser(email);
+    const passwordMatches =
+      user?.passwordHash !== null &&
+      user?.passwordHash !== undefined &&
+      (await argon2.verify(user.passwordHash, password));
+    if (
+      !user ||
+      !user.passwordHash ||
+      !passwordMatches ||
+      user.status !== "ACTIVE" ||
+      !user.emailVerifiedAt ||
+      hasAdminRole(user)
+    ) {
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+    }
+
+    return { user, signingSecret, passwordHash: user.passwordHash, email };
   }
 
   async refresh(rawRefreshToken: string, isAdminSession = false, activity = true): Promise<SessionTokens> {
@@ -380,31 +444,6 @@ export class AuthService {
     }
   }
 
-  private async createSession(user: SessionUser, secret: string): Promise<SessionTokens> {
-    const refreshToken = randomBytes(32).toString("base64url");
-    const sessionId = randomUUID();
-    const now = await this.authRepository.databaseTime();
-    const refreshExpiresAt = new Date(now.getTime() + REFRESH_TOKEN_TTL_MS);
-    const absoluteExpiresAt = new Date(now.getTime() + SESSION_MAX_TTL_MS);
-    const accessToken = await this.createAccessToken(user, secret, sessionId);
-
-    await this.authRepository.createRefreshToken(
-      user.id,
-      sessionId,
-      hashToken(refreshToken),
-      refreshExpiresAt,
-      absoluteExpiresAt,
-      user.sessionVersion,
-    );
-
-    return {
-      accessToken,
-      refreshToken,
-      refreshTtlMs: REFRESH_TOKEN_TTL_MS,
-      user: toSessionResponse(user),
-    };
-  }
-
   private async createAccessToken(user: SessionUser, secret: string, sessionId: string): Promise<string> {
     return this.jwt.signAsync(
       {
@@ -433,9 +472,22 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-function adminLoginCodeHash(secret: string, userId: string, email: string, passwordHash: string, code: string): string {
+function loginCodeHash(
+  secret: string,
+  accountType: "admin" | "user",
+  userId: string,
+  email: string,
+  passwordHash: string,
+  code: string,
+): string {
   return createHmac("sha256", secret)
-    .update(JSON.stringify(["admin-email-login", userId, email, passwordHash, code]))
+    .update(JSON.stringify([`${accountType}-email-login`, userId, email, passwordHash, code]))
+    .digest("hex");
+}
+
+function loginAttemptIdentityHash(secret: string, accountType: "admin" | "user", email: string): string {
+  return createHmac("sha256", secret)
+    .update(JSON.stringify([accountType, email]))
     .digest("hex");
 }
 

@@ -83,8 +83,9 @@ infrastructure. The API uses:
   Security headers apply before Swagger UI as well; `X-Powered-By` is disabled
   and the global CSP removes broad directives (`frame-ancestors 'none'`,
   `worker-src 'none'`, `script-src-attr 'none'`). Swagger UI keeps
-  `style-src 'unsafe-inline'` only for its own bundled styles; docs routes are
-  expected to be restricted at the deployment boundary.
+  `style-src 'unsafe-inline'` only for its own bundled styles, and its inline
+  bootstrap script receives a per-response nonce. Docs routes are expected to
+  be restricted at the deployment boundary.
 - Swagger UI at `/api/v1/docs` and OpenAPI JSON at `/api/v1/docs-json`.
 - Redis-backed shared rate-limit storage outside local development and tests;
   local/test runs use process-local storage. Forwarded addresses are trusted
@@ -94,11 +95,13 @@ See [API](./API.md) for routes, envelopes, authentication and feature rules.
 
 ## Authentication and authorization
 
-Regular users authenticate with HTTP-only cookie sessions using access/refresh
-tokens. Refresh rotation retains a stable database session ID; access tokens
-are bound to the live session, so revocation invalidates them. Database time
-enforces expiry: regular sessions have 30-day idle and absolute limits; admin
-sessions have a 24-hour idle limit and 30-day absolute limit.
+Regular users authenticate with email/password plus a six-digit emailed code
+and HTTP-only cookie sessions using access/refresh tokens. Refresh rotation
+retains a stable database session ID; access tokens are bound to the live
+session, so revocation invalidates them. Database time enforces expiry: regular
+sessions have 30-day idle and absolute limits; admin sessions have a 24-hour
+idle limit and 30-day absolute limit. Admin and regular sign-in codes are
+single-use, expire after 10 minutes and are stored as keyed hashes.
 
 Administrators use a separate email/password plus six-digit emailed-code flow.
 Admin routes check active session, permission, grant expiry and location scope

@@ -75,6 +75,7 @@ describe("authentication and profile HTTP boundaries", () => {
         refreshTtlMs: 86_400_000,
         user: { ...sessionUser, roles: ["ADMIN"] },
       }),
+      requestLoginCode: jest.fn().mockResolvedValue({ message: "Code sent" }),
       requestAdminLoginCode: jest.fn().mockResolvedValue({ message: "Code sent" }),
       register: jest.fn().mockResolvedValue({ message: "Accepted" }),
       verifyEmail: jest.fn().mockResolvedValue({ message: "Verified" }),
@@ -117,10 +118,17 @@ describe("authentication and profile HTTP boundaries", () => {
   });
 
   test("limits login attempts per IP without consuming the registration limit", async () => {
+    const codeResponse = await request(app.getHttpServer())
+      .post("/auth/login/code")
+      .send({ email: "owner@example.com", password: "password" })
+      .expect(200);
+    expect(codeResponse.headers["set-cookie"]).toBeUndefined();
+    expect(auth.requestLoginCode).toHaveBeenCalledWith("owner@example.com", "password");
+
     for (let attempt = 0; attempt < 5; attempt++) {
       const response = await request(app.getHttpServer())
         .post("/auth/login")
-        .send({ email: "owner@example.com", password: "password" })
+        .send({ email: "owner@example.com", password: "password", code: "123456" })
         .expect(200);
       expect(sessionResponseSchema.safeParse(response.body).success).toBe(true);
       expect(response.body).toEqual({ user: sessionUser });
@@ -131,7 +139,7 @@ describe("authentication and profile HTTP boundaries", () => {
     await request(app.getHttpServer())
       .post("/auth/login")
       .set("X-Forwarded-For", "203.0.113.1")
-      .send({ email: "owner@example.com", password: "password" })
+      .send({ email: "owner@example.com", password: "password", code: "123456" })
       .expect(429);
     expect(auth.login).toHaveBeenCalledTimes(5);
 
@@ -140,6 +148,14 @@ describe("authentication and profile HTTP boundaries", () => {
       .send({ email: "owner@example.com", password: "Long-password-123" })
       .expect(202);
     expect(messageResponseSchema.safeParse(registration.body).success).toBe(true);
+  });
+
+  test("does not create a regular session without a six-digit email code", async () => {
+    await request(app.getHttpServer())
+      .post("/auth/login")
+      .send({ email: "owner@example.com", password: "password" })
+      .expect(400);
+    expect(auth.login).not.toHaveBeenCalled();
   });
 
   test("requests an admin email code without setting a session and validates login", async () => {

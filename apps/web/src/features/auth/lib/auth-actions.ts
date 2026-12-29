@@ -5,6 +5,7 @@ import type {
   ChangePasswordInput,
   EmailInput,
   LoginInput,
+  LoginWithCodeInput,
   RegisterInput,
   ResetPasswordInput,
   TokenInput,
@@ -28,6 +29,10 @@ export async function resendVerificationEmailAction(input: EmailInput) {
 
 export async function loginAction(input: LoginInput) {
   return runApiAction(() => authApi.login(input));
+}
+
+export async function loginWithCodeAction(input: LoginWithCodeInput) {
+  return runApiAction(() => authApi.loginWithCode(input));
 }
 
 export async function getSessionAction() {

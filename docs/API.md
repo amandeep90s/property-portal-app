@@ -61,7 +61,7 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 ## Authentication and sessions
 
 - **Regular auth:** `POST /auth/register`, `/auth/verify-email`,
-  `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`,
+  `/auth/verify-email/resend`, `/auth/login/code`, `/auth/login`, `/auth/refresh`,
   `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` and
   `/auth/change-password`.
 - **Password rules:** New passwords are 8–128 characters and require an ASCII
@@ -71,6 +71,10 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
   retains a live database session ID; access tokens are bound to that session.
   Regular sessions have 30-day idle and absolute limits. Revocation invalidates
   access and refresh credentials.
+- **Regular sign-in:** `/auth/login/code` verifies the email and password and
+  sends a six-digit code; `/auth/login` requires that code as well as the same
+  credentials before creating a session. Codes expire after 10 minutes, are
+  stored hashed, are single-use, and are invalidated by account or role changes.
 - **Emails:** Verification and password-reset links place one-time tokens in the
   URL fragment (`#token=...`) so they are not sent to servers, proxies or
   referrers. The web app reads the fragment client-side.
@@ -80,9 +84,8 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - **Admin auth:** `POST /auth/admin/login/code`, `POST /auth/admin/login` and
   `POST /auth/admin/refresh`. Admin login is separate from regular login,
   requires password plus a six-digit emailed code, and uses 24-hour idle /
-  30-day absolute sessions. Codes expire after 10 minutes, are stored hashed,
-  are single-use and are invalidated by account/role changes. Password-only
-  login and regular refresh cannot be used for admin sessions.
+  30-day absolute sessions. Password-only login and regular refresh cannot be
+  used for admin sessions.
 - `GET /auth/admin/session` returns the current administrator's session user
   with `no-store` caching. It requires a valid admin access token and does not
   rotate credentials or extend the idle deadline.

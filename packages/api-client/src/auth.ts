@@ -2,6 +2,7 @@ import {
   changePasswordSchema,
   emailSchemaBody,
   loginSchema,
+  loginWithCodeSchema,
   messageResponseSchema,
   registerSchema,
   resetPasswordSchema,
@@ -10,6 +11,7 @@ import {
   type EmailInput,
   type ChangePasswordInput,
   type LoginInput,
+  type LoginWithCodeInput,
   type RegisterInput,
   type ResetPasswordInput,
   type TokenInput,
@@ -36,7 +38,10 @@ export function createAuthApi(client: ApiClient) {
       return client.request("/auth/verify-email/resend", messageResponseSchema, postJson(emailSchemaBody.parse(input)));
     },
     login(input: LoginInput) {
-      return client.request("/auth/login", sessionResponseSchema, postJson(loginSchema.parse(input)));
+      return client.request("/auth/login/code", messageResponseSchema, postJson(loginSchema.parse(input)));
+    },
+    loginWithCode(input: LoginWithCodeInput) {
+      return client.request("/auth/login", sessionResponseSchema, postJson(loginWithCodeSchema.parse(input)));
     },
     getSession() {
       return client.request("/auth/refresh", sessionResponseSchema, {

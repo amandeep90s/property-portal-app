@@ -566,7 +566,7 @@ model User {
   payments                       Payment[]
   refreshTokens                  RefreshToken[]
   authTokens                     AuthToken[]
-  adminLoginCode                 AdminLoginCode?
+  loginCode                      LoginCode?
   adminInvitationsSent           AdminInvitation[]           @relation("AdminInvitationSender")
   adminInvitationsAccepted       AdminInvitation[]           @relation("AdminInvitationAcceptor")
 
@@ -1488,22 +1488,22 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-model AdminLoginLimit {
+model LoginCodeLimit {
   identityHash String   @id @map("identity_hash") @db.Char(64)
   attempts     Int
   windowStart  DateTime @map("window_start") @db.Timestamptz(6)
 
   @@index([windowStart])
-  @@map("admin_login_limits")
+  @@map("login_code_limits")
 }
 
-model AdminLoginCode {
+model LoginCode {
   userId    String   @id @map("user_id") @db.Uuid
   codeHash  String   @map("code_hash") @db.Char(64)
   expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("admin_login_codes")
+  @@map("email_login_codes")
 }
 
 model AuthToken {

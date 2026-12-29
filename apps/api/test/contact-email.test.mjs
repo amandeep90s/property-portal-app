@@ -3,8 +3,8 @@ import "reflect-metadata";
 import { jest } from "@jest/globals";
 
 import { contactMessageSchema } from "@repo/contracts";
-import { adminLoginEmail } from "@/auth/admin-login-email.js";
-import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { loginCodeEmail } from "@/auth/login-code-email.js";
 import { contactEmail } from "@/contact/contact-email.js";
 
 const send = jest.fn();
@@ -16,8 +16,8 @@ jest.unstable_mockModule("resend", () => ({
 const { EmailService } = await import("@/auth/email.service.js");
 const { ContactController } = await import("@/contact/contact.controller.js");
 
-test("admin code email includes the code, actual expiry and security guidance in both formats", () => {
-  const { text, html } = adminLoginEmail("123456", ADMIN_LOGIN_CODE_TTL_MS / 60_000);
+test("sign-in code email includes the code, actual expiry and security guidance in both formats", () => {
+  const { text, html } = loginCodeEmail("123456", LOGIN_CODE_TTL_MS / 60_000);
   for (const body of [text, html]) {
     expect(body).toContain("123456");
     expect(body).toContain("10 minutes");

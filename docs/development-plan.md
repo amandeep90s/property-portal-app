@@ -78,6 +78,53 @@ retryable through the outbox. Turbo runtime env wiring is configured. Manual
 publication testing passed for private-to-public photo transfer. The remaining
 configured Cloudflare lifecycle checks are pending.
 
+### DEV-02 — Cross-tab sign-out synchronization without rotating refresh tokens
+
+**Status:** Pending
+
+**Goal:** Keep cached client auth UI state synchronized when a user signs out in
+another browser tab, without re-enabling `refetchOnWindowFocus` refresh-token
+rotation on `useAuthSessionQuery`.
+
+**Scenario:**
+
+1. A user signs in and keeps two browser tabs open (for example, Tab A on a
+   protected page such as `/dashboard`, and Tab B on any route).
+2. The user signs out in Tab B.
+3. The user switches back to Tab A.
+4. Because `useAuthSessionQuery` sets `refetchOnWindowFocus: false` (to avoid
+   calling `POST /auth/refresh` on tab switches and resetting in-progress login
+   OTP forms when returning from an email tab), Tab A retains its cached
+   authenticated UI state until its next API request or Server Action, which
+   the API still rejects with `401`.
+
+**Implementation scope:**
+
+- Broadcast a sign-out event across same-origin tabs when logout succeeds
+  (using `BroadcastChannel` or a `localStorage` event fallback) without
+  storing tokens, secrets or session identifiers in browser storage.
+- Listen for the sign-out event in the client session layer to cancel pending
+  queries, clear the React Query cache, set the `auth-session` query data to
+  `null`, and redirect protected routes to `/login` (or keep admin sign-out
+  scoped separately).
+- Keep `useAuthSessionQuery` configured with `refetchOnWindowFocus: false` so
+  returning from an email tab during OTP sign-in never rotates tokens or
+  resets the OTP form.
+- Optionally evaluate a read-only session check endpoint (no token rotation) if
+  reconciliation is needed for sessions revoked outside the browser.
+
+**Acceptance:**
+
+- Signing out in one tab promptly clears cached auth UI state in other open
+  same-origin tabs and redirects protected pages to `/login`.
+- Returning to `/login` or `/register` from another tab (such as an email
+  client while copying an OTP) never triggers `POST /auth/refresh` or resets
+  the OTP step.
+- No tokens, cookies, credentials or personal data are written to
+  `BroadcastChannel` or `localStorage`.
+- The API remains authoritative for session validity and revocation on every
+  protected request and Server Action.
+
 ## Completed
 
 No items recorded.

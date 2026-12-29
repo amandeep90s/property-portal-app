@@ -909,21 +909,21 @@ CREATE TABLE "refresh_tokens" (
 );
 
 -- CreateTable
-CREATE TABLE "admin_login_limits" (
+CREATE TABLE "login_code_limits" (
     "identity_hash" CHAR(64) NOT NULL,
     "attempts" INTEGER NOT NULL,
     "window_start" TIMESTAMPTZ(6) NOT NULL,
 
-    CONSTRAINT "admin_login_limits_pkey" PRIMARY KEY ("identity_hash")
+    CONSTRAINT "login_code_limits_pkey" PRIMARY KEY ("identity_hash")
 );
 
 -- CreateTable
-CREATE TABLE "admin_login_codes" (
+CREATE TABLE "email_login_codes" (
     "user_id" UUID NOT NULL,
     "code_hash" CHAR(64) NOT NULL,
     "expires_at" TIMESTAMPTZ(6) NOT NULL,
 
-    CONSTRAINT "admin_login_codes_pkey" PRIMARY KEY ("user_id")
+    CONSTRAINT "email_login_codes_pkey" PRIMARY KEY ("user_id")
 );
 
 -- CreateTable
@@ -1290,7 +1290,7 @@ CREATE INDEX "refresh_tokens_user_id_expires_at_idx" ON "refresh_tokens"("user_i
 CREATE INDEX "refresh_tokens_expires_at_revoked_at_idx" ON "refresh_tokens"("expires_at", "revoked_at");
 
 -- CreateIndex
-CREATE INDEX "admin_login_limits_window_start_idx" ON "admin_login_limits"("window_start");
+CREATE INDEX "login_code_limits_window_start_idx" ON "login_code_limits"("window_start");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "auth_tokens_token_hash_key" ON "auth_tokens"("token_hash");
@@ -1508,7 +1508,7 @@ ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("pay
 ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "admin_login_codes" ADD CONSTRAINT "admin_login_codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "email_login_codes" ADD CONSTRAINT "email_login_codes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "auth_tokens" ADD CONSTRAINT "auth_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

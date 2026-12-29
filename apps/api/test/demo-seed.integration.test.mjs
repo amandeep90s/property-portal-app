@@ -40,13 +40,26 @@ databaseTest(
         DEMO_LISTING_COUNT: String(count),
       });
     const client = createPrismaClient(databaseUrl);
+    const deliveredCodes = new Map();
     const auth = new AuthService(
       new PrismaAuthRepository({ client }),
       new JwtService(),
       { get: () => randomSecret },
-      {},
+      {
+        assertConfigured() {},
+        async sendLoginCode(email, code) {
+          deliveredCodes.set(email, code);
+        },
+      },
     );
     const randomSecret = randomBytes(32).toString("base64url");
+    const signIn = async (email, password) => {
+      await client.$executeRaw`DELETE FROM "login_code_limits"`;
+      await auth.requestLoginCode(email, password);
+      const code = deliveredCodes.get(email);
+      if (!code) throw new Error("No sign-in code was delivered");
+      return auth.login(email, password, code);
+    };
     const customCategorySlug = `custom-${randomUUID()}`;
     const editedGoodsId = "ae000000-0000-4000-8000-000000000101";
     let originalGoodsTitle;
@@ -169,7 +182,7 @@ databaseTest(
       ).toBe(24);
       let ownerSession;
       for (const [email, roles, verificationTypes, phoneVerificationStatus] of accounts) {
-        const session = await auth.login(email, password);
+        const session = await signIn(email, password);
         expect(session.user.roles).toEqual(roles);
         const user = await client.user.findUniqueOrThrow({
           where: { email },
@@ -191,7 +204,7 @@ databaseTest(
         ).toEqual(verificationTypes);
         if (email === "demo-owner@example.test") ownerSession = session;
       }
-      await expect(auth.login("demo-owner@example.test", nextPassword)).rejects.toThrow();
+      await expect(signIn("demo-owner@example.test", nextPassword)).rejects.toThrow();
 
       seedDemo(nextPassword, 1);
       expect(await client.goodsListing.count({ where: demoGoodsWhere })).toBe(30);
@@ -219,10 +232,10 @@ databaseTest(
         slug: customCategorySlug,
         isActive: true,
       });
-      await expect(auth.login("demo-owner@example.test", password)).rejects.toThrow();
+      await expect(signIn("demo-owner@example.test", password)).rejects.toThrow();
       await expect(auth.refresh(ownerSession.refreshToken)).rejects.toThrow();
       await expect(auth.verifyAccessToken(ownerSession.accessToken)).rejects.toThrow();
-      await expect(auth.login("demo-owner@example.test", nextPassword)).resolves.toBeDefined();
+      await expect(signIn("demo-owner@example.test", nextPassword)).resolves.toBeDefined();
       expect(await client.listing.count({ where: { slug: "demo-listing-000024" } })).toBe(1);
       expect(
         await client.service.count({
