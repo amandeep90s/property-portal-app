@@ -31,12 +31,12 @@ behavior is in [API](../API.md); web status is in the
   Administrator profiles remain private and are excluded from public profile
   lookup and the dealer directory.
 - **ACC-06 — Sessions:** Use secure HTTP-only cookies, short-lived access
-  credentials, refresh rotation and revocation. Admin access requires password
-  plus a single-use emailed six-digit code. Regular sessions have 30-day idle
-  and absolute limits; admin sessions have 24-hour idle and 30-day absolute
-  limits. Revocation invalidates access and refresh credentials. Password
-  changes preserve the current session, revoke others and invalidate reset
-  links.
+  credentials, refresh rotation and revocation. Regular and admin sign-in
+  require a password plus a single-use emailed six-digit code. Regular sessions
+  have 30-day idle and absolute limits; admin sessions have 24-hour idle and
+  30-day absolute limits. Revocation invalidates access and refresh credentials.
+  Password changes preserve the current session, revoke others and invalidate
+  reset links.
 - **ACC-07 — Mobile verification:** Sellers must verify an Indian mobile number
   before publishing. For the MVP this is admin-assisted manual verification
   (`MANUAL`): users submit a number, a global `USER_SUPPORT` admin verifies

@@ -124,24 +124,24 @@ export class PrismaAuthRepository {
     });
   }
 
-  async countAdminLoginAttempt(identityHash: string): Promise<number> {
+  async countLoginCodeAttempt(identityHash: string): Promise<number> {
     const rows = await this.prisma.client.$queryRaw<{ attempts: number }[]>`
-      INSERT INTO "admin_login_limits" ("identity_hash", "attempts", "window_start")
+      INSERT INTO "login_code_limits" ("identity_hash", "attempts", "window_start")
       VALUES (${identityHash}, 1, CURRENT_TIMESTAMP)
       ON CONFLICT ("identity_hash") DO UPDATE SET
         "attempts" = CASE
-          WHEN "admin_login_limits"."window_start" <= CURRENT_TIMESTAMP - INTERVAL '10 minutes' THEN 1
-          ELSE "admin_login_limits"."attempts" + 1
+          WHEN "login_code_limits"."window_start" <= CURRENT_TIMESTAMP - INTERVAL '10 minutes' THEN 1
+          ELSE "login_code_limits"."attempts" + 1
         END,
         "window_start" = CASE
-          WHEN "admin_login_limits"."window_start" <= CURRENT_TIMESTAMP - INTERVAL '10 minutes'
+          WHEN "login_code_limits"."window_start" <= CURRENT_TIMESTAMP - INTERVAL '10 minutes'
             THEN CURRENT_TIMESTAMP
-          ELSE "admin_login_limits"."window_start"
+          ELSE "login_code_limits"."window_start"
         END
       RETURNING "attempts"
     `;
     if (!rows[0]) {
-      throw new Error("Could not record admin login attempt");
+      throw new Error("Could not record sign-in attempt");
     }
     return rows[0].attempts;
   }
@@ -169,18 +169,60 @@ export class PrismaAuthRepository {
     codeHash: string,
     expiresAt: Date,
   ): Promise<void> {
+    return this.replaceLoginCode(userId, email, passwordHash, codeHash, expiresAt, true);
+  }
+
+  async replaceLoginCode(
+    userId: string,
+    email: string,
+    passwordHash: string,
+    codeHash: string,
+    expiresAt: Date,
+    isAdmin: boolean,
+  ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
-      await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
-      await transaction.adminLoginCode.upsert({
-        where: { userId },
-        create: { userId, codeHash, expiresAt },
-        update: { codeHash, expiresAt },
-      });
+      if (isAdmin) {
+        await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
+      } else {
+        await this.lockRegularLoginUser(transaction, userId, email, passwordHash);
+      }
+      await transaction.$executeRaw`
+        INSERT INTO "email_login_codes" ("user_id", "code_hash", "expires_at")
+        VALUES (${userId}::uuid, ${codeHash}, ${expiresAt})
+        ON CONFLICT ("user_id") DO UPDATE SET
+          "code_hash" = EXCLUDED."code_hash", "expires_at" = EXCLUDED."expires_at"
+      `;
     });
   }
 
   async deleteAdminLoginCode(userId: string, codeHash: string): Promise<void> {
-    await this.prisma.client.adminLoginCode.deleteMany({ where: { userId, codeHash } });
+    await this.deleteLoginCode(userId, codeHash);
+  }
+
+  async deleteLoginCode(userId: string, codeHash: string): Promise<void> {
+    await this.prisma.client.$executeRaw`
+      DELETE FROM "email_login_codes" WHERE "user_id" = ${userId}::uuid AND "code_hash" = ${codeHash}
+    `;
+  }
+
+  private async lockRegularLoginUser(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+    email: string,
+    passwordHash: string,
+  ): Promise<void> {
+    const users = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users"
+      WHERE "id" = ${userId}::uuid AND "email" = ${email} AND "password_hash" = ${passwordHash}
+        AND "status" = 'ACTIVE' AND "email_verified_at" IS NOT NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM "user_roles" WHERE "user_id" = ${userId}::uuid AND "role" = 'ADMIN'
+        )
+      FOR UPDATE
+    `;
+    if (users.length !== 1) {
+      throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+    }
   }
 
   private async lockAdminLoginUser(
@@ -220,11 +262,14 @@ export class PrismaAuthRepository {
   ): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
       await this.lockAdminLoginUser(transaction, userId, email, passwordHash);
-      const consumed = await transaction.adminLoginCode.deleteMany({
-        where: { userId, codeHash, expiresAt: { gt: new Date() } },
-      });
+      const consumed = await transaction.$queryRaw<{ userId: string }[]>`
+        DELETE FROM "email_login_codes"
+        WHERE "user_id" = ${userId}::uuid AND "code_hash" = ${codeHash}
+          AND "expires_at" > statement_timestamp()
+        RETURNING "user_id" AS "userId"
+      `;
 
-      if (consumed.count !== 1) {
+      if (consumed.length !== 1) {
         throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
       }
 
@@ -244,6 +289,41 @@ export class PrismaAuthRepository {
           action: "ADMIN_LOGIN",
           entityType: "admin_session",
           entityId: sessionId,
+        },
+      });
+    });
+  }
+
+  async createRegularSession(
+    userId: string,
+    sessionId: string,
+    tokenHash: string,
+    email: string,
+    passwordHash: string,
+    codeHash: string,
+    expiresAt: Date,
+    absoluteExpiresAt: Date,
+  ): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await this.lockRegularLoginUser(transaction, userId, email, passwordHash);
+      const consumed = await transaction.$queryRaw<{ userId: string }[]>`
+        DELETE FROM "email_login_codes"
+        WHERE "user_id" = ${userId}::uuid AND "code_hash" = ${codeHash}
+          AND "expires_at" > statement_timestamp()
+        RETURNING "user_id" AS "userId"
+      `;
+      if (consumed.length !== 1) {
+        throw new ApplicationError("SESSION_INVALID", "Email, password or sign-in code is incorrect");
+      }
+
+      await transaction.refreshToken.create({
+        data: {
+          id: sessionId,
+          userId,
+          tokenHash,
+          expiresAt,
+          absoluteExpiresAt,
+          isAdminSession: false,
         },
       });
     });

@@ -1597,6 +1597,11 @@
     "panelNote": "A clearer path to your next move.",
     "email": "Email address",
     "password": "Password",
+    "emailCode": "Six-digit email code",
+    "sendCode": "Send code",
+    "resendCode": "Resend code",
+    "changeCredentials": "Change credentials",
+    "codeSent": "A sign-in code was sent to your email. It expires in 10 minutes.",
     "confirmPassword": "Confirm password",
     "passwordHint": "Use 8 to 128 characters.",
     "passwordRequirementsTitle": "Password requirements",
@@ -1618,7 +1623,7 @@
       "verify": "Verify your email"
     },
     "description": {
-      "login": "Sign in to continue to your account.",
+      "login": "Enter your credentials, then confirm with the code sent to your email.",
       "register": "Create one account to search and manage your property activity.",
       "forgot": "Enter your email and we will send reset instructions if the account can be recovered.",
       "reset": "Choose a new password for your account.",
@@ -1641,7 +1646,8 @@
       "resendVerification": "If this email has an unverified account, a verification message will be sent."
     },
     "errors": {
-      "invalidCredentials": "The email or password is incorrect, or the email has not been verified.",
+      "invalidCredentials": "The email, password, or sign-in code is incorrect or expired.",
+      "rateLimited": "Too many sign-in attempts. Wait a few minutes before trying again.",
       "invalidToken": "This link is invalid or has expired. Request a new email and try again.",
       "signOutFailed": "Could not sign out. Please try again."
     },
@@ -1649,6 +1655,7 @@
       "invalidEmail": "Enter a valid email address.",
       "emailTooLong": "Email address must be 320 characters or fewer.",
       "passwordRequired": "Enter your password.",
+      "codeRequired": "Enter the six-digit email code.",
       "passwordTooShort": "Password must be at least 8 characters.",
       "passwordTooLong": "Password must be 128 characters or fewer.",
       "passwordComplexity": "Include uppercase and lowercase letters, a number, and a symbol.",

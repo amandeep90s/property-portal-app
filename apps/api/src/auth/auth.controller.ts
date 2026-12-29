@@ -25,6 +25,8 @@ import {
   emailSchemaBody,
   type LoginInput,
   loginSchema,
+  type LoginWithCodeInput,
+  loginWithCodeSchema,
   type MessageResponse,
   messageResponseSchema,
   type RegisterInput,
@@ -113,20 +115,30 @@ export class AuthController {
   @Post("login")
   @ApiOperation({
     summary: "Sign in",
-    description: "Sets HttpOnly access and refresh cookies and returns the signed-in user.",
+    description: "Requires a one-time email code; sets HttpOnly access and refresh cookies.",
   })
   @ApiZodResponse(sessionResponseSchema, HttpStatus.OK, "Signed in; sets HttpOnly access and refresh cookies.")
-  @ApiUnauthorizedResponse({ description: "Invalid credentials or email not verified." })
+  @ApiUnauthorizedResponse({ description: "Invalid credentials or email code." })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async login(
-    @ApiValidatedBody(loginSchema)
-    body: LoginInput,
+    @ApiValidatedBody(loginWithCodeSchema)
+    body: LoginWithCodeInput,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionResponse> {
-    const session = await this.authService.login(body.email, body.password);
+    const session = await this.authService.login(body.email, body.password, body.code);
     this.setSessionCookies(response, session.accessToken, session.refreshToken, session.refreshTtlMs);
     return { user: session.user };
+  }
+
+  @Post("login/code")
+  @ApiOperation({ summary: "Request a regular-account email sign-in code" })
+  @ApiZodResponse(messageResponseSchema, HttpStatus.OK, "Sign-in code sent.")
+  @ApiUnauthorizedResponse({ description: "Invalid credentials." })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.OK)
+  requestLoginCode(@ApiValidatedBody(loginSchema) body: LoginInput): Promise<MessageResponse> {
+    return this.authService.requestLoginCode(body.email, body.password);
   }
 
   @Post("admin/login/code")

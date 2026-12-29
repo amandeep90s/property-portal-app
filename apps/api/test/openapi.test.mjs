@@ -17,8 +17,14 @@ test("serves documented routes, contracts, authentication and problem responses"
   try {
     const docsResponse = await request(app.getHttpServer()).get("/api/v1/docs").expect(200);
     expect(docsResponse.headers["x-powered-by"]).toBeUndefined();
-    expect(docsResponse.headers["content-security-policy"]).toContain("style-src 'self' 'unsafe-inline'");
-    expect(docsResponse.headers["content-security-policy"]).not.toContain("https:");
+    const csp = docsResponse.headers["content-security-policy"];
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain("https:");
+    const scriptDirective = csp.match(/(?:^|;\s*)script-src\s+([^;]+)/)?.[1];
+    const nonce = scriptDirective?.match(/'nonce-([^']+)'/)?.[1];
+    expect(scriptDirective).not.toContain("'unsafe-inline'");
+    expect(nonce).toBeTruthy();
+    expect(docsResponse.text).toContain(`<script nonce="${nonce}"`);
     expect(docsResponse.headers["x-content-type-options"]).toBe("nosniff");
     const { body: document } = await request(app.getHttpServer()).get("/api/v1/docs-json").expect(200);
     const routes = [

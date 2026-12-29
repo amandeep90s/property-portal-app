@@ -11,5 +11,6 @@ export function useAuthSessionQuery() {
     queryKey: authSessionQueryKey,
     queryFn: authApi.getSession,
     retry: false,
+    refetchOnWindowFocus: false,
   });
 }

@@ -3,8 +3,8 @@ import { ConfigService } from "@nestjs/config";
 import { Resend } from "resend";
 
 import type { ContactMessage } from "@repo/contracts";
-import { adminLoginEmail } from "@/auth/admin-login-email.js";
-import { ADMIN_LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
+import { loginCodeEmail } from "@/auth/login-code-email.js";
 import { verificationEmail } from "@/auth/verification-email.js";
 import { contactEmail } from "@/contact/contact-email.js";
 
@@ -39,8 +39,12 @@ export class EmailService {
   }
 
   async sendAdminLoginCode(to: string, code: string): Promise<void> {
-    const { text, html } = adminLoginEmail(code, ADMIN_LOGIN_CODE_TTL_MS / 60_000);
-    await this.send(to, "Your Property Portal admin sign-in code", text, html);
+    await this.sendLoginCode(to, code);
+  }
+
+  async sendLoginCode(to: string, code: string): Promise<void> {
+    const { text, html } = loginCodeEmail(code, LOGIN_CODE_TTL_MS / 60_000);
+    await this.send(to, "Your Grihzo sign-in code", text, html);
   }
 
   async sendContactMessage(to: string, input: ContactMessage): Promise<void> {

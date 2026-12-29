@@ -100,13 +100,17 @@ export function buildContentSecurityPolicy(nonce: string, options: CspOptions = 
 
   const imgSrc = ["'self'", "blob:", "data:", ...getAllowedImageOrigins()];
 
+  // Element styles require the request nonce in production. The empty-style
+  // hash permits CSSOM-bootstrapped <style></style> tags without allowing
+  // arbitrary inline CSS text. Next.js dev overlay injects un-nonced <style>
+  // tags at runtime, so development mode allows 'unsafe-inline'.
+  const styleSrc = isDevelopment ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`];
+
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     "script-src-attr 'none'",
-    // Element styles require the request nonce. Inline style attributes are
-    // still used by Base UI, charts, and Shiki and are scoped via style-src-attr.
-    `style-src 'self' 'nonce-${nonce}'`,
+    `style-src ${styleSrc.join(" ")}`,
     "style-src-attr 'unsafe-inline'",
     `img-src ${imgSrc.join(" ")}`,
     "font-src 'self' data:",
