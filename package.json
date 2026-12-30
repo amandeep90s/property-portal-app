@@ -5,6 +5,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "test:web": "pnpm --filter web test:e2e",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "db:generate": "pnpm --filter @repo/db db:generate",
@@ -25,7 +26,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "prettier": "3.9.6",
-    "turbo": "^2.11.17",
+    "turbo": "^2.11.18",
     "typescript": "6.0.3"
   },
   "packageManager": "pnpm@12.31.0",
