@@ -20,11 +20,11 @@ export async function DealerDirectoryPage({ searchParams }: DealerDirectoryPageP
 
   return (
     <PublicPageLayout>
-      <header className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-br from-brand/10 via-card to-card px-6 py-10 shadow-sm sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-        <div aria-hidden="true" className="absolute -top-16 -right-20 size-64 rounded-full border border-brand/10" />
-        <div aria-hidden="true" className="absolute -top-8 -right-12 size-48 rounded-full border border-brand/10" />
+      <header className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-card px-6 py-10 shadow-sm sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+        <div aria-hidden="true" className="absolute -top-16 -right-20 size-64 rounded-full border border-primary/10" />
+        <div aria-hidden="true" className="absolute -top-8 -right-12 size-48 rounded-full border border-primary/10" />
         <div className="relative max-w-3xl space-y-5">
-          <p className="editorial-kicker text-brand">{t("eyebrow")}</p>
+          <p className="editorial-kicker text-primary">{t("eyebrow")}</p>
           <h1 className="max-w-2xl font-heading text-4xl leading-[1.08] font-medium tracking-tight sm:text-5xl lg:text-6xl">
             {t("title")}
           </h1>
@@ -66,7 +66,7 @@ export async function DealerDirectoryPage({ searchParams }: DealerDirectoryPageP
           </ul>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 px-6 py-12 text-center">
-            <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-brand/5 text-brand">
+            <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary/5 text-primary">
               <Building2 className="size-5" aria-hidden="true" />
             </span>
             <p className="max-w-md text-sm leading-6 text-muted-foreground">{t("empty")}</p>
