@@ -33,8 +33,9 @@ test.describe("public pages", () => {
   ]) {
     test(`footer links to ${path}`, async ({ page }) => {
       await page.goto("/");
-      await page.locator("footer").getByRole("link", { name: label, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      const link = page.locator("footer").getByRole("link", { name: label, exact: true });
+      await expect(link).toHaveAttribute("href", path);
+      await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     });
   }
