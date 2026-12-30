@@ -6,8 +6,9 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
+import { ViewportNavigationProgress } from "@/components/layout/viewport-navigation-progress";
 import { CspNonceProvider } from "@/components/providers/csp-nonce-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -67,7 +68,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   disableTransitionOnChange
                   nonce={nonce}
                 >
-                  <Toaster>{children}</Toaster>
+                  <Toaster>
+                    <Suspense fallback={null}>
+                      <ViewportNavigationProgress />
+                    </Suspense>
+                    {children}
+                  </Toaster>
                 </ThemeProvider>
               </QueryProvider>
             </NextIntlClientProvider>

@@ -153,14 +153,13 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
       }
     >
       <Sidebar collapsible="offcanvas">
-        <SidebarHeader className="border-b border-sidebar-border/80 px-5 py-5">
+        <SidebarHeader className="border-b border-sidebar-border/80 px-4 py-2">
           <Link
             href="/admin"
             aria-label={t("brand")}
             className="flex flex-col items-start gap-2 rounded-lg text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             <BrandLogo className="h-12 w-24" />
-            <span className="block truncate text-xs text-muted-foreground">{t("workspace")}</span>
           </Link>
         </SidebarHeader>
         <SidebarContent className="gap-1 py-3">
