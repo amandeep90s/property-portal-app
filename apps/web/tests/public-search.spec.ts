@@ -5,8 +5,10 @@ import en from "../src/messages/en.json";
 test("home search carries the chosen purpose and default location to properties", async ({ page }) => {
   await page.goto("/");
   const search = page.getByRole("form", { name: en.PublicPages.searchTitle });
-  await search.getByRole("combobox", { name: en.Listings.purposeLabel }).fill(en.Listings.purposes.RENT);
-  await page.getByRole("option", { name: en.Listings.purposes.RENT, exact: true }).click();
+  const purpose = search.getByRole("combobox", { name: en.Listings.purposeLabel });
+  await purpose.click();
+  const rentOption = page.getByRole("option", { name: en.Listings.purposes.RENT, exact: true });
+  await rentOption.click();
   await search.getByRole("button", { name: en.PublicPages.searchAction }).click();
 
   await expect(page).toHaveURL((url) => {

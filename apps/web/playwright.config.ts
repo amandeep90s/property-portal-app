@@ -1,4 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
+
+if (process.argv.some((arg) => arg === "--project=protected" || arg === "protected")) {
+  const envFile = path.resolve(__dirname, "../../.env.playwright");
+  if (fs.existsSync(envFile)) {
+    process.loadEnvFile(envFile);
+  }
+}
 
 /**
  * Read environment variables from file.
@@ -37,7 +47,14 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: ["**/example.spec.ts", "**/protected-*.spec.ts"],
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "protected",
+      testMatch: "**/protected-*.spec.ts",
+      retries: 0,
+      use: { ...devices["Desktop Chrome"], trace: "off", screenshot: "off", video: "off" },
     },
 
     // {
