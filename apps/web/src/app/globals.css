@@ -1,17 +1,10 @@
 /*
- * Grihzo design foundation
+ * Grihzo — Midnight Luxury design foundation
  *
- * Typography pairs a utilitarian sans for product UI with a refined editorial
- * serif for page titles and key headings. The visual language is quiet,
- * spacious and credible: thin rules, soft surfaces, restrained elevation and
- * clear reading hierarchy rather than dashboard density.
- *
- * Brand identity:
- * - Primary: Grihzo forest green
- * - Accent: Grihzo gold
- *
- * Feature code uses semantic Tailwind and CSS tokens only. Light/dark themes
- * change through variables so public and protected surfaces stay consistent.
+ * A premium real-estate visual system built around midnight navy,
+ * champagne gold and warm ivory. Public marketplace surfaces remain
+ * light for property-photo clarity; protected workspaces support a
+ * deep navy dark mode. Components consume semantic tokens only.
  */
 
 @import "tailwindcss";
@@ -22,6 +15,7 @@
 
 @theme {
   --animate-promotion-ticker: promotion-ticker 38s linear infinite;
+  --animate-viewport-progress: viewport-progress 1.2s ease-in-out infinite;
 
   @keyframes promotion-ticker {
     from {
@@ -31,6 +25,61 @@
     to {
       transform: translateX(-50%);
     }
+  }
+
+  @keyframes viewport-progress {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    50% {
+      transform: translateX(20vw);
+    }
+
+    100% {
+      transform: translateX(100vw);
+    }
+  }
+}
+
+.viewport-navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 1px 5px 1px var(--navigation-progress-glow);
+  transition: opacity 160ms ease;
+}
+
+.viewport-navigation-progress[data-pending="true"] {
+  opacity: 1;
+}
+
+.viewport-navigation-progress__bar {
+  display: block;
+  width: 34%;
+  height: 100%;
+  background: var(--primary);
+  box-shadow: 0 0 5px 1px var(--navigation-progress-glow);
+  transform: translateX(-100%);
+}
+
+.viewport-navigation-progress[data-pending="true"] .viewport-navigation-progress__bar {
+  animation: var(--animate-viewport-progress);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport-navigation-progress {
+    transition: none;
+  }
+
+  .viewport-navigation-progress[data-pending="true"] .viewport-navigation-progress__bar {
+    width: 100%;
+    transform: none;
+    animation: none;
   }
 }
 
@@ -59,10 +108,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-gold: var(--brand-gold);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -104,174 +149,198 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
   --tracking-normal: 0;
+  --radius: 0.625rem;
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  --spacing: var(--spacing);
+  --letter-spacing: var(--letter-spacing);
+  --shadow-offset-y: var(--shadow-offset-y);
+  --shadow-offset-x: var(--shadow-offset-x);
+  --shadow-spread: var(--shadow-spread);
+  --shadow-blur: var(--shadow-blur);
+  --shadow-opacity: var(--shadow-opacity);
+  --color-shadow-color: var(--shadow-color);
 }
 
 /* --------------------------------------------------
-   Light theme
+   Light theme — public property marketplace
 -------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  /* Grihzo brand */
-  --brand: oklch(29.4% 0.048 177.4);
-  --brand-foreground: oklch(0.985 0.004 82);
-  --brand-gold: oklch(0.76 0.16 78);
+  /* Warm ivory canvas and crisp white content surfaces */
+  --background: oklch(0.965 0.012 85);
+  --foreground: oklch(0.245 0.025 258);
+  --navigation-progress-glow: oklch(1 0 0 / 0.92);
 
-  /* Base surfaces */
-  --background: oklch(0.985 0.004 82);
-  --foreground: oklch(0.205 0.018 55);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.245 0.025 258);
 
-  --card: oklch(0.995 0.002 82);
-  --card-foreground: oklch(0.205 0.018 55);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.245 0.025 258);
 
-  --popover: oklch(0.995 0.002 82);
-  --popover-foreground: oklch(0.205 0.018 55);
+  /* Midnight navy primary actions */
+  --primary: oklch(0.285 0.055 258);
+  --primary-foreground: oklch(0.985 0.004 85);
 
-  /* Primary actions */
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
+  /* Soft neutral and champagne-tinted accent surfaces */
+  --secondary: oklch(0.935 0.012 85);
+  --secondary-foreground: oklch(0.285 0.045 258);
 
-  /* Secondary surfaces */
-  --secondary: oklch(0.945 0.012 82);
-  --secondary-foreground: oklch(0.285 0.018 55);
+  --muted: oklch(0.945 0.009 85);
+  --muted-foreground: oklch(0.515 0.025 258);
 
-  --muted: oklch(0.955 0.008 82);
-  --muted-foreground: oklch(0.48 0.018 55);
+  --accent: oklch(0.925 0.045 82);
+  --accent-foreground: oklch(0.285 0.045 258);
 
-  --accent: oklch(0.925 0.025 82);
-  --accent-foreground: oklch(0.285 0.018 55);
+  /* Feedback colours are semantic, not brand colours */
+  --destructive: oklch(0.56 0.205 27);
+  --destructive-foreground: oklch(0.99 0 0);
 
-  /* Feedback */
-  --destructive: oklch(0.55 0.19 27);
-  --destructive-foreground: oklch(0.985 0.004 82);
+  /* Blue success avoids introducing green into the brand palette */
+  --success: oklch(0.56 0.12 235);
+  --success-foreground: oklch(0.99 0.004 85);
 
-  --success: oklch(0.53 0.11 150);
-  --success-foreground: oklch(0.985 0.004 82);
+  --warning: oklch(0.72 0.12 78);
+  --warning-foreground: oklch(0.27 0.035 55);
 
-  --warning: oklch(0.67 0.14 78);
-  --warning-foreground: oklch(0.25 0.035 55);
+  --info: oklch(0.58 0.12 245);
+  --info-foreground: oklch(0.99 0.004 85);
+  --verified: oklch(0.58 0.14 245);
 
-  --info: oklch(0.58 0.105 235);
-  --info-foreground: oklch(0.985 0.004 82);
-  --verified: oklch(0.68 0.16 235);
+  /* Subtle borders and accessible focus ring */
+  --border: oklch(0.89 0.012 85);
+  --input: oklch(0.87 0.014 85);
+  --ring: oklch(0.68 0.105 78);
 
-  /* Borders and focus */
-  --border: oklch(0.88 0.012 82);
-  --input: oklch(0.895 0.012 82);
-  --ring: var(--brand);
+  /* Light sidebar for public and account surfaces */
+  --sidebar: oklch(0.975 0.008 85);
+  --sidebar-foreground: oklch(0.245 0.025 258);
+  --sidebar-primary: oklch(0.285 0.055 258);
+  --sidebar-primary-foreground: oklch(0.985 0.004 85);
+  --sidebar-accent: oklch(0.925 0.045 82);
+  --sidebar-accent-foreground: oklch(0.285 0.045 258);
+  --sidebar-border: oklch(0.89 0.012 85);
+  --sidebar-ring: oklch(0.68 0.105 78);
 
-  /* Sidebar */
-  --sidebar: oklch(0.975 0.006 82);
-  --sidebar-foreground: oklch(0.25 0.018 55);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: oklch(0.925 0.018 82);
-  --sidebar-accent-foreground: oklch(0.25 0.018 55);
-  --sidebar-border: oklch(0.885 0.012 82);
-  --sidebar-ring: var(--brand);
+  /* Restrained navy, slate and champagne chart palette */
+  --chart-1: oklch(0.34 0.065 258);
+  --chart-2: oklch(0.68 0.105 78);
+  --chart-3: oklch(0.56 0.12 235);
+  --chart-4: oklch(0.62 0.045 250);
+  --chart-5: oklch(0.78 0.055 82);
 
-  /* Charts */
-  --chart-1: var(--brand);
-  --chart-2: oklch(0.58 0.105 235);
-  --chart-3: oklch(0.67 0.14 78);
-  --chart-4: oklch(0.55 0.19 27);
-  --chart-5: oklch(0.52 0.07 55);
-
-  /* Elevation */
-  --shadow-2xs: 0 1px 2px oklch(0.25 0.02 55 / 0.025);
-  --shadow-xs: 0 1px 3px oklch(0.25 0.02 55 / 0.035);
-  --shadow-sm: 0 2px 6px oklch(0.25 0.02 55 / 0.055);
-  --shadow: 0 4px 10px oklch(0.25 0.02 55 / 0.06);
-  --shadow-md: 0 6px 14px oklch(0.25 0.02 55 / 0.07);
-  --shadow-lg: 0 10px 24px oklch(0.25 0.02 55 / 0.08);
-  --shadow-xl: 0 16px 32px oklch(0.25 0.02 55 / 0.09);
-  --shadow-2xl: 0 24px 48px oklch(0.25 0.02 55 / 0.12);
+  /* Soft, low-contrast elevation */
+  --shadow-2xs: 0 1px 2px 0px hsl(220 30% 15% / 0.035);
+  --shadow-xs: 0 1px 3px 0px hsl(220 30% 15% / 0.05);
+  --shadow-sm: 0 2px 8px -2px hsl(220 30% 15% / 0.08);
+  --shadow: 0 3px 10px -3px hsl(220 30% 15% / 0.09);
+  --shadow-md: 0 5px 16px -5px hsl(220 30% 15% / 0.11);
+  --shadow-lg: 0 10px 28px -8px hsl(220 30% 15% / 0.13);
+  --shadow-xl: 0 18px 42px -12px hsl(220 30% 15% / 0.16);
+  --shadow-2xl: 0 25px 60px -18px hsl(220 30% 15% / 0.2);
+  --shadow-color: #101827;
+  --shadow-opacity: 0.1;
+  --shadow-blur: 8px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 2px;
+  --letter-spacing: 0em;
+  --spacing: 0.25rem;
+  --tracking-normal: 0em;
 }
 
 /* --------------------------------------------------
-   Dark theme
+   Dark theme — dealer and admin workspaces
 -------------------------------------------------- */
 
 .dark {
   color-scheme: dark;
 
-  /* Grihzo brand */
-  --brand: oklch(0.72 0.105 177.4);
-  --brand-foreground: oklch(0.17 0.025 177.4);
-  --brand-gold: oklch(0.79 0.15 78);
+  /* Midnight navy layered surfaces */
+  --background: oklch(0.19 0.035 258);
+  --foreground: oklch(0.95 0.008 85);
+  --navigation-progress-glow: oklch(0.98 0.004 85 / 0.78);
 
-  /* Base surfaces */
-  --background: oklch(0.16 0.012 177);
-  --foreground: oklch(0.94 0.008 82);
+  --card: oklch(0.225 0.038 258);
+  --card-foreground: oklch(0.95 0.008 85);
 
-  --card: oklch(0.205 0.014 177);
-  --card-foreground: oklch(0.94 0.008 82);
+  --popover: oklch(0.245 0.04 258);
+  --popover-foreground: oklch(0.95 0.008 85);
 
-  --popover: oklch(0.205 0.014 177);
-  --popover-foreground: oklch(0.94 0.008 82);
+  /* Champagne gold actions against midnight surfaces */
+  --primary: oklch(0.76 0.105 78);
+  --primary-foreground: oklch(0.22 0.035 258);
 
-  /* Primary actions */
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
+  --secondary: oklch(0.285 0.04 258);
+  --secondary-foreground: oklch(0.93 0.008 85);
 
-  /* Secondary surfaces */
-  --secondary: oklch(0.25 0.012 177);
-  --secondary-foreground: oklch(0.94 0.008 82);
+  --muted: oklch(0.27 0.035 258);
+  --muted-foreground: oklch(0.72 0.018 255);
 
-  --muted: oklch(0.24 0.012 177);
-  --muted-foreground: oklch(0.72 0.012 82);
+  --accent: oklch(0.32 0.045 258);
+  --accent-foreground: oklch(0.9 0.06 82);
 
-  --accent: oklch(0.27 0.018 177);
-  --accent-foreground: oklch(0.94 0.008 82);
+  /* Feedback colours */
+  --destructive: oklch(0.67 0.19 25);
+  --destructive-foreground: oklch(0.98 0 0);
 
-  /* Feedback */
-  --destructive: oklch(0.69 0.17 27);
-  --destructive-foreground: oklch(0.16 0.012 177);
+  --success: oklch(0.72 0.105 235);
+  --success-foreground: oklch(0.19 0.035 258);
 
-  --success: oklch(0.72 0.12 150);
-  --success-foreground: oklch(0.17 0.025 150);
+  --warning: oklch(0.8 0.12 78);
+  --warning-foreground: oklch(0.22 0.035 258);
 
-  --warning: oklch(0.78 0.14 78);
-  --warning-foreground: oklch(0.22 0.035 55);
+  --info: oklch(0.75 0.11 245);
+  --info-foreground: oklch(0.19 0.035 258);
+  --verified: oklch(0.76 0.12 245);
 
-  --info: oklch(0.72 0.11 235);
-  --info-foreground: oklch(0.17 0.025 235);
-  --verified: oklch(0.76 0.14 235);
+  /* Borders, inputs and focus */
+  --border: oklch(0.34 0.035 258);
+  --input: oklch(0.32 0.04 258);
+  --ring: oklch(0.76 0.105 78);
 
-  /* Borders and focus */
-  --border: oklch(0.34 0.012 177);
-  --input: oklch(0.38 0.012 177);
-  --ring: var(--brand);
-
-  /* Sidebar */
-  --sidebar: oklch(0.18 0.012 177);
-  --sidebar-foreground: oklch(0.94 0.008 82);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: oklch(0.26 0.014 177);
-  --sidebar-accent-foreground: oklch(0.94 0.008 82);
-  --sidebar-border: oklch(0.34 0.012 177);
-  --sidebar-ring: var(--brand);
+  /* Deepest navy sidebar */
+  --sidebar: oklch(0.16 0.032 258);
+  --sidebar-foreground: oklch(0.94 0.008 85);
+  --sidebar-primary: oklch(0.76 0.105 78);
+  --sidebar-primary-foreground: oklch(0.2 0.035 258);
+  --sidebar-accent: oklch(0.255 0.04 258);
+  --sidebar-accent-foreground: oklch(0.93 0.04 82);
+  --sidebar-border: oklch(0.29 0.035 258);
+  --sidebar-ring: oklch(0.76 0.105 78);
 
   /* Charts */
-  --chart-1: var(--brand);
-  --chart-2: oklch(0.72 0.11 235);
-  --chart-3: oklch(0.78 0.14 78);
-  --chart-4: oklch(0.69 0.17 27);
-  --chart-5: oklch(0.68 0.08 55);
+  --chart-1: oklch(0.76 0.105 78);
+  --chart-2: oklch(0.68 0.09 245);
+  --chart-3: oklch(0.82 0.045 82);
+  --chart-4: oklch(0.61 0.045 255);
+  --chart-5: oklch(0.55 0.075 225);
 
-  /* Elevation */
-  --shadow-2xs: 0 1px 2px oklch(0.05 0.01 177 / 0.12);
-  --shadow-xs: 0 1px 3px oklch(0.05 0.01 177 / 0.16);
-  --shadow-sm: 0 2px 6px oklch(0.05 0.01 177 / 0.18);
-  --shadow: 0 4px 10px oklch(0.05 0.01 177 / 0.2);
-  --shadow-md: 0 6px 14px oklch(0.05 0.01 177 / 0.22);
-  --shadow-lg: 0 10px 24px oklch(0.05 0.01 177 / 0.24);
-  --shadow-xl: 0 16px 32px oklch(0.05 0.01 177 / 0.26);
-  --shadow-2xl: 0 24px 48px oklch(0.05 0.01 177 / 0.3);
+  /* Restrained elevation on dark surfaces */
+  --shadow-2xs: 0 1px 2px 0px hsl(225 45% 3% / 0.16);
+  --shadow-xs: 0 1px 3px 0px hsl(225 45% 3% / 0.2);
+  --shadow-sm: 0 2px 8px -2px hsl(225 45% 3% / 0.24);
+  --shadow: 0 3px 10px -3px hsl(225 45% 3% / 0.28);
+  --shadow-md: 0 5px 16px -5px hsl(225 45% 3% / 0.3);
+  --shadow-lg: 0 10px 28px -8px hsl(225 45% 3% / 0.34);
+  --shadow-xl: 0 18px 42px -12px hsl(225 45% 3% / 0.38);
+  --shadow-2xl: 0 25px 60px -18px hsl(225 45% 3% / 0.42);
+  --shadow-color: #050914;
+  --shadow-opacity: 0.24;
+  --shadow-blur: 8px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 2px;
+  --letter-spacing: 0em;
+  --spacing: 0.25rem;
+  --tracking-normal: 0em;
 }
 
 /* --------------------------------------------------
@@ -294,6 +363,7 @@
       "ss01" on,
       "cv11" on;
     text-rendering: optimizeLegibility;
+    letter-spacing: var(--tracking-normal);
   }
 
   h1,
@@ -319,7 +389,7 @@
 }
 
 /* --------------------------------------------------
-   Utilities
+   Components
 -------------------------------------------------- */
 
 @layer components {
@@ -336,14 +406,14 @@
   }
 
   .dealer-directory-card:focus-within {
-    border-color: var(--brand);
+    border-color: var(--ring);
     box-shadow: var(--shadow-sm);
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .dealer-directory-card:hover {
       transform: perspective(1000px) rotateX(1deg) rotateY(-0.5deg) translateY(-2px);
-      border-color: color-mix(in oklab, var(--brand) 35%, var(--border));
+      border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
       box-shadow: var(--shadow-lg);
     }
 
@@ -352,6 +422,10 @@
     }
   }
 }
+
+/* --------------------------------------------------
+   Utilities
+-------------------------------------------------- */
 
 @layer utilities {
   .text-balance {

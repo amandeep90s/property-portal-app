@@ -40,7 +40,7 @@ export function SellerBio({ bio }: { bio: string }) {
           type="button"
           aria-expanded={expanded}
           aria-controls={contentId}
-          className="rounded-sm text-sm font-medium text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-sm text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => setExpanded(!expanded)}
         >
           {t(expanded ? "showLess" : "readMore")}

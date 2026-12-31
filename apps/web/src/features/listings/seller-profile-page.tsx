@@ -51,7 +51,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
     <PublicPageLayout>
       <PublicStructuredData data={structuredData} />
 
-      <header className="rounded-3xl border border-brand/15 bg-linear-to-br from-brand/10 via-card to-card p-5 shadow-sm sm:p-8 lg:p-10">
+      <header className="rounded-3xl border border-primary/15 bg-linear-to-br from-primary/10 via-card to-card p-5 shadow-sm sm:p-8 lg:p-10">
         <div className="grid gap-7 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <div
             role="img"
@@ -60,7 +60,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
                 ? t("verifiedProfileAvatar", { name: profile.businessName || profile.fullName })
                 : t("profileAvatar", { name: profile.businessName || profile.fullName })
             }
-            className="relative aspect-4/5 w-full max-w-80 self-start justify-self-center rounded-2xl border border-brand/15 bg-muted font-heading text-5xl font-medium tracking-tight text-brand sm:text-6xl md:max-w-none"
+            className="relative aspect-4/5 w-full max-w-80 self-start justify-self-center rounded-2xl border border-primary/15 bg-muted font-heading text-5xl font-medium tracking-tight text-primary sm:text-6xl md:max-w-none"
           >
             <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl">
               <PublicProfilePhoto url={profile.avatarUrl}>
@@ -83,7 +83,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
           </div>
           <div className="min-w-0 space-y-6">
             <div className="space-y-3">
-              <p className="editorial-kicker text-brand">{t("eyebrow")}</p>
+              <p className="editorial-kicker text-primary">{t("eyebrow")}</p>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="min-w-0 font-heading text-4xl leading-[1.08] font-medium tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
                   {profile.businessName || profile.fullName}

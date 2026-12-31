@@ -91,6 +91,13 @@ pause control and reduced-motion support. It is mounted in the shared public
 layout so client-side route changes retain its animation. No production
 advertising or payment workflow is enabled.
 
+## Viewport navigation feedback
+
+The root layout shows a thin semantic-token progress line along the top edge
+while an internal link changes the route or query. It clears after the App
+Router reports the new URL, supports reduced-motion preferences, and has a
+timeout fallback for interrupted navigation.
+
 ## Marketplace card interaction
 
 Public goods and service cards share the property card’s border and title

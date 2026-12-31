@@ -35,7 +35,7 @@ export function DealerAvatar({
       aria-label={fullyVerified ? `${name}, ${verifiedLabel}` : name}
       role="img"
       className={cn(
-        "flex items-center justify-center overflow-hidden text-brand",
+        "flex items-center justify-center overflow-hidden text-primary",
         !showPhoto && "dealer-directory-avatar",
         className,
       )}
@@ -53,7 +53,7 @@ export function DealerAvatar({
       ) : (
         <span
           aria-hidden="true"
-          className="select-none font-heading text-[clamp(6rem,12vw,10rem)] leading-none font-medium tracking-[-0.08em] text-brand/10"
+          className="select-none font-heading text-[clamp(6rem,12vw,10rem)] leading-none font-medium tracking-[-0.08em] text-primary/10"
         >
           {getInitials(name) || "G"}
         </span>

@@ -20,9 +20,9 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
 
   return (
     <Card className="dealer-directory-card group/card h-full border border-border/70 bg-card/80 p-0 shadow-xs ring-0">
-      <div className="relative isolate h-80 overflow-hidden border-b border-border/60 bg-linear-to-br from-brand/10 via-muted/60 to-brand-gold/10 sm:h-96 lg:h-[26rem]">
-        <div aria-hidden="true" className="absolute -top-12 -right-8 size-48 rounded-full border border-brand/10" />
-        <div aria-hidden="true" className="absolute -top-4 -right-1 size-32 rounded-full border border-brand/10" />
+      <div className="relative isolate h-80 overflow-hidden border-b border-border/60 bg-linear-to-br from-primary/10 via-muted/60 to-accent/40 sm:h-96 lg:h-[26rem]">
+        <div aria-hidden="true" className="absolute -top-12 -right-8 size-48 rounded-full border border-primary/10" />
+        <div aria-hidden="true" className="absolute -top-4 -right-1 size-32 rounded-full border border-primary/10" />
         <div className="absolute inset-0 flex items-center justify-center">
           <DealerAvatar
             name={displayName}
@@ -74,7 +74,7 @@ export function DealerCard({ dealer, copy }: { dealer: PublicDealerDirectoryItem
       </CardHeader>
       <CardContent className="flex-1 space-y-4 px-5 sm:px-6">
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+          <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <span>{[dealer.cityName, dealer.stateName].join(", ")}</span>
         </p>
         {/* {businessType && (
