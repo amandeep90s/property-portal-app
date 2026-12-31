@@ -137,6 +137,9 @@ CREATE TYPE "promotion_type" AS ENUM ('FEATURED', 'BOOSTED', 'SPONSORED');
 CREATE TYPE "promotion_status" AS ENUM ('PENDING', 'SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'FAILED');
 
 -- CreateEnum
+CREATE TYPE "ticker_campaign_status" AS ENUM ('DRAFT', 'SCHEDULED', 'PAUSED', 'CANCELLED', 'COMPLETED');
+
+-- CreateEnum
 CREATE TYPE "refund_status" AS ENUM ('PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED');
 
 -- CreateEnum
@@ -894,6 +897,27 @@ CREATE TABLE "refunds" (
 );
 
 -- CreateTable
+CREATE TABLE "ticker_campaigns" (
+    "id" UUID NOT NULL,
+    "advertiser" VARCHAR(160) NOT NULL,
+    "title_en" VARCHAR(120) NOT NULL,
+    "title_pa" VARCHAR(120) NOT NULL,
+    "title_hi" VARCHAR(120) NOT NULL,
+    "href" VARCHAR(2048) NOT NULL,
+    "open_in_new_tab" BOOLEAN NOT NULL DEFAULT false,
+    "starts_at" TIMESTAMPTZ(6) NOT NULL,
+    "ends_at" TIMESTAMPTZ(6) NOT NULL,
+    "status" "ticker_campaign_status" NOT NULL DEFAULT 'DRAFT',
+    "sort_order" INTEGER NOT NULL DEFAULT 0,
+    "created_by_id" UUID NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "ticker_campaigns_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "ticker_campaigns_dates_check" CHECK ("ends_at" > "starts_at")
+);
+
+-- CreateTable
 CREATE TABLE "refresh_tokens" (
     "id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
@@ -1281,6 +1305,12 @@ CREATE INDEX "refunds_status_created_at_idx" ON "refunds"("status", "created_at"
 CREATE UNIQUE INDEX "refunds_payment_id_provider_refund_id_key" ON "refunds"("payment_id", "provider_refund_id");
 
 -- CreateIndex
+CREATE INDEX "ticker_campaigns_status_starts_at_ends_at_sort_order_idx" ON "ticker_campaigns"("status", "starts_at", "ends_at", "sort_order");
+
+-- CreateIndex
+CREATE INDEX "ticker_campaigns_created_by_id_created_at_idx" ON "ticker_campaigns"("created_by_id", "created_at");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "refresh_tokens_token_hash_key" ON "refresh_tokens"("token_hash");
 
 -- CreateIndex
@@ -1494,6 +1524,9 @@ ALTER TABLE "promotions" ADD CONSTRAINT "promotions_user_id_fkey" FOREIGN KEY ("
 
 -- AddForeignKey
 ALTER TABLE "promotions" ADD CONSTRAINT "promotions_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "payments"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ticker_campaigns" ADD CONSTRAINT "ticker_campaigns_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "payments" ADD CONSTRAINT "payments_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

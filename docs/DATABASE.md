@@ -24,6 +24,10 @@ and migration together.
   searches, viewing requests and reviews.
 - **Operations/compliance:** privacy requests, reports, notifications, audit
   logs, outbox events and idempotency keys.
+- **Header advertising:** `TickerCampaign` stores localized text, destination,
+  new-tab preference, schedule, status, display order and creator. Public eligibility is derived
+  from scheduled status and its start/end timestamps; no worker or payment
+  record is required.
 - **Commercial models:** plans, subscriptions, promotions, payments and
   refunds exist in the schema; customer-facing payment workflows are not
   implemented.
@@ -76,7 +80,7 @@ Checked-in migrations:
 - `20261214132207_app_schema` — consolidated application schema (accounts,
   verification, listings, goods, services, enquiries, saved searches/alerts,
   reviews, duplicates/appeals, audit/outbox, auth tokens and phone
-  verification).
+  verification, free header ticker campaigns).
 - `20261214132208_admin_sessions` — triggers revoking refresh tokens when
   `ADMIN` role assignments change.
 - `20261214132209_verification_location_snapshot` — location completeness and

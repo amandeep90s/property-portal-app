@@ -250,6 +250,12 @@ follow-on scope.
   queue. Sensitive actions write audit records; an admin audit-log query API/UI
   is not implemented. See [API](./API.md).
 
+- **Header advertising:** The public header reads a server-side API endpoint
+  for scheduled, in-window ticker campaigns. Global Configuration admins
+  create, schedule, pause, resume and cancel free localized text campaigns;
+  writes are audited. Expiry is enforced by public-query eligibility, without
+  a worker. Payments and advertiser self-service remain deferred.
+
 ## Verification foundations
 
 Phone verification for MVP is admin-assisted manual verification: users submit

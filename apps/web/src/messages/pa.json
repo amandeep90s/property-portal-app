@@ -1,11 +1,12 @@
 {
   "DemoPromotions": {
-    "label": "ਡੈਮੋ ਇਸ਼ਤਿਹਾਰ",
+    "label": "ਪ੍ਰਾਯੋਜਿਤ",
     "property": "ਸੈਂਪਲ ਹੋਮਜ਼ · ਜਾਇਦਾਦ ਦੀਆਂ ਲਿਸਟਿੰਗਾਂ ਵੇਖੋ",
     "services": "ਸੈਂਪਲ ਸਰਵਿਸਿਜ਼ · ਸਥਾਨਕ ਪੇਸ਼ੇਵਰ ਲੱਭੋ",
     "goods": "ਸੈਂਪਲ ਗੁਡਜ਼ · ਸਥਾਨਕ ਪੇਸ਼ਕਸ਼ਾਂ ਵੇਖੋ",
-    "pause": "ਡੈਮੋ ਪ੍ਰਚਾਰ ਰੋਕੋ",
-    "resume": "ਡੈਮੋ ਪ੍ਰਚਾਰ ਮੁੜ ਚਲਾਓ"
+    "pause": "ਪ੍ਰਾਯੋਜਿਤ ਟਿਕਰ ਰੋਕੋ",
+    "resume": "ਪ੍ਰਾਯੋਜਿਤ ਟਿਕਰ ਮੁੜ ਚਲਾਓ",
+    "opensNewTab": "ਨਵਾਂ ਟੈਬ ਖੁੱਲ੍ਹੇਗਾ"
   },
   "AdminEnquiries": {
     "title": "ਜਾਇਦਾਦ ਪੁੱਛਗਿੱਛਾਂ",
@@ -28,7 +29,10 @@
     "previous": "ਪਿਛਲਾ",
     "next": "ਅਗਲਾ",
     "page": "ਪੰਨਾ {page}",
-    "capabilities": { "OWNER": "ਮਾਲਕ", "DEALER": "ਡੀਲਰ" },
+    "capabilities": {
+      "OWNER": "ਮਾਲਕ",
+      "DEALER": "ਡੀਲਰ"
+    },
     "statuses": {
       "NEW": "ਨਵੀਂ",
       "CONTACTED": "ਸੰਪਰਕ ਕੀਤਾ",
@@ -67,13 +71,20 @@
     "previous": "ਪਿਛਲਾ",
     "next": "ਅਗਲਾ",
     "page": "ਪੰਨਾ {page}",
-    "capabilities": { "OWNER": "ਮਾਲਕ", "DEALER": "ਡੀਲਰ", "SERVICE_PROVIDER": "ਸੇਵਾ ਪ੍ਰਦਾਤਾ" },
+    "capabilities": {
+      "OWNER": "ਮਾਲਕ",
+      "DEALER": "ਡੀਲਰ",
+      "SERVICE_PROVIDER": "ਸੇਵਾ ਪ੍ਰਦਾਤਾ"
+    },
     "types": {
       "IDENTITY": "ਪਛਾਣ",
       "DEALER_BUSINESS": "ਡੀਲਰ ਕਾਰੋਬਾਰ",
       "RERA_AGENT_REGISTRATION": "ਰੇਰਾ ਏਜੰਟ ਰਜਿਸਟ੍ਰੇਸ਼ਨ"
     },
-    "statuses": { "PENDING": "ਬਕਾਇਆ", "UNDER_REVIEW": "ਸਮੀਖਿਆ ਅਧੀਨ" }
+    "statuses": {
+      "PENDING": "ਬਕਾਇਆ",
+      "UNDER_REVIEW": "ਸਮੀਖਿਆ ਅਧੀਨ"
+    }
   },
   "PublicPages": {
     "eyebrow": "Grihzo · ਸ਼ੁਰੂਆਤ ਪਠਾਨਕੋਟ ਤੋਂ",
@@ -151,8 +162,7 @@
     "home": "ਮੁੱਖ ਪੰਨਾ",
     "properties": "ਜਾਇਦਾਦਾਂ ਵੇਖੋ",
     "goods": "ਸਮਾਨ ਵੇਖੋ",
-    "services": "ਸੇਵਾਵਾਂ ਵੇਖੋ",
-    "dealers": "ਡੀਲਰ ਵੇਖੋ"
+    "services": "ਸੇਵਾਵਾਂ ਵੇਖੋ"
   },
   "MarketplaceImages": {
     "label": "ਕੇਵਲ ਚਿੱਤਰਣ",
@@ -2220,7 +2230,8 @@
     "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "previousPage": "ਪਿਛਲਾ",
     "nextPage": "ਅਗਲਾ",
-    "pageNumber": "ਪੰਨਾ {page}"
+    "pageNumber": "ਪੰਨਾ {page}",
+    "tickerCampaignsTitle": "ਟਿਕਰ ਇਸ਼ਤਿਹਾਰ"
   },
   "Language": {
     "toggle": "ਭਾਸ਼ਾ ਬਦਲੋ",
@@ -2743,5 +2754,57 @@
     "errorDescription": "ਹਾਲੇ ਡਾਇਰੈਕਟਰੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "retrying": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਜਾਰੀ ਹੈ…"
+  },
+  "AdminTickerCampaigns": {
+    "eyebrow": "ਪ੍ਰਬੰਧਕ ਵਰਕਸਪੇਸ",
+    "title": "ਟਿਕਰ ਇਸ਼ਤਿਹਾਰ",
+    "description": "ਜਨਤਕ ਹੈਡਰ ਵਿੱਚ ਦਿਖਣ ਵਾਲੀਆਂ ਮੁਫ਼ਤ ਲਿਖਤੀ ਥਾਵਾਂ ਦਾ ਪ੍ਰਬੰਧ ਕਰੋ।",
+    "accessDeniedTitle": "ਗਲੋਬਲ ਕਨਫਿਗਰੇਸ਼ਨ ਪਹੁੰਚ ਲੋੜੀਂਦੀ ਹੈ",
+    "accessDeniedDescription": "ਟਿਕਰ ਮੁਹਿੰਮਾਂ ਲਈ ਸਰਗਰਮ ਗਲੋਬਲ ਕਨਫਿਗਰੇਸ਼ਨ ਇਜਾਜ਼ਤ ਲੋੜੀਂਦੀ ਹੈ।",
+    "freeNotice": "ਇਸ ਰਿਲੀਜ਼ ਵਿੱਚ ਸਾਰੀਆਂ ਥਾਵਾਂ ਮੁਫ਼ਤ ਹਨ। ਮੁਹਿੰਮਾਂ ਸਿਰਫ਼ ਨਿਰਧਾਰਤ ਮਿਆਦ ਵਿੱਚ ਦਿਖਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਵੀ ਰੋਕੀਆਂ ਜਾਂ ਰੱਦ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ।",
+    "createTitle": "ਮੁਹਿੰਮ ਤਹਿ ਕਰੋ",
+    "createDescription": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਲਿਖਤ ਤਿੰਨਾਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ, ਸੁਰੱਖਿਅਤ ਲਿੰਕ ਅਤੇ ਦਿਖਾਉਣ ਦੀ ਮਿਆਦ ਸਮੇਤ ਦਿਓ।",
+    "advertiser": "ਇਸ਼ਤਿਹਾਰਦਾਤਾ ਜਾਂ ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ",
+    "titleEn": "ਟਿਕਰ ਲਿਖਤ · ਅੰਗਰੇਜ਼ੀ",
+    "titlePa": "ਟਿਕਰ ਲਿਖਤ · ਪੰਜਾਬੀ",
+    "titleHi": "ਟਿਕਰ ਲਿਖਤ · ਹਿੰਦੀ",
+    "destination": "ਮੰਜ਼ਿਲ URL ਜਾਂ ਸਥਾਨਕ ਪਾਥ",
+    "startsAt": "ਸ਼ੁਰੂ ਹੋਣ ਦਾ ਸਮਾਂ",
+    "endsAt": "ਖ਼ਤਮ ਹੋਣ ਦਾ ਸਮਾਂ",
+    "sortOrder": "ਦਿਖਾਉਣ ਦਾ ਕ੍ਰਮ",
+    "create": "ਮੁਫ਼ਤ ਮੁਹਿੰਮ ਤਹਿ ਕਰੋ",
+    "saving": "ਸੁਰੱਖਿਅਤ ਹੋ ਰਿਹਾ ਹੈ…",
+    "saveFailed": "ਮੁਹਿੰਮ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋਈ। ਮਿਤੀਆਂ ਅਤੇ ਪਹੁੰਚ ਜਾਂਚ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "campaignsTitle": "ਮੁਹਿੰਮਾਂ",
+    "campaignsDescription": "ਜਨਤਕ ਤੌਰ ਉੱਤੇ ਸਿਰਫ਼ ਤਹਿ ਕੀਤੀਆਂ ਅਤੇ ਮਿਆਦ ਅੰਦਰ ਮੁਹਿੰਮਾਂ ਦਿਖਦੀਆਂ ਹਨ।",
+    "loading": "ਮੁਹਿੰਮਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…",
+    "loadFailed": "ਮੁਹਿੰਮਾਂ ਲੋਡ ਨਹੀਂ ਹੋਈਆਂ ਜਾਂ ਪਹੁੰਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+    "empty": "ਹਾਲੇ ਕੋਈ ਮੁਹਿੰਮ ਨਹੀਂ ਬਣੀ।",
+    "pause": "ਰੋਕੋ",
+    "resume": "ਮੁੜ ਚਲਾਓ",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "statuses": {
+      "DRAFT": "ਡਰਾਫ਼ਟ",
+      "SCHEDULED": "ਤਹਿ ਕੀਤੀ",
+      "ACTIVE": "ਚੱਲ ਰਹੀ",
+      "PAUSED": "ਰੋਕੀ",
+      "CANCELLED": "ਰੱਦ",
+      "COMPLETED": "ਮੁਕੰਮਲ"
+    },
+    "edit": "ਮੁਹਿੰਮ ਸੋਧੋ",
+    "saveChanges": "ਤਬਦੀਲੀਆਂ ਸੁਰੱਖਿਅਤ ਕਰੋ",
+    "openInNewTab": "ਮੰਜ਼ਿਲ ਨਵੇਂ ਟੈਬ ਵਿੱਚ ਖੋਲ੍ਹੋ",
+    "campaignWindow": "ਮੁਹਿੰਮ ਦੀ ਮਿਆਦ",
+    "statusLabel": "ਸਥਿਤੀ",
+    "destinationBehavior": "ਮੰਜ਼ਿਲ ਖੁੱਲ੍ਹੇ",
+    "actions": "ਕਾਰਵਾਈਆਂ",
+    "newTab": "ਨਵਾਂ ਟੈਬ",
+    "sameTab": "ਇਹੀ ਟੈਬ",
+    "delete": "ਮਿਟਾਓ",
+    "deleteDescription": "{advertiser} ਦੀ ਮੁਹਿੰਮ ਮਿਟਾਉਣੀ ਹੈ? ਇਹ ਮੁਹਿੰਮਾਂ ਦੀ ਸੂਚੀ ਅਤੇ ਟਿਕਰ ਤੋਂ ਹਟ ਜਾਵੇਗੀ।",
+    "deleteFailed": "ਮੁਹਿੰਮ ਮਿਟਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਆਪਣੀ ਪਹੁੰਚ ਜਾਂਚ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "editCampaign": "ਮੁਹਿੰਮ ਸੋਧੋ",
+    "openInNewTabDescription": "ਮੰਜ਼ਿਲ ਵੱਖਰੇ ਬ੍ਰਾਊਜ਼ਰ ਟੈਬ ਵਿੱਚ ਖੋਲ੍ਹੋ।",
+    "invalidField": "ਇਹ ਖੇਤਰ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
   }
 }

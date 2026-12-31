@@ -1,11 +1,64 @@
 {
   "DemoPromotions": {
-    "label": "Demo ads",
+    "label": "Sponsored",
     "property": "Sample Homes · Explore property listings",
     "services": "Sample Services · Discover local professionals",
     "goods": "Sample Goods · Browse local offers",
-    "pause": "Pause demo promotions",
-    "resume": "Resume demo promotions"
+    "pause": "Pause sponsored ticker",
+    "resume": "Resume sponsored ticker",
+    "opensNewTab": "Opens in a new tab"
+  },
+  "AdminTickerCampaigns": {
+    "eyebrow": "Administrator workspace",
+    "title": "Ticker advertisements",
+    "description": "Manage free text placements shown in the public header.",
+    "accessDeniedTitle": "Global configuration access required",
+    "accessDeniedDescription": "Ticker campaigns require an active global Configuration grant.",
+    "freeNotice": "All placements are free in this release. Campaigns appear only during their scheduled dates and can be paused or cancelled at any time.",
+    "createTitle": "Schedule a campaign",
+    "createDescription": "Enter approved copy in English, Punjabi and Hindi, plus a safe destination and display window.",
+    "advertiser": "Advertiser or business name",
+    "titleEn": "Ticker text · English",
+    "titlePa": "Ticker text · Punjabi",
+    "titleHi": "Ticker text · Hindi",
+    "destination": "Destination URL or local path",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "sortOrder": "Display order",
+    "create": "Schedule free campaign",
+    "saving": "Saving…",
+    "saveFailed": "Campaign could not be saved. Check the dates and your access, then try again.",
+    "campaignsTitle": "Campaigns",
+    "campaignsDescription": "Only scheduled campaigns within their date window appear publicly.",
+    "loading": "Loading campaigns…",
+    "loadFailed": "Campaigns could not be loaded or access is unavailable.",
+    "empty": "No campaigns have been created.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "cancel": "Cancel",
+    "statuses": {
+      "DRAFT": "Draft",
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Live",
+      "PAUSED": "Paused",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Ended"
+    },
+    "edit": "Edit campaign",
+    "saveChanges": "Save changes",
+    "openInNewTab": "Open destination in a new tab",
+    "campaignWindow": "Campaign window",
+    "statusLabel": "Status",
+    "destinationBehavior": "Destination opens",
+    "actions": "Actions",
+    "newTab": "New tab",
+    "sameTab": "Same tab",
+    "delete": "Delete",
+    "deleteDescription": "Delete the campaign for {advertiser}? This removes it from campaign history and the ticker.",
+    "deleteFailed": "Campaign could not be deleted. Check your access and try again.",
+    "editCampaign": "Edit campaign",
+    "openInNewTabDescription": "Open the destination in a separate browser tab.",
+    "invalidField": "Check this field and try again."
   },
   "AdminEnquiries": {
     "title": "Property enquiries",
@@ -28,7 +81,10 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "capabilities": { "OWNER": "Owner", "DEALER": "Dealer" },
+    "capabilities": {
+      "OWNER": "Owner",
+      "DEALER": "Dealer"
+    },
     "statuses": {
       "NEW": "New",
       "CONTACTED": "Contacted",
@@ -67,13 +123,20 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "capabilities": { "OWNER": "Owner", "DEALER": "Dealer", "SERVICE_PROVIDER": "Service provider" },
+    "capabilities": {
+      "OWNER": "Owner",
+      "DEALER": "Dealer",
+      "SERVICE_PROVIDER": "Service provider"
+    },
     "types": {
       "IDENTITY": "Identity",
       "DEALER_BUSINESS": "Dealer business",
       "RERA_AGENT_REGISTRATION": "RERA agent registration"
     },
-    "statuses": { "PENDING": "Pending", "UNDER_REVIEW": "Under review" }
+    "statuses": {
+      "PENDING": "Pending",
+      "UNDER_REVIEW": "Under review"
+    }
   },
   "PublicPages": {
     "eyebrow": "Grihzo · Starting in Pathankot",
@@ -151,8 +214,7 @@
     "home": "Home",
     "properties": "Browse Properties",
     "goods": "Browse Goods",
-    "services": "Browse Services",
-    "dealers": "Browse Dealers"
+    "services": "Browse Services"
   },
   "MarketplaceImages": {
     "label": "Illustration only",
@@ -2151,6 +2213,7 @@
     "eyebrow": "Administrator workspace",
     "title": "Catalog configuration",
     "description": "Manage the property types, localities and service categories available across the marketplace.",
+    "tickerCampaignsTitle": "Ticker ads",
     "catalogNavigation": "Catalog sections",
     "accessDeniedTitle": "Configuration access required",
     "accessDeniedDescription": "This workspace requires an active Configuration grant.",

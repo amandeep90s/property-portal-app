@@ -72,6 +72,10 @@ require validated demand, founder approval and operational readiness. See
 [Services and growth](./features/services-and-growth.md) and
 [Payments and subscriptions](./features/payments-and-subscriptions.md).
 
+Free, admin-assisted header ticker advertising is an approved initial-release
+exception. It has no advertiser self-service or payment flow; see
+[Header advertising](./features/advertising.md).
+
 ## Pilot measures
 
 Directional 90-day goals, not automatic launch gates:

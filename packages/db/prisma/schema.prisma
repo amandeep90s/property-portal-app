@@ -461,6 +461,16 @@ enum PromotionStatus {
   @@map("promotion_status")
 }
 
+enum TickerCampaignStatus {
+  DRAFT
+  SCHEDULED
+  PAUSED
+  CANCELLED
+  COMPLETED
+
+  @@map("ticker_campaign_status")
+}
+
 enum RefundStatus {
   PENDING
   PROCESSING
@@ -563,6 +573,7 @@ model User {
   idempotencyKeys                IdempotencyKey[]
   subscriptions                  Subscription[]
   promotions                     Promotion[]
+  tickerCampaigns                TickerCampaign[]
   payments                       Payment[]
   refreshTokens                  RefreshToken[]
   authTokens                     AuthToken[]
@@ -1421,6 +1432,28 @@ model Promotion {
   @@index([listingId, status, startsAt, endsAt])
   @@index([userId, createdAt])
   @@map("promotions")
+}
+
+model TickerCampaign {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  advertiser  String               @db.VarChar(160)
+  titleEn     String               @map("title_en") @db.VarChar(120)
+  titlePa     String               @map("title_pa") @db.VarChar(120)
+  titleHi     String               @map("title_hi") @db.VarChar(120)
+  href        String               @db.VarChar(2048)
+  openInNewTab Boolean              @default(false) @map("open_in_new_tab")
+  startsAt    DateTime             @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime             @map("ends_at") @db.Timestamptz(6)
+  status      TickerCampaignStatus @default(DRAFT)
+  sortOrder   Int                  @default(0) @map("sort_order")
+  createdById String               @map("created_by_id") @db.Uuid
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, startsAt, endsAt, sortOrder])
+  @@index([createdById, createdAt])
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  @@map("ticker_campaigns")
 }
 
 model Payment {

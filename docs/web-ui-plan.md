@@ -69,6 +69,7 @@ keyboard, localization or legal-content acceptance.
 | WEB-30 | About, FAQ, contact and team pages                             | P1       | In progress | `/about`, `/faq`, `/contact`, `/team`; successful Resend delivery confirmed 2026-12-25; content/release approval and browser validation remain outstanding                                                                                                                                                                                                                                                                                           |
 | WEB-31 | Admin property-enquiry details                                 | P0       | In progress | `/admin/enquiries` presents consented customer-to-seller connections in a responsive casework list; migration, authorization/consent and responsive validation outstanding                                                                                                                                                                                                                                                                           |
 | WEB-32 | Public agent and dealer directory                              | P1       | In progress | `/dealers`; paginated active dealer profiles use editorial cards, branded initials avatars and a conditional identity badge for verified phone + current identity document; reduced-motion-aware pointer depth and loading/error/empty states; browser and API validation outstanding                                                                                                                                                                |
+| WEB-33 | Admin-managed free header advertising                          | MVP      | In progress | `/admin/advertisements`; global Configuration admins schedule localized free text campaigns, choose same/new-tab destination behavior, edit and pause/resume/cancel/delete campaigns, and the public ticker displays only campaigns inside their date window; runtime and browser acceptance outstanding                                                                                                                                             |
 
 WEB-30's public pages remain follow-on scope where not approved for launch.
 Contact delivery remains disabled by default in new environments; the
@@ -84,12 +85,12 @@ and validation remain outstanding. WEB-31's consent and access boundaries are in
 approved for real-data processing by this plan; existing launch gates and
 change control still apply.
 
-## Demo promotion strip
+## Header advertising ticker
 
-The public header includes a demo-only promotion ticker with localized links,
-pause control and reduced-motion support. It is mounted in the shared public
-layout so client-side route changes retain its animation. No production
-advertising or payment workflow is enabled.
+The public header includes an admin-managed free campaign ticker with localized
+links, pause control and reduced-motion support. It is mounted in the shared
+public layout so client-side route changes retain its animation. Paid campaigns
+and advertiser self-service remain deferred.
 
 ## Viewport navigation feedback
 

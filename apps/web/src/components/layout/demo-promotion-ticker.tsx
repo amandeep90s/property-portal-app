@@ -2,18 +2,17 @@
 
 import { ArrowUpRight, Megaphone, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-const promotions = [
-  { href: "/listings", key: "property" },
-  { href: "/services", key: "services" },
-  { href: "/goods", key: "goods" },
-] as const;
+import type { PublicTickerCampaignResponse } from "@repo/contracts";
 
-export function DemoPromotionTicker() {
+export function DemoPromotionTicker({ campaigns }: { campaigns: PublicTickerCampaignResponse[] }) {
   const t = useTranslations("DemoPromotions");
+  const locale = useLocale();
   const [paused, setPaused] = useState(false);
+
+  if (campaigns.length === 0) return null;
 
   return (
     <aside
@@ -35,14 +34,17 @@ export function DemoPromotionTicker() {
               className={`flex min-w-screen items-center justify-around ${duplicate ? "group-has-[a:focus-visible]/ticker:hidden motion-reduce:hidden" : ""}`}
               aria-hidden={duplicate || undefined}
             >
-              {promotions.map(({ href, key }) => (
+              {campaigns.map((campaign) => (
                 <Link
-                  key={key}
-                  href={href}
+                  key={campaign.id}
+                  href={campaign.href}
+                  target={campaign.openInNewTab ? "_blank" : undefined}
+                  rel={campaign.openInNewTab ? "noopener noreferrer" : undefined}
                   tabIndex={duplicate ? -1 : undefined}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-1.5 text-xs font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-foreground dark:focus-visible:outline-ring sm:text-sm"
                 >
-                  {t(key)}
+                  {locale === "pa" ? campaign.titlePa : locale === "hi" ? campaign.titleHi : campaign.titleEn}
+                  {campaign.openInNewTab && <span className="sr-only">{t("opensNewTab")}</span>}
                   <ArrowUpRight aria-hidden="true" className="size-3.5 text-primary-foreground dark:text-primary" />
                 </Link>
               ))}

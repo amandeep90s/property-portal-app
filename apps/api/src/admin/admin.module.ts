@@ -15,6 +15,8 @@ import { AdminModerationController } from "@/admin/admin-moderation.controller.j
 import { AdminModerationService } from "@/admin/admin-moderation.service.js";
 import { AdminPhoneVerificationsController } from "@/admin/admin-phone-verifications.controller.js";
 import { AdminPhoneVerificationsService } from "@/admin/admin-phone-verifications.service.js";
+import { AdminTickerCampaignsController } from "@/admin/admin-ticker-campaigns.controller.js";
+import { AdminTickerCampaignsService } from "@/admin/admin-ticker-campaigns.service.js";
 import { AdminUsersController } from "@/admin/admin-users.controller.js";
 import { AdminUsersService } from "@/admin/admin-users.service.js";
 import { AdminVerificationDocumentsController } from "@/admin/admin-verification-documents.controller.js";
@@ -26,8 +28,10 @@ import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admi
 import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";
 import { PrismaAdminModerationRepository } from "@/admin/repositories/prisma-admin-moderation.repository.js";
 import { PrismaAdminPhoneVerificationsRepository } from "@/admin/repositories/prisma-admin-phone-verifications.repository.js";
+import { PrismaAdminTickerCampaignsRepository } from "@/admin/repositories/prisma-admin-ticker-campaigns.repository.js";
 import { PrismaAdminUsersRepository } from "@/admin/repositories/prisma-admin-users.repository.js";
 import { PrismaAdminVerificationsRepository } from "@/admin/repositories/prisma-admin-verifications.repository.js";
+import { TickerCampaignsController } from "@/admin/ticker-campaigns.controller.js";
 import { AuthModule } from "@/auth/auth.module.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { ListingsModule } from "@/listings/listings.module.js";
@@ -38,6 +42,8 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
   controllers: [
     AdminAccessController,
     AdminCatalogController,
+    AdminTickerCampaignsController,
+    TickerCampaignsController,
     AdminDashboardController,
     AdminEnquiriesController,
     AdminModerationController,
@@ -52,6 +58,8 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
   providers: [
     AdminAccessService,
     AdminCatalogService,
+    AdminTickerCampaignsService,
+    PrismaAdminTickerCampaignsRepository,
     AdminDashboardService,
     AdminEnquiriesService,
     PrismaAdminEnquiriesRepository,

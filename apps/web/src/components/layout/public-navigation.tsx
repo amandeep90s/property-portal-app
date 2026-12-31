@@ -16,7 +16,6 @@ export function PublicNavigation() {
     { href: "/listings", label: t("properties") },
     { href: "/goods", label: t("goods") },
     { href: "/services", label: t("services") },
-    { href: "/dealers", label: t("dealers") },
   ] as const;
 
   return (
@@ -29,7 +28,7 @@ export function PublicNavigation() {
             href={href}
             aria-current={active ? (pathname === href ? "page" : "location") : undefined}
             className={cn(
-              "whitespace-nowrap rounded-md border-b-2 border-transparent px-3 py-2.5 text-sm font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "whitespace-nowrap rounded-md border-b-2 border-transparent px-3 py-2.5 text-sm font-medium transition-colors hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               active ? "border-primary text-foreground" : "text-muted-foreground",
             )}
           >
