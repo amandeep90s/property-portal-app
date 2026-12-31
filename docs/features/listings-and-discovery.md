@@ -99,6 +99,12 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
   It uses the homepage property card and paginates the eligible results.
 - Saved listings are idempotent, owner-scoped and omit listings that are no
   longer publicly eligible.
+- Listing search cards show authenticated customers a circular save icon at
+  the top-right of the image, with a localized save tooltip. Visitors who are
+  signed out do not see the control. Saved-listing cards omit the separate
+  view button and place the remove action in the same top-right image overlay,
+  with a localized tooltip and confirmation dialog; the circular arrow still
+  opens the listing.
 - Saved searches reuse public listing filters, require at least one non-sort
   filter and default alerts to `OFF`. Optional daily/weekly email digests
   include only newly published, currently public matches.

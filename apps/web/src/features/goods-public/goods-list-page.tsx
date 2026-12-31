@@ -12,13 +12,12 @@ import { PublicPageLayout } from "@/features/listings/components/public-page-lay
 import { formatInrAmount } from "@/lib/format-inr";
 
 import { GoodsSearchFilters } from "./goods-search-filters";
-import { goodsDisplayDetails } from "./lib/goods-display-details";
 import { goodsFilterKeys, goodsSearchInput } from "./lib/goods-search";
 import { listPublicGoods } from "./lib/server-goods-api";
 
 export async function GoodsListPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const parsed = goodsPublicListQuerySchema.safeParse(goodsSearchInput(searchParams));
-  const [results, t, fields, locale] = await Promise.all([
+  const [results, t, , locale] = await Promise.all([
     parsed.success ? listPublicGoods(parsed.data) : Promise.resolve(null),
     getTranslations("GoodsPublic"),
     getTranslations("SellerGoods"),
@@ -82,7 +81,7 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
                   <p className="text-sm text-muted-foreground wrap-anywhere">
                     {item.cityName}, {item.stateName}
                   </p>
-                  <div className="flex items-end justify-between gap-3">
+                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
                     <div>
                       <p className="text-sm text-muted-foreground">
                         {t(item.offer.type === "SALE" ? "askingPrice" : "rentalRate")}
@@ -97,18 +96,6 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
                     </div>
                     <MarketplaceCardArrowLink href={`/goods/${item.id}`} titleId={`goods-title-${item.id}`} />
                   </div>
-                  <dl className="grid gap-2 text-sm sm:grid-cols-2">
-                    <div className="min-w-0">
-                      <dt className="text-muted-foreground">{t("condition")}</dt>
-                      <dd className="wrap-anywhere">{item.condition}</dd>
-                    </div>
-                    {goodsDisplayDetails(item.categoryDetails, locale).map(({ name, value }) => (
-                      <div key={name} className="min-w-0">
-                        <dt className="text-muted-foreground">{fields(`fields.${name}`)}</dt>
-                        <dd className="wrap-anywhere">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
                 </CardContent>
               </Card>
             ))}

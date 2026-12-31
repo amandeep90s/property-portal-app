@@ -15,10 +15,12 @@ import { ListingPreviewImage } from "./listing-preview-image";
 
 export function ListingCard({
   listing,
+  imageAction,
   actions,
   headingLevel,
 }: {
   listing: PublicListingSummary;
+  imageAction?: ReactNode;
   actions?: ReactNode;
   headingLevel: "h2" | "h3";
 }) {
@@ -30,7 +32,10 @@ export function ListingCard({
 
   return (
     <Card className="group/card h-full gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
-      <ListingPreviewImage slug={listing.slug} title={listing.title} className="aspect-[16/11]" />
+      <div className="relative">
+        <ListingPreviewImage slug={listing.slug} title={listing.title} className="aspect-16/11" />
+        {imageAction && <div className="absolute right-3 top-3 z-10">{imageAction}</div>}
+      </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">

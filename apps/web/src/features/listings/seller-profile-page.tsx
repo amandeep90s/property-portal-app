@@ -75,19 +75,22 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
                 </span>
               </PublicProfilePhoto>
             </div>
-            {profile.fullyVerified && (
-              <span className="absolute -right-2 -bottom-2 flex size-8 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
-                <BadgeCheck aria-hidden="true" className="size-5" strokeWidth={2.5} />
-              </span>
-            )}
           </div>
           <div className="min-w-0 space-y-6">
             <div className="space-y-3">
               <p className="editorial-kicker text-primary">{t("eyebrow")}</p>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="min-w-0 font-heading text-4xl leading-[1.08] font-medium tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
-                  {profile.businessName || profile.fullName}
-                </h1>
+                <div className="flex gap-1.5">
+                  <h1 className="min-w-0 font-heading text-4xl leading-[1.08] font-medium tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
+                    {profile.businessName || profile.fullName}
+                  </h1>
+                  {profile.fullyVerified && (
+                    <span className="flex size-8 items-center justify-center rounded-full border-2 border-card bg-verified text-white shadow-sm">
+                      <BadgeCheck aria-hidden="true" className="size-5" strokeWidth={2.5} />
+                    </span>
+                  )}
+                </div>
+
                 {listings.totalCount > 0 && (
                   <Link
                     href="#seller-listings"
