@@ -150,7 +150,7 @@ export function HomeInventory() {
                 >
                   <Card className="group/card h-full gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
                     <MarketplacePlaceholderImage kind="service" className="aspect-16/11" />
-                    <CardContent className="flex flex-col items-start gap-5 p-6">
+                    <CardContent className="flex flex-col items-start gap-5 p-5">
                       <div className="flex w-full items-start justify-between gap-3">
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                           <Wrench className="size-6" aria-hidden="true" />

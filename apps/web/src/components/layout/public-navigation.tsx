@@ -19,7 +19,7 @@ export function PublicNavigation() {
   ] as const;
 
   return (
-    <nav aria-label={t("label")} className="hidden h-full items-center justify-center gap-1 lg:flex">
+    <nav aria-label={t("label")} className="hidden h-full items-center justify-center gap-2 lg:flex">
       {links.map(({ href, label }) => {
         const active = isPublicNavigationActive(pathname, href);
         return (
