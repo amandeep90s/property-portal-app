@@ -1,11 +1,12 @@
 {
   "DemoPromotions": {
-    "label": "डेमो विज्ञापन",
+    "label": "प्रायोजित",
     "property": "सैंपल होम्स · संपत्ति की लिस्टिंग देखें",
     "services": "सैंपल सर्विसेज़ · स्थानीय पेशेवर खोजें",
     "goods": "सैंपल गुड्स · स्थानीय ऑफ़र देखें",
-    "pause": "डेमो प्रचार रोकें",
-    "resume": "डेमो प्रचार फिर चलाएँ"
+    "pause": "प्रायोजित टिकर रोकें",
+    "resume": "प्रायोजित टिकर फिर चलाएँ",
+    "opensNewTab": "नया टैब खुलेगा"
   },
   "AdminEnquiries": {
     "title": "प्रॉपर्टी पूछताछ",
@@ -28,7 +29,10 @@
     "previous": "पिछला",
     "next": "अगला",
     "page": "पृष्ठ {page}",
-    "capabilities": { "OWNER": "मालिक", "DEALER": "डीलर" },
+    "capabilities": {
+      "OWNER": "मालिक",
+      "DEALER": "डीलर"
+    },
     "statuses": {
       "NEW": "नई",
       "CONTACTED": "संपर्क किया",
@@ -67,13 +71,20 @@
     "previous": "पिछला",
     "next": "अगला",
     "page": "पृष्ठ {page}",
-    "capabilities": { "OWNER": "मालिक", "DEALER": "डीलर", "SERVICE_PROVIDER": "सेवा प्रदाता" },
+    "capabilities": {
+      "OWNER": "मालिक",
+      "DEALER": "डीलर",
+      "SERVICE_PROVIDER": "सेवा प्रदाता"
+    },
     "types": {
       "IDENTITY": "पहचान",
       "DEALER_BUSINESS": "डीलर व्यवसाय",
       "RERA_AGENT_REGISTRATION": "रेरा एजेंट पंजीकरण"
     },
-    "statuses": { "PENDING": "लंबित", "UNDER_REVIEW": "समीक्षा में" }
+    "statuses": {
+      "PENDING": "लंबित",
+      "UNDER_REVIEW": "समीक्षा में"
+    }
   },
   "PublicPages": {
     "eyebrow": "Grihzo · शुरुआत पठानकोट से",
@@ -2219,7 +2230,8 @@
     "retry": "फिर से प्रयास करें",
     "previousPage": "पिछला",
     "nextPage": "अगला",
-    "pageNumber": "पृष्ठ {page}"
+    "pageNumber": "पृष्ठ {page}",
+    "tickerCampaignsTitle": "टिकर विज्ञापन"
   },
   "Language": {
     "toggle": "भाषा बदलें",
@@ -2742,5 +2754,57 @@
     "errorDescription": "अभी डायरेक्टरी लोड नहीं हो सकी। थोड़ी देर बाद फिर प्रयास करें।",
     "retry": "पुनः प्रयास करें",
     "retrying": "फिर प्रयास हो रहा है…"
+  },
+  "AdminTickerCampaigns": {
+    "eyebrow": "प्रशासक कार्यक्षेत्र",
+    "title": "टिकर विज्ञापन",
+    "description": "सार्वजनिक हेडर में दिखने वाली मुफ़्त टेक्स्ट प्लेसमेंट प्रबंधित करें।",
+    "accessDeniedTitle": "वैश्विक कॉन्फ़िगरेशन पहुँच आवश्यक है",
+    "accessDeniedDescription": "टिकर अभियानों के लिए सक्रिय वैश्विक कॉन्फ़िगरेशन अनुमति आवश्यक है।",
+    "freeNotice": "इस रिलीज़ में सभी प्लेसमेंट मुफ़्त हैं। अभियान केवल तय तारीखों के दौरान दिखते हैं और कभी भी रोके या रद्द किए जा सकते हैं।",
+    "createTitle": "अभियान शेड्यूल करें",
+    "createDescription": "तीनों भाषाओं में स्वीकृत कॉपी, सुरक्षित गंतव्य और प्रदर्शन अवधि दर्ज करें।",
+    "advertiser": "विज्ञापनदाता या व्यवसाय का नाम",
+    "titleEn": "टिकर टेक्स्ट · अंग्रेज़ी",
+    "titlePa": "टिकर टेक्स्ट · पंजाबी",
+    "titleHi": "टिकर टेक्स्ट · हिंदी",
+    "destination": "गंतव्य URL या स्थानीय पाथ",
+    "startsAt": "शुरू होने का समय",
+    "endsAt": "समाप्त होने का समय",
+    "sortOrder": "प्रदर्शन क्रम",
+    "create": "मुफ़्त अभियान शेड्यूल करें",
+    "saving": "सहेज रहे हैं…",
+    "saveFailed": "अभियान सहेजा नहीं जा सका। तारीखें और पहुँच जाँचकर फिर कोशिश करें।",
+    "campaignsTitle": "अभियान",
+    "campaignsDescription": "सार्वजनिक रूप से केवल तय समय-सीमा के सक्रिय अभियान दिखते हैं।",
+    "loading": "अभियान लोड हो रहे हैं…",
+    "loadFailed": "अभियान लोड नहीं हुए या पहुँच उपलब्ध नहीं है।",
+    "empty": "अभी कोई अभियान नहीं बनाया गया है।",
+    "pause": "रोकें",
+    "resume": "फिर शुरू करें",
+    "cancel": "रद्द करें",
+    "statuses": {
+      "DRAFT": "ड्राफ़्ट",
+      "SCHEDULED": "शेड्यूल्ड",
+      "ACTIVE": "लाइव",
+      "PAUSED": "रुका हुआ",
+      "CANCELLED": "रद्द",
+      "COMPLETED": "समाप्त"
+    },
+    "edit": "अभियान संपादित करें",
+    "saveChanges": "बदलाव सहेजें",
+    "openInNewTab": "गंतव्य नए टैब में खोलें",
+    "campaignWindow": "अभियान अवधि",
+    "statusLabel": "स्थिति",
+    "destinationBehavior": "गंतव्य खुले",
+    "actions": "कार्रवाइयाँ",
+    "newTab": "नया टैब",
+    "sameTab": "यही टैब",
+    "delete": "हटाएँ",
+    "deleteDescription": "{advertiser} का अभियान हटाएँ? यह अभियान सूची और टिकर से हट जाएगा।",
+    "deleteFailed": "अभियान हटाया नहीं जा सका। पहुँच जाँचकर फिर कोशिश करें।",
+    "editCampaign": "अभियान संपादित करें",
+    "openInNewTabDescription": "गंतव्य अलग ब्राउज़र टैब में खोलें।",
+    "invalidField": "इस फ़ील्ड की जाँच करके फिर कोशिश करें।"
   }
 }

@@ -386,6 +386,14 @@ Goods use separate persistence and contracts from property listings.
 
 ## Admin catalog, users, dashboard and contact
 
+- **Header advertising:** `GET /ticker-campaigns` returns only scheduled,
+  currently active campaigns for the public ticker. `GET/POST
+/admin/ticker-campaigns`, `PATCH /admin/ticker-campaigns/:id` and
+  `DELETE /admin/ticker-campaigns/:id` require a
+  global `CONFIGURATION` grant. Campaign create, update and delete writes are audited; dates and HTTP(S)
+  or local-path destinations and tab behavior are validated. Advertising is free in the first
+  release; advertiser self-service, payments and campaign analytics are not
+  implemented.
 - **Catalog:** `GET/POST /admin/property-types`,
   `PATCH /admin/property-types/:id`; `GET/POST /admin/localities`,
   `PATCH /admin/localities/:id`. Requires `CONFIGURATION`. Property types

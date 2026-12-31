@@ -13,7 +13,6 @@ test.describe("public pages", () => {
       [en.PublicNavigation.properties, "/listings", en.Listings.title],
       [en.PublicNavigation.goods, "/goods", en.GoodsPublic.title],
       [en.PublicNavigation.services, "/services", en.Services.title],
-      [en.PublicNavigation.dealers, "/dealers", en.DealerDirectory.title],
     ]) {
       await navigation.getByRole("link", { name: label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));

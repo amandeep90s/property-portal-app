@@ -20,13 +20,15 @@ where not approved for launch; current web status is in the
 - `/about` may present company vision/mission/approach only as approved copy.
   Clearly label draft/placeholder content until confirmed.
 
-## Demo promotion strip
+## Header advertising ticker
 
-The shared public header includes a clearly labeled demo-only scrolling strip
-linking to property, service and goods discovery. Its animation persists during
-client-side navigation within the public layout. It supports pause, keyboard
-access and reduced motion. The strip uses local example copy and has no paid
-placement, billing or advertising backend.
+The shared public header includes an admin-managed, free sponsored ticker.
+Administrators with global Configuration access create localized text campaigns,
+set destination and display dates, and can pause, resume or cancel them. Only
+scheduled campaigns inside their date window are public. The ticker supports
+pause, keyboard access and reduced motion and is hidden when there are no
+eligible campaigns. No payment or advertiser self-service is enabled. See
+[Header advertising](./advertising.md).
 
 ## FAQ
 

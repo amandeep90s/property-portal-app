@@ -49,8 +49,10 @@ options. Current API behavior is in [API](../API.md); web status is in the
 
 - Listings remain free during the initial 90-day pilot.
 - Consider featured listings, dealer subscriptions, provider promotions, lead
-  credits and local advertising only after demand and operating costs are
-  validated and the founder approves.
+  credits and paid advertising only after demand and operating costs are
+  validated and the founder approves. Free admin-assisted ticker placements
+  are specified in [Header advertising](./advertising.md); paid self-service
+  remains deferred.
 - Identity verification is never pay-to-verify.
 - Any paid feature requires approved plans/pricing, eligibility and entitlement
   behavior documented in [Payments and subscriptions](./payments-and-subscriptions.md).

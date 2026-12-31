@@ -8,6 +8,7 @@ import {
   FlagIcon,
   LayoutDashboardIcon,
   LockKeyholeIcon,
+  MegaphoneIcon,
   PackageIcon,
   PhoneIcon,
   Settings2Icon,
@@ -350,6 +351,15 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     label={configurationT("serviceCategoriesTitle")}
                     icon={WrenchIcon}
                     active={pathname.startsWith("/admin/configuration/service-categories")}
+                    pathname={pathname}
+                  />
+                )}
+                {canManageGlobalCatalog && (
+                  <AdminSidebarLink
+                    href="/admin/advertisements"
+                    label={configurationT("tickerCampaignsTitle")}
+                    icon={MegaphoneIcon}
+                    active={pathname.startsWith("/admin/advertisements")}
                     pathname={pathname}
                   />
                 )}
