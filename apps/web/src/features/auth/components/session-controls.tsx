@@ -181,7 +181,7 @@ export function SessionControls() {
           aria-current={pathname === "/login" ? "page" : undefined}
           className={buttonVariants({
             variant: "ghost",
-            className: pathname === "/login" ? "bg-accent text-accent-foreground underline underline-offset-4" : "",
+            className: `${pathname === "/login" ? "bg-accent text-accent-foreground underline underline-offset-4" : ""} hidden! xl:inline-flex!`,
           })}
         >
           {t("links.login")}

@@ -28,7 +28,10 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "capabilities": { "OWNER": "Owner", "DEALER": "Dealer" },
+    "capabilities": {
+      "OWNER": "Owner",
+      "DEALER": "Dealer"
+    },
     "statuses": {
       "NEW": "New",
       "CONTACTED": "Contacted",
@@ -67,13 +70,20 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "capabilities": { "OWNER": "Owner", "DEALER": "Dealer", "SERVICE_PROVIDER": "Service provider" },
+    "capabilities": {
+      "OWNER": "Owner",
+      "DEALER": "Dealer",
+      "SERVICE_PROVIDER": "Service provider"
+    },
     "types": {
       "IDENTITY": "Identity",
       "DEALER_BUSINESS": "Dealer business",
       "RERA_AGENT_REGISTRATION": "RERA agent registration"
     },
-    "statuses": { "PENDING": "Pending", "UNDER_REVIEW": "Under review" }
+    "statuses": {
+      "PENDING": "Pending",
+      "UNDER_REVIEW": "Under review"
+    }
   },
   "PublicPages": {
     "eyebrow": "Grihzo · Starting in Pathankot",
@@ -151,8 +161,7 @@
     "home": "Home",
     "properties": "Browse Properties",
     "goods": "Browse Goods",
-    "services": "Browse Services",
-    "dealers": "Browse Dealers"
+    "services": "Browse Services"
   },
   "MarketplaceImages": {
     "label": "Illustration only",
