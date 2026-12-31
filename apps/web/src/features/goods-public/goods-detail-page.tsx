@@ -86,7 +86,7 @@ export async function GoodsDetailPage({ id }: { id: string }) {
         </aside>
 
         <div className="min-w-0 space-y-8 lg:order-1">
-          <MarketplacePlaceholderImage kind="goods" className="aspect-[16/10] rounded-2xl border border-border/70" />
+          <MarketplacePlaceholderImage kind="goods" className="aspect-16/10 rounded-2xl border border-border/70" />
           <section aria-labelledby="goods-details-title" className="space-y-5">
             <h2 id="goods-details-title" className="text-xl font-semibold tracking-tight">
               {t("details")}

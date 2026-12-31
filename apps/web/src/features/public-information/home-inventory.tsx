@@ -83,7 +83,6 @@ export function HomeInventory() {
               ))}
             </ContentCarousel>
           ))}
-        <p className="text-xs leading-6 text-muted-foreground">{t("imageryNotice")}</p>
       </section>
       <section
         id="home-goods"
@@ -121,7 +120,6 @@ export function HomeInventory() {
               ))}
             </ContentCarousel>
           ))}
-        <p className="text-xs leading-6 text-muted-foreground">{t("imageryNotice")}</p>
       </section>
       <section aria-labelledby="home-services-title" className="min-w-0 space-y-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -151,7 +149,7 @@ export function HomeInventory() {
                   aria-roledescription={t("slide")}
                 >
                   <Card className="group/card h-full gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
-                    <MarketplacePlaceholderImage kind="service" className="aspect-[16/11]" />
+                    <MarketplacePlaceholderImage kind="service" className="aspect-16/11" />
                     <CardContent className="flex flex-col items-start gap-5 p-6">
                       <div className="flex w-full items-start justify-between gap-3">
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

@@ -13,6 +13,7 @@ import { CspNonceProvider } from "@/components/providers/csp-nonce-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toast";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -60,22 +61,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <CspNonceProvider nonce={nonce}>
           <NuqsAdapter>
             <NextIntlClientProvider>
-              <QueryProvider>
-                <ThemeProvider
-                  attribute="class"
-                  defaultTheme="system"
-                  enableSystem
-                  disableTransitionOnChange
-                  nonce={nonce}
-                >
-                  <Toaster>
-                    <Suspense fallback={null}>
-                      <ViewportNavigationProgress />
-                    </Suspense>
-                    {children}
-                  </Toaster>
-                </ThemeProvider>
-              </QueryProvider>
+              <TooltipProvider delay={0}>
+                <QueryProvider>
+                  <ThemeProvider
+                    attribute="class"
+                    defaultTheme="system"
+                    enableSystem
+                    disableTransitionOnChange
+                    nonce={nonce}
+                  >
+                    <Toaster>
+                      <Suspense fallback={null}>
+                        <ViewportNavigationProgress />
+                      </Suspense>
+                      {children}
+                    </Toaster>
+                  </ThemeProvider>
+                </QueryProvider>
+              </TooltipProvider>
             </NextIntlClientProvider>
           </NuqsAdapter>
         </CspNonceProvider>

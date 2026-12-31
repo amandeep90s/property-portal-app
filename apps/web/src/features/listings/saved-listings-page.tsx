@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 
 import { ListingCard } from "./components/listing-card";
@@ -23,7 +24,6 @@ const pageSize = 20;
 
 export function SavedListingsPage() {
   const t = useTranslations("SavedListings");
-  const listingsT = useTranslations("Listings");
   const [removeTarget, setRemoveTarget] = useState<{ id: string; title: string } | null>(null);
   const sessionQuery = useAuthSessionQuery();
   const queryClient = useQueryClient();
@@ -94,35 +94,34 @@ export function SavedListingsPage() {
       )}
 
       {items.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map(({ listing }) => (
             <ListingCard
               key={listing.id}
               listing={listing}
               headingLevel="h2"
-              actions={
-                <>
-                  <Link
-                    href={`/listings/${encodeURIComponent(listing.slug)}`}
-                    className={buttonVariants({ size: "sm" })}
-                  >
-                    {listingsT("viewListing")}
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label={t("removeListing", { title: listing.title })}
-                    disabled={removeMutation.isPending}
-                    onClick={() => {
-                      removeMutation.reset();
-                      setRemoveTarget({ id: listing.id, title: listing.title });
-                    }}
+              imageAction={
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-lg"
+                        className="rounded-full border-border bg-background/95 text-primary shadow-sm backdrop-blur-sm hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        aria-label={t("removeListing", { title: listing.title })}
+                        disabled={removeMutation.isPending}
+                        onClick={() => {
+                          removeMutation.reset();
+                          setRemoveTarget({ id: listing.id, title: listing.title });
+                        }}
+                      />
+                    }
                   >
                     <Trash2 aria-hidden="true" />
-                    {removeMutation.isPending && removeMutation.variables === listing.id ? t("removing") : t("remove")}
-                  </Button>
-                </>
+                  </TooltipTrigger>
+                  <TooltipContent>{t("removeListing", { title: listing.title })}</TooltipContent>
+                </Tooltip>
               }
             />
           ))}

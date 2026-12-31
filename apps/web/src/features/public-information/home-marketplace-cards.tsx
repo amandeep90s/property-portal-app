@@ -25,7 +25,7 @@ export function HomeGoodsCard({ item }: { item: GoodsPublicResponse }) {
   return (
     <Card className={cardClassName}>
       <div className="relative">
-        <MarketplacePlaceholderImage kind="goods" className="aspect-[16/11]" />
+        <MarketplacePlaceholderImage kind="goods" className="aspect-16/11" />
         <Badge className="absolute left-3 top-3 h-auto max-w-[calc(100%-1.5rem)] whitespace-normal py-1">
           {t(item.offer.type === "SALE" ? "forSale" : "forRent")}
         </Badge>
@@ -64,9 +64,6 @@ export function HomeGoodsCard({ item }: { item: GoodsPublicResponse }) {
           </div>
           <MarketplaceCardArrowLink href={`/goods/${item.id}`} titleId={`home-goods-${item.id}`} />
         </div>
-        <p className="border-t border-border pt-3 text-sm text-muted-foreground wrap-anywhere">
-          {t("condition")}: {item.condition}
-        </p>
       </div>
     </Card>
   );

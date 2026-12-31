@@ -1,12 +1,11 @@
 "use client";
 
 import { ArrowDownUp, House, TriangleAlert } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { PublicListingListResponse } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -122,17 +121,7 @@ export function ListingResults({
               key={listing.id}
               listing={listing}
               headingLevel="h3"
-              actions={
-                <>
-                  <SavedListingControl listingId={listing.id} />
-                  <Link
-                    href={`/listings/${encodeURIComponent(listing.slug)}`}
-                    className={buttonVariants({ size: "sm" })}
-                  >
-                    {t("viewListing")}
-                  </Link>
-                </>
-              }
+              imageAction={<SavedListingControl listingId={listing.id} />}
             />
           ))}
         </div>
