@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import type { ContactMessage } from "@repo/contracts";
 import { LOGIN_CODE_TTL_MS } from "@/auth/auth.constants.js";
 import { loginCodeEmail } from "@/auth/login-code-email.js";
+import { passwordResetEmail } from "@/auth/password-reset-email.js";
 import { verificationEmail } from "@/auth/verification-email.js";
 import { contactEmail } from "@/contact/contact-email.js";
 
@@ -25,17 +26,13 @@ export class EmailService {
   async sendVerificationEmail(to: string, token: string): Promise<void> {
     const url = this.actionUrl("/verify-email", token);
     const { text, html } = verificationEmail(url);
-    await this.send(to, "Verify your Property Portal email", text, html);
+    await this.send(to, "Verify your Grihzo email", text, html);
   }
 
   async sendPasswordResetEmail(to: string, token: string): Promise<void> {
     const url = this.actionUrl("/reset-password", token);
-    await this.send(
-      to,
-      "Reset your Property Portal password",
-      `Reset your password: ${url}`,
-      `<p>Reset your password</p><p><a href="${url}">Reset your password</a></p>`,
-    );
+    const { text, html } = passwordResetEmail(url);
+    await this.send(to, "Reset your Grihzo password", text, html);
   }
 
   async sendAdminLoginCode(to: string, code: string): Promise<void> {

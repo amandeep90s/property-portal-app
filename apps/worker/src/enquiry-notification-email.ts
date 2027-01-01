@@ -2,6 +2,7 @@ export interface NotificationEmail {
   to: string;
   subject: string;
   text: string;
+  html?: string;
   idempotencyKey: string;
 }
 
@@ -19,7 +20,7 @@ export function createResendEmailSender(
   config: ResendEmailConfig,
   request: typeof fetch = fetch,
 ): NotificationEmailSender {
-  return async ({ to, subject, text, idempotencyKey }) => {
+  return async ({ to, subject, text, html, idempotencyKey }) => {
     if (!config.apiKey || !config.from) {
       throw new Error("Resend email delivery requires RESEND_API_KEY and EMAIL_FROM");
     }
@@ -31,7 +32,7 @@ export function createResendEmailSender(
         "Content-Type": "application/json",
         "Idempotency-Key": idempotencyKey,
       },
-      body: JSON.stringify({ from: config.from, to, subject, text }),
+      body: JSON.stringify({ from: config.from, to, subject, text, ...(html ? { html } : {}) }),
     });
 
     if (!response.ok) {
