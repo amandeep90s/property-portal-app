@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { UserReviewForm } from "@/features/reviews/components/user-review-form";
@@ -192,7 +192,7 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
             aria-label={t("listingsPagination")}
             className="flex items-center justify-between gap-3 border-t border-border/70 pt-5"
           >
-            {listingsPage > 1 && (
+            {listingsPage > 1 ? (
               <Link
                 href={`/dealers/${encodeURIComponent(profile.username)}?listingsPage=${listingsPage - 1}`}
                 className={buttonVariants({ variant: "outline" })}
@@ -200,8 +200,12 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
                 <ArrowLeft aria-hidden="true" />
                 {t("previousListingsPage")}
               </Link>
+            ) : (
+              <Button type="button" variant="outline" disabled>
+                <ArrowLeft aria-hidden="true" />
+                {t("previousListingsPage")}
+              </Button>
             )}
-            {listingsPage === 1 && <span aria-hidden="true" />}
             {listings.hasMore && (
               <Link
                 href={`/dealers/${encodeURIComponent(profile.username)}?listingsPage=${listingsPage + 1}`}
