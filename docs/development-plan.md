@@ -125,6 +125,56 @@ rotation on `useAuthSessionQuery`.
 - The API remains authoritative for session validity and revocation on every
   protected request and Server Action.
 
+### DEV-03 — Measure and improve public discovery and authentication performance
+
+**Status:** Pending
+
+**Goal:** Reduce avoidable database and network work in public discovery while
+preserving listing freshness, privacy boundaries and immediate session
+revocation.
+
+**Implementation scope:**
+
+- Capture representative PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` plans for
+  goods title/description search, service-area filtering, and shallow and deep
+  pages before changing query behavior. Record dataset size and observed
+  latency so later results are comparable.
+- If goods substring scans are material, evaluate PostgreSQL full-text search
+  and trigram indexes against the existing matching behavior. Choose the
+  smallest schema/query change that meets the intended search behavior and
+  validate index use with the same plans.
+- If service-area JSON expansion is material, compare a normalized searchable
+  relation with an appropriate JSONB index. Select based on the actual query
+  plan and migration cost; preserve active-locality and publication checks.
+- Evaluate keyset pagination for discovery routes where deep offsets are
+  expensive. Keep offset pagination where numbered pages are a product
+  requirement, and document the tradeoff rather than silently changing the
+  response contract.
+- Review the web API fetcher's `no-store` default. Cache stable public data
+  such as category lists first. For listings and profiles, add short-lived
+  caching only with reliable invalidation on publish, unpublish, status,
+  visibility and profile changes. Keep private and account-specific responses
+  uncached.
+- Measure access-token verification query cost. If it is material, combine
+  user and active-session checks in one query while retaining immediate
+  revocation semantics and database-time expiry checks.
+
+**Acceptance:**
+
+- Before/after query plans and latency measurements are recorded for the
+  affected discovery queries; chosen indexes are used by representative plans.
+- Search results preserve documented matching, filtering, sort and
+  authorization behavior.
+- Pagination preserves the documented response contract and returns stable,
+  correctly ordered results across page boundaries.
+- Public cache entries cannot expose private or account-specific data, and
+  changes that remove public eligibility do not remain visible beyond the
+  documented cache invalidation/expiry window.
+- Revoked sessions fail on the next protected request after any auth query
+  optimization.
+- Relevant API and web lint, type, unit and integration checks pass, including
+  search, pagination, cache invalidation and session-revocation coverage.
+
 ## Completed
 
 No items recorded.

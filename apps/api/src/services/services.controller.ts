@@ -1,5 +1,6 @@
-import { Controller, Get, Header, Param } from "@nestjs/common";
+import { Controller, Get, Header, Param, UseGuards } from "@nestjs/common";
 import { ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 
 import {
   publicServiceListResponseSchema,
@@ -14,11 +15,13 @@ import { ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decor
 import { ServicesService } from "@/services/services.service.js";
 
 @Controller("services")
+@UseGuards(ThrottlerGuard)
 @ApiTags("Services")
 export class ServicesController {
   constructor(private readonly services: ServicesService) {}
 
   @Get("categories")
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "List active service categories" })
   @ApiZodResponse(serviceCategoryListResponseSchema)
@@ -27,6 +30,7 @@ export class ServicesController {
   }
 
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Discover published provider services" })
   @ApiZodResponse(publicServiceListResponseSchema)
@@ -35,6 +39,7 @@ export class ServicesController {
   }
 
   @Get(":id")
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Get a published provider service",

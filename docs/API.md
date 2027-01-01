@@ -3,12 +3,12 @@
 The NestJS API is versioned under `/api/v1`. Exact schemas are published in the
 running OpenAPI document:
 
-- Swagger UI: `http://localhost:3001/api/v1/docs`
-- OpenAPI JSON: `http://localhost:3001/api/v1/docs-json`
+- Swagger UI: `http://localhost:3001/api/v1/docs` (development/test only)
+- OpenAPI JSON: `http://localhost:3001/api/v1/docs-json` (development/test only)
 
 Shared request/response contracts live in `packages/contracts`;
-`packages/api-client` is the typed client. Restrict Swagger/OpenAPI and API
-ingress at the deployment boundary. Product scope is in the
+`packages/api-client` is the typed client. Swagger/OpenAPI routes are disabled
+in production. Restrict API ingress at the deployment boundary. Product scope is in
 [feature documents](./README.md); web status is in the
 [Web UI plan](./web-ui-plan.md).
 
