@@ -7,6 +7,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 
 import {
   activateCapabilitySchema,
@@ -15,6 +16,7 @@ import {
   type CreateProfileInput,
   createProfileSchema,
   profileResponseSchema,
+  profileUsernameSchema,
   type PublicDealerDirectoryQuery,
   publicDealerDirectoryQuerySchema,
   publicDealerDirectoryResponseSchema,
@@ -28,6 +30,7 @@ import {
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { CurrentUser } from "@/auth/current-user.decorator.js";
+import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe.js";
 import {
   ApiAccessAuth,
   ApiValidatedBody,
@@ -56,27 +59,33 @@ export class ProfilesController {
   }
 
   @Get(":username")
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: "Get a public profile by username" })
   @ApiParam({ name: "username", description: "Profile username." })
   @ApiZodResponse(profileResponseSchema)
   @ApiNotFoundResponse({ description: "Profile not found." })
-  getByUsername(@Param("username") username: string) {
+  getByUsername(@Param("username", new ZodValidationPipe(profileUsernameSchema)) username: string) {
     return this.profilesService.getByUsername(username);
   }
 
   @Get(":username/listings")
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "List currently public properties for a seller profile" })
   @ApiParam({ name: "username", description: "Profile username." })
   @ApiZodResponse(publicSellerListingListResponseSchema)
   listPublicListings(
-    @Param("username") username: string,
+    @Param("username", new ZodValidationPipe(profileUsernameSchema)) username: string,
     @ApiValidatedQuery(publicSellerListingQuerySchema) query: PublicSellerListingQuery,
   ) {
     return this.listings.listPublicForSeller(username, query);
   }
 
   @Get()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Browse active public dealer profiles" })
   @ApiZodResponse(publicDealerDirectoryResponseSchema)

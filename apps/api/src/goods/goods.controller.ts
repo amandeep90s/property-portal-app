@@ -1,5 +1,6 @@
-import { Controller, Get, Header, Param } from "@nestjs/common";
+import { Controller, Get, Header, Param, UseGuards } from "@nestjs/common";
 import { ApiNotFoundResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 
 import {
   type GoodsCategoryListResponse,
@@ -16,11 +17,13 @@ import { ApiValidatedQuery, ApiZodResponse } from "@/common/swagger/schema-decor
 import { GoodsDiscoveryRepository } from "@/goods/goods-discovery.repository.js";
 
 @Controller("goods")
+@UseGuards(ThrottlerGuard)
 @ApiTags("Goods")
 export class GoodsController {
   constructor(private readonly goods: GoodsDiscoveryRepository) {}
 
   @Get("categories")
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "List supported goods categories" })
   @ApiZodResponse(goodsCategoryListResponseSchema)
@@ -29,6 +32,7 @@ export class GoodsController {
   }
 
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Discover published goods listings" })
   @ApiZodResponse(goodsPublicListResponseSchema)
@@ -37,6 +41,7 @@ export class GoodsController {
   }
 
   @Get(":id")
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Get a published goods listing" })
   @ApiParam({ name: "id", format: "uuid" })

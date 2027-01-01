@@ -4,6 +4,10 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { documentProblemResponses } from "@/common/swagger/schema-decorators.js";
 
 export function setupApiDocs(app: INestApplication): void {
+  if (process.env.NODE_ENV === "production") {
+    return;
+  }
+
   const config = new DocumentBuilder()
     .setTitle("Grihzo API")
     .setDescription(
