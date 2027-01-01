@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { publicDealerDirectoryQuerySchema } from "@repo/contracts";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 
 import { DealerCard } from "./components/dealer-card";
@@ -85,7 +85,10 @@ export async function DealerDirectoryPage({ searchParams }: DealerDirectoryPageP
               {t("previousPage")}
             </Link>
           ) : (
-            <span />
+            <Button type="button" variant="outline" disabled>
+              <ArrowLeft aria-hidden="true" />
+              {t("previousPage")}
+            </Button>
           )}
           {directory.hasMore && (
             <Link href={`/dealers?page=${query.page + 1}`} className={buttonVariants({ variant: "outline" })}>

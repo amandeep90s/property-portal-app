@@ -1,10 +1,11 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { MarketplaceCardArrowLink, marketplaceCardTitleLinkClassName } from "@/components/marketplace/card-arrow-link";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { getLocalities } from "@/features/listings/lib/server-listing-api";
@@ -82,14 +83,20 @@ export async function ServiceListPage({
           ))}
         </div>
       )}
-      <nav aria-label={t("pagination")} className="flex flex-wrap gap-3">
-        {page > 1 && (
+      <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-3">
+        {page > 1 ? (
           <Link
             className={buttonVariants({ variant: "outline" })}
             href={`/services?${filterSuffix ? `${filterSuffix}&` : ""}page=${page - 1}`}
           >
+            <ArrowLeft aria-hidden="true" />
             {t("previous")}
           </Link>
+        ) : (
+          <Button type="button" variant="outline" disabled>
+            <ArrowLeft aria-hidden="true" />
+            {t("previous")}
+          </Button>
         )}
         {results.hasMore && page < 10000 && (
           <Link
@@ -97,6 +104,7 @@ export async function ServiceListPage({
             href={`/services?${filterSuffix ? `${filterSuffix}&` : ""}page=${page + 1}`}
           >
             {t("next")}
+            <ArrowRight aria-hidden="true" />
           </Link>
         )}
       </nav>

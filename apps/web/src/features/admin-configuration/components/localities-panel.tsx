@@ -122,7 +122,7 @@ export function LocalitiesPanel({ scopes }: { scopes: LocalityScope[] | null }) 
       </div>
       {query.data?.items.length ? (
         <div className="overflow-hidden rounded-lg border border-border/70">
-          <Table aria-label={t("localitiesTitle")}>
+          <Table aria-label={t("localitiesTitle")} className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("name")}</TableHead>

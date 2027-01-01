@@ -1,5 +1,10 @@
 import { parseServicePage } from "@/features/services/lib/service-pagination";
 import { ServiceListPage } from "@/features/services/service-list-page";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export function generateMetadata() {
+  return pageMetadata("services");
+}
 
 export default async function ServicesPage({
   searchParams,

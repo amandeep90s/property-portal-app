@@ -82,14 +82,17 @@ export function ProviderEnquiriesPage() {
         </Card>
       ))}
       {enquiries.hasNextPage && !forbidden && !unauthorized && !signedOut && (
-        <Button
-          className="w-fit"
-          variant="outline"
-          disabled={enquiries.isFetchingNextPage}
-          onClick={() => void enquiries.fetchNextPage()}
-        >
-          {enquiries.isFetchingNextPage ? t("loading") : t("loadMore")}
-        </Button>
+        <div className="flex justify-center">
+          <Button
+            className="w-fit"
+            variant="outline"
+            size="sm"
+            disabled={enquiries.isFetchingNextPage}
+            onClick={() => void enquiries.fetchNextPage()}
+          >
+            {enquiries.isFetchingNextPage ? t("loading") : t("loadMore")}
+          </Button>
+        </div>
       )}
     </main>
   );

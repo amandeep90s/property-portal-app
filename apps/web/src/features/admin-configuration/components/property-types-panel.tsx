@@ -69,7 +69,7 @@ export function PropertyTypesPanel() {
       </div>
       {query.data?.items.length ? (
         <div className="overflow-hidden rounded-lg border border-border/70">
-          <Table aria-label={t("propertyTypesTitle")}>
+          <Table aria-label={t("propertyTypesTitle")} className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("name")}</TableHead>

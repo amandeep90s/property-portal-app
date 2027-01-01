@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -6,7 +7,7 @@ import { MarketplaceCardArrowLink, marketplaceCardTitleLinkClassName } from "@/c
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
 import { formatInrAmount } from "@/lib/format-inr";
@@ -102,14 +103,20 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
           </div>
         ))}
       {results && (
-        <nav aria-label={t("pagination")} className="flex flex-wrap gap-3">
-          {page > 1 && (
+        <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-3">
+          {page > 1 ? (
             <Link
               className={buttonVariants({ variant: "outline" })}
               href={`/goods?${suffix ? `${suffix}&` : ""}page=${page - 1}`}
             >
+              <ArrowLeft aria-hidden="true" />
               {t("previous")}
             </Link>
+          ) : (
+            <Button type="button" variant="outline" disabled>
+              <ArrowLeft aria-hidden="true" />
+              {t("previous")}
+            </Button>
           )}
           {results.hasMore && page < 10000 && (
             <Link
@@ -117,6 +124,7 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
               href={`/goods?${suffix ? `${suffix}&` : ""}page=${page + 1}`}
             >
               {t("next")}
+              <ArrowRight aria-hidden="true" />
             </Link>
           )}
         </nav>

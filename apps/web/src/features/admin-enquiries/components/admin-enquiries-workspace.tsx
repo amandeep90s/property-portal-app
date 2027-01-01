@@ -102,13 +102,20 @@ export function AdminEnquiriesWorkspace() {
         className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4"
         aria-label={t("pagination")}
       >
-        <Button type="button" variant="outline" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>
-          {t("previous")}
-        </Button>
-        <span className="text-sm">{t("page", { page })}</span>
         <Button
           type="button"
           variant="outline"
+          size="sm"
+          disabled={page === 1}
+          onClick={() => setPage((value) => value - 1)}
+        >
+          {t("previous")}
+        </Button>
+        <span className="text-sm text-muted-foreground">{t("page", { page })}</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           disabled={!query.data.hasMore}
           onClick={() => setPage((value) => value + 1)}
         >

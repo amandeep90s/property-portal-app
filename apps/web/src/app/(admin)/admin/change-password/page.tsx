@@ -1,8 +1,10 @@
-"use client";
+import { AdminChangePasswordPage } from "@/features/admin-auth/components/admin-change-password-page";
+import { pageMetadata } from "@/lib/page-metadata";
 
-import { ChangePasswordPage } from "@/features/account/change-password-page";
-import { adminAuthApi } from "@/features/admin-auth/lib/admin-auth-api";
+export function generateMetadata() {
+  return pageMetadata("adminChangePassword", true);
+}
 
 export default function AdminChangePasswordRoute() {
-  return <ChangePasswordPage changePassword={adminAuthApi.changePassword} backHref="/admin/profile" admin />;
+  return <AdminChangePasswordPage />;
 }

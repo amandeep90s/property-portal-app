@@ -214,14 +214,17 @@ export function SellerGoodsReviewsPage() {
             </div>
           )}
           {reviews.hasNextPage && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={reviews.isFetchingNextPage}
-              onClick={() => void reviews.fetchNextPage()}
-            >
-              {reviews.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
-            </Button>
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={reviews.isFetchingNextPage}
+                onClick={() => void reviews.fetchNextPage()}
+              >
+                {reviews.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
+              </Button>
+            </div>
           )}
         </section>
       )}

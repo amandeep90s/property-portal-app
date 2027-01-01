@@ -82,7 +82,7 @@ export function AdminGoodsWorkspace() {
         )}
         {query.data && query.data.items.length > 0 && (
           <div className="overflow-hidden rounded-lg border border-border/70">
-            <Table aria-label={t("queueTitle")}>
+            <Table aria-label={t("queueTitle")} className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("item")}</TableHead>

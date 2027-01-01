@@ -242,7 +242,7 @@ export function AdminPhoneVerificationsWorkspace() {
       ) : (
         <Card className="rounded-xl border-border/70 bg-card shadow-none">
           <CardContent className="p-0">
-            <Table>
+            <Table className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("columns.user")}</TableHead>
@@ -303,29 +303,30 @@ export function AdminPhoneVerificationsWorkspace() {
               </TableBody>
             </Table>
 
-            <div className="flex items-center justify-between border-t border-border/70 px-4 py-3">
-              <span className="text-xs text-muted-foreground">{t("pageLabel", { page })}</span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
-                >
-                  {t("previousPage")}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={!listQuery.data.hasMore}
-                  onClick={() => setPage((current) => current + 1)}
-                >
-                  {t("nextPage")}
-                </Button>
-              </div>
-            </div>
+            <nav
+              aria-label={t("paginationLabel")}
+              className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3"
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={page <= 1 || listQuery.isFetching}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                {t("previousPage")}
+              </Button>
+              <span className="text-sm text-muted-foreground">{t("pageLabel", { page })}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!listQuery.data.hasMore || listQuery.isFetching}
+                onClick={() => setPage((current) => current + 1)}
+              >
+                {t("nextPage")}
+              </Button>
+            </nav>
           </CardContent>
         </Card>
       )}

@@ -153,7 +153,7 @@ export function AdminTickerCampaignsWorkspace() {
             <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">{t("empty")}</p>
           ) : query.data ? (
             <div className="overflow-hidden rounded-lg border border-border/70">
-              <Table aria-label={t("campaignsTitle")}>
+              <Table aria-label={t("campaignsTitle")} className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("advertiser")}</TableHead>

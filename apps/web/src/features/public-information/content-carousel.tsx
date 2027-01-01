@@ -11,8 +11,8 @@ export function ContentCarousel({ label, children }: { label: string; children: 
     <Carousel opts={{ align: "start" }} aria-label={label} aria-roledescription={t("carousel")}>
       <CarouselContent>{children}</CarouselContent>
       <div className="mt-5 flex justify-end gap-2">
-        <CarouselPrevious className="static" aria-label={t("previous")} />
-        <CarouselNext className="static" aria-label={t("next")} />
+        <CarouselPrevious variant="outline" className="static" aria-label={t("previous")} />
+        <CarouselNext variant="outline" className="static" aria-label={t("next")} />
       </div>
     </Carousel>
   );
