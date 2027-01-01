@@ -102,9 +102,7 @@ export async function AdminDashboardPage() {
             ))}
           </div>
           {dashboard && <AdminDashboardCharts dashboard={dashboard} />}
-          <p className="max-w-4xl border-t border-border/70 pt-4 text-xs leading-5 text-muted-foreground">
-            {t("metricsCaveat")}
-          </p>
+          <p className="border-t border-border/70 pt-4 text-xs leading-5 text-muted-foreground">{t("metricsCaveat")}</p>
         </>
       )}
     </section>

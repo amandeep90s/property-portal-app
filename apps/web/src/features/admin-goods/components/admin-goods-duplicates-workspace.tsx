@@ -151,6 +151,7 @@ export function AdminGoodsDuplicatesWorkspace() {
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={page <= 1 || query.isFetching}
             onClick={() => setPage((current) => current - 1)}
           >
@@ -160,6 +161,7 @@ export function AdminGoodsDuplicatesWorkspace() {
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={!query.data.hasMore || page >= 10000 || query.isFetching}
             onClick={() => setPage((current) => current + 1)}
           >

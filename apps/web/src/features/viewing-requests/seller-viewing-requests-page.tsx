@@ -235,6 +235,7 @@ export function SellerViewingRequestsPage() {
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={requestsQuery.isFetchingNextPage}
             onClick={() => void requestsQuery.fetchNextPage()}
           >

@@ -303,14 +303,17 @@ export function SellerGoodsListingsPage() {
             </div>
           )}
           {listings.hasNextPage && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={listings.isFetchingNextPage}
-              onClick={() => void listings.fetchNextPage()}
-            >
-              {listings.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
-            </Button>
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={listings.isFetchingNextPage}
+                onClick={() => void listings.fetchNextPage()}
+              >
+                {listings.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
+              </Button>
+            </div>
           )}
         </section>
       )}

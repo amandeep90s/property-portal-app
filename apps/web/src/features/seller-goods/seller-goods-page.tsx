@@ -270,14 +270,17 @@ export function SellerGoodsPage() {
             error={remove.isError ? errorMessage(remove.error, t("deleteFailed")) : undefined}
           />
           {drafts.hasNextPage && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={drafts.isFetchingNextPage}
-              onClick={() => void drafts.fetchNextPage()}
-            >
-              {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
-            </Button>
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={drafts.isFetchingNextPage}
+                onClick={() => void drafts.fetchNextPage()}
+              >
+                {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
+              </Button>
+            </div>
           )}
         </section>
       )}

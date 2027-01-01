@@ -101,7 +101,7 @@ export function ProviderServicesTable({
       )}
       {items.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-border">
-          <Table aria-label={t("providerYourServices")}>
+          <Table aria-label={t("providerYourServices")} className="[&_th]:h-12 [&_th]:px-4 [&_td]:px-4 [&_td]:py-5">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("providerServiceTitle")}</TableHead>

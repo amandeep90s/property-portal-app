@@ -566,6 +566,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
           <Button
             type="button"
             variant="outline"
+            size="sm"
             disabled={listingsQuery.isFetchingNextPage}
             onClick={() => void listingsQuery.fetchNextPage()}
           >

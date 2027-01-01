@@ -70,14 +70,21 @@ export function AdminVerificationsWorkspace({ documentError }: { documentError: 
           ))}
         </div>
       )}
-      <nav className="flex flex-wrap items-center gap-3" aria-label={t("pagination")}>
-        <Button type="button" variant="outline" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>
-          {t("previous")}
-        </Button>
-        <span className="text-sm">{t("page", { page })}</span>
+      <nav className="flex flex-wrap items-center justify-between gap-3" aria-label={t("pagination")}>
         <Button
           type="button"
           variant="outline"
+          size="sm"
+          disabled={page === 1}
+          onClick={() => setPage((value) => value - 1)}
+        >
+          {t("previous")}
+        </Button>
+        <span className="text-sm text-muted-foreground">{t("page", { page })}</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           disabled={!query.data.hasMore}
           onClick={() => setPage((value) => value + 1)}
         >

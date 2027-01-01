@@ -2756,6 +2756,7 @@
       "CANCELLED": "Cancelled"
     },
     "reviewButton": "Review",
+    "paginationLabel": "Phone verification pages",
     "pageLabel": "Page {page}",
     "previousPage": "Previous",
     "nextPage": "Next",
