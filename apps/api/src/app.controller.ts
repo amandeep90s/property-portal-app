@@ -11,6 +11,6 @@ export class AppController {
   @ApiOperation({ summary: "Get API status" })
   @ApiZodResponse(z.string().describe("API is running."))
   getHello(): string {
-    return "Property Portal API is running";
+    return "Grihzo API is running";
   }
 }

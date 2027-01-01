@@ -1,0 +1,38 @@
+import { escapeHtml } from "../common/escape-html.js";
+
+export function passwordResetEmail(actionUrl: string): { text: string; html: string } {
+  const safeUrl = escapeHtml(actionUrl);
+  const text = [
+    "Grihzo | Password reset",
+    "",
+    "Use the link below to choose a new password for your account:",
+    actionUrl,
+    "",
+    "If you did not request a password reset, you can ignore this email.",
+  ].join("\n");
+  const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reset your password</title></head>
+<body style="margin:0;padding:0;background:#f7f6f0;color:#303747;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Reset your Grihzo account password.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f7f6f0;"><tr><td align="center" style="padding:32px 16px;">
+    <!--[if mso]><table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;">
+      <tr><td style="padding:0 0 20px;font-size:18px;line-height:24px;font-weight:700;color:#283149;">Grihzo</td></tr>
+      <tr><td style="padding:32px 24px;background:#ffffff;border:1px solid #e5e3da;border-radius:12px;">
+        <p style="margin:0 0 12px;font-size:12px;line-height:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#9a7b35;">Account security</p>
+        <h1 style="margin:0 0 16px;font-size:26px;line-height:34px;color:#283149;">Reset your password</h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:26px;color:#303747;">Use the button below to choose a new password for your Grihzo account.</p>
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-radius:8px;background:#283149;"><a href="${safeUrl}" style="display:inline-block;padding:13px 22px;color:#ffffff;font-size:16px;line-height:22px;font-weight:700;text-decoration:none;">Reset password</a></td></tr></table>
+        <p style="margin:24px 0 8px;font-size:14px;line-height:22px;color:#696d78;">If the button does not work, copy and paste this link into your browser:</p>
+        <p style="margin:0;font-size:14px;line-height:22px;word-break:break-all;"><a href="${safeUrl}" style="color:#283149;text-decoration:underline;">${safeUrl}</a></p>
+        <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e5e3da;font-size:14px;line-height:22px;color:#696d78;">If you did not request a password reset, you can ignore this email.</p>
+      </td></tr>
+      <tr><td style="padding:20px 0 0;font-size:13px;line-height:20px;color:#696d78;">Grihzo &middot; Account security</td></tr>
+    </table>
+    <!--[if mso]></td></tr></table><![endif]-->
+  </td></tr></table>
+</body>
+</html>`;
+  return { text, html };
+}

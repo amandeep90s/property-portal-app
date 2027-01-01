@@ -1,5 +1,6 @@
 import type { EnquiryNotificationEmailSender } from "./enquiry-notification-email.ts";
 import type { OutboxEventHandlers } from "./outbox.ts";
+import { propertyEnquiryEmail } from "./property-enquiry-email.ts";
 
 function getNotificationId(payload: unknown): string {
   if (
@@ -72,10 +73,11 @@ export function createEnquiryNotificationHandler(
         throw new Error("Enquiry notification does not match its seller");
       }
 
+      const emailContent = propertyEnquiryEmail(enquiry.listing.title);
       await sendEmail({
         to: notification.user.email,
         subject: "New property enquiry",
-        text: `A new enquiry was submitted for your listing "${enquiry.listing.title}". Sign in to your account to view and respond to leads.`,
+        ...emailContent,
         idempotencyKey: notification.id,
       });
 
