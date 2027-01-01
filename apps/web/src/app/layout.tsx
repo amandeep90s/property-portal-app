@@ -31,7 +31,7 @@ const sourceSerif = Source_Serif_4({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   return {
-    title: "Property Portal",
+    title: "Grihzo",
     description: t("description"),
     icons: {
       icon: [

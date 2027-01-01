@@ -5,7 +5,7 @@ import { documentProblemResponses } from "@/common/swagger/schema-decorators.js"
 
 export function setupApiDocs(app: INestApplication): void {
   const config = new DocumentBuilder()
-    .setTitle("Property Portal API")
+    .setTitle("Grihzo API")
     .setDescription(
       "REST API for authentication, profiles, property listings, and user/admin verification. Successful responses use the standard data/meta envelope; errors use Problem Details. Authenticated endpoints accept the property_access cookie or a Bearer access token.",
     )

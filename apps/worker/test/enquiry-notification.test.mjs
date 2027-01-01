@@ -45,14 +45,16 @@ test("sends a minimal seller email and records successful delivery", async () =>
 
   await handler({ payload: { notificationId } }, prisma);
 
-  assert.deepEqual(sentEmails, [
-    {
-      to: "seller@example.com",
-      subject: "New property enquiry",
-      text: 'A new enquiry was submitted for your listing "Test listing". Sign in to your account to view and respond to leads.',
-      idempotencyKey: notificationId,
-    },
-  ]);
+  assert.equal(sentEmails.length, 1);
+  assert.equal(sentEmails[0].to, "seller@example.com");
+  assert.equal(sentEmails[0].subject, "New property enquiry");
+  assert.equal(
+    sentEmails[0].text,
+    'Grihzo | New property enquiry\n\nA new enquiry was submitted for your listing "Test listing".\nSign in to your account to view and respond to leads.',
+  );
+  assert.match(sentEmails[0].html, /New property enquiry/);
+  assert.match(sentEmails[0].html, /Test listing/);
+  assert.equal(sentEmails[0].idempotencyKey, notificationId);
   assert.equal(updates[0].where.id, notificationId);
   assert.equal(updates[0].data.status, "SENT");
   assert.ok(updates[0].data.sentAt instanceof Date);
@@ -90,7 +92,7 @@ test("sends through Resend with a stable idempotency key", async () => {
   let requestUrl;
   let requestOptions;
   const sender = createResendEmailSender(
-    { apiKey: "test-key", from: "Property Portal <no-reply@example.com>" },
+    { apiKey: "test-key", from: "Grihzo <no-reply@example.com>" },
     async (url, options) => {
       requestUrl = url;
       requestOptions = options;
@@ -109,7 +111,7 @@ test("sends through Resend with a stable idempotency key", async () => {
   assert.equal(requestOptions.headers.Authorization, "Bearer test-key");
   assert.equal(requestOptions.headers["Idempotency-Key"], notificationId);
   assert.deepEqual(JSON.parse(requestOptions.body), {
-    from: "Property Portal <no-reply@example.com>",
+    from: "Grihzo <no-reply@example.com>",
     to: "seller@example.com",
     subject: "New property enquiry",
     text: "A new enquiry was submitted.",
