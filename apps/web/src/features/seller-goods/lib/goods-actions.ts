@@ -5,6 +5,7 @@ import {
   goodsDraftInputSchema,
   goodsDraftListQuerySchema,
   goodsDraftPatchSchema,
+  goodsImageParamsSchema,
   sellerGoodsLifecycleActionSchema,
   sellerGoodsLifecycleQuerySchema,
   sellerGoodsReviewQuerySchema,
@@ -15,18 +16,44 @@ import {
   changeSellerGoodsLifecycle,
   createGoodsDraft,
   deleteGoodsDraft,
+  deleteGoodsDraftImage,
   getGoodsDraft,
+  getGoodsDraftImages,
   listGoodsCategories,
   listGoodsDrafts,
   listSellerGoodsListings,
   listSellerGoodsReviews,
   returnRejectedGoodsToDraft,
+  selectGoodsDraftCover,
   submitGoodsDraft,
   updateGoodsDraft,
+  uploadGoodsDraftImage,
 } from "./server-goods-api";
 
 export async function listGoodsCategoriesAction() {
   return runApiAction(() => listGoodsCategories());
+}
+
+export async function getGoodsDraftImagesAction(id: unknown) {
+  return runApiAction(() => getGoodsDraftImages(goodsDraftIdSchema.parse({ id }).id));
+}
+
+export async function uploadGoodsDraftImageAction(id: unknown, formData: FormData) {
+  return runApiAction(() => uploadGoodsDraftImage(goodsDraftIdSchema.parse({ id }).id, formData));
+}
+
+export async function deleteGoodsDraftImageAction(id: unknown, imageId: unknown) {
+  return runApiAction(() => {
+    const parsed = goodsImageParamsSchema.parse({ id, imageId });
+    return deleteGoodsDraftImage(parsed.id, parsed.imageId);
+  });
+}
+
+export async function selectGoodsDraftCoverAction(id: unknown, imageId: unknown) {
+  return runApiAction(() => {
+    const parsed = goodsImageParamsSchema.parse({ id, imageId });
+    return selectGoodsDraftCover(parsed.id, parsed.imageId);
+  });
 }
 
 export async function listGoodsDraftsAction(input: unknown) {

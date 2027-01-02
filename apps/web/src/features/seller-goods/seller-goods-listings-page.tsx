@@ -12,6 +12,7 @@ import {
   Plus,
   Tag,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -175,9 +176,15 @@ export function SellerGoodsListingsPage() {
                 <Card key={item.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
                   <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
-                        <Package className="size-[18px]" aria-hidden="true" />
-                      </span>
+                      {item.coverImage ? (
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                          <Image src={item.coverImage.url} alt="" fill unoptimized className="object-cover" />
+                        </span>
+                      ) : (
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
+                          <Package className="size-[18px]" aria-hidden="true" />
+                        </span>
+                      )}
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge

@@ -8,6 +8,9 @@ import {
   goodsDraftListResponseSchema,
   goodsDraftPatchSchema,
   goodsDraftResponseSchema,
+  goodsImageListResponseSchema,
+  goodsImageParamsSchema,
+  goodsImageUploadResponseSchema,
   goodsSubmitResponseSchema,
   sellerGoodsLifecycleActionSchema,
   sellerGoodsLifecycleListResponseSchema,
@@ -57,6 +60,44 @@ export async function deleteGoodsDraft(id: unknown) {
   return apiClient.requestNoContent(`goods/drafts/${encodeURIComponent(parsed.id)}`, {
     method: "DELETE",
   });
+}
+
+export async function getGoodsDraftImages(id: unknown) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/images`, goodsImageListResponseSchema, {
+    cache: "no-store",
+  });
+}
+
+export async function uploadGoodsDraftImage(id: unknown, formData: FormData) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024)
+    throw new Error("Choose an image no larger than 5 MiB.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+    throw new Error("Only JPEG, PNG, and WebP images are supported.");
+  const upload = new FormData();
+  upload.set("file", file);
+  return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/images`, goodsImageUploadResponseSchema, {
+    method: "POST",
+    body: upload,
+  });
+}
+
+export async function deleteGoodsDraftImage(id: unknown, imageId: unknown) {
+  const parsed = goodsImageParamsSchema.parse({ id, imageId });
+  return apiClient.requestNoContent(
+    `goods/drafts/${encodeURIComponent(parsed.id)}/images/${encodeURIComponent(parsed.imageId)}`,
+    { method: "DELETE" },
+  );
+}
+
+export async function selectGoodsDraftCover(id: unknown, imageId: unknown) {
+  const parsed = goodsImageParamsSchema.parse({ id, imageId });
+  return apiClient.requestNoContent(
+    `goods/drafts/${encodeURIComponent(parsed.id)}/images/${encodeURIComponent(parsed.imageId)}/cover`,
+    { method: "POST" },
+  );
 }
 
 export async function submitGoodsDraft(id: unknown) {

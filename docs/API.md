@@ -341,6 +341,12 @@ Goods use separate persistence and contracts from property listings.
   `id DESC` as the stable tie-breaker for every sort.
   Vehicle-only filters reject non-vehicle categories; mileage excludes items
   without mileage.
+- **Goods photos:** `POST/GET /goods/drafts/:id/images`,
+  `DELETE /goods/drafts/:id/images/:imageId`, and
+  `POST /goods/drafts/:id/images/:imageId/cover` manage up to 12 private draft
+  photos. `GET /goods/:id/images` returns short-lived signed URLs only for
+  eligible published goods. Upload accepts JPEG, PNG and WebP up to 5 MiB,
+  decodes and normalizes to JPEG, and requires configured private image storage.
 - **Seller:** `POST/GET /goods/drafts`, `GET/PATCH/DELETE /goods/drafts/:id`,
   `POST /goods/drafts/:id/submit`; `GET /seller/goods/reviews`,
   `POST /seller/goods/reviews/:id/return-to-draft`;

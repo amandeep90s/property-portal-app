@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -61,7 +62,13 @@ export async function GoodsListPage({ searchParams }: { searchParams: Record<str
                 key={item.id}
                 className="group/card gap-0 rounded-2xl border border-border/70 py-0 shadow-none ring-0 transition-colors hover:border-primary/40"
               >
-                <MarketplacePlaceholderImage kind="goods" className="aspect-video" />
+                {item.coverImage ? (
+                  <div className="relative aspect-video overflow-hidden bg-muted">
+                    <Image src={item.coverImage.url} alt={item.title} fill unoptimized className="object-cover" />
+                  </div>
+                ) : (
+                  <MarketplacePlaceholderImage kind="goods" className="aspect-video" />
+                )}
                 <CardContent className="space-y-3 p-5">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="outline" className="h-auto max-w-full whitespace-normal wrap-anywhere">

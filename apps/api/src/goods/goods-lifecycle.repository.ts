@@ -8,11 +8,15 @@ import {
 import { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { lockSellerCapability } from "@/common/lock-seller-capability.js";
+import { GoodsImagesService } from "@/goods/goods-images.service.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 @Injectable()
 export class GoodsLifecycleRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly images: GoodsImagesService,
+  ) {}
 
   async list(userId: string, query: { page: number; pageSize: number; q?: string; sort: string }) {
     const { page, pageSize, q, sort } = query;
@@ -56,12 +60,15 @@ export class GoodsLifecycleRepository {
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
+      const items = rows.slice(0, pageSize).map((row) => ({
+        ...row,
+        expiresAt: row.expiresAt?.toISOString() ?? null,
+        updatedAt: row.updatedAt.toISOString(),
+        coverImage: null,
+      }));
+      const covers = await this.images.publicCovers(items.map((item) => item.id));
       return sellerGoodsLifecycleListResponseSchema.parse({
-        items: rows.slice(0, pageSize).map((row) => ({
-          ...row,
-          expiresAt: row.expiresAt?.toISOString() ?? null,
-          updatedAt: row.updatedAt.toISOString(),
-        })),
+        items: items.map((item) => ({ ...item, coverImage: covers.get(item.id) ?? null })),
         page,
         pageSize,
         hasMore: rows.length > pageSize,

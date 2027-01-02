@@ -5,14 +5,18 @@ import {
   changeSellerGoodsLifecycleAction,
   createGoodsDraftAction,
   deleteGoodsDraftAction,
+  deleteGoodsDraftImageAction,
   getGoodsDraftAction,
+  getGoodsDraftImagesAction,
   listGoodsCategoriesAction,
   listGoodsDraftsAction,
   listSellerGoodsListingsAction,
   listSellerGoodsReviewsAction,
   returnRejectedGoodsToDraftAction,
+  selectGoodsDraftCoverAction,
   submitGoodsDraftAction,
   updateGoodsDraftAction,
+  uploadGoodsDraftImageAction,
 } from "./goods-actions";
 
 export const goodsApi = {
@@ -22,6 +26,11 @@ export const goodsApi = {
   create: async (input: unknown) => unwrapApiAction(await createGoodsDraftAction(input)),
   update: async (id: string, input: unknown) => unwrapApiAction(await updateGoodsDraftAction(id, input)),
   remove: async (id: string) => unwrapApiAction(await deleteGoodsDraftAction(id)),
+  getImages: async (id: string) => unwrapApiAction(await getGoodsDraftImagesAction(id)),
+  uploadImage: async (id: string, formData: FormData) =>
+    unwrapApiAction(await uploadGoodsDraftImageAction(id, formData)),
+  deleteImage: async (id: string, imageId: string) => unwrapApiAction(await deleteGoodsDraftImageAction(id, imageId)),
+  setCover: async (id: string, imageId: string) => unwrapApiAction(await selectGoodsDraftCoverAction(id, imageId)),
   submit: async (id: string) => unwrapApiAction(await submitGoodsDraftAction(id)),
   listReviews: async (page: number) => unwrapApiAction(await listSellerGoodsReviewsAction({ page, pageSize: 20 })),
   returnToDraft: async (id: string) => unwrapApiAction(await returnRejectedGoodsToDraftAction(id)),

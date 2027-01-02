@@ -80,10 +80,11 @@ validated by shared contracts with a versioned category schema.
 
 Publication requires owner/dealer capability, verified email/phone, active
 profile and scoped human moderation. Published/paused goods expire after 90
-days and are excluded from public reads/enquiries when expired. Photos remain
-pending; local SVG placeholders used in UI must be visibly labeled and not
-presented as real item photos. Release also depends on privacy and operational
-gates in [Launch readiness](../launch-readiness.md).
+days and are excluded from public reads/enquiries when expired. Goods photos
+use private storage and signed URLs; only eligible published goods return
+photo URLs. Local SVG placeholders remain visibly labeled where a listing has
+no available photo. Release also depends on privacy and operational gates in
+[Launch readiness](../launch-readiness.md).
 
 ## Acceptance outcomes
 

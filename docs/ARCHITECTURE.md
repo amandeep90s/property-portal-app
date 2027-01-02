@@ -222,9 +222,12 @@ pending, published or paused goods using normalized exact or similar titles;
 they never change status or block publication. Public search keeps literal
 case-insensitive substring matching with escaped wildcard characters, backed by
 partial `pg_trgm` GIN indexes on public goods titles and descriptions. Default
-and price sorts append `id DESC` as a stable pagination tie-breaker. Public
-product photos remain pending, while a separate consented phone-reveal enquiry
-flow is implemented.
+and price sorts append `id DESC` as a stable pagination tie-breaker. Goods
+photos remain private in the listing-upload bucket and use short-lived signed
+URLs. Sellers manage up to 12 photos on a draft; public goods search exposes a
+cover photo only for eligible published listings, and the detail gallery checks
+publication eligibility before returning signed photo URLs. A separate
+consented phone-reveal enquiry flow is implemented.
 See [Goods marketplace requirements](./features/goods-marketplace.md).
 
 ## Provider services and reviews

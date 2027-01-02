@@ -17,6 +17,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -35,6 +36,7 @@ import { SellerSectionNav } from "@/features/seller-workspace/components/seller-
 import { formatInrAmount } from "@/lib/format-inr";
 
 import { GoodsDraftForm } from "./components/goods-draft-form";
+import { GoodsDraftPhotos } from "./components/goods-draft-photos";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
@@ -193,9 +195,15 @@ export function SellerGoodsPage() {
                   <Card key={item.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
                     <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                          <Package className="size-5" aria-hidden="true" />
-                        </span>
+                        {item.coverImage ? (
+                          <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                            <Image src={item.coverImage.url} alt="" fill unoptimized className="object-cover" />
+                          </span>
+                        ) : (
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                            <Package className="size-5" aria-hidden="true" />
+                          </span>
+                        )}
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline">{t("draft")}</Badge>
@@ -394,9 +402,10 @@ export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
             onSaved={(saved) => {
               queryClient.setQueryData(["seller-goods-draft", userId, saved.id], saved);
               void queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
-              router.push("/seller/goods");
+              router.push(`/seller/goods/${encodeURIComponent(saved.id)}`);
             }}
           />
+          {draftId && draft.data && <GoodsDraftPhotos draftId={draft.data.id} title={draft.data.title} />}
         </section>
       )}
     </WorkspacePage>

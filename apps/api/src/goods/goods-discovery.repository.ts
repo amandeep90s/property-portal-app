@@ -13,6 +13,7 @@ import { Prisma } from "@repo/db";
 import { adminPermissionPredicate, requireAdminPrincipal } from "@/admin/admin-authorization.js";
 import type { AuthPrincipal } from "@/auth/auth.types.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
+import { GoodsImagesService } from "@/goods/goods-images.service.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type GoodsRow = {
@@ -92,6 +93,7 @@ function toPublic(row: GoodsRow): GoodsPublicResponse {
     localityId: row.localityId,
     availability: row.availability,
     seller: { username: row.username, fullName: row.fullName, role: row.role },
+    coverImage: null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   });
@@ -99,7 +101,10 @@ function toPublic(row: GoodsRow): GoodsPublicResponse {
 
 @Injectable()
 export class GoodsDiscoveryRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly images: GoodsImagesService,
+  ) {}
 
   async listPublic(query: GoodsPublicListQuery) {
     const keywordPattern = query.q ? `%${escapeLikePattern(query.q)}%` : null;
@@ -196,7 +201,7 @@ export class GoodsDiscoveryRepository {
         ${goodsJoins} WHERE ${where}
       `),
     ]);
-    const items = rows.slice(0, query.pageSize).map(toPublic);
+    const items = await this.withCovers(rows.slice(0, query.pageSize).map(toPublic));
     return goodsPublicListResponseSchema.parse({
       items,
       page: query.page,
@@ -219,7 +224,7 @@ export class GoodsDiscoveryRepository {
       LIMIT 1
     `);
     if (!rows[0]) throw new ApplicationError("NOT_FOUND", "Goods listing not found");
-    return toPublic(rows[0]);
+    return (await this.withCovers([toPublic(rows[0])]))[0]!;
   }
 
   async listForModeration(principal: AuthPrincipal, query: AdminGoodsQuery) {
@@ -246,12 +251,18 @@ export class GoodsDiscoveryRepository {
       ...toPublic(row),
       status: row.status,
     }));
+    const covers = await this.images.publicCovers(items.map((item) => item.id));
     return {
-      items,
+      items: items.map((item) => ({ ...item, coverImage: covers.get(item.id) ?? null })),
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
     };
+  }
+
+  private async withCovers(items: GoodsPublicResponse[]): Promise<GoodsPublicResponse[]> {
+    const covers = await this.images.publicCovers(items.map((item) => item.id));
+    return items.map((item) => ({ ...item, coverImage: covers.get(item.id) ?? null }));
   }
 
   async decide(principal: AuthPrincipal, id: string, decision: AdminGoodsDecision) {

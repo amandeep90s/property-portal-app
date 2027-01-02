@@ -13,6 +13,7 @@ import { Prisma } from "@repo/db";
 import { resolveCatalogLocation } from "@/common/catalog-location.js";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { lockSellerCapability } from "@/common/lock-seller-capability.js";
+import { GoodsImagesService } from "@/goods/goods-images.service.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 
 type Transaction = Prisma.TransactionClient;
@@ -55,6 +56,7 @@ function toResponse(row: DraftRow): GoodsDraftResponse {
     cityName: row.cityName,
     localityId: row.localityId,
     availability: row.availability,
+    coverImage: null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -118,7 +120,10 @@ async function lockDraft(transaction: Transaction, userId: string, id: string): 
 
 @Injectable()
 export class GoodsDraftsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly images: GoodsImagesService,
+  ) {}
 
   async submit(userId: string, id: string) {
     return this.prisma.client.$transaction(async (transaction) => {
@@ -215,8 +220,10 @@ export class GoodsDraftsRepository {
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
+      const items = rows.slice(0, pageSize).map(toResponse);
+      const covers = await this.images.publicCovers(items.map((item) => item.id));
       return {
-        items: rows.slice(0, pageSize).map(toResponse),
+        items: items.map((item) => ({ ...item, coverImage: covers.get(item.id) ?? null })),
         page,
         pageSize,
         hasMore: rows.length > pageSize,
@@ -267,20 +274,23 @@ export class GoodsDraftsRepository {
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
+      const items = rows.slice(0, pageSize).map((row) => {
+        return {
+          id: row.id,
+          title: row.title,
+          categoryDetails: goodsCategoryDetailsSchema.parse(row.categoryDetails),
+          offer: goodsOfferSchema.parse(row.offer),
+          cityName: row.cityName,
+          stateName: row.stateName,
+          status: row.status,
+          moderationReason: row.status === "REJECTED" ? row.moderationReason : null,
+          updatedAt: row.updatedAt.toISOString(),
+          coverImage: null,
+        };
+      });
+      const covers = await this.images.publicCovers(items.map((item) => item.id));
       return sellerGoodsReviewListResponseSchema.parse({
-        items: rows.slice(0, pageSize).map((row) => {
-          return {
-            id: row.id,
-            title: row.title,
-            categoryDetails: goodsCategoryDetailsSchema.parse(row.categoryDetails),
-            offer: goodsOfferSchema.parse(row.offer),
-            cityName: row.cityName,
-            stateName: row.stateName,
-            status: row.status,
-            moderationReason: row.status === "REJECTED" ? row.moderationReason : null,
-            updatedAt: row.updatedAt.toISOString(),
-          };
-        }),
+        items: items.map((item) => ({ ...item, coverImage: covers.get(item.id) ?? null })),
         page,
         pageSize,
         hasMore: rows.length > pageSize,
