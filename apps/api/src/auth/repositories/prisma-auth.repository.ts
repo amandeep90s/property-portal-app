@@ -104,17 +104,51 @@ export class PrismaAuthRepository {
     });
   }
 
-  async findAccessUser(userId: string) {
-    return this.prisma.client.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        status: true,
-        sessionVersion: true,
-        emailVerifiedAt: true,
-        roles: { select: { role: true } },
-      },
-    });
+  async findAccessContext(userId: string, sessionId: string) {
+    const rows = await this.prisma.client.$queryRaw<
+      {
+        id: string;
+        status: string;
+        sessionVersion: number;
+        emailVerifiedAt: Date | null;
+        hasAdminRole: boolean;
+        hasOtherRole: boolean;
+        hasActiveSession: boolean;
+      }[]
+    >`
+      WITH access_user AS (
+        SELECT
+          user_account."id",
+          user_account."status"::text AS "status",
+          user_account."session_version" AS "sessionVersion",
+          user_account."email_verified_at" AS "emailVerifiedAt",
+          EXISTS (
+            SELECT 1 FROM "user_roles" AS role
+            WHERE role."user_id" = user_account."id" AND role."role" = 'ADMIN'
+          ) AS "hasAdminRole",
+          EXISTS (
+            SELECT 1 FROM "user_roles" AS role
+            WHERE role."user_id" = user_account."id" AND role."role" <> 'ADMIN'
+          ) AS "hasOtherRole"
+        FROM "users" AS user_account
+        WHERE user_account."id" = ${userId}::uuid
+      )
+      SELECT
+        access_user.*,
+        EXISTS (
+          SELECT 1 FROM "refresh_tokens" AS session
+          WHERE session."id" = ${sessionId}::uuid
+            AND session."user_id" = access_user."id"
+            AND session."is_admin_session" = (
+              access_user."hasAdminRole" AND NOT access_user."hasOtherRole"
+            )
+            AND session."revoked_at" IS NULL
+            AND session."expires_at" > statement_timestamp()
+            AND session."absolute_expires_at" > statement_timestamp()
+        ) AS "hasActiveSession"
+      FROM access_user
+    `;
+    return rows[0];
   }
 
   async findSessionUser(userId: string) {
@@ -150,16 +184,6 @@ export class PrismaAuthRepository {
     const rows = await this.prisma.client.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp() AS "now"`;
     if (!rows[0]) throw new Error("Could not read database time");
     return rows[0].now;
-  }
-
-  async findActiveSession(userId: string, sessionId: string, isAdminSession: boolean) {
-    const rows = await this.prisma.client.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "refresh_tokens"
-      WHERE "id" = ${sessionId}::uuid AND "user_id" = ${userId}::uuid
-        AND "is_admin_session" = ${isAdminSession} AND "revoked_at" IS NULL
-        AND "expires_at" > statement_timestamp() AND "absolute_expires_at" > statement_timestamp()
-    `;
-    return rows[0];
   }
 
   async replaceAdminLoginCode(

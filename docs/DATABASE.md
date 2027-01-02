@@ -36,9 +36,17 @@ and migration together.
 perceptual hashes. Listing-image bytes live in a private Cloudflare R2 bucket,
 not PostgreSQL; verification-document bytes remain in separate private object
 storage. Provider service-area locality UUIDs are validated from JSONB against
-active localities by the API. Reviews use `USER`, `LISTING` or `SERVICE`
-context, enforce one review per customer/target and expose approved reviews
-only.
+active localities by the API; public service-area filtering uses a partial
+`jsonb_path_ops` GIN index alongside active-locality checks. Reviews use
+`USER`, `LISTING` or `SERVICE` context, enforce one review per customer/target
+and expose approved reviews only.
+
+Public discovery indexes are partial SQL indexes in the `app_schema` migration
+because Prisma does not model partial predicates, operator classes or descending
+order. They cover public goods keyword search (`pg_trgm` GIN on title and
+description), goods and listing default ordering, and service-area JSONB
+containment; their predicates align with `PUBLISHED` and `deleted_at IS NULL`
+public visibility.
 
 ## Ownership and lifecycle
 
@@ -80,7 +88,11 @@ Checked-in migrations:
 - `20261214132207_app_schema` — consolidated application schema (accounts,
   verification, listings, goods, services, enquiries, saved searches/alerts,
   reviews, duplicates/appeals, audit/outbox, auth tokens and phone
-  verification, free header ticker campaigns).
+  verification, free header ticker campaigns). Enables `postgis` and
+  `pg_trgm` and includes partial public discovery indexes: goods
+  title/description trigram GIN indexes, goods `(created_at DESC, id DESC)`,
+  listings `(published_at DESC, id DESC)` and services service-area
+  `jsonb_path_ops` GIN index.
 - `20261214132208_admin_sessions` — triggers revoking refresh tokens when
   `ADMIN` role assignments change.
 - `20261214132209_verification_location_snapshot` — location completeness and

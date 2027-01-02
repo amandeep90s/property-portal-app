@@ -2,7 +2,10 @@ import "reflect-metadata";
 
 import { randomUUID } from "node:crypto";
 
+import { UnauthorizedException } from "@nestjs/common";
+
 import { createPrismaClient } from "@repo/db";
+import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 
 const databaseUrl = process.env.ADMIN_AUTH_INTEGRATION_DATABASE_URL;
@@ -47,6 +50,12 @@ databaseTest.each([true, false])(
               isAdminSession,
               activity,
             });
+          const authService = new AuthService(
+            repository,
+            { verifyAsync: async () => ({ sub: userId, tokenUse: "access", sessionId, sessionVersion: 0 }) },
+            { get: () => "s".repeat(32) },
+            {},
+          );
           const initial = await tx.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
           await rotate("first", "second", false);
           const withoutActivity = await tx.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
@@ -71,26 +80,29 @@ databaseTest.each([true, false])(
           expect((await tx.refreshToken.findUniqueOrThrow({ where: { id: sessionId } })).expiresAt.getTime()).toBe(
             capped.absoluteExpiresAt.getTime(),
           );
-          expect(await repository.findActiveSession(userId, sessionId, isAdminSession)).toBeTruthy();
+          await expect(authService.verifyAccessToken("access")).resolves.toEqual(
+            isAdminSession ? { userId, adminSessionId: sessionId } : { userId, sessionId },
+          );
           await tx.$executeRaw`
         UPDATE "refresh_tokens" SET "expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "id" = ${sessionId}::uuid
       `;
           await expect(rotate("fourth", "fifth", true)).rejects.toMatchObject({ code: "SESSION_INVALID" });
+          await expect(authService.verifyAccessToken("access")).rejects.toBeInstanceOf(UnauthorizedException);
           await tx.$executeRaw`
         UPDATE "refresh_tokens" SET "expires_at" = statement_timestamp() + INTERVAL '1 hour',
           "absolute_expires_at" = statement_timestamp() - INTERVAL '1 second'
         WHERE "id" = ${sessionId}::uuid
       `;
           await expect(rotate("fourth", "fifth", true)).rejects.toMatchObject({ code: "SESSION_INVALID" });
-          expect(await repository.findActiveSession(userId, sessionId, isAdminSession)).toBeUndefined();
+          await expect(authService.verifyAccessToken("access")).rejects.toBeInstanceOf(UnauthorizedException);
           await tx.$executeRaw`
         UPDATE "refresh_tokens" SET "expires_at" = statement_timestamp() + INTERVAL '1 hour',
           "absolute_expires_at" = statement_timestamp() + INTERVAL '2 hours'
         WHERE "id" = ${sessionId}::uuid
       `;
           await repository.revokeRefreshToken("fourth", new Date());
-          expect(await repository.findActiveSession(userId, sessionId, isAdminSession)).toBeUndefined();
+          await expect(authService.verifyAccessToken("access")).rejects.toBeInstanceOf(UnauthorizedException);
           await expect(rotate("fourth", "fifth", true)).rejects.toMatchObject({ code: "SESSION_INVALID" });
           throw rollback;
         },

@@ -1,6 +1,6 @@
 import "reflect-metadata";
 
-import { GetPublicAccessBlockCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { jest } from "@jest/globals";
 import { BadRequestException, ForbiddenException, ServiceUnavailableException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
@@ -15,6 +15,7 @@ import {
 } from "@repo/contracts";
 import { AccessTokenGuard } from "@/auth/access-token.guard.js";
 import { AuthService } from "@/auth/auth.service.js";
+import { S3ObjectStorageService } from "@/infrastructure/storage/s3-object-storage.service.js";
 import { VerificationDocumentStorageService } from "@/verifications/verification-document-storage.service.js";
 import { MAX_DOCUMENT_BYTES, VerificationDocumentsService } from "@/verifications/verification-documents.service.js";
 
@@ -44,18 +45,9 @@ test("document storage is disabled by default and outside development or test", 
   }
 });
 
-test("stores private synthetic objects with encryption and attachment headers", async () => {
-  const send = jest
-    .spyOn(S3Client.prototype, "send")
-    .mockResolvedValueOnce({
-      PublicAccessBlockConfiguration: {
-        BlockPublicAcls: true,
-        IgnorePublicAcls: true,
-        BlockPublicPolicy: true,
-        RestrictPublicBuckets: true,
-      },
-    })
-    .mockResolvedValueOnce({});
+test("stores private synthetic objects with attachment and no-store headers", async () => {
+  const send = jest.spyOn(S3Client.prototype, "send").mockResolvedValueOnce({});
+  const objectStorage = new S3ObjectStorageService();
   try {
     const values = {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
@@ -66,11 +58,10 @@ test("stores private synthetic objects with encryption and attachment headers", 
       PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "test",
     };
-    const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
+    const storage = new VerificationDocumentStorageService({ get: (name) => values[name] }, objectStorage);
     const bytes = Buffer.from("%PDF-synthetic");
     await storage.put("verification-documents/example", bytes, "application/pdf");
-    expect(send.mock.calls[0][0]).toBeInstanceOf(GetPublicAccessBlockCommand);
-    const command = send.mock.calls[1][0];
+    const command = send.mock.calls[0][0];
     expect(command).toBeInstanceOf(PutObjectCommand);
     expect(command.input).toMatchObject({
       Bucket: "test-bucket",
@@ -78,54 +69,48 @@ test("stores private synthetic objects with encryption and attachment headers", 
       Body: bytes,
       ContentType: "application/pdf",
       ContentDisposition: "attachment",
-      CacheControl: "no-store",
-      ServerSideEncryption: "AES256",
+      CacheControl: "private, no-store",
     });
     expect(command.input.ACL).toBeUndefined();
   } finally {
+    objectStorage.onModuleDestroy();
     send.mockRestore();
   }
 });
 
-test("refuses storage when bucket public-access blocking cannot be verified", async () => {
-  const send = jest.spyOn(S3Client.prototype, "send").mockResolvedValue({
-    PublicAccessBlockConfiguration: { BlockPublicAcls: true },
-  });
+test("refuses storage when bucket collides with public media or listing uploads buckets", async () => {
+  const send = jest.spyOn(S3Client.prototype, "send");
+  const objectStorage = new S3ObjectStorageService();
   try {
-    const values = {
-      VERIFICATION_DOCUMENTS_ENABLED: "true",
-      PRIVATE_EVIDENCE_BUCKET: "test-bucket",
-      R2_REGION: "auto",
-      R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
-      PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
-      PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
-      NODE_ENV: "test",
-    };
-    const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
-    await expect(storage.put("example", Buffer.from("data"), "application/pdf")).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-    expect(send).toHaveBeenCalledTimes(1);
+    for (const shared of ["PUBLIC_MEDIA_BUCKET", "PRIVATE_LISTING_UPLOADS_BUCKET"]) {
+      const values = {
+        VERIFICATION_DOCUMENTS_ENABLED: "true",
+        PRIVATE_EVIDENCE_BUCKET: "shared-bucket",
+        [shared]: "shared-bucket",
+        R2_REGION: "auto",
+        R2_ENDPOINT: "https://account123.r2.cloudflarestorage.com",
+        PRIVATE_EVIDENCE_ACCESS_KEY_ID: "test-access-key",
+        PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
+        NODE_ENV: "test",
+      };
+      const storage = new VerificationDocumentStorageService({ get: (name) => values[name] }, objectStorage);
+      await expect(storage.put("example", Buffer.from("data"), "application/pdf")).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    }
+    expect(send).not.toHaveBeenCalled();
   } finally {
+    objectStorage.onModuleDestroy();
     send.mockRestore();
   }
 });
 
-test("requires the current encrypted object to exist before submission", async () => {
-  const privateBucket = {
-    PublicAccessBlockConfiguration: {
-      BlockPublicAcls: true,
-      IgnorePublicAcls: true,
-      BlockPublicPolicy: true,
-      RestrictPublicBuckets: true,
-    },
-  };
+test("requires the current object to exist with matching size before submission", async () => {
   const send = jest
     .spyOn(S3Client.prototype, "send")
-    .mockResolvedValueOnce(privateBucket)
-    .mockResolvedValueOnce({ ContentLength: 16, ServerSideEncryption: "AES256" })
-    .mockResolvedValueOnce(privateBucket)
-    .mockResolvedValueOnce({ ContentLength: 15, ServerSideEncryption: "AES256" });
+    .mockResolvedValueOnce({ ContentLength: 16 })
+    .mockResolvedValueOnce({ ContentLength: 15 });
+  const objectStorage = new S3ObjectStorageService();
   try {
     const values = {
       VERIFICATION_DOCUMENTS_ENABLED: "true",
@@ -136,13 +121,14 @@ test("requires the current encrypted object to exist before submission", async (
       PRIVATE_EVIDENCE_SECRET_ACCESS_KEY: "test-secret-key",
       NODE_ENV: "test",
     };
-    const storage = new VerificationDocumentStorageService({ get: (name) => values[name] });
+    const storage = new VerificationDocumentStorageService({ get: (name) => values[name] }, objectStorage);
     await storage.assertAvailable("verification-documents/example", 16);
-    expect(send.mock.calls[1][0]).toBeInstanceOf(HeadObjectCommand);
+    expect(send.mock.calls[0][0]).toBeInstanceOf(HeadObjectCommand);
     await expect(storage.assertAvailable("verification-documents/example", 16)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
   } finally {
+    objectStorage.onModuleDestroy();
     send.mockRestore();
   }
 });

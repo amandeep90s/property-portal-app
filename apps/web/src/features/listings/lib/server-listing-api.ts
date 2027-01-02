@@ -25,6 +25,7 @@ import {
   type PublicSellerListingQuery,
   publicSellerListingQuerySchema,
 } from "@repo/contracts";
+import { publicCatalogCache, publicCatalogFetchOptions } from "@/lib/public-catalog-cache";
 import { apiClient } from "@/lib/server-api-client";
 
 import { toQueryString } from "./to-query-string";
@@ -109,7 +110,7 @@ export async function getPropertyTypes(purpose?: string) {
     const response = await apiClient.request(
       `property-types?${toQueryString({ ...query, page })}`,
       propertyTypeListResponseSchema,
-      { credentials: "omit", cache: "no-store" },
+      publicCatalogFetchOptions(publicCatalogCache.propertyTypes),
     );
     items.push(...response.items);
     hasMore = response.hasMore;
@@ -132,7 +133,7 @@ export async function getLocalities(location: Pick<LocalityQuery, "countryCode" 
     const response = await apiClient.request(
       `localities?${toQueryString({ ...query, page })}`,
       localityListResponseSchema,
-      { credentials: "omit", cache: "no-store" },
+      publicCatalogFetchOptions(publicCatalogCache.localities),
     );
     items.push(...response.items);
     hasMore = response.hasMore;

@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import {
   adminCatalogIdSchema,
   adminCatalogQuerySchema,
@@ -12,6 +14,7 @@ import {
   serviceCategoryAdminPatchSchema,
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
+import { publicCatalogCache } from "@/lib/public-catalog-cache";
 
 import {
   createAdminLocality,
@@ -30,13 +33,19 @@ export async function getAdminPropertyTypesAction(input: unknown) {
 }
 
 export async function createAdminPropertyTypeAction(input: unknown) {
-  return runApiAction(() => createAdminPropertyType(adminPropertyTypeCreateSchema.parse(input)));
+  return runApiAction(async () => {
+    const result = await createAdminPropertyType(adminPropertyTypeCreateSchema.parse(input));
+    updateTag(publicCatalogCache.propertyTypes.tag);
+    return result;
+  });
 }
 
 export async function updateAdminPropertyTypeAction(input: unknown) {
-  return runApiAction(() => {
+  return runApiAction(async () => {
     const parsed = adminCatalogIdSchema.extend({ patch: adminPropertyTypePatchSchema }).parse(input);
-    return updateAdminPropertyType(parsed.id, parsed.patch);
+    const result = await updateAdminPropertyType(parsed.id, parsed.patch);
+    updateTag(publicCatalogCache.propertyTypes.tag);
+    return result;
   });
 }
 
@@ -45,13 +54,19 @@ export async function getAdminLocalitiesAction(input: unknown) {
 }
 
 export async function createAdminLocalityAction(input: unknown) {
-  return runApiAction(() => createAdminLocality(adminLocalityCreateSchema.parse(input)));
+  return runApiAction(async () => {
+    const result = await createAdminLocality(adminLocalityCreateSchema.parse(input));
+    updateTag(publicCatalogCache.localities.tag);
+    return result;
+  });
 }
 
 export async function updateAdminLocalityAction(input: unknown) {
-  return runApiAction(() => {
+  return runApiAction(async () => {
     const parsed = adminCatalogIdSchema.extend({ patch: adminLocalityPatchSchema }).parse(input);
-    return updateAdminLocality(parsed.id, parsed.patch);
+    const result = await updateAdminLocality(parsed.id, parsed.patch);
+    updateTag(publicCatalogCache.localities.tag);
+    return result;
   });
 }
 
@@ -60,12 +75,18 @@ export async function getAdminServiceCategoriesAction(input: unknown) {
 }
 
 export async function createAdminServiceCategoryAction(input: unknown) {
-  return runApiAction(() => createAdminServiceCategory(serviceCategoryAdminCreateSchema.parse(input)));
+  return runApiAction(async () => {
+    const result = await createAdminServiceCategory(serviceCategoryAdminCreateSchema.parse(input));
+    updateTag(publicCatalogCache.serviceCategories.tag);
+    return result;
+  });
 }
 
 export async function updateAdminServiceCategoryAction(input: unknown) {
-  return runApiAction(() => {
+  return runApiAction(async () => {
     const parsed = adminCatalogIdSchema.extend({ patch: serviceCategoryAdminPatchSchema }).parse(input);
-    return updateAdminServiceCategory(parsed.id, parsed.patch);
+    const result = await updateAdminServiceCategory(parsed.id, parsed.patch);
+    updateTag(publicCatalogCache.serviceCategories.tag);
+    return result;
   });
 }

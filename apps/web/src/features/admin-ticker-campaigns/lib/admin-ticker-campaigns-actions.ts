@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import {
   adminTickerCampaignCreateSchema,
   adminTickerCampaignPatchSchema,
@@ -7,6 +9,7 @@ import {
   tickerCampaignIdSchema,
 } from "@repo/contracts";
 import { runApiAction } from "@/lib/api-action-result";
+import { publicCatalogCache } from "@/lib/public-catalog-cache";
 
 import {
   createAdminTickerCampaign,
@@ -20,19 +23,27 @@ export async function getAdminTickerCampaignsAction(input: unknown) {
 }
 
 export async function createAdminTickerCampaignAction(input: unknown) {
-  return runApiAction(() => createAdminTickerCampaign(adminTickerCampaignCreateSchema.parse(input)));
+  return runApiAction(async () => {
+    const result = await createAdminTickerCampaign(adminTickerCampaignCreateSchema.parse(input));
+    updateTag(publicCatalogCache.tickerCampaigns.tag);
+    return result;
+  });
 }
 
 export async function updateAdminTickerCampaignAction(input: unknown) {
-  return runApiAction(() => {
+  return runApiAction(async () => {
     const parsed = tickerCampaignIdSchema.extend({ patch: adminTickerCampaignPatchSchema }).parse(input);
-    return updateAdminTickerCampaign(parsed.id, parsed.patch);
+    const result = await updateAdminTickerCampaign(parsed.id, parsed.patch);
+    updateTag(publicCatalogCache.tickerCampaigns.tag);
+    return result;
   });
 }
 
 export async function deleteAdminTickerCampaignAction(input: unknown) {
-  return runApiAction(() => {
+  return runApiAction(async () => {
     const parsed = tickerCampaignIdSchema.parse(input);
-    return deleteAdminTickerCampaign(parsed.id);
+    const result = await deleteAdminTickerCampaign(parsed.id);
+    updateTag(publicCatalogCache.tickerCampaigns.tag);
+    return result;
   });
 }

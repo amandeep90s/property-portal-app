@@ -313,32 +313,56 @@ describe("authentication and profile HTTP boundaries", () => {
 
 describe("session and capability rules", () => {
   test("invalidates old access tokens when the session version changes", async () => {
-    const repository = {
-      findAccessUser: jest.fn().mockResolvedValue({
-        id: "user-1",
-        status: "ACTIVE",
-        sessionVersion: 0,
-        emailVerifiedAt: new Date(),
-        roles: [],
-      }),
-      findActiveSession: jest.fn().mockResolvedValue({ id: "session" }),
+    const accessUserId = "018f0000-0000-7000-8000-000000000201";
+    const accessSessionId = "018f0000-0000-7000-8000-000000000202";
+    const accessContext = {
+      id: accessUserId,
+      status: "ACTIVE",
+      sessionVersion: 0,
+      emailVerifiedAt: new Date(),
+      hasAdminRole: false,
+      hasOtherRole: false,
+      hasActiveSession: true,
     };
-    const jwt = { verifyAsync: jest.fn().mockResolvedValue({ sub: "user-1", tokenUse: "access" }) };
+    const repository = {
+      findAccessContext: jest.fn().mockResolvedValue(accessContext),
+    };
+    const jwt = { verifyAsync: jest.fn().mockResolvedValue({ sub: accessUserId, tokenUse: "access" }) };
     const service = new AuthService(repository, jwt, { get: () => "x".repeat(32) }, {});
     await expect(service.verifyAccessToken("legacy")).rejects.toBeInstanceOf(UnauthorizedException);
-    repository.findAccessUser.mockResolvedValue({
-      id: "user-1",
-      status: "ACTIVE",
-      sessionVersion: 1,
-      emailVerifiedAt: new Date(),
-      roles: [],
+    repository.findAccessContext.mockResolvedValue({ ...accessContext, sessionVersion: 1 });
+    jwt.verifyAsync.mockResolvedValue({
+      sub: accessUserId,
+      tokenUse: "access",
+      sessionId: accessSessionId,
+      sessionVersion: 0,
     });
-    await expect(service.verifyAccessToken("legacy")).rejects.toBeInstanceOf(UnauthorizedException);
-    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 0 });
     await expect(service.verifyAccessToken("stale")).rejects.toBeInstanceOf(UnauthorizedException);
-    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", tokenUse: "access", sessionId: "session", sessionVersion: 1 });
-    await expect(service.verifyAccessToken("new")).resolves.toEqual({ userId: "user-1", sessionId: "session" });
-    repository.findActiveSession.mockResolvedValue(null);
+    repository.findAccessContext.mockResolvedValue(accessContext);
+    jwt.verifyAsync.mockResolvedValue({
+      sub: accessUserId,
+      tokenUse: "access",
+      sessionId: accessSessionId,
+      sessionVersion: 0,
+    });
+    await expect(service.verifyAccessToken("new")).resolves.toEqual({
+      userId: accessUserId,
+      sessionId: accessSessionId,
+    });
+    jwt.verifyAsync.mockResolvedValue({
+      sub: accessUserId,
+      tokenUse: "access",
+      sessionId: "not-a-uuid",
+      sessionVersion: 0,
+    });
+    await expect(service.verifyAccessToken("malformed")).rejects.toBeInstanceOf(UnauthorizedException);
+    jwt.verifyAsync.mockResolvedValue({
+      sub: accessUserId,
+      tokenUse: "access",
+      sessionId: accessSessionId,
+      sessionVersion: 0,
+    });
+    repository.findAccessContext.mockResolvedValue({ ...accessContext, hasActiveSession: false });
     await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
   });
 

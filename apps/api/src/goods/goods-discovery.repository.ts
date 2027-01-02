@@ -72,6 +72,10 @@ export const eligibleGoodsSeller = Prisma.sql`
   )
 `;
 
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
 function toPublic(row: GoodsRow): GoodsPublicResponse {
   return goodsPublicResponseSchema.parse({
     id: row.id,
@@ -98,10 +102,11 @@ export class GoodsDiscoveryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async listPublic(query: GoodsPublicListQuery) {
-    const keywordFilter = query.q
+    const keywordPattern = query.q ? `%${escapeLikePattern(query.q)}%` : null;
+    const keywordFilter = keywordPattern
       ? Prisma.sql`AND (
-          strpos(lower(listing."title"), lower(${query.q})) > 0
-          OR strpos(lower(listing."description"), lower(${query.q})) > 0
+          listing."title" ILIKE ${keywordPattern}
+          OR listing."description" ILIKE ${keywordPattern}
         )`
       : Prisma.empty;
     const categoryFilter = query.category

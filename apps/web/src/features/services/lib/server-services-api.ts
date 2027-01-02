@@ -17,13 +17,15 @@ import {
   serviceSubmitResponseSchema,
   serviceUpdateSchema,
 } from "@repo/contracts";
+import { publicCatalogCache, publicCatalogFetchOptions } from "@/lib/public-catalog-cache";
 import { apiClient } from "@/lib/server-api-client";
 
 export async function listPublicServiceCategories() {
-  return apiClient.request("services/categories", serviceCategoryListResponseSchema, {
-    credentials: "omit",
-    cache: "no-store",
-  });
+  return apiClient.request(
+    "services/categories",
+    serviceCategoryListResponseSchema,
+    publicCatalogFetchOptions(publicCatalogCache.serviceCategories),
+  );
 }
 
 export async function listPublicServices(input: unknown) {

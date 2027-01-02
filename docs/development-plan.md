@@ -78,103 +78,91 @@ retryable through the outbox. Turbo runtime env wiring is configured. Manual
 publication testing passed for private-to-public photo transfer. The remaining
 configured Cloudflare lifecycle checks are pending.
 
+## Completed
+
 ### DEV-02 — Cross-tab sign-out synchronization without rotating refresh tokens
 
-**Status:** Pending
+**Status:** Completed
 
-**Goal:** Keep cached client auth UI state synchronized when a user signs out in
-another browser tab, without re-enabling `refetchOnWindowFocus` refresh-token
-rotation on `useAuthSessionQuery`.
-
-**Scenario:**
-
-1. A user signs in and keeps two browser tabs open (for example, Tab A on a
-   protected page such as `/dashboard`, and Tab B on any route).
-2. The user signs out in Tab B.
-3. The user switches back to Tab A.
-4. Because `useAuthSessionQuery` sets `refetchOnWindowFocus: false` (to avoid
-   calling `POST /auth/refresh` on tab switches and resetting in-progress login
-   OTP forms when returning from an email tab), Tab A retains its cached
-   authenticated UI state until its next API request or Server Action, which
-   the API still rejects with `401`.
-
-**Implementation scope:**
-
-- Broadcast a sign-out event across same-origin tabs when logout succeeds
-  (using `BroadcastChannel` or a `localStorage` event fallback) without
-  storing tokens, secrets or session identifiers in browser storage.
-- Listen for the sign-out event in the client session layer to cancel pending
-  queries, clear the React Query cache, set the `auth-session` query data to
-  `null`, and redirect protected routes to `/login` (or keep admin sign-out
-  scoped separately).
-- Keep `useAuthSessionQuery` configured with `refetchOnWindowFocus: false` so
-  returning from an email tab during OTP sign-in never rotates tokens or
-  resets the OTP form.
-- Optionally evaluate a read-only session check endpoint (no token rotation) if
-  reconciliation is needed for sessions revoked outside the browser.
-
-**Acceptance:**
-
-- Signing out in one tab promptly clears cached auth UI state in other open
-  same-origin tabs and redirects protected pages to `/login`.
-- Returning to `/login` or `/register` from another tab (such as an email
-  client while copying an OTP) never triggers `POST /auth/refresh` or resets
-  the OTP step.
-- No tokens, cookies, credentials or personal data are written to
-  `BroadcastChannel` or `localStorage`.
-- The API remains authoritative for session validity and revocation on every
-  protected request and Server Action.
+**Outcome:** Regular and admin sign-out now broadcast a minimal
+`{ type: "sign-out", scope, timestamp }` event on a scope-specific
+`BroadcastChannel` (`property-portal:auth-sync:user` or `...:admin`), with a
+`localStorage` `storage`-event fallback when `BroadcastChannel` is unavailable.
+No tokens, cookies, credentials, session identifiers or personal data are
+written to either channel. On success the signing-out tab cancels pending
+queries, clears the React Query cache, sets `auth-session` to `null` for regular
+sign-out and redirects to `/login`; admin sign-out is scoped separately to
+`/admin/login`. `AuthSignOutListener` and `AdminShell` apply the same cache
+cleanup on receiving an event, redirect only from protected routes, and share
+protected-route predicates with the Next.js Proxy. `useAuthSessionQuery` keeps
+`refetchOnWindowFocus: false` so returning from another tab never rotates
+refresh tokens or resets OTP state. The API remains authoritative for session
+validity and revocation on every protected request and Server Action.
 
 ### DEV-03 — Measure and improve public discovery and authentication performance
 
-**Status:** Pending
+**Status:** Completed
 
-**Goal:** Reduce avoidable database and network work in public discovery while
-preserving listing freshness, privacy boundaries and immediate session
-revocation.
+**Outcome:** Public discovery keeps its documented offset pagination contract
+(`page`, `pageSize`, `hasMore`) and adds deterministic database tie-breakers:
+goods use the requested sort expression followed by `id DESC`; services use
+`created_at DESC, id DESC`; listings use `published_at DESC, id DESC` (or the
+requested price sort with `id ASC`). PostgreSQL now has a partial `pg_trgm` GIN
+index for goods title/description search, partial ordering indexes for public
+goods and listing discovery, and a partial `jsonb_path_ops` GIN index for
+service-area locality containment. Goods keyword matching remains a literal,
+case-insensitive substring (`ILIKE` with `%`, `_` and `\` escaped) rather than
+changing to full-text token matching. Service locality filters still require an
+active requested locality and an active locality in the service area.
 
-**Implementation scope:**
+The web server API client keeps `cache: "no-store"` as its default only when a
+caller provides no explicit cache configuration. Stable public catalogs
+(service categories, property types and localities) are cached in the Next.js
+Data Cache for 300 seconds; public ticker campaigns are cached for 30 seconds.
+Shared cache requests must set `credentials: "omit"` and remove
+`Cookie`/`Authorization`, and skip trusted per-request IP headers and cookie
+copying; otherwise the client fails closed. Admin configuration and
+ticker-campaign server actions call `updateTag` after successful writes to
+invalidate the corresponding catalog tag immediately. Listings, services,
+seller profiles, details and all private/account responses remain uncached.
 
-- Capture representative PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` plans for
-  goods title/description search, service-area filtering, and shallow and deep
-  pages before changing query behavior. Record dataset size and observed
-  latency so later results are comparable.
-- If goods substring scans are material, evaluate PostgreSQL full-text search
-  and trigram indexes against the existing matching behavior. Choose the
-  smallest schema/query change that meets the intended search behavior and
-  validate index use with the same plans.
-- If service-area JSON expansion is material, compare a normalized searchable
-  relation with an appropriate JSONB index. Select based on the actual query
-  plan and migration cost; preserve active-locality and publication checks.
-- Evaluate keyset pagination for discovery routes where deep offsets are
-  expensive. Keep offset pagination where numbered pages are a product
-  requirement, and document the tradeoff rather than silently changing the
-  response contract.
-- Review the web API fetcher's `no-store` default. Cache stable public data
-  such as category lists first. For listings and profiles, add short-lived
-  caching only with reliable invalidation on publish, unpublish, status,
-  visibility and profile changes. Keep private and account-specific responses
-  uncached.
-- Measure access-token verification query cost. If it is material, combine
-  user and active-session checks in one query while retaining immediate
-  revocation semantics and database-time expiry checks.
+Access-token verification now performs one `findAccessContext` query that
+combines active user status, email verification, session version, role flags
+and active-session existence using database `statement_timestamp()` expiry
+checks. `AuthService.verifyAccessToken` validates user and session UUIDs and
+still runs the check on every protected request, so revoked or expired sessions
+fail immediately.
 
-**Acceptance:**
+**PostgreSQL measurements:** Disposable local database seeded with approximately
+50,000 listings, 20,000 goods, 10,000 services, 5,000 sessions and 1,000
+localities; timings are `EXPLAIN (ANALYZE, BUFFERS)` execution times after
+`VACUUM (ANALYZE)`, and auth timings are 200-operation averages. These are
+single-run local measurements rather than production latency guarantees.
 
-- Before/after query plans and latency measurements are recorded for the
-  affected discovery queries; chosen indexes are used by representative plans.
-- Search results preserve documented matching, filtering, sort and
-  authorization behavior.
-- Pagination preserves the documented response contract and returns stable,
-  correctly ordered results across page boundaries.
-- Public cache entries cannot expose private or account-specific data, and
-  changes that remove public eligibility do not remain visible beyond the
-  documented cache invalidation/expiry window.
-- Revoked sessions fail on the next protected request after any auth query
-  optimization.
-- Relevant API and web lint, type, unit and integration checks pass, including
-  search, pagination, cache invalidation and session-revocation coverage.
+| Query                                    | Before             | After       | Representative chosen plan                                                                                    |
+| ---------------------------------------- | ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| Goods keyword search                     | 18.833 ms          | 0.591 ms    | Partial goods ordering index for newest results with search filter                                            |
+| Goods keyword deep page                  | 8.222 ms           | 5.941 ms    | Bitmap Index Scans on `goods_listings_public_title_trgm_idx` and `goods_listings_public_description_trgm_idx` |
+| Goods deep page (offset 9980)            | 4.936 ms           | 6.931 ms    | Seq Scan for deep offset; no regression accepted because offset/contract retained                             |
+| Goods rare keyword                       | ~11–15 ms Seq Scan | 0.177 ms    | Bitmap Index Scan on `goods_listings_public_title_trgm_idx` after `VACUUM (ANALYZE)`                          |
+| Services locality filter                 | 68.062 ms          | 1.706 ms    | Bitmap Index Scan on `services_public_service_area_gin_idx` with active-locality checks                       |
+| Services deep page (offset 4980)         | 13.790 ms          | 13.777 ms   | Seq Scan; omitted a `created_at` order index because the planner did not use it                               |
+| Listings shallow page (page 1)           | 13.931 ms          | 0.041 ms    | Index Scan on `listings_public_published_order_idx`                                                           |
+| Listings deep page (offset 9980)         | 13.924 ms          | 3.036 ms    | Index Scan on `listings_public_published_order_idx`                                                           |
+| Auth access verification (3 queries → 1) | 0.343 ms/op        | 0.227 ms/op | Indexed user/session lookup with role/session subplans and database-time expiry                               |
 
-## Completed
+**Pagination decision:** Keyset pagination was evaluated but not adopted because
+public discovery responses and numbered UI pages depend on `page`/`pageSize`
+and `hasMore`; switching would be a contract change. With stable tie-breakers
+and the partial ordering indexes, deep offsets remain acceptable at the
+measured sizes. Revisit keyset/cursor pagination only with an explicit API
+contract change if production cardinality or deep-page latency warrants it.
 
-No items recorded.
+**Verification:** Focused API integration coverage exercises literal
+search/wildcard escaping, service-area locality filtering and active-locality
+filtering, stable goods/services/listing pagination ordering, and
+session rotation/expiry/revocation against the database. Web cache
+configuration and invalidation are covered by source, lint and type checks;
+the web package has no unit-test runner. The full API suite has unrelated
+pre-existing failures outside these features; see the final implementation note
+in [API testing](./API.md#testing).

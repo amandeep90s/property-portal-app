@@ -22,7 +22,9 @@ const createdAt = new Date("2026-01-01T00:00:00Z");
 const privacyRequest = {
   id: requestId,
   requestType: "DELETION",
+  details: null,
   status: "OPEN",
+  statusReason: null,
   createdAt,
   resolvedAt: null,
 };

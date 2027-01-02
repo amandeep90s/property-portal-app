@@ -11,6 +11,7 @@ import { AuthService } from "@/auth/auth.service.js";
 import { PrismaAuthRepository } from "@/auth/repositories/prisma-auth.repository.js";
 
 const userId = "018f0000-0000-7000-8000-000000000001";
+const sessionId = "018f0000-0000-7000-8000-000000000101";
 
 describe("email code sign-in", () => {
   let user;
@@ -39,9 +40,16 @@ describe("email code sign-in", () => {
       deleteLoginCode: jest.fn().mockResolvedValue(undefined),
       createRegularSession: jest.fn().mockResolvedValue(undefined),
       createAdminSession: jest.fn().mockResolvedValue(undefined),
-      findAccessUser: jest.fn().mockResolvedValue(user),
+      findAccessContext: jest.fn().mockResolvedValue({
+        id: userId,
+        status: user.status,
+        sessionVersion: user.sessionVersion,
+        emailVerifiedAt: user.emailVerifiedAt,
+        hasAdminRole: true,
+        hasOtherRole: false,
+        hasActiveSession: true,
+      }),
       findSessionUser: jest.fn().mockResolvedValue(user),
-      findActiveSession: jest.fn().mockResolvedValue({ id: "session" }),
       databaseTime: jest.fn().mockResolvedValue(new Date("2026-01-01T00:00:00Z")),
       findRefreshToken: jest.fn(),
       rotateRefreshToken: jest.fn().mockResolvedValue(60_000),
@@ -91,10 +99,33 @@ describe("email code sign-in", () => {
   test("rejects password-only and revoked admin sessions, and rejects admin tokens on customer refresh", async () => {
     jwt.verifyAsync.mockResolvedValue({ sub: userId, tokenUse: "access" });
     await expect(service.verifyAccessToken("old")).rejects.toBeInstanceOf(UnauthorizedException);
-    jwt.verifyAsync.mockResolvedValue({ sub: userId, tokenUse: "access", sessionId: "session", sessionVersion: 0 });
-    await expect(service.verifyAccessToken("admin")).resolves.toEqual({ userId, adminSessionId: "session" });
-    repository.findActiveSession.mockResolvedValue(null);
+    jwt.verifyAsync.mockResolvedValue({
+      sub: userId,
+      tokenUse: "access",
+      sessionId,
+      sessionVersion: 0,
+    });
+    await expect(service.verifyAccessToken("admin")).resolves.toEqual({ userId, adminSessionId: sessionId });
+    repository.findAccessContext.mockResolvedValue({
+      id: userId,
+      status: user.status,
+      sessionVersion: user.sessionVersion,
+      emailVerifiedAt: user.emailVerifiedAt,
+      hasAdminRole: true,
+      hasOtherRole: false,
+      hasActiveSession: false,
+    });
     await expect(service.verifyAccessToken("revoked")).rejects.toBeInstanceOf(UnauthorizedException);
+    repository.findAccessContext.mockResolvedValue({
+      id: userId,
+      status: user.status,
+      sessionVersion: user.sessionVersion,
+      emailVerifiedAt: user.emailVerifiedAt,
+      hasAdminRole: true,
+      hasOtherRole: true,
+      hasActiveSession: true,
+    });
+    await expect(service.verifyAccessToken("mixed-role")).rejects.toBeInstanceOf(UnauthorizedException);
     repository.findRefreshToken.mockResolvedValue({
       isAdminSession: true,
       revokedAt: null,

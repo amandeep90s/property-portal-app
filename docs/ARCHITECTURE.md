@@ -47,7 +47,14 @@ saved-search alerts.
   session refresh uses Web Locks to avoid concurrent refresh rotation.
   The admin shell reads the current session without rotating tokens on mount
   or tab visibility changes. It refreshes when access has expired or when
-  activity requires extending the idle deadline.
+  activity requires extending the idle deadline. Successful regular or admin
+  sign-out broadcasts a minimal same-origin `sign-out` event through
+  `BroadcastChannel` (with a `localStorage` event fallback) carrying only scope
+  and timestamp; other tabs cancel queries, clear React Query caches, set the
+  regular `auth-session` cache to `null` and redirect protected routes to the
+  matching sign-in page. `useAuthSessionQuery` keeps
+  `refetchOnWindowFocus: false`, and admin sign-out remains scoped separately
+  to `/admin/login`.
 - Next.js Proxy applies a per-request nonce-based CSP and redirects optimistic
   protected routes to `/login` or `/admin/login`; this is only an optimistic
   route gate. The API is always authoritative for session, capability and grant
@@ -64,6 +71,17 @@ saved-search alerts.
   The web server signs the forwarded client IP with `AUTH_PROXY_SECRET`; the API
   validates it before using the address for rate limits. Production ingress must
   overwrite `X-Forwarded-For` with one validated client IP.
+- The server API client defaults to `cache: "no-store"` unless a caller provides
+  an explicit cache configuration. Only stable public catalogs use the shared
+  Next.js Data Cache: service categories, property types and localities for 300
+  seconds, and public ticker campaigns for 30 seconds. Shared cache fetches
+  require `credentials: "omit"`, strip `Cookie`/`Authorization`, and do not
+  forward or sign per-request IP headers or copy Set-Cookie responses; requests
+  that opt into caching without omitting credentials fail closed. Admin
+  configuration and ticker server actions call `updateTag` after successful
+  writes to invalidate the matching catalog tag immediately. Listings,
+  services, seller profiles, detail pages and all private or account responses
+  remain uncached.
 - Public discovery defaults to Punjab and Pathankot. State/city choices use
   `country-state-city`; localities are product-managed and scoped to the
   selected location. Goods and service search state is URL-backed.
@@ -102,6 +120,11 @@ session, so revocation invalidates them. Database time enforces expiry: regular
 sessions have 30-day idle and absolute limits; admin sessions have a 24-hour
 idle limit and 30-day absolute limit. Admin and regular sign-in codes are
 single-use, expire after 10 minutes and are stored as keyed hashes.
+`AuthService.verifyAccessToken` validates user and session UUIDs and loads
+active user status, email verification, session version, admin/other role flags
+and live-session existence in one `findAccessContext` query using
+`statement_timestamp()`. This check runs on every protected request, preserving
+immediate revocation and database-time expiry.
 
 Administrators use a separate email/password plus six-digit emailed-code flow.
 Admin routes check active session, permission, grant expiry and location scope
@@ -170,6 +193,10 @@ and image prerequisites still pass. Publication sets the
 configured lifetime (60–90 days, default 90) and initial availability
 confirmation. Sellers can pause, confirm availability to resume, close as
 sold/rented/leased, or renew an expired listing to draft for resubmission.
+Public listing discovery keeps offset pagination (`page`, `pageSize`,
+`hasMore`) with deterministic tie-breakers: `published_at DESC, id DESC` for
+default ordering and the requested price order with `id ASC` for price sorts.
+A partial `(published_at DESC, id DESC)` index supports the default ordering.
 
 Duplicate candidates are generated on submission and material edits from
 location, category, normalized text, area and image hashes. Scores prioritize
@@ -192,8 +219,12 @@ reads when expired. Sellers can pause, resume after eligibility recheck,
 report sold/rented, and return expired or rejected items to draft for
 resubmission. Advisory duplicate suggestions compare pending goods with other
 pending, published or paused goods using normalized exact or similar titles;
-they never change status or block publication. Public product photos remain
-pending, while a separate consented phone-reveal enquiry flow is implemented.
+they never change status or block publication. Public search keeps literal
+case-insensitive substring matching with escaped wildcard characters, backed by
+partial `pg_trgm` GIN indexes on public goods titles and descriptions. Default
+and price sorts append `id DESC` as a stable pagination tie-breaker. Public
+product photos remain pending, while a separate consented phone-reveal enquiry
+flow is implemented.
 See [Goods marketplace requirements](./features/goods-marketplace.md).
 
 ## Provider services and reviews
@@ -203,8 +234,9 @@ Publication requires an active category, active service-area localities,
 current verified identity and scoped moderation. City-scoped moderators must
 cover every service-area locality; multi-city services require global scope.
 Public discovery returns only published services with active providers,
-categories and localities plus current identity verification. Services use UUID
-detail routes.
+categories and localities plus current identity verification. Service-area
+locality containment uses a partial JSONB `jsonb_path_ops` GIN index while
+retaining active-locality checks. Services use UUID detail routes.
 
 Public service images are not supported. Service enquiries require
 authentication and explicit versioned consent to share the customer's profile

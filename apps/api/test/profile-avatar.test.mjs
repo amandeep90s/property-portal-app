@@ -55,11 +55,10 @@ test("normalizes images and rejects invalid files", async () => {
 
 test("replaces only the current seller's avatar in public media and deletes the previous object", async () => {
   const { service, tx, media } = setup({ key: oldKey });
-  await expect(service.upload(userId, await pngFile())).resolves.toEqual({
-    url: "https://media.example.test/avatar.jpg",
-  });
+  const result = await service.upload(userId, await pngFile());
   const key = media.put.mock.calls[0][0];
   expect(key).toMatch(new RegExp(`^profile-avatars/${userId}/[0-9a-f-]{36}\\.jpg$`));
+  expect(result).toEqual({ url: `https://media.example.test/${key}` });
   expect(tx.userProfile.update).toHaveBeenCalledWith({ where: { userId }, data: { profileImageKey: key } });
   expect(media.remove).toHaveBeenCalledWith(oldKey);
 });

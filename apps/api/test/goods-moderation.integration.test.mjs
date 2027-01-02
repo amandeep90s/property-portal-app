@@ -280,6 +280,7 @@ databaseTest(
     const client = createPrismaClient(databaseUrl);
     const sellerId = randomUUID();
     const city = `test-${randomUUID()}`;
+    const paginationCity = `test-${randomUUID()}`;
     const rollback = new Error("rollback goods search fixtures");
     try {
       await client.$transaction(
@@ -396,6 +397,43 @@ databaseTest(
           expect(await ids({ maxMileageKm: 12000 })).toHaveLength(2);
           expect(await ids({ maxMileageKm: 11999 })).toEqual([zeroMileage.id]);
           expect(await ids({ maxMileageKm: 0 })).toEqual([zeroMileage.id]);
+          const sameCreatedAt = new Date("2026-01-02T00:00:00.000Z");
+          const paginationItems = [];
+          for (const index of [1, 2, 3]) {
+            paginationItems.push(
+              await tx.goodsListing.create({
+                data: {
+                  ...base,
+                  cityName: paginationCity,
+                  title: `Pagination fixture ${index}`,
+                  createdAt: sameCreatedAt,
+                  categoryDetails: { category: "TOOLS", schemaVersion: 1, attributes: {} },
+                  offer: { type: "SALE", askingPriceInr: "500" },
+                },
+              }),
+            );
+          }
+          const expectedPaginationIds = paginationItems
+            .map((item) => item.id)
+            .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+            .reverse();
+          for (const sort of ["NEWEST", "PRICE_ASC"]) {
+            const firstPage = await repository.listPublic({
+              page: 1,
+              pageSize: 2,
+              cityName: paginationCity,
+              sort,
+            });
+            const secondPage = await repository.listPublic({
+              page: 2,
+              pageSize: 2,
+              cityName: paginationCity,
+              sort,
+            });
+            expect(firstPage).toMatchObject({ page: 1, pageSize: 2, hasMore: true });
+            expect(secondPage).toMatchObject({ page: 2, pageSize: 2, hasMore: false });
+            expect([...firstPage.items, ...secondPage.items].map((item) => item.id)).toEqual(expectedPaginationIds);
+          }
           throw rollback;
         },
         { timeout: 30_000 },

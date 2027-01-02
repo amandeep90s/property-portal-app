@@ -1,5 +1,6 @@
 -- CreateExtension
 CREATE EXTENSION IF NOT EXISTS "postgis";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
 -- CreateEnum
 CREATE TYPE "user_status" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED');
@@ -1077,6 +1078,17 @@ CREATE UNIQUE INDEX "localities_country_code_state_code_city_name_slug_key" ON "
 CREATE INDEX "goods_listings_seller_user_id_status_created_at_idx" ON "goods_listings"("seller_user_id", "status", "created_at");
 CREATE INDEX "goods_listings_expires_at_status_idx" ON "goods_listings"("expires_at", "status");
 CREATE INDEX "goods_listings_status_country_code_state_code_city_name_idx" ON "goods_listings"("status", "country_code", "state_code", "city_name");
+
+-- Public discovery partial indexes
+CREATE INDEX "goods_listings_public_title_trgm_idx"
+  ON "goods_listings" USING GIN ("title" gin_trgm_ops)
+  WHERE "status" = 'PUBLISHED' AND "deleted_at" IS NULL;
+CREATE INDEX "goods_listings_public_description_trgm_idx"
+  ON "goods_listings" USING GIN ("description" gin_trgm_ops)
+  WHERE "status" = 'PUBLISHED' AND "deleted_at" IS NULL;
+CREATE INDEX "goods_listings_public_created_order_idx"
+  ON "goods_listings" ("created_at" DESC, "id" DESC)
+  WHERE "status" = 'PUBLISHED' AND "deleted_at" IS NULL;
 CREATE UNIQUE INDEX "goods_duplicate_decisions_versions_key" ON "goods_duplicate_decisions"("source_id", "candidate_id", "source_updated_at", "candidate_updated_at", "source_revision", "candidate_revision");
 CREATE INDEX "goods_duplicate_decisions_candidate_id_idx" ON "goods_duplicate_decisions"("candidate_id");
 
@@ -1106,6 +1118,10 @@ CREATE INDEX "listings_seller_user_id_status_idx" ON "listings"("seller_user_id"
 
 -- CreateIndex
 CREATE INDEX "listings_expires_at_status_idx" ON "listings"("expires_at", "status");
+
+CREATE INDEX "listings_public_published_order_idx"
+  ON "listings" ("published_at" DESC, "id" DESC)
+  WHERE "status" = 'PUBLISHED' AND "deleted_at" IS NULL;
 
 -- CreateIndex
 CREATE INDEX "listing_images_listing_id_is_cover_idx" ON "listing_images"("listing_id", "is_cover");
@@ -1219,6 +1235,10 @@ CREATE INDEX "services_provider_user_id_status_idx" ON "services"("provider_user
 
 -- CreateIndex
 CREATE INDEX "services_category_id_status_idx" ON "services"("category_id", "status");
+
+CREATE INDEX "services_public_service_area_gin_idx"
+  ON "services" USING GIN ("service_area" jsonb_path_ops)
+  WHERE "status" = 'PUBLISHED' AND "deleted_at" IS NULL;
 
 -- CreateIndex
 CREATE INDEX "service_enquiries_provider_user_id_created_at_idx" ON "service_enquiries"("provider_user_id", "created_at");

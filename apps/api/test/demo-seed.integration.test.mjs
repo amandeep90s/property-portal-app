@@ -254,19 +254,15 @@ databaseTest(
           where: { seller: { email: { notIn: [ownerEmail, dealerEmail] } } },
         }),
       ).toBe(0);
-      // Both verified sellers carry one listing in every workflow state, and
-      // every seeded listing has an approved, unexpired authority so drafts can
-      // be submitted and published listings can be edited.
+      // Both verified sellers carry one listing in every workflow state.
+      // Demo listings use the current owner/permission declaration, so
+      // legacy listing_authorizations records are removed on seed.
       for (const email of [ownerEmail, dealerEmail]) {
         for (const status of ["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED"]) {
           expect(await client.listing.count({ where: { seller: { email }, status } })).toBeGreaterThanOrEqual(1);
         }
       }
-      expect(
-        await client.listing.count({
-          where: { authorizations: { none: { status: "APPROVED", expiresAt: null } } },
-        }),
-      ).toBe(0);
+      expect(await client.listing.count({ where: { authorizations: { some: {} } } })).toBe(0);
       // Drafts are complete except for the photo, which is the upload step.
       expect(await client.listing.count({ where: { status: "DRAFT", images: { some: {} } } })).toBe(0);
     } finally {
