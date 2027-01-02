@@ -11,7 +11,6 @@ import { FormCombobox } from "@/components/form/form-combobox";
 import { FormInput } from "@/components/form/form-input";
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Button } from "@/components/ui/button";
-import { useIsCompactViewport } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import {
@@ -49,51 +48,34 @@ export function GoodsSearchFilters() {
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
   const values = goodsSearchValues(query);
-  const isCompact = useIsCompactViewport();
   const activeFilterCount = countActiveGoodsFilters(values);
 
-  if (isCompact) {
-    return (
-      <div className="lg:hidden">
-        <FilterDrawer
-          title={t("filtersTitle")}
-          description={t("filtersDescription")}
-          triggerLabel={t("filtersTrigger")}
-          closeLabel={t("closeFilters")}
-          activeCount={activeFilterCount}
-          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
-        >
-          {(close) => (
-            <GoodsSearchForm
-              key={JSON.stringify(query)}
-              values={values}
-              pending={pending}
-              inDrawer
-              onApply={(next) => {
-                void setQuery({ ...next, page: null });
-                close();
-              }}
-              onClear={() => {
-                void setQuery({ ...clearedFilters, page: null });
-                close();
-              }}
-            />
-          )}
-        </FilterDrawer>
-      </div>
-    );
-  }
-
   return (
-    <div className="hidden lg:block">
-      <GoodsSearchForm
-        key={JSON.stringify(query)}
-        values={values}
-        pending={pending}
-        onApply={(next) => void setQuery({ ...next, page: null })}
-        onClear={() => void setQuery({ ...clearedFilters, page: null })}
-      />
-    </div>
+    <FilterDrawer
+      title={t("filtersTitle")}
+      description={t("filtersDescription")}
+      triggerLabel={t("filtersTrigger")}
+      closeLabel={t("closeFilters")}
+      activeCount={activeFilterCount}
+      activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+    >
+      {(close) => (
+        <GoodsSearchForm
+          key={JSON.stringify(query)}
+          values={values}
+          pending={pending}
+          inDrawer
+          onApply={(next) => {
+            void setQuery({ ...next, page: null });
+            close();
+          }}
+          onClear={() => {
+            void setQuery({ ...clearedFilters, page: null });
+            close();
+          }}
+        />
+      )}
+    </FilterDrawer>
   );
 }
 
@@ -186,11 +168,11 @@ function GoodsSearchForm({
       className={cn(
         "grid gap-5",
         inDrawer
-          ? "sm:grid-cols-2"
+          ? "sm:grid-cols-2 lg:grid-cols-1"
           : "rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4",
       )}
     >
-      <div className="sm:col-span-2 lg:col-span-4">
+      <div className={inDrawer ? "sm:col-span-2 lg:col-span-1" : "sm:col-span-2 lg:col-span-4"}>
         <FormInput
           control={form.control}
           name="q"
@@ -279,13 +261,23 @@ function GoodsSearchForm({
           { value: "PRICE_DESC", label: t("priceDescending") },
         ]}
       />
-      <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-4">{t("filterHelp")}</p>
+      <p className={cn("text-sm text-muted-foreground sm:col-span-2", inDrawer ? "lg:col-span-1" : "lg:col-span-4")}>
+        {t("filterHelp")}
+      </p>
       {form.formState.errors.root && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2 lg:col-span-4">
+        <p
+          role="alert"
+          className={cn("text-sm text-destructive sm:col-span-2", inDrawer ? "lg:col-span-1" : "lg:col-span-4")}
+        >
           {form.formState.errors.root.message}
         </p>
       )}
-      <div className="flex flex-wrap gap-2 border-t border-border pt-5 sm:col-span-2 lg:col-span-4">
+      <div
+        className={cn(
+          "flex flex-wrap gap-2 border-t border-border pt-5 sm:col-span-2",
+          inDrawer ? "sticky bottom-[-1.25rem] -mx-5 bg-card px-5 pb-4 lg:col-span-1" : "lg:col-span-4",
+        )}
+      >
         <Button
           type="button"
           variant="outline"

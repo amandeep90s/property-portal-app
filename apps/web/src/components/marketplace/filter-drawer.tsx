@@ -12,6 +12,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { useIsCompactViewport } from "@/hooks/use-mobile";
 
 type FilterDrawerProps = {
   title: string;
@@ -33,16 +34,22 @@ export function FilterDrawer({
   children,
 }: FilterDrawerProps) {
   const [open, setOpen] = useState(false);
+  const isCompact = useIsCompactViewport();
   const close = () => setOpen(false);
 
   return (
-    <Drawer open={open} onOpenChange={setOpen} swipeDirection="down" showSwipeHandle>
+    <Drawer
+      open={open}
+      onOpenChange={setOpen}
+      swipeDirection={isCompact ? "down" : "right"}
+      showSwipeHandle={isCompact}
+    >
       <DrawerTrigger
         render={
           <Button
             type="button"
             variant="outline"
-            className="h-auto min-h-11 w-full justify-between gap-3 bg-card px-4 py-2.5 text-left"
+            className="h-auto min-h-11 w-full justify-between gap-3 bg-card px-4 py-2.5 text-left lg:w-auto lg:min-w-44"
           />
         }
       >
@@ -62,7 +69,7 @@ export function FilterDrawer({
           </>
         )}
       </DrawerTrigger>
-      <DrawerContent className="bg-card">
+      <DrawerContent className="bg-card data-[swipe-axis=x]:sm:[--drawer-content-width:28rem]">
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 pb-4 pt-4 sm:px-6">
           <div className="min-w-0 space-y-1">
             <DrawerTitle className="text-lg">{title}</DrawerTitle>

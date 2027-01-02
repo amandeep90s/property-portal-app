@@ -37,19 +37,19 @@ export async function SiteFooter({ fullWidth = false }: Readonly<{ fullWidth?: b
             <p className="flex items-center gap-2">
               <Mail className="size-4 shrink-0" aria-hidden="true" />
               <a
-                href={`mailto:${t("dummySupportEmail")}`}
+                href="mailto:support@grihzo.com"
                 className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                {t("dummySupportEmail")}
+                support@grihzo.com
               </a>
             </p>
             <p className="flex items-center gap-2">
               <Phone className="size-4 shrink-0" aria-hidden="true" />
               <a
-                href={`tel:${t("dummyContactNumber").replace(/\s/g, "")}`}
+                href={`tel:+917696155527`}
                 className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                {t("dummyContactNumber")}
+                +91 7696155527
               </a>
             </p>
           </address>

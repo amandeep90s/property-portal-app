@@ -117,6 +117,10 @@ Valid statuses are `DRAFT`, `PENDING_REVIEW`, `UNDER_REVIEW`, `PUBLISHED`,
   authorization.
 - Search filters and sorting remain shareable in the URL. User-facing
   discovery copy is localized in Punjabi, English and Hindi.
+- Property filters are available in the shared filter drawer at every
+  viewport size. Compact viewports use a bottom drawer; desktop viewports use
+  a right-side drawer with apply and clear actions kept visible while filter
+  fields scroll.
 
 ## Acceptance outcomes
 

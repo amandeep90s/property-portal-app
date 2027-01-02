@@ -23,7 +23,10 @@ options. Current API behavior is in [API](../API.md); web status is in the
   licensing unless a specific check says so, or completed work.
 - Customers discover providers by category and locality. Service listing
   filters allow typing and selecting a replacement after clearing the current
-  value. Providers manage only their own services and leads.
+  value. The shared filter drawer is used at every viewport size, with a bottom
+  drawer in compact viewports and a right-side drawer on desktop. Apply and
+  clear actions remain visible while filter fields scroll. Providers manage
+  only their own services and leads.
 - Authentication and consent are required for service enquiries. Customers
   explicitly consent to share their profile name (when available) and verified
   email/phone with the provider; providers see only their own consented leads.
