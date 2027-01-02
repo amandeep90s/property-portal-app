@@ -44,8 +44,9 @@ saved-search alerts.
   Server Actions return typed data/errors, never raw API responses or tokens.
   Seller property and goods lists send search/sort through validated feature
   actions, return exact filtered totals, and include seller-scoped cover
-  previews where listing media is available. Public property search and saved
-  listing summaries include the eligible cover photo URL; full galleries stay
+  previews where listing media is available. Their shared search, sort and
+  total controls are localized in English, Punjabi and Hindi. Public property
+  search and saved listing summaries include the eligible cover photo URL; full galleries stay
   on the detail-page image request.
 - Session cookies remain HttpOnly. The integration forwards API session cookies
   and copies refreshed or cleared cookies back to the web origin. Browser
