@@ -3,7 +3,7 @@ import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query
 import { publicListingQuerySchema } from "@repo/contracts";
 
 import { toListingQueryInput } from "./lib/discovery-search";
-import { defaultFilters, isPurpose, type SearchFilters } from "./lib/search-state";
+import { defaultFilters, isPurpose, type SearchFilters } from "./lib/search-defaults";
 import { getLocalities, getPropertyTypes, searchPublicListings } from "./lib/server-listing-api";
 import { ListingsPage } from "./listings-page";
 

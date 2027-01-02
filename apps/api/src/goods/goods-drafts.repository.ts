@@ -183,13 +183,35 @@ export class GoodsDraftsRepository {
     });
   }
 
-  async list(userId: string, page: number, pageSize: number) {
+  async list(userId: string, query: { page: number; pageSize: number; q?: string; sort: string }) {
+    const { page, pageSize, q, sort } = query;
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSellerCapability(transaction, userId);
+      const where = {
+        sellerUserId: userId,
+        status: "DRAFT" as const,
+        deletedAt: null,
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: "insensitive" as const } },
+                { description: { contains: q, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
+      };
+      const total = await transaction.goodsListing.count({ where });
       const rows = await transaction.goodsListing.findMany({
-        where: { sellerUserId: userId, status: "DRAFT", deletedAt: null },
+        where,
         select: draftSelect,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy:
+          sort === "UPDATED_ASC"
+            ? [{ updatedAt: "asc" }, { id: "asc" }]
+            : sort === "TITLE_ASC"
+              ? [{ title: "asc" }, { id: "asc" }]
+              : sort === "TITLE_DESC"
+                ? [{ title: "desc" }, { id: "desc" }]
+                : [{ updatedAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
@@ -198,19 +220,31 @@ export class GoodsDraftsRepository {
         page,
         pageSize,
         hasMore: rows.length > pageSize,
+        total,
       };
     });
   }
 
-  async listReviews(userId: string, page: number, pageSize: number) {
+  async listReviews(userId: string, query: { page: number; pageSize: number; q?: string; sort: string }) {
+    const { page, pageSize, q, sort } = query;
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSellerCapability(transaction, userId);
+      const where: Prisma.GoodsListingWhereInput = {
+        sellerUserId: userId,
+        deletedAt: null,
+        status: { in: ["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"] },
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: "insensitive" as const } },
+                { description: { contains: q, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
+      };
+      const total = await transaction.goodsListing.count({ where });
       const rows = await transaction.goodsListing.findMany({
-        where: {
-          sellerUserId: userId,
-          deletedAt: null,
-          status: { in: ["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"] },
-        },
+        where,
         select: {
           id: true,
           title: true,
@@ -222,7 +256,14 @@ export class GoodsDraftsRepository {
           moderationReason: true,
           updatedAt: true,
         },
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        orderBy:
+          sort === "UPDATED_ASC"
+            ? [{ updatedAt: "asc" }, { id: "asc" }]
+            : sort === "TITLE_ASC"
+              ? [{ title: "asc" }, { id: "asc" }]
+              : sort === "TITLE_DESC"
+                ? [{ title: "desc" }, { id: "desc" }]
+                : [{ updatedAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
@@ -243,6 +284,7 @@ export class GoodsDraftsRepository {
         page,
         pageSize,
         hasMore: rows.length > pageSize,
+        total,
       });
     });
   }

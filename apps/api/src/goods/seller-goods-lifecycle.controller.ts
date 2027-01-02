@@ -40,7 +40,7 @@ export class SellerGoodsLifecycleController {
     @CurrentUser() principal: AuthPrincipal,
     @ApiValidatedQuery(sellerGoodsLifecycleQuerySchema) query: SellerGoodsLifecycleQuery,
   ) {
-    return this.lifecycle.list(principal.userId, query.page, query.pageSize);
+    return this.lifecycle.list(principal.userId, query);
   }
 
   @Post(":id/lifecycle")
