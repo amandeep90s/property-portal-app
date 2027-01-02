@@ -249,7 +249,12 @@ stored.
   audit event. Success moves `DRAFT` → `PENDING_REVIEW` transactionally.
   Declaration is not independent verification of ownership or authority.
 - **Seller lifecycle:** `GET /listings/seller/mine` (optional
-  `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS`, `q`, `sort=UPDATED_DESC|UPDATED_ASC|TITLE_ASC|TITLE_DESC`); returns an exact group/search total and owner-scoped cover previews (published public media URLs, otherwise short-lived signed URLs). `POST /listings/:id/pause`,
+  `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS`, `q`,
+  `sort=UPDATED_DESC|UPDATED_ASC|TITLE_ASC|TITLE_DESC`); `q` matches title,
+  slug/reference, city or locality name within the selected group. The response
+  returns an exact group/search total and owner-scoped cover previews
+  (published public media URLs, otherwise short-lived signed URLs).
+  `POST /listings/:id/pause`,
   `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented` and
   `/mark-leased`. Sellers can pause published listings, resume after
   availability reconfirmation, close eligible listings by purpose, and renew
@@ -355,8 +360,9 @@ Goods use separate persistence and contracts from property listings.
   `POST /seller/goods/reviews/:id/return-to-draft`;
   `GET /seller/goods/listings`,
   `POST /seller/goods/listings/:id/lifecycle`.
-  Seller draft, review and lifecycle list endpoints accept `q` and `sort` and
-  return exact `total` values with each page.
+  Seller draft, review and lifecycle list endpoints accept `q` and
+  `sort=UPDATED_DESC|UPDATED_ASC|TITLE_ASC|TITLE_DESC`; `q` matches listing
+  title and description. Each page includes the exact filtered `total`.
   Lifecycle actions are `PAUSE`, `CONFIRM_AVAILABLE`, `MARK_SOLD`,
   `MARK_RENTED` and `RENEW`. Publication sets a 90-day expiry. Expired,
   paused, rejected and closed goods are excluded from public reads; renewal
