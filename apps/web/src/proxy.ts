@@ -1,27 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { isProtectedPath } from "@/features/auth/lib/protected-routes";
 import { buildContentSecurityPolicy, generateCspNonce } from "@/lib/csp";
-
-const protectedPrefixes = [
-  "/dashboard",
-  "/account",
-  "/saved-listings",
-  "/saved-searches",
-  "/viewing-requests",
-  "/seller",
-  "/provider",
-];
-
-function isProtectedPath(pathname: string): boolean {
-  if (protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
-    return true;
-  }
-  if (pathname === "/admin") return true;
-  if (pathname.startsWith("/admin/")) {
-    return pathname !== "/admin/login" && !pathname.startsWith("/admin/login/");
-  }
-  return false;
-}
 
 function getRequestOrigin(request: NextRequest): string {
   const host = request.headers.get("host")?.trim();

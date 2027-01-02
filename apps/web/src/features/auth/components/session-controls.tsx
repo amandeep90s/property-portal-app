@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
   House,
@@ -13,7 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -32,8 +31,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { AccountAvatar } from "@/features/account/components/account-avatar";
-import { authApi } from "@/features/auth/lib/auth-api";
-import { authSessionQueryKey, useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+import { useSignOut } from "@/features/auth/lib/use-sign-out";
 import { cn } from "@/lib/utils";
 
 const subscribeToPortalTarget = () => () => {};
@@ -51,7 +50,6 @@ export function SessionControls() {
     getPortalTargetSnapshot,
     getServerPortalTargetSnapshot,
   );
-  const router = useRouter();
   const pathname = usePathname();
   const homeActive = isPublicNavigationActive(pathname, "/");
   const browseActive = isPublicNavigationActive(pathname, "/listings");
@@ -60,19 +58,9 @@ export function SessionControls() {
   const goodsCurrent = pathname === "/goods" ? "page" : goodsActive ? "location" : undefined;
   const servicesActive = isPublicNavigationActive(pathname, "/services");
   const servicesCurrent = pathname === "/services" ? "page" : servicesActive ? "location" : undefined;
-  const queryClient = useQueryClient();
 
   const sessionQuery = useAuthSessionQuery();
-  const logoutMutation = useMutation({
-    mutationFn: authApi.logout,
-    onSuccess: async () => {
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      queryClient.setQueryData(authSessionQueryKey, null);
-      router.replace("/login");
-      router.refresh();
-    },
-  });
+  const logoutMutation = useSignOut("user");
 
   if (sessionQuery.isPending) {
     if (!portalTarget) return null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import {
   ClipboardCheckIcon,
@@ -47,6 +47,8 @@ import {
   adminSessionActivityIntervalMs,
   createAdminSessionMonitor,
 } from "@/features/admin-auth/lib/admin-session-monitor";
+import { subscribeToSignOut } from "@/features/auth/lib/auth-sync";
+import { useSignOut } from "@/features/auth/lib/use-sign-out";
 
 type AdminGrant = AdminAccessResponse["grants"][number];
 
@@ -97,18 +99,19 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const canManageGlobalCatalog = grants.some(
     (grant) => grant.permission === "CONFIGURATION" && grant.scopeType === "GLOBAL",
   );
-  const logoutMutation = useMutation({
-    mutationFn: adminAuthApi.logout,
-    onSuccess: async () => {
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      router.replace("/admin/login");
-      router.refresh();
-    },
-  });
+  const logoutMutation = useSignOut("admin");
 
   useEffect(() => {
     sessionStorage.removeItem("admin-resume-attempted");
+    const unsubscribeSignOut = subscribeToSignOut("admin", () => {
+      void (async () => {
+        await queryClient.cancelQueries();
+        queryClient.clear();
+        setUser(null);
+        router.replace("/admin/login");
+        router.refresh();
+      })();
+    });
     const monitor = createAdminSessionMonitor({
       getSession: adminAuthApi.getSession,
       refresh: (activity) => adminAuthApi.refresh({ activity }),
@@ -136,6 +139,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
     );
     void monitor.load();
     return () => {
+      unsubscribeSignOut();
       monitor.dispose();
       document.removeEventListener("pointerdown", monitor.recordActivity);
       document.removeEventListener("keydown", monitor.recordActivity);

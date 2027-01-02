@@ -14,6 +14,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthSignOutListener } from "@/features/auth/components/auth-sign-out-listener";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <NextIntlClientProvider>
               <TooltipProvider delay={0}>
                 <QueryProvider>
+                  <AuthSignOutListener />
                   <ThemeProvider
                     attribute="class"
                     defaultTheme="system"
