@@ -434,7 +434,22 @@
     "basics": "ਸੂਚੀ ਦੀ ਮੁੱਢਲੀ ਜਾਣਕਾਰੀ",
     "title": "ਸਾਮਾਨ ਦੇ ਡਰਾਫਟ",
     "description": "ਵਾਹਨਾਂ ਅਤੇ ਨਿੱਜੀ ਸਾਮਾਨ ਦੀ ਵਿਕਰੀ ਜਾਂ ਕਿਰਾਏ ਲਈ ਵੱਖਰੀਆਂ ਸੂਚੀਆਂ ਤਿਆਰ ਕਰੋ।",
-    "privateNotice": "ਇਹ ਡਰਾਫਟ ਨਿੱਜੀ ਹਨ। ਜਮ੍ਹਾਂ ਕਰਨ ਉੱਤੇ ਪ੍ਰਕਾਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਡਰਾਫਟ ਮਨੁੱਖੀ ਸਮੀਖਿਆ ਵਿੱਚ ਜਾਵੇਗਾ; ਫੋਟੋਆਂ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+    "privateNotice": "ਇਹ ਡਰਾਫਟ ਨਿੱਜੀ ਹਨ। ਜਮ੍ਹਾਂ ਕਰਨ ਉੱਤੇ ਪ੍ਰਕਾਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਡਰਾਫਟ ਮਨੁੱਖੀ ਸਮੀਖਿਆ ਵਿੱਚ ਜਾਵੇਗਾ।",
+    "photosTitle": "ਸਾਮਾਨ ਦੀਆਂ ਫੋਟੋਆਂ",
+    "photosDescription": "12 ਤੱਕ ਫੋਟੋਆਂ ਜੋੜੋ। ਹਰ ਤਸਵੀਰ 5 MiB ਤੱਕ ਹੋ ਸਕਦੀ ਹੈ।",
+    "loadingPhotos": "ਸਾਮਾਨ ਦੀਆਂ ਫੋਟੋਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ",
+    "uploadPhoto": "ਫੋਟੋ ਅੱਪਲੋਡ ਕਰੋ",
+    "uploadingPhoto": "ਅੱਪਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
+    "photoUploadLimit": "ਸਾਮਾਨ ਦੀਆਂ ਸਾਫ਼ ਫੋਟੋਆਂ ਵਰਤੋ। JPEG, PNG ਜਾਂ WebP, ਹਰ ਇੱਕ 5 MiB ਤੱਕ।",
+    "photoRequestFailed": "ਫੋਟੋਆਂ ਲੋਡ ਨਹੀਂ ਹੋਈਆਂ। ਸਟੋਰੇਜ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "noPhotos": "ਇਸ ਡਰਾਫਟ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਫੋਟੋ ਨਹੀਂ ਜੋੜੀ।",
+    "photoUploadFailed": "ਫੋਟੋ ਅੱਪਲੋਡ ਨਹੀਂ ਹੋਈ। ਫ਼ਾਈਲ ਦੀ ਕਿਸਮ, ਆਕਾਰ ਅਤੇ ਸਟੋਰੇਜ ਜਾਂਚੋ।",
+    "photoUpdateFailed": "ਫੋਟੋ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "deletePhoto": "ਫੋਟੋ ਹਟਾਓ",
+    "makeCover": "ਮੁੱਖ ਫੋਟੋ ਬਣਾਓ",
+    "coverPhoto": "ਮੁੱਖ ਫੋਟੋ",
+    "photoAlt": "{title}, {count} ਵਿੱਚੋਂ ਫੋਟੋ {index}",
+    "confirmDeletePhoto": "ਫੋਟੋ {photo} ਮਿਟਾਉਣੀ ਹੈ?",
     "create": "ਸਾਮਾਨ ਦਾ ਡਰਾਫਟ ਬਣਾਓ",
     "edit": "ਡਰਾਫਟ ਸੋਧੋ",
     "editNamed": "{title} ਸੋਧੋ",
@@ -528,6 +543,14 @@
       "DAY": "ਪ੍ਰਤੀ ਦਿਨ",
       "WEEK": "ਪ੍ਰਤੀ ਹਫ਼ਤਾ",
       "MONTH": "ਪ੍ਰਤੀ ਮਹੀਨਾ"
+    },
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
     }
   },
   "Services": {
@@ -1596,7 +1619,16 @@
     "coverPhoto": "ਕਵਰ ਤਸਵੀਰ",
     "photoAlt": "{title}, {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {index}",
     "confirmDeletePhoto": "ਕੀ {photo} ਮਿਟਾਉਣੀ ਹੈ?",
-    "photoFailed": "ਇਹ ਤਸਵੀਰ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕੀ।"
+    "photoFailed": "ਇਹ ਤਸਵੀਰ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕੀ।",
+    "reference": "ਹਵਾਲਾ: {reference}",
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
+    }
   },
   "Auth": {
     "brand": "ਜਾਇਦਾਦ ਪੋਰਟਲ",
@@ -2907,5 +2939,20 @@
     "sellerOnboarding": "ਵਿਕਰੇਤਾ ਸ਼ੁਰੂਆਤ",
     "sellerViewingRequests": "ਤੁਹਾਡੀਆਂ ਪ੍ਰਾਪਰਟੀਆਂ ਲਈ ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ",
     "viewingRequests": "ਤੁਹਾਡੀਆਂ ਪ੍ਰਾਪਰਟੀ ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ"
+  },
+  "SellerListControls": {
+    "label": "ਲਿਸਟਿੰਗ ਕੰਟਰੋਲ",
+    "searchLabel": "ਲਿਸਟਿੰਗਾਂ ਖੋਜੋ",
+    "searchPlaceholder": "ਸਿਰਲੇਖ, ਥਾਂ ਜਾਂ ਹਵਾਲਾ ਖੋਜੋ",
+    "sortLabel": "ਕ੍ਰਮ",
+    "total": "{count} ਲਿਸਟਿੰਗਾਂ",
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
+    }
   }
 }

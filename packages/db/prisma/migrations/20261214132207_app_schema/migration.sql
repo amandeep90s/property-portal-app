@@ -1574,3 +1574,29 @@ ALTER TABLE "phone_verification_requests" ADD CONSTRAINT "phone_verification_req
 
 -- AddForeignKey
 ALTER TABLE "phone_verification_requests" ADD CONSTRAINT "phone_verification_requests_reviewed_by_id_fkey" FOREIGN KEY ("reviewed_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- CreateTable
+CREATE TABLE "goods_images" (
+    "id" UUID NOT NULL,
+    "goods_id" UUID NOT NULL,
+    "storage_key" VARCHAR(512) NOT NULL,
+    "sort_order" INTEGER NOT NULL DEFAULT 0,
+    "is_cover" BOOLEAN NOT NULL DEFAULT false,
+    "width" INTEGER NOT NULL,
+    "height" INTEGER NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "goods_images_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "goods_images_storage_key_key" ON "goods_images"("storage_key");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "goods_images_goods_id_sort_order_key" ON "goods_images"("goods_id", "sort_order");
+
+-- CreateIndex
+CREATE INDEX "goods_images_goods_id_is_cover_idx" ON "goods_images"("goods_id", "is_cover");
+
+-- AddForeignKey
+ALTER TABLE "goods_images" ADD CONSTRAINT "goods_images_goods_id_fkey" FOREIGN KEY ("goods_id") REFERENCES "goods_listings"("id") ON DELETE CASCADE ON UPDATE CASCADE;

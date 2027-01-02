@@ -46,6 +46,8 @@ export const sellerListingGroupSchema = z.enum(["DRAFTS", "IN_REVIEW", "ACTIVE",
 export const sellerListingListQuerySchema = z.strictObject({
   ...pagination,
   group: sellerListingGroupSchema.optional(),
+  q: z.string().trim().max(120).optional(),
+  sort: z.enum(["UPDATED_DESC", "UPDATED_ASC", "TITLE_ASC", "TITLE_DESC"]).default("UPDATED_DESC"),
 });
 export const sellerListingLifecycleActionSchema = z.enum([
   "pause",
@@ -72,12 +74,14 @@ export const sellerListingSummarySchema = z.strictObject({
   moderationReason: z.string().max(500).nullable(),
   duplicateCandidateId: z.uuid().nullable(),
   duplicateAppealStatus: z.enum(["PENDING", "UPHELD", "OVERTURNED"]).nullable(),
+  coverImage: z.strictObject({ url: z.url(), expiresInSeconds: z.number().int().positive().nullable() }).nullable(),
 });
 export const sellerListingListResponseSchema = z.strictObject({
   items: z.array(sellerListingSummarySchema),
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
+  total: z.number().int().nonnegative(),
 });
 
 export const adminListingIdSchema = z.strictObject({ id: z.uuid() });
@@ -215,6 +219,7 @@ export const publicListingSlugSchema = z
 export const publicListingSummarySchema = z.strictObject({
   id: z.uuid(),
   slug: z.string(),
+  coverImageUrl: z.url().nullable().optional(),
   title: z.string(),
   purpose: purposeSchema,
   propertyType: z.string(),

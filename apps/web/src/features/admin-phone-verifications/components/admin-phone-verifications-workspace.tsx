@@ -126,7 +126,7 @@ export function AdminPhoneVerificationsWorkspace() {
     },
   });
 
-  function handleSearchSubmit(event: React.FormEvent) {
+  function handleSearchSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setPage(1);
     setAppliedSearch(searchInput.trim());

@@ -10,14 +10,17 @@ import { GoodsDraftsRepository } from "@/goods/goods-drafts.repository.js";
 import { GoodsDuplicatesRepository } from "@/goods/goods-duplicates.repository.js";
 import { GoodsEnquiriesController } from "@/goods/goods-enquiries.controller.js";
 import { GoodsEnquiriesRepository } from "@/goods/goods-enquiries.repository.js";
+import { GoodsImagesController } from "@/goods/goods-images.controller.js";
+import { GoodsImagesService } from "@/goods/goods-images.service.js";
 import { GoodsLifecycleRepository } from "@/goods/goods-lifecycle.repository.js";
 import { SellerGoodsLifecycleController } from "@/goods/seller-goods-lifecycle.controller.js";
 import { SellerGoodsReviewsController } from "@/goods/seller-goods-reviews.controller.js";
 import { DatabaseModule } from "@/infrastructure/database/database.module.js";
 import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.js";
+import { S3ObjectStorageModule } from "@/infrastructure/storage/s3-object-storage.module.js";
 
 @Module({
-  imports: [AuthModule, DatabaseModule, RateLimitModule],
+  imports: [AuthModule, DatabaseModule, RateLimitModule, S3ObjectStorageModule],
   controllers: [
     GoodsDraftsController,
     GoodsController,
@@ -26,6 +29,7 @@ import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.j
     SellerGoodsLifecycleController,
     AdminGoodsDuplicatesController,
     GoodsEnquiriesController,
+    GoodsImagesController,
   ],
   providers: [
     GoodsDraftsRepository,
@@ -33,6 +37,7 @@ import { RateLimitModule } from "@/infrastructure/rate-limit/rate-limit.module.j
     GoodsLifecycleRepository,
     GoodsDuplicatesRepository,
     GoodsEnquiriesRepository,
+    GoodsImagesService,
   ],
 })
 export class GoodsModule {}

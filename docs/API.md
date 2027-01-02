@@ -224,6 +224,9 @@ stored.
   this public bucket. `PRIVATE_EVIDENCE_BUCKET`,
   `PRIVATE_EVIDENCE_ACCESS_KEY_ID` and
   `PRIVATE_EVIDENCE_SECRET_ACCESS_KEY` isolate verification documents.
+  Public property search, seller inventory and saved-listing summaries include
+  the eligible cover photo CDN URL when one exists. Full galleries continue to
+  use `GET /listings/:slug/images`.
   Cloudflare cache purges require `PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID` and
   `PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN`. Keep `r2.dev` disabled; configure the
   custom domain and bucket boundaries in Cloudflare. R2 does not support
@@ -246,7 +249,7 @@ stored.
   audit event. Success moves `DRAFT` → `PENDING_REVIEW` transactionally.
   Declaration is not independent verification of ownership or authority.
 - **Seller lifecycle:** `GET /listings/seller/mine` (optional
-  `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS`), `POST /listings/:id/pause`,
+  `group=DRAFTS|IN_REVIEW|ACTIVE|APPEALS`, `q`, `sort=UPDATED_DESC|UPDATED_ASC|TITLE_ASC|TITLE_DESC`); returns an exact group/search total and owner-scoped cover previews (published public media URLs, otherwise short-lived signed URLs). `POST /listings/:id/pause`,
   `/confirm-availability`, `/renew`, `/mark-sold`, `/mark-rented` and
   `/mark-leased`. Sellers can pause published listings, resume after
   availability reconfirmation, close eligible listings by purpose, and renew
@@ -341,11 +344,19 @@ Goods use separate persistence and contracts from property listings.
   `id DESC` as the stable tie-breaker for every sort.
   Vehicle-only filters reject non-vehicle categories; mileage excludes items
   without mileage.
+- **Goods photos:** `POST/GET /goods/drafts/:id/images`,
+  `DELETE /goods/drafts/:id/images/:imageId`, and
+  `POST /goods/drafts/:id/images/:imageId/cover` manage up to 12 private draft
+  photos. `GET /goods/:id/images` returns short-lived signed URLs only for
+  eligible published goods. Upload accepts JPEG, PNG and WebP up to 5 MiB,
+  decodes and normalizes to JPEG, and requires configured private image storage.
 - **Seller:** `POST/GET /goods/drafts`, `GET/PATCH/DELETE /goods/drafts/:id`,
   `POST /goods/drafts/:id/submit`; `GET /seller/goods/reviews`,
   `POST /seller/goods/reviews/:id/return-to-draft`;
   `GET /seller/goods/listings`,
   `POST /seller/goods/listings/:id/lifecycle`.
+  Seller draft, review and lifecycle list endpoints accept `q` and `sort` and
+  return exact `total` values with each page.
   Lifecycle actions are `PAUSE`, `CONFIRM_AVAILABLE`, `MARK_SOLD`,
   `MARK_RENTED` and `RENEW`. Publication sets a 90-day expiry. Expired,
   paused, rejected and closed goods are excluded from public reads; renewal

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
@@ -96,6 +97,11 @@ export function AdminGoodsWorkspace() {
                 {query.data.items.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="max-w-72 whitespace-normal">
+                      {item.coverImage && (
+                        <span className="relative mb-2 block h-16 w-24 overflow-hidden rounded-md bg-muted">
+                          <Image src={item.coverImage.url} alt="" fill unoptimized className="object-cover" />
+                        </span>
+                      )}
                       <p className="wrap-break-word font-medium">{item.title}</p>
                       <p className="text-sm text-muted-foreground">
                         {goodsT(`categories.${item.categoryDetails.category}`)}

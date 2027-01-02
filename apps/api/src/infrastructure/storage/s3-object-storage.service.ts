@@ -174,6 +174,7 @@ export class S3ObjectStorageService implements OnModuleDestroy {
     key: string,
     contentType: string,
     disposition: "attachment" | "inline" = "attachment",
+    expiresInSeconds = 60,
   ): Promise<string> {
     const { client, bucket } = this.settings(location);
     try {
@@ -186,7 +187,7 @@ export class S3ObjectStorageService implements OnModuleDestroy {
           ResponseContentDisposition: disposition,
           ResponseCacheControl: "private, no-store",
         }),
-        { expiresIn: 60 },
+        { expiresIn: expiresInSeconds },
       );
     } catch {
       throw new ServiceUnavailableException("Object storage is unavailable");

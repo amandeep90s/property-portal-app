@@ -21,12 +21,12 @@ export function ListingPhoto({
   sizes?: string;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
   const t = useTranslations("ListingDetail");
 
   return (
     <div className={cn("relative flex items-center justify-center overflow-hidden bg-muted", className)}>
-      {failed ? (
+      {status === "failed" ? (
         <>
           <MarketplacePlaceholderImage kind="property" className="absolute inset-0" />
           <p
@@ -44,8 +44,12 @@ export function ListingPhoto({
           sizes={sizes}
           loading={first ? "eager" : "lazy"}
           referrerPolicy="no-referrer"
-          className="object-contain"
-          onError={() => setFailed(true)}
+          className={cn(
+            "object-contain transition-opacity duration-300 motion-reduce:transition-none",
+            status === "loaded" ? "opacity-100" : "opacity-0",
+          )}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
         />
       )}
     </div>

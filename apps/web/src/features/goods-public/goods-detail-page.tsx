@@ -1,4 +1,5 @@
 import { ArrowLeft, MapPin } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -12,10 +13,12 @@ import { formatInrAmount } from "@/lib/format-inr";
 import { GoodsEnquiryDialog } from "./components/goods-enquiry-dialog";
 import { goodsDisplayDetails } from "./lib/goods-display-details";
 import { loadPublicGoods } from "./lib/public-goods-data";
+import { getPublicGoodsImages } from "./lib/server-goods-api";
 
 export async function GoodsDetailPage({ id }: { id: string }) {
-  const [item, t, fields, locale] = await Promise.all([
+  const [item, photos, t, fields, locale] = await Promise.all([
     loadPublicGoods(id),
+    getPublicGoodsImages(id),
     getTranslations("GoodsPublic"),
     getTranslations("SellerGoods"),
     getLocale(),
@@ -86,7 +89,26 @@ export async function GoodsDetailPage({ id }: { id: string }) {
         </aside>
 
         <div className="min-w-0 space-y-8 lg:order-1">
-          <MarketplacePlaceholderImage kind="goods" className="aspect-16/10 rounded-2xl border border-border/70" />
+          {photos.items.length === 0 ? (
+            <MarketplacePlaceholderImage kind="goods" className="aspect-16/10 rounded-2xl border border-border/70" />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {photos.items.map((photo, index) => (
+                <div
+                  key={photo.id}
+                  className={`relative overflow-hidden rounded-xl bg-muted ${index === 0 ? "aspect-16/10 sm:col-span-2" : "aspect-4/3"}`}
+                >
+                  <Image
+                    src={photo.url}
+                    alt={`${item.title}, photo ${index + 1}`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
           <section aria-labelledby="goods-details-title" className="space-y-5">
             <h2 id="goods-details-title" className="text-xl font-semibold tracking-tight">
               {t("details")}

@@ -37,11 +37,13 @@ export function resolveListingLifetimeDays(raw: string | undefined): number {
 
 export function toPublicListingSummary(
   row: Awaited<ReturnType<PrismaListingPublicationRepository["listPublic"]>>[number],
+  coverImageUrl: string | null = null,
 ): PublicListingSummary {
   if (!row.publishedAt) throw new Error("Published listing is missing its publication timestamp");
   return {
     id: row.id,
     slug: row.slug,
+    coverImageUrl,
     title: row.title,
     purpose: row.purpose,
     propertyType: row.propertyType.name,
@@ -84,7 +86,11 @@ export class ListingPublicationService {
   }
 
   async listSellerListings(userId: string, query: SellerListingListQuery): Promise<SellerListingListResponse> {
-    const rows = await this.repository.listSellerListings(userId, query);
+    const { rows, total } = await this.repository.listSellerListings(userId, query);
+    const covers = await this.images.sellerCovers(
+      userId,
+      rows.map((row) => row.id),
+    );
     return {
       items: rows.slice(0, query.pageSize).map((row) => ({
         id: row.id,
@@ -103,10 +109,12 @@ export class ListingPublicationService {
         moderationReason: row.moderationReason,
         duplicateCandidateId: row.duplicateCandidateId,
         duplicateAppealStatus: row.duplicateAppealStatus,
+        coverImage: covers.get(row.id) ?? null,
       })),
       page: query.page,
       pageSize: query.pageSize,
-      hasMore: rows.length > query.pageSize,
+      hasMore: query.page * query.pageSize < total,
+      total,
     };
   }
 
@@ -116,7 +124,9 @@ export class ListingPublicationService {
   ): Promise<PublicSellerListingListResponse> {
     const { rows, totalCount } = await this.repository.listPublicForSeller(username.toLowerCase(), query);
     return {
-      items: rows.slice(0, query.pageSize).map(toPublicListingSummary),
+      items: rows
+        .slice(0, query.pageSize)
+        .map((row) => toPublicListingSummary(row, this.images.publicCoverUrl(row.images[0]?.storageKey ?? null))),
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
@@ -216,7 +226,9 @@ export class ListingPublicationService {
   async listPublic(query: PublicListingQuery): Promise<PublicListingListResponse> {
     const rows = await this.repository.listPublic(query);
     return {
-      items: rows.slice(0, query.pageSize).map(toPublicListingSummary),
+      items: rows
+        .slice(0, query.pageSize)
+        .map((row) => toPublicListingSummary(row, this.images.publicCoverUrl(row.images[0]?.storageKey ?? null))),
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
@@ -226,7 +238,7 @@ export class ListingPublicationService {
   async findPublic(slug: string): Promise<PublicListingResponse> {
     const row = await this.repository.findPublic(slug);
     return {
-      ...toPublicListingSummary(row),
+      ...toPublicListingSummary(row, this.images.publicCoverUrl(row.images[0]?.storageKey ?? null)),
       description: row.description,
       furnishing: row.furnishing,
       details: row.details

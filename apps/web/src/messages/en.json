@@ -486,7 +486,22 @@
     "basics": "Listing basics",
     "title": "Goods drafts",
     "description": "Prepare separate listings for vehicles and personal goods for sale or rent.",
-    "privateNotice": "These drafts are private. Submitting sends a draft to human review before publication; photos are not available yet.",
+    "privateNotice": "These drafts are private. Submitting sends a draft to human review before publication.",
+    "photosTitle": "Goods photos",
+    "photosDescription": "Add up to 12 photos. Each image can be up to 5 MiB.",
+    "loadingPhotos": "Loading goods photos",
+    "uploadPhoto": "Upload a photo",
+    "uploadingPhoto": "Uploading…",
+    "photoUploadLimit": "Use clear photos of the item. JPEG, PNG, or WebP, up to 5 MiB each.",
+    "photoRequestFailed": "Photos could not be loaded. Check storage availability and try again.",
+    "noPhotos": "No photos have been added to this draft.",
+    "photoUploadFailed": "Photo upload failed. Check the file type, size, and storage availability.",
+    "photoUpdateFailed": "The photo could not be updated. Please try again.",
+    "deletePhoto": "Remove photo",
+    "makeCover": "Make cover",
+    "coverPhoto": "Cover photo",
+    "photoAlt": "{title}, photo {index} of {count}",
+    "confirmDeletePhoto": "Delete photo {photo}?",
     "create": "Create goods draft",
     "edit": "Edit draft",
     "editNamed": "Edit {title}",
@@ -580,6 +595,14 @@
       "DAY": "per day",
       "WEEK": "per week",
       "MONTH": "per month"
+    },
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
     }
   },
   "Services": {
@@ -1648,7 +1671,16 @@
     "coverPhoto": "Cover photo",
     "photoAlt": "{title}, photo {index} of {count}",
     "confirmDeletePhoto": "Delete {photo}?",
-    "photoFailed": "This photo could not be displayed."
+    "photoFailed": "This photo could not be displayed.",
+    "reference": "Reference: {reference}",
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
+    }
   },
   "Auth": {
     "brand": "Grihzo",
@@ -2907,5 +2939,20 @@
     "sellerOnboarding": "Seller onboarding",
     "sellerViewingRequests": "Viewing requests for your properties",
     "viewingRequests": "Your property viewing requests"
+  },
+  "SellerListControls": {
+    "label": "Listing controls",
+    "searchLabel": "Search listings",
+    "searchPlaceholder": "Search title, location or reference",
+    "sortLabel": "Sort",
+    "total": "{count} listings",
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
+    }
   }
 }

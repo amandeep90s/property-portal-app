@@ -8,6 +8,9 @@ import {
   goodsDraftListResponseSchema,
   goodsDraftPatchSchema,
   goodsDraftResponseSchema,
+  goodsImageListResponseSchema,
+  goodsImageParamsSchema,
+  goodsImageUploadResponseSchema,
   goodsSubmitResponseSchema,
   sellerGoodsLifecycleActionSchema,
   sellerGoodsLifecycleListResponseSchema,
@@ -19,13 +22,19 @@ import {
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 
+function queryString(query: Record<string, string | number | undefined>) {
+  return new URLSearchParams(
+    Object.entries(query).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])),
+  ).toString();
+}
+
 export async function listGoodsCategories() {
   return apiClient.request("goods/categories", goodsCategoryListResponseSchema);
 }
 
 export async function listGoodsDrafts(query: unknown) {
-  const { page, pageSize } = goodsDraftListQuerySchema.parse(query);
-  return apiClient.request(`goods/drafts?page=${page}&pageSize=${pageSize}`, goodsDraftListResponseSchema);
+  const parsed = goodsDraftListQuerySchema.parse(query);
+  return apiClient.request(`goods/drafts?${queryString(parsed)}`, goodsDraftListResponseSchema);
 }
 
 export async function getGoodsDraft(id: unknown) {
@@ -59,6 +68,44 @@ export async function deleteGoodsDraft(id: unknown) {
   });
 }
 
+export async function getGoodsDraftImages(id: unknown) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/images`, goodsImageListResponseSchema, {
+    cache: "no-store",
+  });
+}
+
+export async function uploadGoodsDraftImage(id: unknown, formData: FormData) {
+  const parsed = goodsDraftIdSchema.parse({ id });
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024)
+    throw new Error("Choose an image no larger than 5 MiB.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+    throw new Error("Only JPEG, PNG, and WebP images are supported.");
+  const upload = new FormData();
+  upload.set("file", file);
+  return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/images`, goodsImageUploadResponseSchema, {
+    method: "POST",
+    body: upload,
+  });
+}
+
+export async function deleteGoodsDraftImage(id: unknown, imageId: unknown) {
+  const parsed = goodsImageParamsSchema.parse({ id, imageId });
+  return apiClient.requestNoContent(
+    `goods/drafts/${encodeURIComponent(parsed.id)}/images/${encodeURIComponent(parsed.imageId)}`,
+    { method: "DELETE" },
+  );
+}
+
+export async function selectGoodsDraftCover(id: unknown, imageId: unknown) {
+  const parsed = goodsImageParamsSchema.parse({ id, imageId });
+  return apiClient.requestNoContent(
+    `goods/drafts/${encodeURIComponent(parsed.id)}/images/${encodeURIComponent(parsed.imageId)}/cover`,
+    { method: "POST" },
+  );
+}
+
 export async function submitGoodsDraft(id: unknown) {
   const parsed = goodsDraftIdSchema.parse({ id });
   return apiClient.request(`goods/drafts/${encodeURIComponent(parsed.id)}/submit`, goodsSubmitResponseSchema, {
@@ -67,14 +114,10 @@ export async function submitGoodsDraft(id: unknown) {
 }
 
 export async function listSellerGoodsReviews(query: unknown) {
-  const { page, pageSize } = sellerGoodsReviewQuerySchema.parse(query);
-  return apiClient.request(
-    `seller/goods/reviews?page=${page}&pageSize=${pageSize}`,
-    sellerGoodsReviewListResponseSchema,
-    {
-      cache: "no-store",
-    },
-  );
+  const parsed = sellerGoodsReviewQuerySchema.parse(query);
+  return apiClient.request(`seller/goods/reviews?${queryString(parsed)}`, sellerGoodsReviewListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function returnRejectedGoodsToDraft(id: unknown) {
@@ -87,14 +130,10 @@ export async function returnRejectedGoodsToDraft(id: unknown) {
 }
 
 export async function listSellerGoodsListings(query: unknown) {
-  const { page, pageSize } = sellerGoodsLifecycleQuerySchema.parse(query);
-  return apiClient.request(
-    `seller/goods/listings?page=${page}&pageSize=${pageSize}`,
-    sellerGoodsLifecycleListResponseSchema,
-    {
-      cache: "no-store",
-    },
-  );
+  const parsed = sellerGoodsLifecycleQuerySchema.parse(query);
+  return apiClient.request(`seller/goods/listings?${queryString(parsed)}`, sellerGoodsLifecycleListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function changeSellerGoodsLifecycle(id: unknown, input: unknown) {

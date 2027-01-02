@@ -19,8 +19,8 @@ import {
 } from "./seller-listings-actions";
 
 export const sellerListingsApi = {
-  listListings: async (page: number, group: SellerListingGroup) =>
-    unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20, group })),
+  listListings: async (page: number, group: SellerListingGroup, q = "", sort = "UPDATED_DESC") =>
+    unwrapApiAction(await listSellerListingsAction({ page, pageSize: 20, group, q, sort })),
   submitListing: async (id: string, input: unknown) => unwrapApiAction(await submitSellerListingAction(id, input)),
   updateLifecycle: async (id: string, action: SellerListingLifecycleAction) =>
     unwrapApiAction(await updateSellerListingLifecycleAction(id, action)),

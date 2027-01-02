@@ -2,7 +2,7 @@
 
 import { Search, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useId, useMemo } from "react";
+import { type SubmitEvent, useId, useMemo } from "react";
 
 import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contracts";
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
@@ -146,7 +146,7 @@ type ListingSearchFormProps = {
   appliedFilters: SearchFilters;
   filterErrors: SearchFilterErrors;
   onChange: (key: keyof SearchFilters, value: string) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => boolean;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => boolean;
   onClear: () => void;
   onRetryFilterOptions: () => void;
   propertyTypes: PropertyTypeListResponse["items"] | undefined;

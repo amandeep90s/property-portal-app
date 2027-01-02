@@ -18,7 +18,8 @@ and migration together.
   `PropertyTypePurpose`, `Listing`, `PropertyDetails`, listing images,
   features, duplicate candidates/generations and seller appeals.
 - **Goods:** `GoodsListing` is separate from property and service listings,
-  with versioned category attributes, sale/rental offers and its own enquiries.
+  with versioned category attributes, sale/rental offers, its own enquiries
+  and ordered `GoodsImage` photo metadata.
 - **Provider services:** `ServiceCategory`, `Service` and `ServiceEnquiry`.
 - **Customer activity:** listing/service enquiries, saved listings, saved
   searches, viewing requests and reviews.
@@ -32,10 +33,10 @@ and migration together.
   refunds exist in the schema; customer-facing payment workflows are not
   implemented.
 
-`ListingImage` stores object keys, ordering, cover status, dimensions and
-perceptual hashes. Listing-image bytes live in a private Cloudflare R2 bucket,
-not PostgreSQL; verification-document bytes remain in separate private object
-storage. Provider service-area locality UUIDs are validated from JSONB against
+`ListingImage` and `GoodsImage` store object keys, ordering, cover status and
+dimensions (property images also store perceptual hashes). Image bytes live in
+private Cloudflare R2 storage, not PostgreSQL; verification-document bytes
+remain in separate private object storage. Provider service-area locality UUIDs are validated from JSONB against
 active localities by the API; public service-area filtering uses a partial
 `jsonb_path_ops` GIN index alongside active-locality checks. Reviews use
 `USER`, `LISTING` or `SERVICE` context, enforce one review per customer/target

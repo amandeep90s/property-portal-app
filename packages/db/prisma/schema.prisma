@@ -804,6 +804,7 @@ model GoodsListing {
   duplicateDecisions GoodsDuplicateDecision[] @relation("GoodsDuplicateSource")
   duplicateMatches   GoodsDuplicateDecision[] @relation("GoodsDuplicateCandidate")
   enquiries          GoodsEnquiry[]
+  images             GoodsImage[]
 
   // Public discovery also has raw partial GIN trigram (title/description) and
   // created_at ordering indexes in the app_schema migration.
@@ -833,6 +834,23 @@ model GoodsDuplicateDecision {
   @@unique([sourceId, candidateId, sourceUpdatedAt, candidateUpdatedAt, sourceRevision, candidateRevision], map: "goods_duplicate_decisions_versions_key")
   @@index([candidateId])
   @@map("goods_duplicate_decisions")
+}
+
+model GoodsImage {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  goodsId    String   @map("goods_id") @db.Uuid
+  storageKey String   @unique @map("storage_key") @db.VarChar(512)
+  sortOrder  Int      @default(0) @map("sort_order")
+  isCover    Boolean  @default(false) @map("is_cover")
+  width      Int
+  height     Int
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  goods GoodsListing @relation(fields: [goodsId], references: [id], onDelete: Cascade)
+
+  @@unique([goodsId, sortOrder])
+  @@index([goodsId, isCover])
+  @@map("goods_images")
 }
 
 model PropertyType {
@@ -1441,24 +1459,24 @@ model Promotion {
 }
 
 model TickerCampaign {
-  id          String               @id @default(uuid(7)) @db.Uuid
-  advertiser  String               @db.VarChar(160)
-  titleEn     String               @map("title_en") @db.VarChar(120)
-  titlePa     String               @map("title_pa") @db.VarChar(120)
-  titleHi     String               @map("title_hi") @db.VarChar(120)
-  href        String               @db.VarChar(2048)
+  id           String               @id @default(uuid(7)) @db.Uuid
+  advertiser   String               @db.VarChar(160)
+  titleEn      String               @map("title_en") @db.VarChar(120)
+  titlePa      String               @map("title_pa") @db.VarChar(120)
+  titleHi      String               @map("title_hi") @db.VarChar(120)
+  href         String               @db.VarChar(2048)
   openInNewTab Boolean              @default(false) @map("open_in_new_tab")
-  startsAt    DateTime             @map("starts_at") @db.Timestamptz(6)
-  endsAt      DateTime             @map("ends_at") @db.Timestamptz(6)
-  status      TickerCampaignStatus @default(DRAFT)
-  sortOrder   Int                  @default(0) @map("sort_order")
-  createdById String               @map("created_by_id") @db.Uuid
-  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  startsAt     DateTime             @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime             @map("ends_at") @db.Timestamptz(6)
+  status       TickerCampaignStatus @default(DRAFT)
+  sortOrder    Int                  @default(0) @map("sort_order")
+  createdById  String               @map("created_by_id") @db.Uuid
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy    User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([status, startsAt, endsAt, sortOrder])
   @@index([createdById, createdAt])
-  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
   @@map("ticker_campaigns")
 }
 

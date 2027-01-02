@@ -105,6 +105,21 @@ export const goodsDraftPatchSchema = goodsDraftFields
   .partial()
   .refine((value) => Object.keys(value).length > 0, "At least one field is required");
 export const goodsDraftIdSchema = z.strictObject({ id: z.uuid() });
+export const goodsImageListResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      sortOrder: z.number().int().nonnegative(),
+      isCover: z.boolean(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      url: z.url(),
+      expiresInSeconds: z.number().int().positive(),
+    }),
+  ),
+});
+export const goodsImageUploadResponseSchema = z.strictObject({ id: z.uuid() });
+export const goodsImageParamsSchema = z.strictObject({ id: z.uuid(), imageId: z.uuid() });
 export const goodsDraftListQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -120,6 +135,7 @@ export const goodsDraftResponseSchema = goodsDraftFields.extend({
   stateName: z.string(),
   localityId: z.uuid().nullable(),
   availability: z.string().nullable(),
+  coverImage: z.strictObject({ url: z.url(), expiresInSeconds: z.number().int().positive() }).nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -149,6 +165,7 @@ export const sellerGoodsReviewListResponseSchema = z.strictObject({
       status: z.enum(["PENDING_REVIEW", "UNDER_REVIEW", "PUBLISHED", "REJECTED"]),
       moderationReason: z.string().nullable(),
       updatedAt: z.iso.datetime(),
+      coverImage: z.strictObject({ url: z.url(), expiresInSeconds: z.number().int().positive() }).nullable(),
     }),
   ),
   page: z.number().int().min(1),
@@ -178,6 +195,7 @@ export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
       status: z.enum(["PUBLISHED", "PAUSED", "SOLD", "RENTED", "EXPIRED"]),
       expiresAt: z.iso.datetime().nullable(),
       updatedAt: z.iso.datetime(),
+      coverImage: z.strictObject({ url: z.url(), expiresInSeconds: z.number().int().positive() }).nullable(),
     }),
   ),
   page: z.number().int().min(1),
@@ -287,6 +305,7 @@ export const goodsPublicResponseSchema = z.strictObject({
   localityId: z.uuid().nullable(),
   availability: z.string().nullable(),
   seller: goodsPublicSellerSchema,
+  coverImage: z.strictObject({ url: z.url(), expiresInSeconds: z.number().int().positive() }).nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -376,6 +395,7 @@ export type GoodsCategoryListResponse = z.infer<typeof goodsCategoryListResponse
 export type GoodsDraftInput = z.infer<typeof goodsDraftInputSchema>;
 export type GoodsDraftPatch = z.infer<typeof goodsDraftPatchSchema>;
 export type GoodsDraftListQuery = z.infer<typeof goodsDraftListQuerySchema>;
+export type GoodsImageListResponse = z.infer<typeof goodsImageListResponseSchema>;
 export type GoodsDraftResponse = z.infer<typeof goodsDraftResponseSchema>;
 export type GoodsSubmitResponse = z.infer<typeof goodsSubmitResponseSchema>;
 export type SellerGoodsReviewQuery = z.infer<typeof sellerGoodsReviewQuerySchema>;

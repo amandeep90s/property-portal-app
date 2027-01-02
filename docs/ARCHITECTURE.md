@@ -42,6 +42,11 @@ saved-search alerts.
 - Public discovery and detail pages read the API on the server through
   `@repo/api-client`. Client mutations use feature-owned server actions.
   Server Actions return typed data/errors, never raw API responses or tokens.
+  Seller property and goods lists send search/sort through validated feature
+  actions, return exact filtered totals, and include seller-scoped cover
+  previews where listing media is available. Public property search and saved
+  listing summaries include the eligible cover photo URL; full galleries stay
+  on the detail-page image request.
 - Session cookies remain HttpOnly. The integration forwards API session cookies
   and copies refreshed or cleared cookies back to the web origin. Browser
   session refresh uses Web Locks to avoid concurrent refresh rotation.
@@ -222,9 +227,12 @@ pending, published or paused goods using normalized exact or similar titles;
 they never change status or block publication. Public search keeps literal
 case-insensitive substring matching with escaped wildcard characters, backed by
 partial `pg_trgm` GIN indexes on public goods titles and descriptions. Default
-and price sorts append `id DESC` as a stable pagination tie-breaker. Public
-product photos remain pending, while a separate consented phone-reveal enquiry
-flow is implemented.
+and price sorts append `id DESC` as a stable pagination tie-breaker. Goods
+photos remain private in the listing-upload bucket and use short-lived signed
+URLs. Sellers manage up to 12 photos on a draft; public goods search exposes a
+cover photo only for eligible published listings, and the detail gallery checks
+publication eligibility before returning signed photo URLs. A separate
+consented phone-reveal enquiry flow is implemented.
 See [Goods marketplace requirements](./features/goods-marketplace.md).
 
 ## Provider services and reviews

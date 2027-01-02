@@ -1,7 +1,9 @@
 import "server-only";
 
+import { ApiClientError } from "@repo/api-client";
 import {
   goodsDraftIdSchema,
+  goodsImageListResponseSchema,
   goodsPublicListQuerySchema,
   goodsPublicListResponseSchema,
   goodsPublicResponseSchema,
@@ -45,4 +47,17 @@ export async function getPublicGoods(id: string) {
     credentials: "omit",
     cache: "no-store",
   });
+}
+
+export async function getPublicGoodsImages(id: string) {
+  const parsedId = goodsDraftIdSchema.parse({ id }).id;
+  try {
+    return await apiClient.request(`goods/${encodeURIComponent(parsedId)}/images`, goodsImageListResponseSchema, {
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status >= 500) return { items: [] };
+    throw error;
+  }
 }

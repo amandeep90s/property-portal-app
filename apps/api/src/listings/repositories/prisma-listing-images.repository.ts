@@ -66,6 +66,14 @@ export class PrismaListingImagesRepository {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  async listSellerCovers(userId: string, listingIds: string[]) {
+    if (listingIds.length === 0) return [];
+    return this.prisma.client.listingImage.findMany({
+      where: { listingId: { in: listingIds }, isCover: true, listing: { sellerUserId: userId, deletedAt: null } },
+      select: { listingId: true, storageKey: true, listing: { select: { status: true } } },
+    });
+  }
+
   async add(
     userId: string,
     listingId: string,

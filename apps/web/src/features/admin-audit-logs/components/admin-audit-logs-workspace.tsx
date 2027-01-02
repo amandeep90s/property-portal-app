@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 
 import { adminAuditLogQuerySchema } from "@repo/contracts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -54,7 +54,7 @@ export function AdminAuditLogsWorkspace() {
     queryFn: async () => unwrapApiAction(await getAdminAuditLogsAction(queryInput)),
   });
 
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
+  function applyFilters(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const candidate = adminAuditLogQuerySchema.safeParse({
       page: 1,

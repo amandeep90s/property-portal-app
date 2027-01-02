@@ -17,6 +17,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,15 +27,18 @@ import { ApiClientError } from "@repo/api-client";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SellerListToolbar } from "@/features/seller-workspace/components/seller-list-toolbar";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { formatInrAmount } from "@/lib/format-inr";
 
 import { GoodsDraftForm } from "./components/goods-draft-form";
+import { GoodsDraftPhotos } from "./components/goods-draft-photos";
 import { goodsApi } from "./lib/goods-api";
 import { useSellerGoodsAccess } from "./lib/use-seller-goods-access";
 
@@ -42,12 +46,14 @@ export function SellerGoodsPage() {
   const t = useTranslations("SellerGoods");
   const workspaceT = useTranslations("SellerWorkspace");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("UPDATED_DESC");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { session, userId, profile, canManage } = useSellerGoodsAccess();
   const drafts = useInfiniteQuery({
-    queryKey: ["seller-goods-drafts", userId],
-    queryFn: ({ pageParam }) => goodsApi.list(pageParam),
+    queryKey: ["seller-goods-drafts", userId, search, sort],
+    queryFn: ({ pageParam }) => goodsApi.list(pageParam, search, sort),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: Boolean(userId && canManage),
@@ -157,6 +163,19 @@ export function SellerGoodsPage() {
       )}
       {userId && canManage && (
         <section className="space-y-4" aria-label={t("drafts")}>
+          <SellerListToolbar
+            query={search}
+            onQueryChange={setSearch}
+            sort={sort}
+            onSortChange={setSort}
+            total={drafts.data?.pages[0]?.total ?? 0}
+            sortOptions={[
+              { value: "UPDATED_DESC", label: t("sort.updatedNewest") },
+              { value: "UPDATED_ASC", label: t("sort.updatedOldest") },
+              { value: "TITLE_ASC", label: t("sort.titleAscending") },
+              { value: "TITLE_DESC", label: t("sort.titleDescending") },
+            ]}
+          />
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Package className="size-4" aria-hidden="true" />
@@ -193,9 +212,15 @@ export function SellerGoodsPage() {
                   <Card key={item.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
                     <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                          <Package className="size-5" aria-hidden="true" />
-                        </span>
+                        {item.coverImage ? (
+                          <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                            <Image src={item.coverImage.url} alt="" fill unoptimized className="object-cover" />
+                          </span>
+                        ) : (
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                            <Package className="size-5" aria-hidden="true" />
+                          </span>
+                        )}
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline">{t("draft")}</Badge>
@@ -271,15 +296,13 @@ export function SellerGoodsPage() {
           />
           {drafts.hasNextPage && (
             <div className="flex justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={drafts.isFetchingNextPage}
+              <LoadMoreButton
+                label={t("loadMore")}
+                loadingLabel={t("loading")}
+                isLoading={drafts.isFetchingNextPage}
                 onClick={() => void drafts.fetchNextPage()}
-              >
-                {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
-              </Button>
+                size="sm"
+              />
             </div>
           )}
         </section>
@@ -394,9 +417,10 @@ export function SellerGoodsEditorPage({ draftId }: { draftId: string | null }) {
             onSaved={(saved) => {
               queryClient.setQueryData(["seller-goods-draft", userId, saved.id], saved);
               void queryClient.invalidateQueries({ queryKey: ["seller-goods-drafts", userId] });
-              router.push("/seller/goods");
+              router.push(`/seller/goods/${encodeURIComponent(saved.id)}`);
             }}
           />
+          {draftId && draft.data && <GoodsDraftPhotos draftId={draft.data.id} title={draft.data.title} />}
         </section>
       )}
     </WorkspacePage>
