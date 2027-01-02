@@ -1,23 +1,9 @@
-import {
-  Controller,
-  Get,
-  Header,
-  HttpCode,
-  HttpStatus,
-  Post,
-  ServiceUnavailableException,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Header, HttpCode, HttpStatus, Post, ServiceUnavailableException, UseGuards } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags, ApiTooManyRequestsResponse } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 
-import {
-  type ContactMessage,
-  contactMessageResponseSchema,
-  contactMessageSchema,
-  contactStatusSchema,
-} from "@repo/contracts";
+import { type ContactMessage, contactMessageResponseSchema, contactMessageSchema } from "@repo/contracts";
 import { EmailService } from "@/auth/email.service.js";
 import { ApiValidatedBody, ApiZodResponse } from "@/common/swagger/schema-decorators.js";
 
@@ -28,15 +14,6 @@ export class ContactController {
     private readonly email: EmailService,
     private readonly config: ConfigService,
   ) {}
-
-  @Get("status")
-  @UseGuards(ThrottlerGuard)
-  @Header("Cache-Control", "no-store")
-  @ApiOperation({ summary: "Check whether contact delivery is available" })
-  @ApiZodResponse(contactStatusSchema)
-  status() {
-    return { available: this.recipient() !== undefined && this.email.isConfigured() };
-  }
 
   @Post()
   @UseGuards(ThrottlerGuard)

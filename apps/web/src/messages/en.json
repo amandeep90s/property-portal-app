@@ -2534,8 +2534,6 @@
     "faqLink": "Explore common questions",
     "safeTitle": "Keep your message safe",
     "safeDescription": "Do not send passwords, payment information, identity documents or private property addresses. For a specific property or service, use its enquiry flow.",
-    "retryAvailability": "Check availability again",
-    "checkingAvailability": "Checking availability...",
     "name": "Your name",
     "email": "Email address",
     "phone": "Contact number",
@@ -2549,7 +2547,6 @@
     "sendAnother": "Send another message",
     "errorTitle": "Message could not be confirmed",
     "requestFailed": "We could not confirm delivery. Your message may have been sent; please check before trying again.",
-    "unavailableTitle": "Contact form unavailable",
     "unavailable": "Contact support is currently unavailable. Please try again later.",
     "rateLimited": "Too many messages were submitted. Please try again later.",
     "validation": {
