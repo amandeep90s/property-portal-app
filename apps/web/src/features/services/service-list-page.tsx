@@ -13,6 +13,23 @@ import { formatInrAmount } from "@/lib/format-inr";
 
 import { ServiceListFilters } from "./components/service-list-filters";
 import { listPublicServiceCategories, listPublicServices } from "./lib/server-services-api";
+import { ServiceError } from "./service-error";
+
+const publicDataDeadlineMs = 10_000;
+
+async function withPublicDataDeadline<T>(promise: Promise<T>): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("Public service data request timed out.")), publicDataDeadlineMs);
+      }),
+    ]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
 
 export async function ServiceListPage({
   page,
@@ -23,13 +40,22 @@ export async function ServiceListPage({
   categoryId?: string;
   localityId?: string;
 }) {
-  const [results, categories, localities, t, locale] = await Promise.all([
-    listPublicServices({ page, categoryId, localityId }),
-    listPublicServiceCategories(),
-    getLocalities({ countryCode: "IN", stateCode: "PB", cityName: "Pathankot" }),
-    getTranslations("Services"),
-    getLocale(),
-  ]);
+  const [t, locale] = await Promise.all([getTranslations("Services"), getLocale()]);
+  let data: Awaited<ReturnType<typeof listPublicServices>>;
+  let categories: Awaited<ReturnType<typeof listPublicServiceCategories>>;
+  let localities: Awaited<ReturnType<typeof getLocalities>>;
+  try {
+    [data, categories, localities] = await withPublicDataDeadline(
+      Promise.all([
+        listPublicServices({ page, categoryId, localityId }),
+        listPublicServiceCategories(),
+        getLocalities({ countryCode: "IN", stateCode: "PB", cityName: "Pathankot" }),
+      ]),
+    );
+  } catch {
+    return <ServiceError />;
+  }
+  const results = data;
   const filterSearch = new URLSearchParams();
   if (categoryId) filterSearch.set("categoryId", categoryId);
   if (localityId) filterSearch.set("localityId", localityId);

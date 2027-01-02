@@ -2584,8 +2584,6 @@
   "Footer": {
     "label": "Footer",
     "copyright": "© {year} <brand>Grihzo</brand>. All rights reserved.",
-    "dummySupportEmail": "support@example.com",
-    "dummyContactNumber": "+91 00000 00000",
     "agentsDealers": "Browse Dealers",
     "discover": "Discover",
     "company": "About Grihzo",

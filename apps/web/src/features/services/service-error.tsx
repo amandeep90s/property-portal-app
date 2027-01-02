@@ -6,7 +6,7 @@ import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 
-export function ServiceError({ reset }: { reset: () => void }) {
+export function ServiceError({ reset }: { reset?: () => void } = {}) {
   const t = useTranslations("Services");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -21,7 +21,7 @@ export function ServiceError({ reset }: { reset: () => void }) {
         onClick={() =>
           startTransition(() => {
             router.refresh();
-            reset();
+            reset?.();
           })
         }
       >
