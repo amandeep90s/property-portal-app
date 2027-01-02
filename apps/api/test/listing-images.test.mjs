@@ -278,7 +278,9 @@ test("restore retries skip private copies already created before a failed public
   const media = {
     ...publicMedia,
     copyToPrivate: jest.fn(),
-    removeMany: jest.fn().mockRejectedValue(new Error("cache purge unavailable")),
+    removeMany: jest
+      .fn()
+      .mockRejectedValue(new ServiceUnavailableException("Public media removal requires operator attention")),
   };
   const service = new ListingImagesService(repository, storage, config, media);
 
@@ -462,9 +464,7 @@ test("fails safely on R2 connectivity errors without exposing credentials", asyn
   }
 });
 
-const liveR2Test = process.env.LISTING_IMAGES_R2_SMOKE_TEST === "true" ? test : test.skip;
-
-liveR2Test("smoke uploads, reads and deletes an object in a dedicated development R2 bucket", async () => {
+test("smoke uploads, reads and deletes an object in a dedicated development R2 bucket", async () => {
   const location = validateS3StorageLocation({
     bucket: process.env.PRIVATE_LISTING_UPLOADS_BUCKET ?? "",
     region: process.env.R2_REGION ?? "",

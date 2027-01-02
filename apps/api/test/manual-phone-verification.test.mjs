@@ -36,10 +36,10 @@ const adminPrincipal = { userId: adminUserId, adminSessionId };
 
 describe("Indian mobile number normalization", () => {
   test("accepts and normalizes valid Indian mobile formats", () => {
-    expect(normalizeIndianMobileNumber("9876543210")).toBe("+911234567890");
-    expect(normalizeIndianMobileNumber("+91 98765-43210")).toBe("+911234567890");
-    expect(normalizeIndianMobileNumber("911234567890")).toBe("+911234567890");
-    expect(normalizeIndianMobileNumber("09876543210")).toBe("+911234567890");
+    expect(normalizeIndianMobileNumber("9876543210")).toBe("+919876543210");
+    expect(normalizeIndianMobileNumber("+91 98765-43210")).toBe("+919876543210");
+    expect(normalizeIndianMobileNumber("919876543210")).toBe("+919876543210");
+    expect(normalizeIndianMobileNumber("09876543210")).toBe("+919876543210");
   });
 
   test("rejects invalid Indian mobile numbers", () => {
