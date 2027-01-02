@@ -84,7 +84,11 @@ export class ListingPublicationService {
   }
 
   async listSellerListings(userId: string, query: SellerListingListQuery): Promise<SellerListingListResponse> {
-    const rows = await this.repository.listSellerListings(userId, query);
+    const { rows, total } = await this.repository.listSellerListings(userId, query);
+    const covers = await this.images.sellerCovers(
+      userId,
+      rows.map((row) => row.id),
+    );
     return {
       items: rows.slice(0, query.pageSize).map((row) => ({
         id: row.id,
@@ -103,10 +107,12 @@ export class ListingPublicationService {
         moderationReason: row.moderationReason,
         duplicateCandidateId: row.duplicateCandidateId,
         duplicateAppealStatus: row.duplicateAppealStatus,
+        coverImage: covers.get(row.id) ?? null,
       })),
       page: query.page,
       pageSize: query.pageSize,
-      hasMore: rows.length > query.pageSize,
+      hasMore: query.page * query.pageSize < total,
+      total,
     };
   }
 

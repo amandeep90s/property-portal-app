@@ -5,6 +5,7 @@ import { Boxes, CalendarDays, CircleX, Clock3, MapPin, MessageSquareText, Packag
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { ApiClientError } from "@repo/api-client";
 import { WorkspacePage } from "@/components/layout/workspace-page";
@@ -14,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SellerListToolbar } from "@/features/seller-workspace/components/seller-list-toolbar";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { formatInrAmount } from "@/lib/format-inr";
 
@@ -27,10 +29,12 @@ export function SellerGoodsReviewsPage() {
   const locale = useLocale();
   const router = useRouter();
   const client = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("UPDATED_DESC");
   const { session, profile, userId, canManage } = useSellerGoodsAccess();
   const reviews = useInfiniteQuery({
-    queryKey: ["seller-goods-reviews", userId],
-    queryFn: ({ pageParam }) => goodsApi.listReviews(pageParam),
+    queryKey: ["seller-goods-reviews", userId, search, sort],
+    queryFn: ({ pageParam }) => goodsApi.listReviews(pageParam, search, sort),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore && last.page < 10000 ? last.page + 1 : undefined),
     enabled: Boolean(userId && canManage),
@@ -79,6 +83,19 @@ export function SellerGoodsReviewsPage() {
             label: workspaceT("goodsEnquiries"),
             icon: MessageSquareText,
           },
+        ]}
+      />
+      <SellerListToolbar
+        query={search}
+        onQueryChange={setSearch}
+        sort={sort}
+        onSortChange={setSort}
+        total={reviews.data?.pages[0]?.total ?? 0}
+        sortOptions={[
+          { value: "UPDATED_DESC", label: goodsT("sort.updatedNewest") },
+          { value: "UPDATED_ASC", label: goodsT("sort.updatedOldest") },
+          { value: "TITLE_ASC", label: goodsT("sort.titleAscending") },
+          { value: "TITLE_DESC", label: goodsT("sort.titleDescending") },
         ]}
       />
       {(session.isPending || (userId && profile.isPending)) && (

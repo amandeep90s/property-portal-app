@@ -19,6 +19,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useState } from "react";
@@ -48,6 +49,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAccountProfileQuery } from "@/features/account/lib/use-account-profile-query";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
 import { formatListingPrice } from "@/features/listings/lib/format-price";
+import { SellerListToolbar } from "@/features/seller-workspace/components/seller-list-toolbar";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 
 import { sellerListingsApi } from "./lib/seller-listings-api";
@@ -67,14 +69,16 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
     | null
   >(null);
   const [authorityAttested, setAuthorityAttested] = useState(false);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("UPDATED_DESC");
   const sessionQuery = useAuthSessionQuery();
   const profileQuery = useAccountProfileQuery({ enabled: Boolean(sessionQuery.data) });
   const canManageListings = profileQuery.data?.capabilities.some(
     (capability) => capability === "OWNER" || capability === "DEALER",
   );
   const listingsQuery = useInfiniteQuery({
-    queryKey: ["seller-listings", group],
-    queryFn: ({ pageParam }) => sellerListingsApi.listListings(pageParam, group),
+    queryKey: ["seller-listings", group, search, sort],
+    queryFn: ({ pageParam }) => sellerListingsApi.listListings(pageParam, group, search, sort),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: Boolean(sessionQuery.data && canManageListings),
@@ -207,6 +211,20 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
         ]}
       />
 
+      <SellerListToolbar
+        query={search}
+        onQueryChange={setSearch}
+        sort={sort}
+        onSortChange={setSort}
+        total={listingsQuery.data?.pages[0]?.total ?? 0}
+        sortOptions={[
+          { value: "UPDATED_DESC", label: t("sort.updatedNewest") },
+          { value: "UPDATED_ASC", label: t("sort.updatedOldest") },
+          { value: "TITLE_ASC", label: t("sort.titleAscending") },
+          { value: "TITLE_DESC", label: t("sort.titleDescending") },
+        ]}
+      />
+
       {group === "DRAFTS" && (
         <Alert>
           <AlertDescription>{t("submissionRequirements")}</AlertDescription>
@@ -279,9 +297,15 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
               <Card key={listing.id} className="h-full rounded-xl border-border/80 bg-card shadow-none">
                 <CardContent className="flex h-full flex-col gap-5 p-5 sm:p-6">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
-                      <House className="size-5" aria-hidden="true" />
-                    </span>
+                    {listing.coverImage ? (
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <Image src={listing.coverImage.url} alt="" fill unoptimized className="object-cover" />
+                      </span>
+                    ) : (
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+                        <House className="size-5" aria-hidden="true" />
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="secondary">{listingsT(`purposes.${listing.purpose}`)}</Badge>
@@ -321,6 +345,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
                       <h2 className="line-clamp-2 text-base leading-6 font-semibold tracking-tight">
                         {listing.title || t("untitled")}
                       </h2>
+                      <p className="text-xs text-muted-foreground">{t("reference", { reference: listing.slug })}</p>
                       <p className="flex items-start gap-1.5 text-sm leading-5 text-muted-foreground">
                         <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                         <span>{[listing.locality, listing.cityName].filter(Boolean).join(", ")}</span>

@@ -543,6 +543,14 @@
       "DAY": "प्रति दिन",
       "WEEK": "प्रति सप्ताह",
       "MONTH": "प्रति माह"
+    },
+    "sort": {
+      "updatedNewest": "हाल ही में अपडेट",
+      "updatedOldest": "सबसे पुराने अपडेट",
+      "titleAscending": "शीर्षक अ से ह",
+      "titleDescending": "शीर्षक ह से अ",
+      "priceAscending": "कम कीमत पहले",
+      "priceDescending": "अधिक कीमत पहले"
     }
   },
   "Services": {
@@ -1611,7 +1619,16 @@
     "photoAlt": "{title}, {count} में से तस्वीर {index}",
     "confirmDeletePhoto": "क्या {photo} हटाएँ?",
     "photoFailed": "यह तस्वीर दिखाई नहीं जा सकी।",
-    "authorityDeclaration": "मैं पुष्टि करता/करती हूँ कि मैं इस संपत्ति का मालिक हूँ या मालिक ने मुझे इसका विज्ञापन देने की अनुमति दी है। Grihzo स्वामित्व या विज्ञापन के अधिकार की पुष्टि नहीं करता। खरीदार संपत्ति के विवरण और दस्तावेज़ सीधे विक्रेता से जाँचें।"
+    "authorityDeclaration": "मैं पुष्टि करता/करती हूँ कि मैं इस संपत्ति का मालिक हूँ या मालिक ने मुझे इसका विज्ञापन देने की अनुमति दी है। Grihzo स्वामित्व या विज्ञापन के अधिकार की पुष्टि नहीं करता। खरीदार संपत्ति के विवरण और दस्तावेज़ सीधे विक्रेता से जाँचें।",
+    "reference": "संदर्भ: {reference}",
+    "sort": {
+      "updatedNewest": "हाल ही में अपडेट",
+      "updatedOldest": "सबसे पुराने अपडेट",
+      "titleAscending": "शीर्षक अ से ह",
+      "titleDescending": "शीर्षक ह से अ",
+      "priceAscending": "कम कीमत पहले",
+      "priceDescending": "अधिक कीमत पहले"
+    }
   },
   "Auth": {
     "brand": "प्रॉपर्टी पोर्टल",
@@ -2922,5 +2939,20 @@
     "sellerOnboarding": "विक्रेता ऑनबोर्डिंग",
     "sellerViewingRequests": "आपकी प्रॉपर्टी देखने के अनुरोध",
     "viewingRequests": "आपके प्रॉपर्टी देखने के अनुरोध"
+  },
+  "SellerListControls": {
+    "label": "लिस्टिंग नियंत्रण",
+    "searchLabel": "लिस्टिंग खोजें",
+    "searchPlaceholder": "शीर्षक, स्थान या संदर्भ खोजें",
+    "sortLabel": "क्रम",
+    "total": "{count} लिस्टिंग",
+    "sort": {
+      "updatedNewest": "हाल ही में अपडेट",
+      "updatedOldest": "सबसे पुराने अपडेट",
+      "titleAscending": "शीर्षक अ से ह",
+      "titleDescending": "शीर्षक ह से अ",
+      "priceAscending": "कम कीमत पहले",
+      "priceDescending": "अधिक कीमत पहले"
+    }
   }
 }

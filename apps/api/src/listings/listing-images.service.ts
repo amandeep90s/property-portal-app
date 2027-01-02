@@ -149,6 +149,37 @@ export class ListingImagesService {
     return this.toResponse(await this.repository.listDraft(userId, listingId));
   }
 
+  async sellerCovers(userId: string, listingIds: string[]) {
+    const rows = await this.repository.listSellerCovers(userId, listingIds);
+    const result = new Map<string, { url: string; expiresInSeconds: number | null }>();
+    const privateRows = rows.filter((row) => row.listing.status !== "PUBLISHED");
+    const publicRows = rows.filter((row) => row.listing.status === "PUBLISHED");
+    for (const row of publicRows) {
+      result.set(row.listingId, { url: this.publicMedia.url(this.publicKey(row.storageKey)), expiresInSeconds: null });
+    }
+    if (privateRows.length > 0 && this.config.get<string>("LISTING_IMAGES_ENABLED") === "true") {
+      try {
+        const location = this.location();
+        const signed = await Promise.all(
+          privateRows.map(
+            async (row) =>
+              [
+                row.listingId,
+                {
+                  url: await this.storage.signedReadUrl(location, row.storageKey, "image/jpeg", "inline", 900),
+                  expiresInSeconds: 900,
+                },
+              ] as const,
+          ),
+        );
+        for (const [listingId, image] of signed) result.set(listingId, image);
+      } catch {
+        this.logger.warn("Seller property cover photos are unavailable; continuing without thumbnails");
+      }
+    }
+    return result;
+  }
+
   async remove(userId: string, listingId: string, imageId: string): Promise<void> {
     const location = this.location();
     const key = await this.repository.remove(userId, listingId, imageId);

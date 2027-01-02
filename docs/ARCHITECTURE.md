@@ -42,6 +42,9 @@ saved-search alerts.
 - Public discovery and detail pages read the API on the server through
   `@repo/api-client`. Client mutations use feature-owned server actions.
   Server Actions return typed data/errors, never raw API responses or tokens.
+  Seller property and goods lists send search/sort through validated feature
+  actions, return exact filtered totals, and include seller-scoped cover
+  previews where listing media is available.
 - Session cookies remain HttpOnly. The integration forwards API session cookies
   and copies refreshed or cleared cookies back to the web origin. Browser
   session refresh uses Web Locks to avoid concurrent refresh rotation.

@@ -22,13 +22,19 @@ import {
 } from "@repo/contracts";
 import { apiClient } from "@/lib/server-api-client";
 
+function queryString(query: Record<string, string | number | undefined>) {
+  return new URLSearchParams(
+    Object.entries(query).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])),
+  ).toString();
+}
+
 export async function listGoodsCategories() {
   return apiClient.request("goods/categories", goodsCategoryListResponseSchema);
 }
 
 export async function listGoodsDrafts(query: unknown) {
-  const { page, pageSize } = goodsDraftListQuerySchema.parse(query);
-  return apiClient.request(`goods/drafts?page=${page}&pageSize=${pageSize}`, goodsDraftListResponseSchema);
+  const parsed = goodsDraftListQuerySchema.parse(query);
+  return apiClient.request(`goods/drafts?${queryString(parsed)}`, goodsDraftListResponseSchema);
 }
 
 export async function getGoodsDraft(id: unknown) {
@@ -108,14 +114,10 @@ export async function submitGoodsDraft(id: unknown) {
 }
 
 export async function listSellerGoodsReviews(query: unknown) {
-  const { page, pageSize } = sellerGoodsReviewQuerySchema.parse(query);
-  return apiClient.request(
-    `seller/goods/reviews?page=${page}&pageSize=${pageSize}`,
-    sellerGoodsReviewListResponseSchema,
-    {
-      cache: "no-store",
-    },
-  );
+  const parsed = sellerGoodsReviewQuerySchema.parse(query);
+  return apiClient.request(`seller/goods/reviews?${queryString(parsed)}`, sellerGoodsReviewListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function returnRejectedGoodsToDraft(id: unknown) {
@@ -128,14 +130,10 @@ export async function returnRejectedGoodsToDraft(id: unknown) {
 }
 
 export async function listSellerGoodsListings(query: unknown) {
-  const { page, pageSize } = sellerGoodsLifecycleQuerySchema.parse(query);
-  return apiClient.request(
-    `seller/goods/listings?page=${page}&pageSize=${pageSize}`,
-    sellerGoodsLifecycleListResponseSchema,
-    {
-      cache: "no-store",
-    },
-  );
+  const parsed = sellerGoodsLifecycleQuerySchema.parse(query);
+  return apiClient.request(`seller/goods/listings?${queryString(parsed)}`, sellerGoodsLifecycleListResponseSchema, {
+    cache: "no-store",
+  });
 }
 
 export async function changeSellerGoodsLifecycle(id: unknown, input: unknown) {

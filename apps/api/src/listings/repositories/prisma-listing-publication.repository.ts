@@ -102,6 +102,7 @@ export interface SellerListingRow {
   moderationReason: string | null;
   duplicateCandidateId: string | null;
   duplicateAppealStatus: "PENDING" | "UPHELD" | "OVERTURNED" | null;
+  coverImage: { url: string; expiresInSeconds: number | null } | null;
 }
 
 type SellerListingLifecycleAction =
@@ -163,7 +164,10 @@ export function publicListingWhere(now: Date): Prisma.ListingWhereInput {
 export class PrismaListingPublicationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listSellerListings(userId: string, query: SellerListingListQuery): Promise<SellerListingRow[]> {
+  async listSellerListings(
+    userId: string,
+    query: SellerListingListQuery,
+  ): Promise<{ rows: SellerListingRow[]; total: number }> {
     return this.prisma.client.$transaction(async (transaction) => {
       const users = await transaction.$queryRaw<{ status: string; emailVerifiedAt: Date | null }[]>`
         SELECT "status", "email_verified_at" AS "emailVerifiedAt"
@@ -182,33 +186,54 @@ export class PrismaListingPublicationRepository {
         throw new ApplicationError("CAPABILITY_REQUIRED", "An owner or dealer capability is required");
       }
 
-      const listings = await transaction.listing.findMany({
-        where: {
-          sellerUserId: userId,
-          deletedAt: null,
-          ...(query.group ? { status: { in: [...sellerListingStatusesByGroup[query.group]] } } : {}),
-        },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          purpose: true,
-          status: true,
-          cityName: true,
-          locality: { select: { name: true } },
-          price: true,
-          priceType: true,
-          publishedAt: true,
-          expiresAt: true,
-          lastConfirmedAvailableAt: true,
-          updatedAt: true,
-        },
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        skip: (query.page - 1) * query.pageSize,
-        take: query.pageSize + 1,
-      });
+      const where: Prisma.ListingWhereInput = {
+        sellerUserId: userId,
+        deletedAt: null,
+        ...(query.group ? { status: { in: [...sellerListingStatusesByGroup[query.group]] } } : {}),
+        ...(query.q
+          ? {
+              OR: [
+                { title: { contains: query.q, mode: "insensitive" } },
+                { slug: { contains: query.q, mode: "insensitive" } },
+                { cityName: { contains: query.q, mode: "insensitive" } },
+                { locality: { is: { name: { contains: query.q, mode: "insensitive" } } } },
+              ],
+            }
+          : {}),
+      };
+      const [total, listings] = await Promise.all([
+        transaction.listing.count({ where }),
+        transaction.listing.findMany({
+          where,
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            purpose: true,
+            status: true,
+            cityName: true,
+            locality: { select: { name: true } },
+            price: true,
+            priceType: true,
+            publishedAt: true,
+            expiresAt: true,
+            lastConfirmedAvailableAt: true,
+            updatedAt: true,
+          },
+          orderBy:
+            query.sort === "UPDATED_ASC"
+              ? [{ updatedAt: "asc" }, { id: "asc" }]
+              : query.sort === "TITLE_ASC"
+                ? [{ title: "asc" }, { id: "asc" }]
+                : query.sort === "TITLE_DESC"
+                  ? [{ title: "desc" }, { id: "desc" }]
+                  : [{ updatedAt: "desc" }, { id: "desc" }],
+          skip: (query.page - 1) * query.pageSize,
+          take: query.pageSize + 1,
+        }),
+      ]);
       const listingIds = listings.slice(0, query.pageSize).map((listing) => listing.id);
-      if (listingIds.length === 0) return [];
+      if (listingIds.length === 0) return { rows: [], total };
 
       const rejectedAudits = await transaction.auditLog.findMany({
         where: {
@@ -259,7 +284,7 @@ export class PrismaListingPublicationRepository {
       `);
       const duplicateByListing = new Map(duplicateDecisions.map((decision) => [decision.listingId, decision]));
 
-      return listings.map((listing) => {
+      const rows = listings.slice(0, query.pageSize).map((listing) => {
         const duplicate = duplicateByListing.get(listing.id);
         return {
           ...listing,
@@ -267,8 +292,10 @@ export class PrismaListingPublicationRepository {
           moderationReason: duplicate?.reason ?? auditReasons.get(listing.id) ?? null,
           duplicateCandidateId: duplicate?.candidateId ?? null,
           duplicateAppealStatus: duplicate?.appealStatus ?? null,
+          coverImage: null,
         };
       });
+      return { rows, total };
     });
   }
 

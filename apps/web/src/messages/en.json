@@ -595,6 +595,14 @@
       "DAY": "per day",
       "WEEK": "per week",
       "MONTH": "per month"
+    },
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
     }
   },
   "Services": {
@@ -1663,7 +1671,16 @@
     "coverPhoto": "Cover photo",
     "photoAlt": "{title}, photo {index} of {count}",
     "confirmDeletePhoto": "Delete {photo}?",
-    "photoFailed": "This photo could not be displayed."
+    "photoFailed": "This photo could not be displayed.",
+    "reference": "Reference: {reference}",
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
+    }
   },
   "Auth": {
     "brand": "Grihzo",
@@ -2922,5 +2939,20 @@
     "sellerOnboarding": "Seller onboarding",
     "sellerViewingRequests": "Viewing requests for your properties",
     "viewingRequests": "Your property viewing requests"
+  },
+  "SellerListControls": {
+    "label": "Listing controls",
+    "searchLabel": "Search listings",
+    "searchPlaceholder": "Search title, location or reference",
+    "sortLabel": "Sort",
+    "total": "{count} listings",
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Least recently updated",
+      "titleAscending": "Title A to Z",
+      "titleDescending": "Title Z to A",
+      "priceAscending": "Price low to high",
+      "priceDescending": "Price high to low"
+    }
   }
 }

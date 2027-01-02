@@ -35,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SellerListToolbar } from "@/features/seller-workspace/components/seller-list-toolbar";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { formatInrAmount } from "@/lib/format-inr";
 
@@ -50,11 +51,13 @@ export function SellerGoodsListingsPage() {
   const locale = useLocale();
   const client = useQueryClient();
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("UPDATED_DESC");
   const [saved, setSaved] = useState(false);
   const { session, profile, userId, canManage } = useSellerGoodsAccess();
   const listings = useInfiniteQuery({
-    queryKey: ["seller-goods-listings", userId],
-    queryFn: ({ pageParam }) => goodsApi.listListings(pageParam),
+    queryKey: ["seller-goods-listings", userId, search, sort],
+    queryFn: ({ pageParam }) => goodsApi.listListings(pageParam, search, sort),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore && last.page < 10000 ? last.page + 1 : undefined),
     enabled: Boolean(userId && canManage),
@@ -147,6 +150,19 @@ export function SellerGoodsListingsPage() {
       )}
       {userId && canManage && (
         <section aria-label={t("title")} className="space-y-4">
+          <SellerListToolbar
+            query={search}
+            onQueryChange={setSearch}
+            sort={sort}
+            onSortChange={setSort}
+            total={listings.data?.pages[0]?.total ?? 0}
+            sortOptions={[
+              { value: "UPDATED_DESC", label: goodsT("sort.updatedNewest") },
+              { value: "UPDATED_ASC", label: goodsT("sort.updatedOldest") },
+              { value: "TITLE_ASC", label: goodsT("sort.titleAscending") },
+              { value: "TITLE_DESC", label: goodsT("sort.titleDescending") },
+            ]}
+          />
           {saved && (
             <Alert role="status">
               <AlertDescription>{t("saved")}</AlertDescription>

@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SellerListToolbar } from "@/features/seller-workspace/components/seller-list-toolbar";
 import { SellerSectionNav } from "@/features/seller-workspace/components/seller-section-nav";
 import { formatInrAmount } from "@/lib/format-inr";
 
@@ -44,12 +45,14 @@ export function SellerGoodsPage() {
   const t = useTranslations("SellerGoods");
   const workspaceT = useTranslations("SellerWorkspace");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("UPDATED_DESC");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { session, userId, profile, canManage } = useSellerGoodsAccess();
   const drafts = useInfiniteQuery({
-    queryKey: ["seller-goods-drafts", userId],
-    queryFn: ({ pageParam }) => goodsApi.list(pageParam),
+    queryKey: ["seller-goods-drafts", userId, search, sort],
+    queryFn: ({ pageParam }) => goodsApi.list(pageParam, search, sort),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: Boolean(userId && canManage),
@@ -159,6 +162,19 @@ export function SellerGoodsPage() {
       )}
       {userId && canManage && (
         <section className="space-y-4" aria-label={t("drafts")}>
+          <SellerListToolbar
+            query={search}
+            onQueryChange={setSearch}
+            sort={sort}
+            onSortChange={setSort}
+            total={drafts.data?.pages[0]?.total ?? 0}
+            sortOptions={[
+              { value: "UPDATED_DESC", label: t("sort.updatedNewest") },
+              { value: "UPDATED_ASC", label: t("sort.updatedOldest") },
+              { value: "TITLE_ASC", label: t("sort.titleAscending") },
+              { value: "TITLE_DESC", label: t("sort.titleDescending") },
+            ]}
+          />
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Package className="size-4" aria-hidden="true" />

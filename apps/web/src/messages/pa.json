@@ -543,6 +543,14 @@
       "DAY": "ਪ੍ਰਤੀ ਦਿਨ",
       "WEEK": "ਪ੍ਰਤੀ ਹਫ਼ਤਾ",
       "MONTH": "ਪ੍ਰਤੀ ਮਹੀਨਾ"
+    },
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
     }
   },
   "Services": {
@@ -1611,7 +1619,16 @@
     "coverPhoto": "ਕਵਰ ਤਸਵੀਰ",
     "photoAlt": "{title}, {count} ਵਿੱਚੋਂ ਤਸਵੀਰ {index}",
     "confirmDeletePhoto": "ਕੀ {photo} ਮਿਟਾਉਣੀ ਹੈ?",
-    "photoFailed": "ਇਹ ਤਸਵੀਰ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕੀ।"
+    "photoFailed": "ਇਹ ਤਸਵੀਰ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕੀ।",
+    "reference": "ਹਵਾਲਾ: {reference}",
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
+    }
   },
   "Auth": {
     "brand": "ਜਾਇਦਾਦ ਪੋਰਟਲ",
@@ -2922,5 +2939,20 @@
     "sellerOnboarding": "ਵਿਕਰੇਤਾ ਸ਼ੁਰੂਆਤ",
     "sellerViewingRequests": "ਤੁਹਾਡੀਆਂ ਪ੍ਰਾਪਰਟੀਆਂ ਲਈ ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ",
     "viewingRequests": "ਤੁਹਾਡੀਆਂ ਪ੍ਰਾਪਰਟੀ ਦੇਖਣ ਦੀਆਂ ਬੇਨਤੀਆਂ"
+  },
+  "SellerListControls": {
+    "label": "ਲਿਸਟਿੰਗ ਕੰਟਰੋਲ",
+    "searchLabel": "ਲਿਸਟਿੰਗਾਂ ਖੋਜੋ",
+    "searchPlaceholder": "ਸਿਰਲੇਖ, ਥਾਂ ਜਾਂ ਹਵਾਲਾ ਖੋਜੋ",
+    "sortLabel": "ਕ੍ਰਮ",
+    "total": "{count} ਲਿਸਟਿੰਗਾਂ",
+    "sort": {
+      "updatedNewest": "ਹਾਲ ਹੀ ਵਿੱਚ ਅੱਪਡੇਟ",
+      "updatedOldest": "ਪੁਰਾਣੇ ਅੱਪਡੇਟ ਪਹਿਲਾਂ",
+      "titleAscending": "ਸਿਰਲੇਖ ਅ ਤੋਂ ੜ",
+      "titleDescending": "ਸਿਰਲੇਖ ੜ ਤੋਂ ਅ",
+      "priceAscending": "ਘੱਟ ਕੀਮਤ ਪਹਿਲਾਂ",
+      "priceDescending": "ਵੱਧ ਕੀਮਤ ਪਹਿਲਾਂ"
+    }
   }
 }
