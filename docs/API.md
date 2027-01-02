@@ -411,8 +411,9 @@ Goods use separate persistence and contracts from property listings.
   point-in-time, not 90-day cumulative.
 - **Contact:** `GET /contact/status` reports configured/enabled delivery
   without exposing the recipient. `POST /contact` accepts `{ name, email,
-message }`, returns success only after Resend accepts the message and is
-  limited to 5 requests per IP/minute. Configure `RESEND_API_KEY`,
+phone?, message }`; the optional phone uses canonical E.164 format. The
+  endpoint returns success only after Resend accepts the message and is limited
+  to 5 requests per IP/minute. Configure `RESEND_API_KEY`,
   `EMAIL_FROM`, `CONTACT_ADMIN_EMAIL` and `CONTACT_FORM_ENABLED=true` only after
   privacy/legal approval. Contact delivery is enabled in the configured local
   environment; successful Resend acceptance was confirmed on 2026-12-25. Fresh

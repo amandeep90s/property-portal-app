@@ -17,20 +17,18 @@ const goodsId = "018f0000-0000-7000-8000-000000000002";
 const enquiryId = "018f0000-0000-7000-8000-000000000003";
 const input = {
   customerName: "Customer",
-  customerPhone: "+919876543210",
+  customerPhone: "+911234567890",
   consent: true,
   consentNoticeVersion: "goods-v1",
 };
 
 test("validates consent, supports guests, and protects seller operations", async () => {
   const enquiries = {
-    create: jest
-      .fn()
-      .mockResolvedValue({
-        id: enquiryId,
-        contactRevealedAt: "2026-12-15T00:00:00.000Z",
-        seller: { name: "Seller", phone: "+919876543211" },
-      }),
+    create: jest.fn().mockResolvedValue({
+      id: enquiryId,
+      contactRevealedAt: "2026-12-15T00:00:00.000Z",
+      seller: { name: "Seller", phone: "+919876543211" },
+    }),
     listForSeller: jest.fn().mockResolvedValue({ items: [], page: 1, pageSize: 20, hasMore: false }),
     updateStatus: jest
       .fn()

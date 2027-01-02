@@ -54,12 +54,12 @@ databaseTest("manual phone verification enforces PostgreSQL constraints, history
 
       const submitted = await userRepo.submit(userId, "98765 43210");
       expect(submitted.status).toBe("PENDING");
-      expect(submitted.phoneNumberNormalized).toBe("+919876543210");
+      expect(submitted.phoneNumberNormalized).toBe("+911234567890");
       expect(submitted.activeRequestId).toBeTruthy();
 
       // Duplicate pending by same user or another user for same normalized phone fails
       await expect(userRepo.submit(userId, "+919876543211")).rejects.toMatchObject({ code: "CONFLICT" });
-      await expect(userRepo.submit(otherUserId, "+919876543210")).rejects.toMatchObject({ code: "CONFLICT" });
+      await expect(userRepo.submit(otherUserId, "+911234567890")).rejects.toMatchObject({ code: "CONFLICT" });
 
       // CITY-scoped USER_SUPPORT grant cannot list or approve
       expect(await adminRepo.list(principal, { page: 1, pageSize: 20 })).toEqual([]);
@@ -97,13 +97,13 @@ databaseTest("manual phone verification enforces PostgreSQL constraints, history
       });
 
       const verifiedUser = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-      expect(verifiedUser.phone).toBe("+919876543210");
+      expect(verifiedUser.phone).toBe("+911234567890");
       expect(verifiedUser.phoneVerificationStatus).toBe("VERIFIED");
       expect(verifiedUser.phoneVerifiedById).toBe(adminId);
       expect(verifiedUser.phoneVerifiedAt).not.toBeNull();
 
       // Another user cannot claim already-verified number
-      await expect(userRepo.submit(otherUserId, "+919876543210")).rejects.toMatchObject({ code: "CONFLICT" });
+      await expect(userRepo.submit(otherUserId, "+911234567890")).rejects.toMatchObject({ code: "CONFLICT" });
 
       // Changing verified number invalidates previous verification and preserves history
       const changed = await userRepo.submit(userId, "9876543212");

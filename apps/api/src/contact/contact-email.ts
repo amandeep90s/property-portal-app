@@ -5,12 +5,14 @@ import { escapeHtml } from "../common/escape-html.js";
 export function contactEmail(input: ContactMessage): { text: string; html: string } {
   const name = escapeHtml(input.name);
   const email = escapeHtml(input.email);
+  const phone = input.phone ? escapeHtml(input.phone) : undefined;
   const message = escapeHtml(input.message).replace(/\r\n|\r|\n/g, "<br>");
   const text = [
     "Grihzo | Contact message",
     "",
     `Name: ${input.name}`,
     `Email: ${input.email}`,
+    ...(input.phone ? [`Contact number: ${input.phone}`] : []),
     "",
     "Message:",
     input.message,
@@ -32,6 +34,7 @@ export function contactEmail(input: ContactMessage): { text: string; html: strin
           <tr><td style="padding:0 0 12px;font-size:15px;line-height:22px;word-break:break-word;">${name}</td></tr>
           <tr><td style="padding:0 0 4px;color:#696d78;font-size:12px;font-weight:bold;">EMAIL</td></tr>
           <tr><td style="padding:0 0 16px;font-size:15px;line-height:22px;word-break:break-word;">${email}</td></tr>
+          ${phone ? `<tr><td style="padding:0 0 4px;color:#696d78;font-size:12px;font-weight:bold;">CONTACT NUMBER</td></tr><tr><td style="padding:0 0 16px;font-size:15px;line-height:22px;word-break:break-word;">${phone}</td></tr>` : ""}
         </table>
         <div style="padding:20px;background:#f5f1e5;border:1px solid #e5e3da;border-radius:8px;font-size:15px;line-height:24px;word-break:break-word;"><strong>Message</strong><br><br>${message}</div>
       </td></tr>

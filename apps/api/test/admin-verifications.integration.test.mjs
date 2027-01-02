@@ -102,7 +102,7 @@ databaseTest(
           const approvalId = randomUUID();
           const documentId = randomUUID();
           await tx.$executeRaw`
-        UPDATE "users" SET "phone" = '+919876543210', "phone_verified_at" = statement_timestamp()
+        UPDATE "users" SET "phone" = '+911234567890', "phone_verified_at" = statement_timestamp()
         WHERE "id" = ${subjectId}::uuid
       `;
           await tx.$executeRaw`

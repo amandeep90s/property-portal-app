@@ -19,11 +19,13 @@ import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 
 import { sendContactMessageAction } from "./contact-actions";
 
+type ContactFormValues = Omit<ContactMessage, "phone"> & { phone: string };
+
 export function ContactForm({ available }: { available: boolean }) {
   const t = useTranslations("Contact");
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
-  const form = useForm<ContactMessage>({ defaultValues: { name: "", email: "", message: "" } });
+  const form = useForm<ContactFormValues>({ defaultValues: { name: "", email: "", phone: "", message: "" } });
   const { clearErrors, subscribe } = form;
   useEffect(() => {
     return subscribe({
@@ -40,7 +42,7 @@ export function ContactForm({ available }: { available: boolean }) {
   const serviceUnavailable = !available || (mutation.error instanceof ApiClientError && mutation.error.status === 503);
   const fieldsDisabled = serviceUnavailable || mutation.isPending || isRefreshing;
 
-  function submit(values: ContactMessage) {
+  function submit(values: ContactFormValues) {
     if (fieldsDisabled) return;
     mutation.reset();
     form.clearErrors();
@@ -48,7 +50,7 @@ export function ContactForm({ available }: { available: boolean }) {
     if (!result.success) {
       for (const issue of result.error.issues) {
         const field = issue.path[0];
-        if (field === "name" || field === "email" || field === "message") {
+        if (field === "name" || field === "email" || field === "phone" || field === "message") {
           form.setError(field, { message: t(`validation.${field}`) });
         }
       }
@@ -129,6 +131,17 @@ export function ContactForm({ available }: { available: boolean }) {
           type="email"
           autoComplete="email"
           maxLength={320}
+          readOnly={fieldsDisabled}
+        />
+        <FormInput
+          control={form.control}
+          name="phone"
+          label={t("phone")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder={t("phonePlaceholder")}
+          maxLength={16}
           readOnly={fieldsDisabled}
         />
         <FormTextarea
