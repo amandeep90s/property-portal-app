@@ -2,23 +2,14 @@ import { MessageSquare, Shield } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { contactStatusSchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PublicPageLayout } from "@/features/listings/components/public-page-layout";
-import { apiClient } from "@/lib/server-api-client";
 
 import { ContactForm } from "./contact-form";
 
 export async function ContactPage() {
   const t = await getTranslations("Contact");
-  let available = false;
-  try {
-    const status = await apiClient.request("contact/status", contactStatusSchema, { credentials: "omit" });
-    available = status.available;
-  } catch (error) {
-    console.error("Could not check contact form availability", error instanceof Error ? error.name : "UnknownError");
-  }
 
   return (
     <PublicPageLayout>
@@ -50,7 +41,7 @@ export async function ContactPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ContactForm available={available} />
+            <ContactForm />
           </CardContent>
         </Card>
       </div>

@@ -21,8 +21,4 @@ export const contactMessageResponseSchema = z.strictObject({
   sent: z.literal(true),
 });
 
-export const contactStatusSchema = z.strictObject({
-  available: z.boolean(),
-});
-
 export type ContactMessage = z.infer<typeof contactMessageSchema>;

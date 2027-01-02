@@ -409,8 +409,7 @@ Goods use separate persistence and contracts from property listings.
   global non-admin user totals, and checked-seller counts requiring both
   `SELLER_VERIFICATION` and `LISTING_MODERATION`. Current counts are
   point-in-time, not 90-day cumulative.
-- **Contact:** `GET /contact/status` reports configured/enabled delivery
-  without exposing the recipient. `POST /contact` accepts `{ name, email,
+- **Contact:** `POST /contact` accepts `{ name, email,
 phone?, message }`; the optional phone uses canonical E.164 format. The
   endpoint returns success only after Resend accepts the message and is limited
   to 5 requests per IP/minute. Configure `RESEND_API_KEY`,

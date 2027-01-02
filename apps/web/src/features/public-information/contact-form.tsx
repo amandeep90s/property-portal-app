@@ -2,9 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useTransition } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiClientError } from "@repo/api-client";
@@ -21,10 +20,8 @@ import { sendContactMessageAction } from "./contact-actions";
 
 type ContactFormValues = Omit<ContactMessage, "phone"> & { phone: string };
 
-export function ContactForm({ available }: { available: boolean }) {
+export function ContactForm() {
   const t = useTranslations("Contact");
-  const router = useRouter();
-  const [isRefreshing, startRefresh] = useTransition();
   const form = useForm<ContactFormValues>({ defaultValues: { name: "", email: "", phone: "", message: "" } });
   const { clearErrors, subscribe } = form;
   useEffect(() => {
@@ -39,8 +36,7 @@ export function ContactForm({ available }: { available: boolean }) {
     mutationFn: async (input: ContactMessage) => unwrapApiAction(await sendContactMessageAction(input)),
     onSuccess: () => form.reset(),
   });
-  const serviceUnavailable = !available || (mutation.error instanceof ApiClientError && mutation.error.status === 503);
-  const fieldsDisabled = serviceUnavailable || mutation.isPending || isRefreshing;
+  const fieldsDisabled = mutation.isPending;
 
   function submit(values: ContactFormValues) {
     if (fieldsDisabled) return;
@@ -83,26 +79,6 @@ export function ContactForm({ available }: { available: boolean }) {
 
   return (
     <form noValidate method="post" onSubmit={form.handleSubmit(submit)} className="space-y-5">
-      {!available && (
-        <Alert>
-          <AlertCircle aria-hidden="true" />
-          <AlertTitle>{t("unavailableTitle")}</AlertTitle>
-          <AlertDescription>{t("unavailable")}</AlertDescription>
-        </Alert>
-      )}
-      {serviceUnavailable && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isRefreshing}
-          onClick={() => {
-            mutation.reset();
-            startRefresh(() => router.refresh());
-          }}
-        >
-          {isRefreshing ? t("checkingAvailability") : t("retryAvailability")}
-        </Button>
-      )}
       {mutation.isError && (
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />

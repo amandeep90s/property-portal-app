@@ -67,20 +67,15 @@ test("contact delivery uses the configured recipient and reply-to and reports pr
 
 test("contact endpoint requires an enabled form and valid admin inbox", async () => {
   const sendContactMessage = jest.fn().mockResolvedValue(undefined);
-  const isConfigured = jest.fn().mockReturnValue(true);
   const settings = { CONTACT_FORM_ENABLED: "false", CONTACT_ADMIN_EMAIL: "admin@example.test" };
-  const controller = new ContactController({ sendContactMessage, isConfigured }, { get: (name) => settings[name] });
+  const controller = new ContactController({ sendContactMessage }, { get: (name) => settings[name] });
   const input = { name: "Visitor", email: "visitor@example.test", message: "Hello" };
-  expect(controller.status()).toEqual({ available: false });
   await expect(controller.create(input)).rejects.toThrow("not configured");
   settings.CONTACT_FORM_ENABLED = "true";
   settings.CONTACT_ADMIN_EMAIL = "invalid";
   await expect(controller.create(input)).rejects.toThrow("not configured");
   expect(sendContactMessage).not.toHaveBeenCalled();
   settings.CONTACT_ADMIN_EMAIL = "admin@example.test";
-  expect(controller.status()).toEqual({ available: true });
-  isConfigured.mockReturnValueOnce(false);
-  expect(controller.status()).toEqual({ available: false });
   await expect(controller.create(input)).resolves.toEqual({ sent: true });
   expect(sendContactMessage).toHaveBeenCalledWith("admin@example.test", input);
 });

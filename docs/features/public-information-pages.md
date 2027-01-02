@@ -55,9 +55,8 @@ eligible campaigns. No payment or advertiser self-service is enabled. See
   successful Resend delivery was confirmed on 2026-12-25. New environments
   retain the disabled-by-default setting until their approval and inbox
   configuration are complete.
-- Preserve recoverable values on failure and allow checking availability again
-  without clearing them. Explain that details are sent to support and warn
-  against sensitive information.
+- Preserve recoverable values on failure. Explain that details are sent to
+  support and warn against sensitive information.
 - Contact messages are sent synchronously and are not stored or retried by the
   application; timeout outcomes can be uncertain.
 
@@ -95,6 +94,6 @@ eligible campaigns. No payment or advertiser self-service is enabled. See
 - Home search hands off correctly to `/listings`; legacy filters are preserved.
 - Placeholder illustrations/team/testimonial content are visibly labeled and
   never imply real photos, endorsements or credentials.
-- Contact validation, failure retention, unavailable recheck and provider
-  acceptance work without claiming confirmed inbox delivery.
+- Contact validation, failure retention and provider acceptance work without
+  claiming confirmed inbox delivery.
 - Pages remain responsive, accessible and localized in Punjabi, English and Hindi.
