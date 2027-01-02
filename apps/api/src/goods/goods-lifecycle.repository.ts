@@ -5,6 +5,7 @@ import {
   type SellerGoodsLifecycleAction,
   sellerGoodsLifecycleListResponseSchema,
 } from "@repo/contracts";
+import { Prisma } from "@repo/db";
 import { ApplicationError } from "@/common/errors/application-error.js";
 import { lockSellerCapability } from "@/common/lock-seller-capability.js";
 import { PrismaService } from "@/infrastructure/database/prisma.service.js";
@@ -13,15 +14,26 @@ import { PrismaService } from "@/infrastructure/database/prisma.service.js";
 export class GoodsLifecycleRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(userId: string, page: number, pageSize: number) {
+  async list(userId: string, query: { page: number; pageSize: number; q?: string; sort: string }) {
+    const { page, pageSize, q, sort } = query;
     return this.prisma.client.$transaction(async (transaction) => {
       await lockSellerCapability(transaction, userId);
+      const where: Prisma.GoodsListingWhereInput = {
+        sellerUserId: userId,
+        deletedAt: null,
+        status: { in: ["PUBLISHED", "PAUSED", "SOLD", "RENTED", "EXPIRED"] },
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: "insensitive" as const } },
+                { description: { contains: q, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
+      };
+      const total = await transaction.goodsListing.count({ where });
       const rows = await transaction.goodsListing.findMany({
-        where: {
-          sellerUserId: userId,
-          deletedAt: null,
-          status: { in: ["PUBLISHED", "PAUSED", "SOLD", "RENTED", "EXPIRED"] },
-        },
+        where,
         select: {
           id: true,
           title: true,
@@ -33,7 +45,14 @@ export class GoodsLifecycleRepository {
           expiresAt: true,
           updatedAt: true,
         },
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        orderBy:
+          sort === "UPDATED_ASC"
+            ? [{ updatedAt: "asc" }, { id: "asc" }]
+            : sort === "TITLE_ASC"
+              ? [{ title: "asc" }, { id: "asc" }]
+              : sort === "TITLE_DESC"
+                ? [{ title: "desc" }, { id: "desc" }]
+                : [{ updatedAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize + 1,
       });
@@ -46,6 +65,7 @@ export class GoodsLifecycleRepository {
         page,
         pageSize,
         hasMore: rows.length > pageSize,
+        total,
       });
     });
   }

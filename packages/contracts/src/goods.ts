@@ -108,6 +108,10 @@ export const goodsDraftIdSchema = z.strictObject({ id: z.uuid() });
 export const goodsDraftListQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  q: z.string().trim().max(120).optional(),
+  sort: z
+    .enum(["UPDATED_DESC", "UPDATED_ASC", "TITLE_ASC", "TITLE_DESC", "PRICE_ASC", "PRICE_DESC"])
+    .default("UPDATED_DESC"),
 });
 export const goodsDraftResponseSchema = goodsDraftFields.extend({
   id: z.uuid(),
@@ -124,6 +128,7 @@ export const goodsDraftListResponseSchema = z.strictObject({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
+  total: z.number().int().nonnegative(),
 });
 export const goodsSubmitResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -149,6 +154,7 @@ export const sellerGoodsReviewListResponseSchema = z.strictObject({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
+  total: z.number().int().nonnegative(),
 });
 export const sellerGoodsReturnToDraftResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -177,6 +183,7 @@ export const sellerGoodsLifecycleListResponseSchema = z.strictObject({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
+  total: z.number().int().nonnegative(),
 });
 export const sellerGoodsLifecycleResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -289,6 +296,7 @@ export const goodsPublicListResponseSchema = z.strictObject({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1),
   hasMore: z.boolean(),
+  total: z.number().int().nonnegative(),
 });
 
 export const adminGoodsQuerySchema = z.strictObject(goodsPagination);

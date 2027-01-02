@@ -77,7 +77,7 @@ export class GoodsDraftsController {
     @CurrentUser() principal: AuthPrincipal,
     @ApiValidatedQuery(goodsDraftListQuerySchema) query: GoodsDraftListQuery,
   ) {
-    return this.drafts.list(principal.userId, query.page, query.pageSize);
+    return this.drafts.list(principal.userId, query);
   }
 
   @Get(":id")

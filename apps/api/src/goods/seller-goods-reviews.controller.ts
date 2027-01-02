@@ -33,7 +33,7 @@ export class SellerGoodsReviewsController {
     @CurrentUser() principal: AuthPrincipal,
     @ApiValidatedQuery(sellerGoodsReviewQuerySchema) query: SellerGoodsReviewQuery,
   ) {
-    return this.drafts.listReviews(principal.userId, query.page, query.pageSize);
+    return this.drafts.listReviews(principal.userId, query);
   }
 
   @Post(":id/return-to-draft")

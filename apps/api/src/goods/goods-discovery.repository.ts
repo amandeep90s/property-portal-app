@@ -172,29 +172,37 @@ export class GoodsDiscoveryRepository {
           ? Prisma.sql`COALESCE((listing."offer"->>'askingPriceInr')::numeric, (listing."offer"->>'priceInr')::numeric) DESC`
           : Prisma.sql`listing."created_at" DESC`;
 
-    const rows = await this.prisma.client.$queryRaw<GoodsRow[]>(
-      Prisma.sql`
+    const where = Prisma.sql`listing."status" = 'PUBLISHED'
+      AND listing."deleted_at" IS NULL
+      AND listing."expires_at" > statement_timestamp()
+      AND ${eligibleGoodsSeller}
+      ${keywordFilter} ${categoryFilter} ${offerFilter} ${rentalPeriodFilter} ${conditionFilter}
+      ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
+      ${makeOrBrandFilter} ${modelFilter} ${powerTypeFilter}
+      ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}`;
+    const [rows, countRows] = await Promise.all([
+      this.prisma.client.$queryRaw<GoodsRow[]>(
+        Prisma.sql`
         SELECT ${goodsPublicColumns}
         FROM "goods_listings" AS listing
         ${goodsJoins}
-        WHERE listing."status" = 'PUBLISHED'
-          AND listing."deleted_at" IS NULL
-          AND listing."expires_at" > statement_timestamp()
-          AND ${eligibleGoodsSeller}
-          ${keywordFilter} ${categoryFilter} ${offerFilter} ${rentalPeriodFilter} ${conditionFilter}
-          ${stateFilter} ${cityFilter} ${minFilter} ${maxFilter}
-          ${makeOrBrandFilter} ${modelFilter} ${powerTypeFilter}
-          ${minYearFilter} ${maxYearFilter} ${maxMileageFilter}
+        WHERE ${where}
         ORDER BY ${order}, listing."id" DESC
         LIMIT ${query.pageSize + 1} OFFSET ${(query.page - 1) * query.pageSize}
       `,
-    );
+      ),
+      this.prisma.client.$queryRaw<{ total: bigint }[]>(Prisma.sql`
+        SELECT COUNT(*) AS "total" FROM "goods_listings" AS listing
+        ${goodsJoins} WHERE ${where}
+      `),
+    ]);
     const items = rows.slice(0, query.pageSize).map(toPublic);
     return goodsPublicListResponseSchema.parse({
       items,
       page: query.page,
       pageSize: query.pageSize,
       hasMore: rows.length > query.pageSize,
+      total: Number(countRows[0]?.total ?? 0n),
     });
   }
 
