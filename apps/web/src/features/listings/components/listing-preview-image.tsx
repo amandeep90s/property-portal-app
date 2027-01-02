@@ -1,58 +1,41 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useState } from "react";
 
-import { ApiClientError } from "@repo/api-client";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { cn } from "@/lib/utils";
 
-import { orderedListingImages, useListingImages } from "../lib/use-listing-images";
-import { ListingPhoto } from "./listing-photo";
-
-export function ListingPreviewImage({ slug, title, className }: { slug: string; title: string; className?: string }) {
-  const t = useTranslations("ListingDetail");
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const gallery = useListingImages(slug, visible);
-  const image = orderedListingImages(gallery.data?.items ?? [])[0];
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), {
-      rootMargin: "200px",
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+export function ListingPreviewImage({
+  imageUrl,
+  title,
+  className,
+}: {
+  imageUrl: string | null | undefined;
+  title: string;
+  className?: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   return (
-    <div ref={ref} className={cn("relative isolate overflow-hidden bg-secondary", className)}>
-      {image && !gallery.isError ? (
-        <ListingPhoto
-          key={`${image.id}-${gallery.dataUpdatedAt}`}
-          image={image}
+    <div className={cn("relative isolate overflow-hidden bg-secondary", className)}>
+      <MarketplacePlaceholderImage kind="property" className="absolute inset-0" />
+      {imageUrl && !failed && (
+        <Image
+          src={imageUrl}
           alt={title}
-          className="absolute inset-0"
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className={cn(
+            "object-contain transition-opacity duration-300 motion-reduce:transition-none",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
         />
-      ) : (
-        <MarketplacePlaceholderImage kind="property" className="absolute inset-0" />
-      )}
-      {visible && gallery.isPending && (
-        <span role="status" className="sr-only">
-          {t("loadingPhotos")}
-        </span>
-      )}
-      {gallery.isError && (
-        <p
-          role="status"
-          className="absolute inset-x-2 top-2 rounded-md border border-border bg-card/95 p-2 text-xs text-card-foreground"
-        >
-          {gallery.error instanceof ApiClientError && gallery.error.status === 404
-            ? t("photosUnavailable")
-            : t("photosFailed")}
-        </p>
       )}
     </div>
   );

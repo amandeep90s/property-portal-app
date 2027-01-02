@@ -4,6 +4,7 @@ import { ArrowDownUp, House, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { PublicListingListResponse } from "@repo/contracts";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -129,9 +130,13 @@ export function ListingResults({
 
       {hasNextPage && (
         <div className="flex justify-center pt-2">
-          <Button type="button" variant="outline" size="lg" disabled={isLoadingNextPage} onClick={onLoadMore}>
-            {isLoadingNextPage ? t("loading") : t("loadMore")}
-          </Button>
+          <LoadMoreButton
+            label={t("loadMore")}
+            loadingLabel={t("loading")}
+            isLoading={isLoadingNextPage}
+            onClick={onLoadMore}
+            size="lg"
+          />
         </div>
       )}
     </section>

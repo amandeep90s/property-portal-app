@@ -9,6 +9,7 @@ import { type ReactNode, useState } from "react";
 import { ApiClientError } from "@repo/api-client";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -142,14 +143,12 @@ export function SavedListingsPage() {
       />
       {listingsQuery.hasNextPage && (
         <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={listingsQuery.isFetchingNextPage}
+          <LoadMoreButton
+            label={t("loadMore")}
+            loadingLabel={t("loading")}
+            isLoading={listingsQuery.isFetchingNextPage}
             onClick={() => void listingsQuery.fetchNextPage()}
-          >
-            {listingsQuery.isFetchingNextPage ? t("loading") : t("loadMore")}
-          </Button>
+          />
         </div>
       )}
     </SavedListingsFrame>

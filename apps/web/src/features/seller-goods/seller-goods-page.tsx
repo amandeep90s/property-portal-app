@@ -27,6 +27,7 @@ import { ApiClientError } from "@repo/api-client";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -295,15 +296,13 @@ export function SellerGoodsPage() {
           />
           {drafts.hasNextPage && (
             <div className="flex justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={drafts.isFetchingNextPage}
+              <LoadMoreButton
+                label={t("loadMore")}
+                loadingLabel={t("loading")}
+                isLoading={drafts.isFetchingNextPage}
                 onClick={() => void drafts.fetchNextPage()}
-              >
-                {drafts.isFetchingNextPage ? t("loading") : t("loadMore")}
-              </Button>
+                size="sm"
+              />
             </div>
           )}
         </section>

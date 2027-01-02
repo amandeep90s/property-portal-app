@@ -220,6 +220,10 @@ export class ListingImagesService {
     };
   }
 
+  publicCoverUrl(storageKey: string | null): string | null {
+    return storageKey ? this.publicMedia.url(this.publicKey(storageKey)) : null;
+  }
+
   async promoteListingImages(listingId: string): Promise<void> {
     const source = this.location();
     const images = await this.repository.listForPublicMedia(listingId);

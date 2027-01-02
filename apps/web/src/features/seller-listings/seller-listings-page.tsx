@@ -22,13 +22,14 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type ReactNode, type SubmitEvent, useState } from "react";
 
 import { ApiClientError } from "@repo/api-client";
 import type { SellerListingGroup, SellerListingLifecycleAction } from "@repo/contracts";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -282,7 +283,7 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
               setConfirmTarget({ kind: "submit", id: listing.id, title: listing.title || t("untitled") });
             }
 
-            function submitAppeal(event: FormEvent<HTMLFormElement>) {
+            function submitAppeal(event: SubmitEvent<HTMLFormElement>) {
               event.preventDefault();
               const reason = appealReasons[listing.id]?.trim() ?? "";
               if (!listing.duplicateCandidateId || reason.length === 0 || reason.length > 500) return;
@@ -588,15 +589,13 @@ export function SellerListingsPage({ group }: { group: SellerListingGroup }) {
       {appealMutation.isError && <RequestError message={t("appealFailed")} />}
       {listingsQuery.hasNextPage && (
         <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={listingsQuery.isFetchingNextPage}
+          <LoadMoreButton
+            label={t("loadMore")}
+            loadingLabel={t("loading")}
+            isLoading={listingsQuery.isFetchingNextPage}
             onClick={() => void listingsQuery.fetchNextPage()}
-          >
-            {listingsQuery.isFetchingNextPage ? t("loading") : t("loadMore")}
-          </Button>
+            size="sm"
+          />
         </div>
       )}
     </SellerListingsFrame>

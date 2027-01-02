@@ -5,9 +5,9 @@ import { Bookmark, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
-import { type FormEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useMemo, useRef, useState } from "react";
 
-import { publicListingQuerySchema } from "@repo/contracts";
+import { type PublicListingListResponse, publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { useGeoStates } from "@/features/locations/lib/use-geo-options";
 
@@ -45,6 +45,10 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     ...urlFilters,
   }));
   const [validationError, setValidationError] = useState(false);
+  const [additionalListingPages, setAdditionalListingPages] = useState<PublicListingListResponse[]>([]);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const isLoadingMoreRef = useRef(false);
   const [filterErrors, setFilterErrors] = useState<SearchFilterErrors>(() =>
     parsedQuery.success ? {} : searchFilterErrors(parsedQuery.error.issues),
   );
@@ -77,7 +81,28 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     enabled: parsedQuery.success,
   });
 
-  const listings = listingsQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const loadedPages = [...(listingsQuery.data?.pages ?? []), ...additionalListingPages];
+  const listings = loadedPages.flatMap((page) => page.items);
+  const lastLoadedPage = loadedPages.at(-1);
+  const hasMoreListings = lastLoadedPage?.hasMore ?? Boolean(listingsQuery.hasNextPage);
+
+  async function loadMoreListings() {
+    if (!parsedQuery.success || !hasMoreListings || isLoadingMoreRef.current) return;
+
+    isLoadingMoreRef.current = true;
+    setIsLoadingMore(true);
+    setLoadMoreError(false);
+    try {
+      const nextPage = (lastLoadedPage?.page ?? 0) + 1;
+      const response = await searchPublicListings({ ...parsedQuery.data, page: nextPage });
+      setAdditionalListingPages((current) => [...current, response]);
+    } catch {
+      setLoadMoreError(true);
+    } finally {
+      isLoadingMoreRef.current = false;
+      setIsLoadingMore(false);
+    }
+  }
 
   function updateFilter(key: keyof SearchFilters, value: string) {
     setFilters((current) => updateSearchFilter(current, key, value));
@@ -97,7 +122,7 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     setValidationError(false);
   }
 
-  function submitSearch(event: FormEvent<HTMLFormElement>): boolean {
+  function submitSearch(event: SubmitEvent<HTMLFormElement>): boolean {
     event.preventDefault();
     const candidate = publicListingQuerySchema.safeParse(toListingQueryInput(filters, 1));
 
@@ -224,13 +249,19 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
         sort={parsedQuery.success ? parsedQuery.data.sort : urlFilters.sort}
         isLoading={parsedQuery.success && listingsQuery.isPending}
         isSuccess={parsedQuery.success && listingsQuery.isSuccess}
-        isError={listingsQuery.isError}
-        hasNextPage={parsedQuery.success && Boolean(listingsQuery.hasNextPage)}
-        isLoadingNextPage={listingsQuery.isFetchingNextPage}
-        isRetrying={listingsQuery.isFetching}
+        isError={listingsQuery.isError || loadMoreError}
+        hasNextPage={parsedQuery.success && hasMoreListings}
+        isLoadingNextPage={isLoadingMore}
+        isRetrying={listingsQuery.isFetching || isLoadingMore}
         invalidFilters={!parsedQuery.success}
-        onRetry={() => void listingsQuery.refetch()}
-        onLoadMore={() => void listingsQuery.fetchNextPage()}
+        onRetry={() => {
+          if (loadMoreError) {
+            void loadMoreListings();
+          } else {
+            void listingsQuery.refetch();
+          }
+        }}
+        onLoadMore={() => void loadMoreListings()}
       />
     </PublicPageLayout>
   );

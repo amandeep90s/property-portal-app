@@ -129,6 +129,11 @@ const listingCity = {
 export const publicListingSelect = {
   id: true,
   slug: true,
+  images: {
+    where: { isCover: true },
+    select: { storageKey: true },
+    take: 1,
+  },
   title: true,
   description: true,
   purpose: true,

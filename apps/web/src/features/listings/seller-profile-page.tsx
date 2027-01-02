@@ -1,20 +1,18 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, MapPin } from "lucide-react";
-import { House } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { buttonVariants } from "@/components/ui/button";
 import { PublicReviewList } from "@/features/reviews/components/public-review-list";
 import { UserReviewForm } from "@/features/reviews/components/user-review-form";
 
-import { ListingCard } from "./components/listing-card";
 import { PublicPageLayout } from "./components/public-page-layout";
 import { PublicProfilePhoto } from "./components/public-profile-photo";
 import { PublicStructuredData } from "./components/public-structured-data";
 import { SellerBio } from "./components/seller-bio";
+import { SellerProfileListings } from "./components/seller-profile-listings";
 import { loadPublicSellerListings, loadPublicSellerProfile } from "./lib/public-page-data";
 
 export async function getSellerMetadata(username: string): Promise<Metadata> {
@@ -156,68 +154,12 @@ export async function SellerProfilePage({ username, listingsPage = 1 }: { userna
           </div>
         </div>
       </header>
-      <section
-        id="seller-listings"
-        aria-labelledby="seller-listings-heading"
-        className="scroll-mt-24 space-y-6 border-t border-border pt-7"
-      >
-        <div className="space-y-1">
-          <h2 id="seller-listings-heading" className="text-2xl font-medium tracking-tight sm:text-3xl">
-            {t("listingsHeading", { name: profile.businessName || profile.fullName })}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t("listingsCount", { count: listings.totalCount })}</p>
-        </div>
-        {listings.items.length === 0 ? (
-          <div className="border-b border-border py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <House aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyDescription>
-                  {t(listings.totalCount === 0 ? "listingsEmpty" : "listingsEmptyPage")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {listings.items.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} headingLevel="h3" />
-            ))}
-          </div>
-        )}
-        {(listingsPage > 1 || listings.hasMore) && (
-          <nav
-            aria-label={t("listingsPagination")}
-            className="flex items-center justify-between gap-3 border-t border-border/70 pt-5"
-          >
-            {listingsPage > 1 ? (
-              <Link
-                href={`/dealers/${encodeURIComponent(profile.username)}?listingsPage=${listingsPage - 1}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                <ArrowLeft aria-hidden="true" />
-                {t("previousListingsPage")}
-              </Link>
-            ) : (
-              <Button type="button" variant="outline" disabled>
-                <ArrowLeft aria-hidden="true" />
-                {t("previousListingsPage")}
-              </Button>
-            )}
-            {listings.hasMore && (
-              <Link
-                href={`/dealers/${encodeURIComponent(profile.username)}?listingsPage=${listingsPage + 1}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                {t("nextListingsPage")}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            )}
-          </nav>
-        )}
-      </section>
+      <SellerProfileListings
+        username={profile.username}
+        sellerName={profile.businessName || profile.fullName}
+        initialPage={listingsPage}
+        initialListings={listings}
+      />
       <PublicReviewList target={{ type: "profile", username: profile.username }} />
       <UserReviewForm username={profile.username} />
     </PublicPageLayout>

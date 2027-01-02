@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useRef, useState } from "react";
+import { type SubmitEvent, useRef, useState } from "react";
 
 import type { VerificationListResponse } from "@repo/contracts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -32,7 +32,7 @@ export function IdentityDocumentPanel({ items, phoneVerified }: { items: Verific
   const activeDraft = identityItems.find((item) => item.status === "NOT_SUBMITTED");
   const verified = hasCurrentVerifiedIdentity(identityItems);
 
-  async function submitDocument(event: FormEvent<HTMLFormElement>) {
+  async function submitDocument(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(false);
     const formData = new FormData(event.currentTarget);

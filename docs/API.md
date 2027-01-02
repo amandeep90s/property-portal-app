@@ -224,6 +224,9 @@ stored.
   this public bucket. `PRIVATE_EVIDENCE_BUCKET`,
   `PRIVATE_EVIDENCE_ACCESS_KEY_ID` and
   `PRIVATE_EVIDENCE_SECRET_ACCESS_KEY` isolate verification documents.
+  Public property search, seller inventory and saved-listing summaries include
+  the eligible cover photo CDN URL when one exists. Full galleries continue to
+  use `GET /listings/:slug/images`.
   Cloudflare cache purges require `PUBLIC_MEDIA_CLOUDFLARE_ZONE_ID` and
   `PUBLIC_MEDIA_CLOUDFLARE_API_TOKEN`. Keep `r2.dev` disabled; configure the
   custom domain and bucket boundaries in Cloudflare. R2 does not support

@@ -21,6 +21,7 @@ import { ApiClientError } from "@repo/api-client";
 import type { SellerGoodsLifecycleAction } from "@repo/contracts";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
+import { LoadMoreButton } from "@/components/load-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -327,15 +328,13 @@ export function SellerGoodsListingsPage() {
           )}
           {listings.hasNextPage && (
             <div className="flex justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={listings.isFetchingNextPage}
+              <LoadMoreButton
+                label={goodsT("loadMore")}
+                loadingLabel={t("loading")}
+                isLoading={listings.isFetchingNextPage}
                 onClick={() => void listings.fetchNextPage()}
-              >
-                {listings.isFetchingNextPage ? t("loading") : goodsT("loadMore")}
-              </Button>
+                size="sm"
+              />
             </div>
           )}
         </section>

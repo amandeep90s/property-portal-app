@@ -219,6 +219,7 @@ export const publicListingSlugSchema = z
 export const publicListingSummarySchema = z.strictObject({
   id: z.uuid(),
   slug: z.string(),
+  coverImageUrl: z.url().nullable().optional(),
   title: z.string(),
   purpose: purposeSchema,
   propertyType: z.string(),
