@@ -1,6 +1,5 @@
 "use client";
 
-import { City, State } from "country-state-city";
 import { Search, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useMemo } from "react";
@@ -19,6 +18,7 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useGeoCities, useGeoStates } from "@/features/locations/lib/use-geo-options";
 
 import { matchesLocality, withCurrentOption } from "../lib/discovery-search";
 import {
@@ -224,16 +224,10 @@ function ListingSearchFields({
 }: ListingSearchFieldsProps) {
   const t = useTranslations("Listings");
   const hasCity = filters.cityName.trim().length > 0;
-  const states = useMemo(() => State.getStatesOfCountry("IN"), []);
-  const cities = useMemo(() => City.getCitiesOfState("IN", filters.stateCode), [filters.stateCode]);
-  const stateOptions = withCurrentOption(
-    states.map((state) => ({ value: state.isoCode, label: state.name })),
-    filters.stateCode,
-  );
-  const cityOptions = withCurrentOption(
-    [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city })),
-    filters.cityName,
-  );
+  const { options: states } = useGeoStates("IN");
+  const { options: cities } = useGeoCities("IN", filters.stateCode);
+  const stateOptions = withCurrentOption(states, filters.stateCode);
+  const cityOptions = withCurrentOption(cities, filters.cityName);
 
   return (
     <form

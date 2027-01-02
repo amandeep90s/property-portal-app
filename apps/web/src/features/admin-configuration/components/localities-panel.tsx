@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { City, Country, State } from "country-state-city";
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -34,6 +33,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { useGeoCities, useGeoCountries, useGeoStates } from "@/features/locations/lib/use-geo-options";
 
 import { adminConfigurationApi } from "../lib/admin-configuration-api";
 import { type LocalityScope, localityScopeKey } from "../lib/locality-scopes";
@@ -239,22 +239,9 @@ function LocalityForm({
   const countryCode = useWatch({ control: form.control, name: "countryCode" });
   const stateCode = useWatch({ control: form.control, name: "stateCode" });
   const cityName = useWatch({ control: form.control, name: "cityName" });
-  const countries = useMemo(
-    () => Country.getAllCountries().map((country) => ({ value: country.isoCode, label: country.name })),
-    [],
-  );
-  const states = useMemo(
-    () => State.getStatesOfCountry(countryCode).map((state) => ({ value: state.isoCode, label: state.name })),
-    [countryCode],
-  );
-  const cities = useMemo(
-    () =>
-      [...new Set(City.getCitiesOfState(countryCode, stateCode).map((city) => city.name))].map((city) => ({
-        value: city,
-        label: city,
-      })),
-    [countryCode, stateCode],
-  );
+  const { options: countries } = useGeoCountries();
+  const { options: states } = useGeoStates(countryCode);
+  const { options: cities } = useGeoCities(countryCode, stateCode);
   const mutation = useMutation({
     mutationFn: onSave,
     onSuccess: async () => {

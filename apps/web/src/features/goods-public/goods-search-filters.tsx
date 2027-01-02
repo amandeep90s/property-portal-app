@@ -1,6 +1,5 @@
 "use client";
 
-import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useMemo, useTransition } from "react";
@@ -11,6 +10,7 @@ import { FormCombobox } from "@/components/form/form-combobox";
 import { FormInput } from "@/components/form/form-input";
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Button } from "@/components/ui/button";
+import { useGeoCities, useGeoStates } from "@/features/locations/lib/use-geo-options";
 import { cn } from "@/lib/utils";
 
 import {
@@ -108,19 +108,17 @@ function GoodsSearchForm({
   const form = useForm<GoodsSearchValues>({ defaultValues: values });
   const stateCode = useWatch({ control: form.control, name: "stateCode" });
   const cityName = useWatch({ control: form.control, name: "cityName" });
-  const states = useMemo(() => State.getStatesOfCountry("IN"), []);
-  const cities = useMemo(() => City.getCitiesOfState("IN", stateCode), [stateCode]);
+  const { options: states } = useGeoStates("IN");
+  const { options: cities } = useGeoCities("IN", stateCode);
   const stateOptions = useMemo(() => {
-    const options = states.map((state) => ({ value: state.isoCode, label: state.name }));
-    return stateCode && !options.some((option) => option.value === stateCode)
-      ? [{ value: stateCode, label: stateCode }, ...options]
-      : options;
+    return stateCode && !states.some((option) => option.value === stateCode)
+      ? [{ value: stateCode, label: stateCode }, ...states]
+      : states;
   }, [stateCode, states]);
   const cityOptions = useMemo(() => {
-    const options = [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city }));
-    return cityName && !options.some((option) => option.value === cityName)
-      ? [{ value: cityName, label: cityName }, ...options]
-      : options;
+    return cityName && !cities.some((option) => option.value === cityName)
+      ? [{ value: cityName, label: cityName }, ...cities]
+      : cities;
   }, [cities, cityName]);
   const fields: Array<{
     name: keyof GoodsSearchValues;

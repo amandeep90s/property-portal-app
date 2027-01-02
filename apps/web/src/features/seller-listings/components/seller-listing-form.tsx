@@ -1,11 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { City } from "country-state-city";
 import { Building2, ListChecks, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -22,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldGroup } from "@/components/ui/field";
+import { useGeoCities } from "@/features/locations/lib/use-geo-options";
 import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 
 import { sellerListingsApi } from "../lib/seller-listings-api";
@@ -136,13 +136,10 @@ export function SellerListingForm({ draft }: { draft: ListingDraftResponse | nul
     enabled: Boolean(cityName),
     retry: false,
   });
-  const cityOptions = useMemo(
-    () => [...new Set(City.getCitiesOfState("IN", "PB").map((city) => city.name))].sort((a, b) => a.localeCompare(b)),
-    [],
-  );
-  const citySelectionOptions = cityOptions.includes(cityName)
-    ? cityOptions.map((name) => ({ value: name, label: name }))
-    : [{ value: cityName, label: cityName }, ...cityOptions.map((name) => ({ value: name, label: name }))];
+  const { options: pbCities } = useGeoCities("IN", "PB");
+  const citySelectionOptions = pbCities.some((option) => option.value === cityName)
+    ? pbCities
+    : [{ value: cityName, label: cityName }, ...pbCities];
   const propertyOptions: FormOption[] = (propertyTypesQuery.data ?? []).map((propertyType) => ({
     value: propertyType.id,
     label: propertyType.name,

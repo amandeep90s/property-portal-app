@@ -28,6 +28,21 @@ export async function dispatchPendingOutboxEvents(prisma: PrismaClient, boss: Pg
     select: { id: true, eventType: true },
   });
 
+  if (events.length === 0) return 0;
+
+  try {
+    const inserted = await boss.insert(
+      OUTBOX_QUEUE_NAME,
+      events.map((event) => ({
+        data: { eventId: event.id } satisfies OutboxJobData,
+        singletonKey: event.id,
+      })),
+    );
+    return inserted?.length ?? 0;
+  } catch (batchError) {
+    logger.warn({ err: batchError, count: events.length }, "Batch outbox enqueue failed; falling back per event");
+  }
+
   let dispatched = 0;
   for (const event of events) {
     try {

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { type ReactNode, Suspense } from "react";
 
@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthSignOutListener } from "@/features/auth/components/auth-sign-out-listener";
+import { pickMessages, rootClientNamespaces } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -49,8 +50,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [locale, requestHeaders] = await Promise.all([getLocale(), headers()]);
+  const [locale, messages, requestHeaders] = await Promise.all([getLocale(), getMessages(), headers()]);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const rootMessages = pickMessages(messages, rootClientNamespaces);
 
   return (
     <html
@@ -61,7 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <CspNonceProvider nonce={nonce}>
           <NuqsAdapter>
-            <NextIntlClientProvider>
+            <NextIntlClientProvider messages={rootMessages}>
               <TooltipProvider delay={0}>
                 <QueryProvider>
                   <AuthSignOutListener />

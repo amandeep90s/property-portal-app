@@ -12,15 +12,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CarouselItem } from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { ContentCarousel } from "./content-carousel";
-import { HomeInventory } from "./home-inventory";
+import { HomeInventorySection } from "./home-inventory-section";
 import { HomeSearchForm } from "./home-search-form";
 
 const steps = [
@@ -116,7 +118,17 @@ export async function HomePage() {
           </div>
         </section>
 
-        <HomeInventory />
+        <Suspense
+          fallback={
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+              <Skeleton className="h-96 w-full rounded-xl" />
+              <Skeleton className="hidden h-96 w-full rounded-xl md:block" />
+              <Skeleton className="hidden h-96 w-full rounded-xl xl:block" />
+            </div>
+          }
+        >
+          <HomeInventorySection />
+        </Suspense>
 
         <section
           aria-labelledby="how-it-works"
