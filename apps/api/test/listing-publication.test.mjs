@@ -52,6 +52,23 @@ test("validates seller listing pagination defaults", () => {
   expect(sellerListingListQuerySchema.safeParse({ unexpected: true }).success).toBe(false);
 });
 
+test("uses a stable publication tie-breaker for default listing discovery", async () => {
+  const findMany = jest.fn().mockResolvedValue([]);
+  const repository = new PrismaListingPublicationRepository({
+    client: { listing: { findMany } },
+  });
+
+  await repository.listPublic({ page: 2, pageSize: 12, sort: "newest" });
+
+  expect(findMany).toHaveBeenCalledWith(
+    expect.objectContaining({
+      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      skip: 12,
+      take: 13,
+    }),
+  );
+});
+
 test("keeps price-on-request listings after priced results in both price sorts", async () => {
   for (const [sort, direction] of [
     ["price_asc", "asc"],

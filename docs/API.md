@@ -58,6 +58,21 @@ The integration reads server-only `API_BASE_URL`, appends `/api/v1` when
 needed, forwards only HttpOnly session cookies and copies refreshed/cleared
 cookies back. Browser code must not construct API URLs or hold API tokens.
 
+The web integration defaults to `cache: "no-store"` unless a caller explicitly
+configures caching. Only stable public catalog responses are cached in the
+shared Next.js Data Cache: service categories, property types and localities
+for 300 seconds and public ticker campaigns for 30 seconds, each with a cache
+tag. Shared cache requests require `credentials: "omit"` and strip `Cookie` and
+`Authorization`; they do not send per-request trusted IP headers or copy
+Set-Cookie headers, and opt-in cache requests without omitted credentials fail
+closed. Successful admin catalog/ticker writes call `updateTag` for the
+corresponding tag so removals/deactivations invalidate immediately; otherwise
+entries expire within their documented TTL. Listings, services, seller profiles,
+details and private/account responses are not cached. Cross-tab sign-out
+notifications use scope-specific `BroadcastChannel` or `localStorage` events
+containing only `{ type: "sign-out", scope, timestamp }`; no session data is
+stored.
+
 ## Authentication and sessions
 
 - **Regular auth:** `POST /auth/register`, `/auth/verify-email`,
@@ -70,7 +85,10 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - **Sessions:** Access/refresh credentials use HttpOnly cookies. Refresh rotation
   retains a live database session ID; access tokens are bound to that session.
   Regular sessions have 30-day idle and absolute limits. Revocation invalidates
-  access and refresh credentials.
+  access and refresh credentials. Every protected request verifies active user
+  status, session version, roles and live-session existence in one database
+  query using database `statement_timestamp()` expiry checks, so revoked or
+  expired credentials fail on the next request.
 - **Regular sign-in:** `/auth/login/code` verifies the email and password and
   sends a six-digit code; `/auth/login` requires that code as well as the same
   credentials before creating a session. Codes expire after 10 minutes, are
@@ -265,10 +283,12 @@ cookies back. Browser code must not construct API URLs or hold API tokens.
 - **Public discovery:** `GET /listings` and `GET /listings/:slug`. Supports
   purpose, property type, country/state/city/locality, bedrooms, price range,
   area range and sorting. Only currently published, unexpired, non-deleted
-  listings from active sellers appear. Public responses omit contact details,
-  exact addresses, coordinates, evidence, verification statuses and storage
-  keys; the nullable public seller reference contains only username and display
-  name.
+  listings from active sellers appear. Public responses keep offset pagination
+  (`page`, `pageSize`, `hasMore`) and stable ordering with `published_at DESC,
+id DESC` by default and `id ASC` as the tie-breaker for price sorts. Public
+  responses omit contact details, exact addresses, coordinates, evidence,
+  verification statuses and storage keys; the nullable public seller reference
+  contains only username and display name.
 - **Saved listings/search:** `GET/POST /saved-listings`,
   `DELETE /saved-listings/:listingId`; `GET/POST /saved-searches`,
   `PATCH/DELETE /saved-searches/:id`. Saves are idempotent and omit listings no
@@ -316,6 +336,9 @@ Goods use separate persistence and contracts from property listings.
   offer type, rental period, condition, state/city, price range, make/brand,
   vehicle model, fuel/power type, vehicle year range, max mileage and literal
   case-insensitive keyword `q` (trimmed, max 120 chars, `%`/`_`/`\` are literal).
+  Title/description keyword search uses escaped `ILIKE` substring matching backed
+  by partial `pg_trgm` GIN indexes. Results keep offset pagination and append
+  `id DESC` as the stable tie-breaker for every sort.
   Vehicle-only filters reject non-vehicle categories; mileage excludes items
   without mileage.
 - **Seller:** `POST/GET /goods/drafts`, `GET/PATCH/DELETE /goods/drafts/:id`,
@@ -350,7 +373,11 @@ Goods use separate persistence and contracts from property listings.
 - **Public services:** `GET /services/categories`, `GET /services`,
   `GET /services/:id`, `GET /services/:id/reviews`. Only published services
   with active categories, service-area localities, active providers and current
-  verified identity are public. Service IDs are UUIDs.
+  verified identity are public. Service IDs are UUIDs. Locality filtering uses
+  JSONB service-area containment backed by a partial `jsonb_path_ops` GIN index
+  and requires both the requested locality and a service-area locality to be
+  active; results keep offset pagination with `created_at DESC, id DESC`
+  ordering.
 - **Provider tools:** `GET/POST /provider/services`,
   `PATCH/DELETE /provider/services/:id`,
   `POST /provider/services/:id/submit`,
@@ -449,3 +476,12 @@ databases. Local runs mock or omit live Resend, R2/S3, Redis and browser
 acceptance; see [Launch readiness](./launch-readiness.md) for open gates and
 [Cloudflare R2 local setup](./development/cloudflare-r2-local-setup.md) for the
 required local R2 smoke test.
+
+At the time of the DEV-03 performance verification, the full API suite had 12
+failures across nine suites unrelated to discovery or access-verification
+changes (`demo-seed.integration`, `verification-documents`,
+`manual-phone-verification`, `manual-phone-verification.integration`,
+`privacy-requests`, `listing-images`, `profile-avatar`,
+`admin-verifications.integration` and `admin-email-login.integration`); the same
+failures reproduced on the pre-change commit. The focused discovery, search,
+pagination, service-area and session-verification suites pass.

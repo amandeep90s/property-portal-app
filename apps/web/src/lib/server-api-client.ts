@@ -109,23 +109,54 @@ async function applyApiCookies(response: Response) {
   }
 }
 
+type NextFetchInit = RequestInit & {
+  next?: { revalidate?: number | false; tags?: string[] };
+};
+
+function hasExplicitCacheConfig(init: NextFetchInit | undefined): boolean {
+  if (!init) return false;
+  if (init.cache !== undefined) return true;
+  return init.next?.revalidate !== undefined || init.next?.tags !== undefined;
+}
+
+function isSharedCacheRequest(init: NextFetchInit | undefined): boolean {
+  if (!init) return false;
+  if (init.cache === "force-cache" || init.cache === "only-if-cached") return true;
+  if (init.next?.tags !== undefined) return true;
+  const revalidate = init.next?.revalidate;
+  return revalidate === false || (typeof revalidate === "number" && revalidate > 0);
+}
+
 const apiClient = createApiClient({
   baseUrl: getApiBaseUrl(),
   fetcher: async (input, init) => {
-    const headers = new Headers(init?.headers);
-    await createTrustedClientHeaders(headers);
-    if (init?.credentials !== "omit") {
-      const cookieHeader = await forwardCookies();
-      if (cookieHeader) headers.set("Cookie", cookieHeader);
+    const requestInit = init as NextFetchInit | undefined;
+    const sharedCache = isSharedCacheRequest(requestInit);
+    const headers = new Headers(requestInit?.headers);
+
+    if (sharedCache) {
+      // Cached responses are shared across users and cannot vary by caller.
+      if (requestInit?.credentials !== "omit") {
+        throw new Error("Shared API cache requests must omit credentials");
+      }
+      headers.delete("Cookie");
+      headers.delete("Authorization");
+    } else {
+      await createTrustedClientHeaders(headers);
+      if (requestInit?.credentials !== "omit") {
+        const cookieHeader = await forwardCookies();
+        if (cookieHeader) headers.set("Cookie", cookieHeader);
+      }
     }
+
     const response = await fetch(input, {
-      ...init,
+      ...requestInit,
       headers,
-      cache: "no-store",
+      ...(hasExplicitCacheConfig(requestInit) ? {} : { cache: "no-store" as const }),
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
     });
-    await applyApiCookies(response);
+    if (!sharedCache) await applyApiCookies(response);
     return response;
   },
 });

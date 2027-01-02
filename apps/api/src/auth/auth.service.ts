@@ -380,29 +380,32 @@ export class AuthService {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    if (payload.tokenUse !== "access" || typeof payload.sub !== "string") {
-      throw new UnauthorizedException("Access session is invalid or expired");
-    }
-
-    const user = await this.authRepository.findAccessUser(payload.sub);
-
-    if (!user || user.status !== "ACTIVE" || !user.emailVerifiedAt) {
-      throw new UnauthorizedException("Access session is invalid or expired");
-    }
-
-    const isAdmin = hasAdminRole(user);
     if (
+      payload.tokenUse !== "access" ||
+      typeof payload.sub !== "string" ||
       typeof payload.sessionId !== "string" ||
-      payload.sessionVersion !== user.sessionVersion ||
-      (isAdmin && user.roles.some(({ role }) => role !== "ADMIN")) ||
-      !(await this.authRepository.findActiveSession(user.id, payload.sessionId, isAdmin))
+      !isUuid(payload.sub) ||
+      !isUuid(payload.sessionId)
     ) {
       throw new UnauthorizedException("Access session is invalid or expired");
     }
 
-    return isAdmin
-      ? { userId: user.id, adminSessionId: payload.sessionId }
-      : { userId: user.id, sessionId: payload.sessionId };
+    const access = await this.authRepository.findAccessContext(payload.sub, payload.sessionId);
+
+    if (
+      !access ||
+      access.status !== "ACTIVE" ||
+      !access.emailVerifiedAt ||
+      access.sessionVersion !== payload.sessionVersion ||
+      !access.hasActiveSession ||
+      (access.hasAdminRole && access.hasOtherRole)
+    ) {
+      throw new UnauthorizedException("Access session is invalid or expired");
+    }
+
+    return access.hasAdminRole
+      ? { userId: access.id, adminSessionId: payload.sessionId }
+      : { userId: access.id, sessionId: payload.sessionId };
   }
 
   async getAdminSession(principal: AuthPrincipal): Promise<{ user: SessionTokens["user"] }> {
@@ -466,6 +469,10 @@ export class AuthService {
 
     return secret;
   }
+}
+
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
 function hashToken(token: string): string {

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { createPrismaClient } from "@repo/db";
 import { PrismaServicesRepository } from "@/services/repositories/prisma-services.repository.js";
+import { ServicesService } from "@/services/services.service.js";
 
 const databaseUrl = process.env.SERVICES_INTEGRATION_DATABASE_URL;
 const databaseTest = databaseUrl ? test : test.skip;
@@ -199,6 +200,26 @@ databaseTest(
               })
             ).status,
           ).toBe("PUBLISHED");
+
+          await transaction.$executeRaw`
+            UPDATE "services" SET "created_at" = ${new Date("2026-01-02T00:00:00.000Z")}
+            WHERE "id" IN (${created.id}::uuid, ${serviceOutsideProviderCity.id}::uuid)
+          `;
+          const services = new ServicesService(repository);
+          const expectedServiceIds = [created.id, serviceOutsideProviderCity.id]
+            .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+            .reverse();
+          const firstServicePage = await services.listPublic({ page: 1, pageSize: 1, localityId });
+          const secondServicePage = await services.listPublic({ page: 2, pageSize: 1, localityId });
+          expect(firstServicePage).toMatchObject({ page: 1, pageSize: 1, hasMore: true });
+          expect(secondServicePage).toMatchObject({ page: 2, pageSize: 1, hasMore: false });
+          expect([...firstServicePage.items, ...secondServicePage.items].map((service) => service.id)).toEqual(
+            expectedServiceIds,
+          );
+          expect((await services.listPublic({ page: 1, pageSize: 20, localityId: otherLocalityId })).items).toEqual([]);
+          await transaction.locality.update({ where: { id: localityId }, data: { isActive: false } });
+          expect((await services.listPublic({ page: 1, pageSize: 20, localityId })).items).toEqual([]);
+          await transaction.locality.update({ where: { id: localityId }, data: { isActive: true } });
 
           const audits = await transaction.auditLog.findMany({
             where: {

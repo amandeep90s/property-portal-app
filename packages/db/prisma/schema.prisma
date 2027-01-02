@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider   = "postgresql"
-  extensions = [postgis]
+  extensions = [postgis, pg_trgm]
 }
 
 // Cross-field invariants below require SQL constraints or application checks.
@@ -805,6 +805,8 @@ model GoodsListing {
   duplicateMatches   GoodsDuplicateDecision[] @relation("GoodsDuplicateCandidate")
   enquiries          GoodsEnquiry[]
 
+  // Public discovery also has raw partial GIN trigram (title/description) and
+  // created_at ordering indexes in the app_schema migration.
   @@index([sellerUserId, status, createdAt])
   @@index([status, countryCode, stateCode, cityName])
   @@index([expiresAt, status])
@@ -917,6 +919,8 @@ model Listing {
   reviews             Review[]
   promotions          Promotion[]
 
+  // Public discovery also has a raw partial (published_at DESC, id DESC)
+  // ordering index in the app_schema migration.
   @@index([status, purpose, propertyTypeId, cityName])
   @@index([status, countryCode, stateCode, cityName])
   @@index([status, localityId, price])
@@ -1259,6 +1263,8 @@ model Service {
   reviews   Review[]
   enquiries ServiceEnquiry[]
 
+  // Public locality filtering uses a raw partial GIN jsonb_path_ops index on
+  // service_area defined in the app_schema migration.
   @@index([providerUserId, status])
   @@index([categoryId, status])
   @@map("services")
