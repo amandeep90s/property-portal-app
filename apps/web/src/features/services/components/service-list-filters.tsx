@@ -9,7 +9,6 @@ import { serviceListQuerySchema } from "@repo/contracts";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Button } from "@/components/ui/button";
-import { useIsCompactViewport } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 type Filters = { categoryId: string; localityId: string };
@@ -30,53 +29,35 @@ export function ServiceListFilters(catalogs: Catalogs) {
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useQueryStates(parsers, { shallow: false, history: "push", startTransition });
   const values = { categoryId: query.categoryId, localityId: query.localityId };
-  const isCompact = useIsCompactViewport();
   const activeFilterCount = Number(Boolean(values.categoryId)) + Number(Boolean(values.localityId));
 
-  if (isCompact) {
-    return (
-      <div className="lg:hidden">
-        <FilterDrawer
-          title={t("filtersTitle")}
-          description={t("filtersDescription")}
-          triggerLabel={t("filtersTrigger")}
-          closeLabel={t("closeFilters")}
-          activeCount={activeFilterCount}
-          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
-        >
-          {(close) => (
-            <ServiceFilterForm
-              key={JSON.stringify(query)}
-              {...catalogs}
-              values={values}
-              pending={pending}
-              inDrawer
-              onApply={(next) => {
-                void setQuery({ ...next, page: null });
-                close();
-              }}
-              onClear={() => {
-                void setQuery({ ...clearedFilters, page: null });
-                close();
-              }}
-            />
-          )}
-        </FilterDrawer>
-      </div>
-    );
-  }
-
   return (
-    <div className="hidden lg:block">
-      <ServiceFilterForm
-        key={JSON.stringify(query)}
-        {...catalogs}
-        values={values}
-        pending={pending}
-        onApply={(next) => void setQuery({ ...next, page: null })}
-        onClear={() => void setQuery({ ...clearedFilters, page: null })}
-      />
-    </div>
+    <FilterDrawer
+      title={t("filtersTitle")}
+      description={t("filtersDescription")}
+      triggerLabel={t("filtersTrigger")}
+      closeLabel={t("closeFilters")}
+      activeCount={activeFilterCount}
+      activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+    >
+      {(close) => (
+        <ServiceFilterForm
+          key={JSON.stringify(query)}
+          {...catalogs}
+          values={values}
+          pending={pending}
+          inDrawer
+          onApply={(next) => {
+            void setQuery({ ...next, page: null });
+            close();
+          }}
+          onClear={() => {
+            void setQuery({ ...clearedFilters, page: null });
+            close();
+          }}
+        />
+      )}
+    </FilterDrawer>
   );
 }
 
@@ -115,7 +96,9 @@ function ServiceFilterForm({
       aria-busy={pending}
       className={cn(
         "grid gap-5",
-        inDrawer ? "sm:grid-cols-2" : "rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:p-6",
+        inDrawer
+          ? "sm:grid-cols-2 lg:grid-cols-1"
+          : "rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto] sm:p-6",
       )}
     >
       <FormCombobox
@@ -149,7 +132,10 @@ function ServiceFilterForm({
         ]}
       />
       {form.formState.errors.root && (
-        <p role="alert" className={cn("text-sm text-destructive", inDrawer ? "sm:col-span-2" : "sm:col-span-3")}>
+        <p
+          role="alert"
+          className={cn("text-sm text-destructive", inDrawer ? "sm:col-span-2 lg:col-span-1" : "sm:col-span-3")}
+        >
           {form.formState.errors.root.message}
         </p>
       )}
@@ -157,7 +143,7 @@ function ServiceFilterForm({
         className={cn(
           "flex gap-2",
           inDrawer
-            ? "flex-col-reverse border-t border-border pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end"
+            ? "sticky bottom-[-1.25rem] -mx-5 flex-col-reverse border-t border-border bg-card px-5 pb-4 pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end lg:col-span-1"
             : "flex-wrap items-end sm:border-l sm:border-border sm:pl-5",
         )}
       >

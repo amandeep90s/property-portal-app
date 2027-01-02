@@ -99,3 +99,6 @@ gates in [Launch readiness](../launch-readiness.md).
 - Lifecycle and moderation decisions are auditable and enforced by the API.
 - UI is localized, responsive, accessible and covers loading, empty,
   validation, failure and success states.
+- Goods filters use the shared drawer at every viewport size, with a bottom
+  drawer in compact viewports and a right-side drawer on desktop. Apply and
+  clear actions remain visible while filter fields scroll.

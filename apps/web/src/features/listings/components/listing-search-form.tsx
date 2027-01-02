@@ -9,7 +9,6 @@ import type { LocalityListResponse, PropertyTypeListResponse } from "@repo/contr
 import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Combobox,
   ComboboxContent,
@@ -20,7 +19,6 @@ import {
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useIsCompactViewport } from "@/hooks/use-mobile";
 
 import { matchesLocality, withCurrentOption } from "../lib/discovery-search";
 import {
@@ -164,42 +162,19 @@ type ListingSearchFormProps = {
 
 export function ListingSearchForm(props: ListingSearchFormProps) {
   const t = useTranslations("Listings");
-  const isCompact = useIsCompactViewport();
   const activeFilterCount = countActiveListingFilters(props.appliedFilters);
 
-  if (isCompact) {
-    return (
-      <div className="lg:hidden">
-        <FilterDrawer
-          title={t("filtersTitle")}
-          description={t("filtersDescription")}
-          triggerLabel={t("filtersTrigger")}
-          closeLabel={t("closeFilters")}
-          activeCount={activeFilterCount}
-          activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
-        >
-          {(close) => <ListingSearchFields {...props} onAfterSubmit={close} onAfterClear={close} />}
-        </FilterDrawer>
-      </div>
-    );
-  }
-
   return (
-    <div className="hidden lg:block">
-      <Card className="gap-0 overflow-hidden rounded-2xl border border-border/70 bg-card py-0 shadow-none ring-0">
-        <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-5 sm:px-7">
-          <CardTitle className="flex items-center gap-2.5 text-base">
-            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary">
-              <Search className="size-4" aria-hidden="true" />
-            </span>
-            {t("filtersTitle")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-5 py-5 sm:px-7 sm:py-6">
-          <ListingSearchFields {...props} />
-        </CardContent>
-      </Card>
-    </div>
+    <FilterDrawer
+      title={t("filtersTitle")}
+      description={t("filtersDescription")}
+      triggerLabel={t("filtersTrigger")}
+      closeLabel={t("closeFilters")}
+      activeCount={activeFilterCount}
+      activeCountLabel={t("activeFiltersCount", { count: activeFilterCount })}
+    >
+      {(close) => <ListingSearchFields {...props} inDrawer onAfterSubmit={close} onAfterClear={close} />}
+    </FilterDrawer>
   );
 }
 
@@ -222,6 +197,7 @@ function countActiveListingFilters(filters: SearchFilters) {
 }
 
 type ListingSearchFieldsProps = ListingSearchFormProps & {
+  inDrawer?: boolean;
   onAfterSubmit?: () => void;
   onAfterClear?: () => void;
 };
@@ -242,6 +218,7 @@ function ListingSearchFields({
   filterOptionsError,
   validationError,
   isSearching,
+  inDrawer = false,
   onAfterSubmit,
   onAfterClear,
 }: ListingSearchFieldsProps) {
@@ -266,9 +243,15 @@ function ListingSearchFields({
         if (onSubmit(event)) onAfterSubmit?.();
       }}
       aria-busy={isSearching}
-      className="space-y-6"
+      className={inDrawer ? "space-y-6 lg:space-y-5" : "space-y-6"}
     >
-      <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={
+          inDrawer
+            ? "grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-1"
+            : "grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"
+        }
+      >
         <FilterCombobox
           label={t("stateLabel")}
           value={filters.stateCode}
@@ -409,7 +392,13 @@ function ListingSearchFields({
         </Alert>
       )}
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div
+        className={
+          inDrawer
+            ? "sticky bottom-[-1.25rem] -mx-5 flex flex-col-reverse gap-3 border-t border-border bg-card px-5 py-4 sm:flex-row sm:justify-end"
+            : "flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"
+        }
+      >
         <Button
           type="button"
           variant="outline"
