@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { AdminAccessController } from "@/admin/admin-access.controller.js";
 import { AdminAccessService } from "@/admin/admin-access.service.js";
+import { AdminAuditLogsController } from "@/admin/admin-audit-logs.controller.js";
+import { AdminAuditLogsService } from "@/admin/admin-audit-logs.service.js";
 import { AdminCatalogController } from "@/admin/admin-catalog.controller.js";
 import { AdminCatalogService } from "@/admin/admin-catalog.service.js";
 import { AdminDashboardController } from "@/admin/admin-dashboard.controller.js";
@@ -23,6 +25,7 @@ import { AdminVerificationDocumentsController } from "@/admin/admin-verification
 import { AdminVerificationsController } from "@/admin/admin-verifications.controller.js";
 import { AdminVerificationsService } from "@/admin/admin-verifications.service.js";
 import { PrismaAdminAccessRepository } from "@/admin/repositories/prisma-admin-access.repository.js";
+import { PrismaAdminAuditLogsRepository } from "@/admin/repositories/prisma-admin-audit-logs.repository.js";
 import { PrismaAdminCatalogRepository } from "@/admin/repositories/prisma-admin-catalog.repository.js";
 import { PrismaAdminDashboardRepository } from "@/admin/repositories/prisma-admin-dashboard.repository.js";
 import { PrismaAdminEnquiriesRepository } from "@/admin/repositories/prisma-admin-enquiries.repository.js";
@@ -41,6 +44,7 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
   imports: [AuthModule, DatabaseModule, VerificationsModule, ListingsModule],
   controllers: [
     AdminAccessController,
+    AdminAuditLogsController,
     AdminCatalogController,
     AdminTickerCampaignsController,
     TickerCampaignsController,
@@ -57,6 +61,8 @@ import { VerificationsModule } from "@/verifications/verifications.module.js";
   ],
   providers: [
     AdminAccessService,
+    AdminAuditLogsService,
+    PrismaAdminAuditLogsRepository,
     AdminCatalogService,
     AdminTickerCampaignsService,
     PrismaAdminTickerCampaignsRepository,

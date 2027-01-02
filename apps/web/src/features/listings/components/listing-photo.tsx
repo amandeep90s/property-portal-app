@@ -12,11 +12,13 @@ export function ListingPhoto({
   image,
   alt,
   first = false,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw",
   className,
 }: {
   image: ListingImageListResponse["items"][number];
   alt: string;
   first?: boolean;
+  sizes?: string;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -39,7 +41,7 @@ export function ListingPhoto({
           src={image.url}
           alt={alt}
           fill
-          unoptimized
+          sizes={sizes}
           loading={first ? "eager" : "lazy"}
           referrerPolicy="no-referrer"
           className="object-contain"

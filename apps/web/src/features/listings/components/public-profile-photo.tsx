@@ -12,7 +12,7 @@ export function PublicProfilePhoto({ url, children }: { url: string | null; chil
         src={url}
         alt=""
         fill
-        unoptimized
+        sizes="(max-width: 640px) 160px, 240px"
         referrerPolicy="no-referrer"
         className="object-cover object-top"
         onError={() => setFailedUrl(url)}

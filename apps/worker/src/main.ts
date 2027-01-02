@@ -54,7 +54,21 @@ let lastSavedSearchAlertRunAt = 0;
 boss.on("error", (error) => logger.error({ err: error }, "pg-boss error"));
 boss.on("warning", (warning) => logger.warn({ warning }, "pg-boss warning"));
 
-async function runDispatcher(): Promise<void> {
+function waitForInterval(ms: number): Promise<void> {
+  return new Promise<void>((resolveDelay) => {
+    const onAbort = () => {
+      clearTimeout(timeout);
+      resolveDelay();
+    };
+    const timeout = setTimeout(() => {
+      abortController.signal.removeEventListener("abort", onAbort);
+      resolveDelay();
+    }, ms);
+    abortController.signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function runOutboxDispatcher(): Promise<void> {
   while (!abortController.signal.aborted) {
     try {
       const dispatched = await dispatchPendingOutboxEvents(prisma, boss, logger);
@@ -63,6 +77,13 @@ async function runDispatcher(): Promise<void> {
       logger.error({ err: error }, "Outbox dispatch cycle failed");
     }
 
+    await waitForInterval(pollIntervalMs);
+  }
+}
+
+async function runMaintenanceLoop(): Promise<void> {
+  const intervalMs = Math.min(listingExpiryPollIntervalMs, savedSearchAlertPollIntervalMs);
+  while (!abortController.signal.aborted) {
     if (Date.now() - lastListingExpiryRunAt >= listingExpiryPollIntervalMs) {
       lastListingExpiryRunAt = Date.now();
       try {
@@ -93,17 +114,7 @@ async function runDispatcher(): Promise<void> {
       }
     }
 
-    await new Promise<void>((resolveDelay) => {
-      const onAbort = () => {
-        clearTimeout(timeout);
-        resolveDelay();
-      };
-      const timeout = setTimeout(() => {
-        abortController.signal.removeEventListener("abort", onAbort);
-        resolveDelay();
-      }, pollIntervalMs);
-      abortController.signal.addEventListener("abort", onAbort, { once: true });
-    });
+    await waitForInterval(intervalMs);
   }
 }
 
@@ -131,7 +142,8 @@ async function startWorker(): Promise<void> {
   );
 
   logger.info({ registeredEventHandlers: Object.keys(outboxEventHandlers).length }, "Background worker started");
-  void runDispatcher();
+  void runOutboxDispatcher();
+  void runMaintenanceLoop();
 }
 
 async function stopWorker(signal: NodeJS.Signals): Promise<void> {

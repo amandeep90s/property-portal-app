@@ -1,7 +1,6 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { State } from "country-state-city";
 import { Bell, MapPin, Plus, Search, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -28,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSessionQuery } from "@/features/auth/lib/use-auth-session-query";
+import { useGeoStates } from "@/features/locations/lib/use-geo-options";
 
 import { SavedSearchForm } from "./components/saved-search-form";
 import { savedItemsApi } from "./lib/saved-items-api";
@@ -222,9 +222,9 @@ function SavedSearchCard({
   const listingsT = useTranslations("Listings");
   const locale = useLocale();
   const criteria = search.criteria;
+  const { options: states } = useGeoStates(criteria.countryCode ?? "IN", Boolean(criteria.stateCode));
   const stateName = criteria.stateCode
-    ? (State.getStatesOfCountry(criteria.countryCode ?? "IN").find((state) => state.isoCode === criteria.stateCode)
-        ?.name ?? criteria.stateCode)
+    ? (states.find((state) => state.value === criteria.stateCode)?.label ?? criteria.stateCode)
     : "";
   const searchLocation = criteria.cityName
     ? [criteria.cityName, stateName].filter(Boolean).join(", ")

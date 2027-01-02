@@ -1,9 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { City, State } from "country-state-city";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -20,6 +18,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { useGeoCities, useGeoStates } from "@/features/locations/lib/use-geo-options";
 
 import { withCurrentOption } from "../lib/discovery-search";
 import { getLocalities, getPropertyTypes } from "../lib/listing-api";
@@ -56,23 +55,23 @@ export function SavedSearchForm({ search, initialFilters, isPending, onSave, onC
   const cityName = useWatch({ control: form.control, name: "cityName" }).trim();
   const propertyTypeId = useWatch({ control: form.control, name: "propertyTypeId" });
   const localityId = useWatch({ control: form.control, name: "localityId" });
-  const states = useMemo(() => State.getStatesOfCountry("IN"), []);
-  const cities = useMemo(() => City.getCitiesOfState(countryCode || "IN", stateCode), [countryCode, stateCode]);
-  const indianStateOptions = states.map((state) => ({ value: state.isoCode, label: state.name }));
+  const { options: indianStateOptions } = useGeoStates("IN");
+  const { options: activeCountryStates } = useGeoStates(
+    countryCode && countryCode !== "IN" ? countryCode : "",
+    Boolean(countryCode && countryCode !== "IN" && stateCode),
+  );
+  const { options: cities } = useGeoCities(countryCode || "IN", stateCode);
   const stateOptions =
     countryCode && countryCode !== "IN" && stateCode
       ? [
           {
             value: stateCode,
-            label: `${State.getStatesOfCountry(countryCode).find((state) => state.isoCode === stateCode)?.name ?? stateCode} (${countryCode})`,
+            label: `${activeCountryStates.find((state) => state.value === stateCode)?.label ?? stateCode} (${countryCode})`,
           },
           ...indianStateOptions.filter((option) => option.value !== stateCode),
         ]
       : withCurrentOption(indianStateOptions, stateCode);
-  const cityOptions = withCurrentOption(
-    [...new Set(cities.map((city) => city.name))].map((city) => ({ value: city, label: city })),
-    cityName,
-  );
+  const cityOptions = withCurrentOption(cities, cityName);
   const propertyTypesQuery = useQuery({
     queryKey: ["listing-property-types", purpose || undefined],
     queryFn: () => getPropertyTypes(purpose || undefined),

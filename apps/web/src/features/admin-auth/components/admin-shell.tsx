@@ -6,6 +6,7 @@ import {
   ClipboardCheckIcon,
   CopyCheckIcon,
   FlagIcon,
+  HistoryIcon,
   LayoutDashboardIcon,
   LockKeyholeIcon,
   MegaphoneIcon,
@@ -86,6 +87,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const moderationT = useTranslations("AdminModeration");
   const configurationT = useTranslations("AdminConfiguration");
   const enquiriesT = useTranslations("AdminEnquiries");
+  const auditLogsT = useTranslations("AdminAuditLogs");
   const verificationsT = useTranslations("AdminVerifications");
   const router = useRouter();
   const pathname = usePathname();
@@ -99,6 +101,7 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
   const canManageGlobalCatalog = grants.some(
     (grant) => grant.permission === "CONFIGURATION" && grant.scopeType === "GLOBAL",
   );
+  const canReadAuditLogs = grants.some((grant) => grant.permission === "AUDIT_READ" && grant.scopeType === "GLOBAL");
   const logoutMutation = useSignOut("admin");
 
   useEffect(() => {
@@ -367,6 +370,22 @@ export function AdminShell({ grants, children }: Readonly<{ grants: AdminGrant[]
                     pathname={pathname}
                   />
                 )}
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
+          {canReadAuditLogs && (
+            <SidebarGroup className="px-3 py-1.5">
+              <SidebarGroupLabel className="h-8 px-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                {auditLogsT("group")}
+              </SidebarGroupLabel>
+              <SidebarMenu>
+                <AdminSidebarLink
+                  href="/admin/audit-logs"
+                  label={auditLogsT("title")}
+                  icon={HistoryIcon}
+                  active={pathname.startsWith("/admin/audit-logs")}
+                  pathname={pathname}
+                />
               </SidebarMenu>
             </SidebarGroup>
           )}

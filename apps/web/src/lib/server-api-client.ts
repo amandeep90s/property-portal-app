@@ -149,12 +149,15 @@ const apiClient = createApiClient({
       }
     }
 
+    const timeoutSignal = AbortSignal.timeout(15_000);
+    const signal = requestInit?.signal ? AbortSignal.any([requestInit.signal, timeoutSignal]) : timeoutSignal;
+
     const response = await fetch(input, {
       ...requestInit,
       headers,
       ...(hasExplicitCacheConfig(requestInit) ? {} : { cache: "no-store" as const }),
       redirect: "error",
-      signal: AbortSignal.timeout(15_000),
+      signal,
     });
     if (!sharedCache) await applyApiCookies(response);
     return response;

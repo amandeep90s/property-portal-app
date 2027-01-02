@@ -16,6 +16,7 @@ export * from "./listing-reports.js";
 export * from "./listing-images.js";
 export * from "./listing-authorizations.js";
 export * from "./admin-access.js";
+export * from "./admin-audit-logs.js";
 export * from "./admin-catalog.js";
 export * from "./ticker-campaigns.js";
 export * from "./admin-dashboard.js";

@@ -1,7 +1,6 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { State } from "country-state-city";
 import { Bookmark, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -10,6 +9,7 @@ import { type FormEvent, useMemo, useState } from "react";
 
 import { publicListingQuerySchema } from "@repo/contracts";
 import { buttonVariants } from "@/components/ui/button";
+import { useGeoStates } from "@/features/locations/lib/use-geo-options";
 
 import { ListingResults } from "./components/listing-results";
 import { ListingSearchForm } from "./components/listing-search-form";
@@ -133,9 +133,8 @@ function ListingsPageContent({ urlFilters, setUrlFilters }: ListingsPageContentP
     setFilterErrors({});
   }
 
-  const stateName =
-    State.getStatesOfCountry("IN").find((state) => state.isoCode === urlFilters.stateCode)?.name ??
-    urlFilters.stateCode;
+  const { options: states } = useGeoStates("IN");
+  const stateName = states.find((state) => state.value === urlFilters.stateCode)?.label ?? urlFilters.stateCode;
   const locationLabel =
     urlFilters.cityName.trim() ||
     (urlFilters.stateCode === "PB"

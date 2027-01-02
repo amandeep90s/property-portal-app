@@ -5,6 +5,7 @@ import { ArrowRight, PackageOpen, TriangleAlert, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
+import type { GoodsPublicListResponse, PublicListingListResponse, PublicServiceListResponse } from "@repo/contracts";
 import { MarketplaceCardArrowLink, marketplaceCardTitleLinkClassName } from "@/components/marketplace/card-arrow-link";
 import { MarketplacePlaceholderImage } from "@/components/marketplace/placeholder-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,7 +23,15 @@ import { formatInrAmount } from "@/lib/format-inr";
 import { ContentCarousel } from "./content-carousel";
 import { HomeGoodsCard, HomePropertyCard } from "./home-marketplace-cards";
 
-export function HomeInventory() {
+export function HomeInventory({
+  initialListings,
+  initialGoods,
+  initialServices,
+}: {
+  initialListings?: PublicListingListResponse;
+  initialGoods?: GoodsPublicListResponse;
+  initialServices?: PublicServiceListResponse;
+} = {}) {
   const t = useTranslations("PublicPages");
   const listingsT = useTranslations("Listings");
   const servicesT = useTranslations("Services");
@@ -39,14 +48,17 @@ export function HomeInventory() {
         cityName: "Pathankot",
         sort: "newest",
       }),
+    ...(initialListings ? { initialData: initialListings } : {}),
   });
   const services = useQuery({
     queryKey: ["home-services"],
     queryFn: async () => unwrapApiAction(await listPublicServicesAction({ page: 1 })),
+    ...(initialServices ? { initialData: initialServices } : {}),
   });
   const goods = useQuery({
     queryKey: ["home-goods"],
     queryFn: async () => unwrapApiAction(await listFeaturedGoodsAction()),
+    ...(initialGoods ? { initialData: initialGoods } : {}),
   });
 
   return (

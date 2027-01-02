@@ -6,11 +6,42 @@ loadRootEnv();
 
 const isProduction = process.env.NODE_ENV === "production";
 
+function getPublicMediaRemotePatterns() {
+  const raw = process.env.PUBLIC_MEDIA_BASE_URL?.trim();
+  if (!raw) return [];
+  try {
+    const parsed = new URL(raw);
+    if (
+      parsed.protocol !== "https:" ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password ||
+      parsed.search ||
+      parsed.hash
+    ) {
+      return [];
+    }
+    return [
+      {
+        protocol: "https",
+        hostname: parsed.hostname,
+        ...(parsed.port ? { port: parsed.port } : {}),
+        pathname: "/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
+const publicMediaRemotePatterns = getPublicMediaRemotePatterns();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  ...(publicMediaRemotePatterns.length > 0 ? { images: { remotePatterns: publicMediaRemotePatterns } } : {}),
   async headers() {
     return [
       {

@@ -1,10 +1,9 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { City, Country, State } from "country-state-city";
 import { CircleDollarSign, type LucideIcon, MapPin, Package, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ApiClientError } from "@repo/api-client";
@@ -23,6 +22,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { useGeoCities, useGeoCountries, useGeoStates } from "@/features/locations/lib/use-geo-options";
 import { isOwnFormFieldName } from "@/lib/is-own-form-field-name";
 
 import { goodsApi } from "../lib/goods-api";
@@ -62,25 +62,9 @@ export function GoodsDraftForm({
   const cityName = useWatch({ control: form.control, name: "cityName" });
   const category = useWatch({ control: form.control, name: "category" });
   const offerType = useWatch({ control: form.control, name: "offerType" });
-  const countryOptions = useMemo(
-    () => Country.getAllCountries().map((country) => ({ value: country.isoCode, label: country.name })),
-    [],
-  );
-  const stateOptions = useMemo(
-    () =>
-      State.getStatesOfCountry(countryCode).map((state) => ({
-        value: state.isoCode,
-        label: state.name,
-      })),
-    [countryCode],
-  );
-  const cityOptions = useMemo(
-    () =>
-      [...new Set(City.getCitiesOfState(countryCode, stateCode).map((city) => city.name))]
-        .sort((a, b) => a.localeCompare(b))
-        .map((city) => ({ value: city, label: city })),
-    [countryCode, stateCode],
-  );
+  const { options: countryOptions } = useGeoCountries();
+  const { options: stateOptions } = useGeoStates(countryCode);
+  const { options: cityOptions } = useGeoCities(countryCode, stateCode);
   const categoryOptions = categories.map((item) => ({
     value: item.code,
     label: t(`categories.${item.code}`),

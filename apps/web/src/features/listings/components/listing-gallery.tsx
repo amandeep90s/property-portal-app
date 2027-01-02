@@ -116,6 +116,7 @@ export function ListingGallery({ slug, title }: { slug: string; title: string })
                       image={image}
                       alt={label}
                       first={index === 0}
+                      sizes="(max-width: 1024px) 100vw, 66vw"
                       className="aspect-4/3 rounded-lg"
                     />
                   </CarouselItem>
