@@ -43,8 +43,10 @@ eligible campaigns. No payment or advertiser self-service is enabled. See
 
 ## Contact form
 
-- Public `/contact` has name, email and message fields validated by shared
-  contracts and sent through the rate-limited API to a configured admin inbox.
+- Public `/contact` has name, email and message fields plus an optional contact
+  number validated by shared contracts and sent through the rate-limited API to
+  a configured admin inbox. Contact numbers use canonical E.164 format when
+  provided.
 - Success is shown only after the email provider accepts the message. Delivery
   is disabled unless explicitly enabled after privacy/legal approval and inbox
   configuration. Missing/unavailable configuration returns an unavailable state,

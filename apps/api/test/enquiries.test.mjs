@@ -17,7 +17,7 @@ const customerId = "018f0000-0000-7000-8000-000000000001";
 const enquiryId = "018f0000-0000-7000-8000-000000000002";
 const validInput = {
   customerName: "A Customer",
-  customerPhone: "+919876543210",
+  customerPhone: "+911234567890",
   consent: true,
   consentNoticeVersion: "contact-v1",
 };

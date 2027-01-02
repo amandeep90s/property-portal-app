@@ -75,7 +75,7 @@ databaseTest("stores consent and scopes enquiry reads and status updates to the 
         });
         const input = {
           customerName: "Customer One",
-          customerPhone: "+919876543210",
+          customerPhone: "+911234567890",
           consent: true,
           consentNoticeVersion: "contact-v1",
           marketingOptIn: false,

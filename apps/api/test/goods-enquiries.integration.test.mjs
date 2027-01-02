@@ -48,7 +48,7 @@ databaseTest(
           const repository = new GoodsEnquiriesRepository({ client: { $transaction: (callback) => callback(tx) } });
           const input = {
             customerName: "Synthetic customer",
-            customerPhone: "+919876543210",
+            customerPhone: "+911234567890",
             consent: true,
             consentNoticeVersion: "goods-contact-v1",
             marketingOptIn: false,

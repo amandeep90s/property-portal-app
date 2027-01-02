@@ -36,10 +36,10 @@ const adminPrincipal = { userId: adminUserId, adminSessionId };
 
 describe("Indian mobile number normalization", () => {
   test("accepts and normalizes valid Indian mobile formats", () => {
-    expect(normalizeIndianMobileNumber("9876543210")).toBe("+919876543210");
-    expect(normalizeIndianMobileNumber("+91 98765-43210")).toBe("+919876543210");
-    expect(normalizeIndianMobileNumber("919876543210")).toBe("+919876543210");
-    expect(normalizeIndianMobileNumber("09876543210")).toBe("+919876543210");
+    expect(normalizeIndianMobileNumber("9876543210")).toBe("+911234567890");
+    expect(normalizeIndianMobileNumber("+91 98765-43210")).toBe("+911234567890");
+    expect(normalizeIndianMobileNumber("911234567890")).toBe("+911234567890");
+    expect(normalizeIndianMobileNumber("09876543210")).toBe("+911234567890");
   });
 
   test("rejects invalid Indian mobile numbers", () => {
@@ -62,7 +62,7 @@ describe("Manual phone verification HTTP boundaries", () => {
     userRepo = {
       submit: jest.fn().mockResolvedValue({
         phoneNumber: "+91 98765 43210",
-        phoneNumberNormalized: "+919876543210",
+        phoneNumberNormalized: "+911234567890",
         status: "PENDING",
         provider: "MANUAL",
         submittedAt: "2026-12-22T10:00:00.000Z",
@@ -74,8 +74,8 @@ describe("Manual phone verification HTTP boundaries", () => {
         canCancel: true,
       }),
       getStatus: jest.fn().mockResolvedValue({
-        phoneNumber: "+919876543210",
-        phoneNumberNormalized: "+919876543210",
+        phoneNumber: "+911234567890",
+        phoneNumberNormalized: "+911234567890",
         status: "PENDING",
         provider: "MANUAL",
         submittedAt: "2026-12-22T10:00:00.000Z",
@@ -91,7 +91,7 @@ describe("Manual phone verification HTTP boundaries", () => {
           {
             id: requestId,
             phoneNumber: "+91 98765 43210",
-            phoneNumberNormalized: "+919876543210",
+            phoneNumberNormalized: "+911234567890",
             provider: "MANUAL",
             status: "PENDING",
             rejectionReason: null,
@@ -118,7 +118,7 @@ describe("Manual phone verification HTTP boundaries", () => {
           userEmail: "harpreet@example.com",
           accountTypes: ["OWNER"],
           phoneNumber: "9876543210",
-          phoneNumberNormalized: "+919876543210",
+          phoneNumberNormalized: "+911234567890",
           provider: "MANUAL",
           status: "PENDING",
           previousStatus: "NOT_SUBMITTED",
@@ -311,7 +311,7 @@ describe("Manual phone verification repository invariants", () => {
         },
       ]),
       phoneVerificationRequest: {
-        findFirst: jest.fn().mockResolvedValue({ id: requestId, phoneNumberNormalized: "+919876543210" }),
+        findFirst: jest.fn().mockResolvedValue({ id: requestId, phoneNumberNormalized: "+911234567890" }),
       },
     };
     const repo = new PrismaManualPhoneVerificationRepository({
@@ -331,8 +331,8 @@ describe("Manual phone verification repository invariants", () => {
             id: userId,
             status: "ACTIVE",
             emailVerifiedAt: new Date("2026-12-01T00:00:00Z"),
-            phone: "+919876543210",
-            phoneNumberNormalized: "+919876543210",
+            phone: "+911234567890",
+            phoneNumberNormalized: "+911234567890",
             phoneVerificationStatus: "VERIFIED",
             phoneVerificationProvider: "MANUAL",
             phoneVerifiedAt: new Date("2026-12-10T00:00:00Z"),

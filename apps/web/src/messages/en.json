@@ -1072,7 +1072,7 @@
     "description": "Share your details only if you consent to reveal the seller's verified contact number.",
     "name": "Your name",
     "phone": "Phone number",
-    "phoneFormat": "Enter the full number with + and country code, e.g. +919876543210.",
+    "phoneFormat": "Enter the full number with + and country code, e.g. +911234567890.",
     "email": "Email (optional)",
     "message": "Message (optional)",
     "consent": "I consent to this enquiry",
@@ -1096,7 +1096,7 @@
     "whatsapp": "Open WhatsApp",
     "validation": {
       "customerName": "Enter your name.",
-      "customerPhone": "Enter a phone number in E.164 format, such as +919876543210.",
+      "customerPhone": "Enter a phone number in E.164 format, such as +911234567890.",
       "customerEmail": "Enter a valid email address.",
       "message": "Keep the message under 2,000 characters.",
       "consent": "Consent is required to reveal seller contact details.",
@@ -2538,9 +2538,11 @@
     "checkingAvailability": "Checking availability...",
     "name": "Your name",
     "email": "Email address",
+    "phone": "Contact number",
+    "phonePlaceholder": "+911234567890",
     "message": "How can we help?",
     "submit": "Send message",
-    "privacyNotice": "Your name, email and message will be sent to our support team so they can respond. Please do not include sensitive documents or information.",
+    "privacyNotice": "Your name, email, optional contact number and message will be sent to our support team so they can respond. Please do not include sensitive documents or information.",
     "sending": "Sending message...",
     "successTitle": "Message sent",
     "successDescription": "Your message has been accepted for delivery to our support team.",
@@ -2553,6 +2555,7 @@
     "validation": {
       "name": "Enter a name of up to 160 characters on one line.",
       "email": "Enter a valid email address of up to 320 characters.",
+      "phone": "Use a valid number starting with + and the country code, or leave it blank.",
       "message": "Enter a message of up to 4,000 characters."
     }
   },
